@@ -1,6 +1,24 @@
 {
-  "parent": "poopsky:item/snail_shell_template",
-  "textures": {
-    "shell": "poopsky:entity/snail/yellow_snail"
+  "base": {
+    "parent": "poopsky:item/snail_shell_template",
+    "textures": {
+      "shell": "poopsky:entity/snail/yellow_snail"
+    }
+  },
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "perspectives": {
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "poopsky:item/yellow_snail"
+      }
+    },
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "poopsky:item/yellow_snail"
+      }
+    }
   }
 }

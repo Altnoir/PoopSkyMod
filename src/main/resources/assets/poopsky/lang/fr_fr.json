@@ -45,6 +45,7 @@
   "message.poopsky.time_bell.unfrozen": "Temps du jeu dégelé",
 
   "item.poopsky.toilet_plug_wand": "Baguette de ventouse",
+  "item.poopsky.dragon_fruit_plunger": "Ventouse au fruit du dragon",
   "message.poopsky.toilet_linker.1": "Lier toilettes ①",
   "message.poopsky.toilet_linker.2": "Lier toilettes ②",
   "message.poopsky.toilet_linker.3": "Lié",
@@ -163,6 +164,9 @@
   "block.poopsky.shit": "Étron",
   "block.poopsky.chili_shit": "Étron pimenté",
   "block.poopsky.golden_shit": "Étron doré",
+  "block.poopsky.feces": "Excréments",
+  "block.poopsky.chili_feces": "Excréments épicés",
+  "block.poopsky.golden_feces": "Excréments dorés",
   "block.poopsky.potted_shit_dandelion": "Pissenlit Étron",
   "block.poopsky.potted_shit_poppy": "Coquelicot Étron",
   "block.poopsky.potted_shit_blue_orchid": "Orchidée bleue Étron",

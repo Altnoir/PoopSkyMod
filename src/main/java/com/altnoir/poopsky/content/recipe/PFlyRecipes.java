@@ -6,10 +6,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 
 public class PFlyRecipes {
     public record JeiMutationRecipe(FlyType.Type parent1, FlyType.Type parent2, FlyType.Type result, float chance) {}
@@ -36,32 +36,27 @@ public class PFlyRecipes {
                 .findFirst();
     }
 
-    public static MutationResult tryMutate(Level level, FlyType.Type parent1, FlyType.Type parent2) {
-        if (level == null) return fallbackResult(parent1, parent2);
-
+    public static BreedingMatch findBreedingMatch(Level level, FlyType.Type parent1, FlyType.Type parent2, int materialLevel) {
         List<RecipeHolder<BreedingChestRecipe>> recipes = level.getRecipeManager()
                 .getAllRecipesFor(PoRecipes.BREEDING_CHEST.type().get());
 
-        Random random = new Random();
+        boolean hasRecipeForParents = false;
         for (var holder : recipes) {
             BreedingChestRecipe recipe = holder.value();
             if (recipe.matches(parent1.id(), parent2.id())) {
-                if (random.nextFloat() < recipe.chance()) {
-                return new MutationResult(FlyType.byId(recipe.result()), true);
-                }
-                return new MutationResult(random.nextBoolean() ? parent1 : parent2, false);
+                if (recipe.level() == materialLevel) return new BreedingMatch(true, recipe);
+                hasRecipeForParents = true;
             }
         }
-
-        return fallbackResult(parent1, parent2);
+        return new BreedingMatch(!hasRecipeForParents && materialLevel == 1, null);
     }
 
-    private static MutationResult fallbackResult(FlyType.Type parent1, FlyType.Type parent2) {
-        if (parent1.equals(parent2)) {
-            return new MutationResult(parent1, false);
+    public record BreedingMatch(boolean canBreed, @Nullable BreedingChestRecipe recipe) {
+        public FlyType.Type roll(Level level, FlyType.Type parent1, FlyType.Type parent2) {
+            if (recipe != null && level.random.nextFloat() < recipe.chance()) {
+                return FlyType.byId(recipe.result());
+            }
+            return level.random.nextBoolean() ? parent1 : parent2;
         }
-        return new MutationResult(new Random().nextBoolean() ? parent1 : parent2, false);
     }
-
-    public record MutationResult(FlyType.Type result, boolean isMutation) {}
 }

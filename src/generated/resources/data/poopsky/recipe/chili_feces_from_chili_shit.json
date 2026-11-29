@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "poopsky:chili_shit"
+    },
+    {
+      "item": "poopsky:chili_shit"
+    },
+    {
+      "item": "poopsky:chili_shit"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "poopsky:chili_feces"
+  }
+}

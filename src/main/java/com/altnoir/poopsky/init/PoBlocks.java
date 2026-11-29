@@ -5,6 +5,7 @@ import com.altnoir.abysslib.reginth.providers.loot.ReginthBlockLootTables;
 import com.altnoir.abysslib.reginth.util.entry.BlockEntry;
 import com.altnoir.abysslib.reginth.util.nullness.NonNullBiConsumer;
 import com.altnoir.abysslib.reginth.util.nullness.NonNullFunction;
+import com.altnoir.abysslib.reginth.util.nullness.NonNullSupplier;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.SetToiletTypeFunction;
 import com.altnoir.poopsky.content.block.ChiliVines;
@@ -85,6 +86,9 @@ public class PoBlocks {
     public static final BlockEntry<ShitBlock> SHIT = registerShitBlock("shit");
     public static final BlockEntry<ShitBlock> CHILI_SHIT = registerShitBlock("chili_shit");
     public static final BlockEntry<ShitBlock> GOLDEN_SHIT = registerShitBlock("golden_shit");
+    public static final BlockEntry<FecesBlock> FECES = registerFecesBlock("feces", () -> PoItems.POOP.get());
+    public static final BlockEntry<FecesBlock> CHILI_FECES = registerFecesBlock("chili_feces", () -> PoItems.CHILI_POOP.get());
+    public static final BlockEntry<FecesBlock> GOLDEN_FECES = registerFecesBlock("golden_feces", () -> PoItems.GOLDEN_POOP.get());
     private static final Map<BlockEntry<ShitBlock>, Map<Block, BlockEntry<PottedShitBlock>>> POTTED_SHITS = registerPottedShits();
 
     public static Block getPottedShit(Block base, Block flower) {
@@ -737,6 +741,15 @@ public class PoBlocks {
         return registerBlock(name, 88,
                 props -> new ShitBlock(poopProperties(0.1F)
                         .pushReaction(PushReaction.DESTROY)));
+    }
+
+    private static BlockEntry<FecesBlock> registerFecesBlock(String name, NonNullSupplier<? extends Item> poop) {
+        return registerBlock(name, 88, props -> new FecesBlock(poopProperties(0.1F)
+                .noOcclusion()
+                .pushReaction(PushReaction.DESTROY)),
+                (loot, block) -> loot.add(block, loot.createSilkTouchDispatchTable(block,
+                        loot.applyExplosionDecay(block, LootItem.lootTableItem(poop.get())
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(9)))))));
     }
 
     private static Map<BlockEntry<ShitBlock>, Map<Block, BlockEntry<PottedShitBlock>>> registerPottedShits() {

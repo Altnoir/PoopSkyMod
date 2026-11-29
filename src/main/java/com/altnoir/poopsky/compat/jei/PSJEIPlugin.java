@@ -142,6 +142,7 @@ public class PSJEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(PoBlocks.OMINOUS_ALTAR.get()), AltarRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(PoItems.KING_OF_DRAGON_FRUIT.get()), AnalPressingRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(PoItems.DRAGON_BREATH_CHILI.get()), AnalPressingRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(PoItems.DRAGON_FRUIT_PLUNGER.get()), AnalPressingRecipeCategory.TYPE);
 
         registration.addRecipeCatalyst(new ItemStack(PoItems.URINE_BUCKET.get()), LiquidInteractionRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(Items.WATER_BUCKET), LiquidInteractionRecipeCategory.TYPE);

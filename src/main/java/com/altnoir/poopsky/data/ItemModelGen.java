@@ -67,8 +67,21 @@ public class ItemModelGen extends ReginthItemModelProvider {
     }
 
     private void snailShell(ItemEntry<?> item, String color) {
-        withExistingParent(name(item), modLoc("item/snail_shell_template"))
+        var baseModel = nested()
+                .parent(getExistingFile(modLoc("item/snail_shell_template")))
                 .texture("shell", modLoc("entity/snail/" + color + "_snail"));
+
+        var flatModel = nested()
+                .parent(new ModelFile.UncheckedModelFile("item/generated"))
+                .texture("layer0", modLoc("item/" + color + "_snail"));
+
+        getBuilder(name(item))
+                .customLoader(SeparateTransformsModelBuilder::begin)
+                .base(baseModel)
+                .perspective(ItemDisplayContext.GUI, flatModel)
+                .perspective(ItemDisplayContext.FIXED, flatModel)
+                .end()
+                .guiLight(GuiLight.FRONT);
     }
 
     private void toiletPlugItem() {

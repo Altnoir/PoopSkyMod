@@ -757,6 +757,9 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
         threeBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.POOP, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SHIT);
         threeBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.CHILI_POOP, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CHILI_SHIT);
         threeBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.GOLDEN_POOP, RecipeCategory.BUILDING_BLOCKS, PoBlocks.GOLDEN_SHIT);
+        threeBlockStorageRecipes(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SHIT, RecipeCategory.BUILDING_BLOCKS, PoBlocks.FECES);
+        threeBlockStorageRecipes(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CHILI_SHIT, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CHILI_FECES);
+        threeBlockStorageRecipes(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.GOLDEN_SHIT, RecipeCategory.BUILDING_BLOCKS, PoBlocks.GOLDEN_FECES);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BLOCK)
                 .pattern("P")
@@ -1048,6 +1051,12 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                 .fluid(PoFluids.URINE.get(), 8000)
                 .duration(800)
                 .save(recipeOutput, PoItems.TOILET_PLUG.getId().getPath());
+        AltarRecipeBuilder.altar(PoItems.TOILET_PLUG, PoItems.DRAGON_FRUIT_PLUNGER)
+                .pedestals(PoItems.KING_OF_DRAGON_FRUIT, PoItems.DRAGON_BREATH_CHILI,
+                        PoItems.DRAGON_BREATH_CHILI, Items.BREEZE_ROD)
+                .fluid(PoFluids.URINE.get(), 4000)
+                .duration(800)
+                .save(recipeOutput, PoItems.DRAGON_FRUIT_PLUNGER.getId().getPath());
         AltarRecipeBuilder.altar(PoBlocks.POOP_BLOCK, PoItems.OMEN_UPGRADE_SMITHING_TEMPLATE)
                 .pedestals(PoItems.UREA, PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get(),
                         PoItems.UREA, PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get())
@@ -1143,54 +1152,55 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
         RecipeOutput ae2 = recipeOutput.withConditions(modLoaded(PoMods.AE2.id()));
         RecipeOutput mekanism = recipeOutput.withConditions(modLoaded(PoMods.MEKANISM.id()));
 
-        record Breeding(String p1, String p2, String result, RecipeOutput output) {
-            static Breeding of(FlyType.Type p1, FlyType.Type p2, FlyType.Type result) {
-                return new Breeding(p1.id(), p2.id(), result.id(), null);
+        record Breeding(String p1, String p2, String result, int level, RecipeOutput output) {
+            static Breeding of(FlyType.Type p1, FlyType.Type p2, FlyType.Type result, int level) {
+                return new Breeding(p1.id(), p2.id(), result.id(), level, null);
             }
 
             Breeding loaded(RecipeOutput output) {
-                return new Breeding(p1, p2, result, output);
+                return new Breeding(p1, p2, result, level, output);
             }
         }
 
         List<Breeding> breedingRecipes = List.of(
-                Breeding.of(FlyTypes.BLACK.get(), FlyTypes.YELLOW.get(), FlyTypes.BROWN.get()),
-                Breeding.of(FlyTypes.GREEN.get(), FlyTypes.BLUE.get(), FlyTypes.CYAN.get()),
-                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.PINK.get(), FlyTypes.MAGENTA.get()),
-                Breeding.of(FlyTypes.RED.get(), FlyTypes.BLUE.get(), FlyTypes.PURPLE.get()),
-                Breeding.of(FlyTypes.RED.get(), FlyTypes.GREEN.get(), FlyTypes.YELLOW.get()),
-                Breeding.of(FlyTypes.RED.get(), FlyTypes.YELLOW.get(), FlyTypes.ORANGE.get()),
-                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.BLACK.get(), FlyTypes.GRAY.get()),
-                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.BLUE.get(), FlyTypes.LIGHT_BLUE.get()),
-                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.GRAY.get(), FlyTypes.LIGHT_GRAY.get()),
-                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.GREEN.get(), FlyTypes.LIME.get()),
-                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.RED.get(), FlyTypes.PINK.get()),
-                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.CYAN.get(), FlyTypes.ENDER.get()),
-                Breeding.of(FlyTypes.GREEN.get(), FlyTypes.YELLOW.get(), FlyTypes.DRAGON_FRUIT.get()),
-                Breeding.of(FlyTypes.DRAGON_FRUIT.get(), FlyTypes.YELLOW.get(), FlyTypes.GLOWSTONE.get()),
-                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.ORANGE.get(), FlyTypes.COPPER.get()),
-                Breeding.of(FlyTypes.LIGHT_GRAY.get(), FlyTypes.COPPER.get(), FlyTypes.IRON.get()),
-                Breeding.of(FlyTypes.GLOWSTONE.get(), FlyTypes.COPPER.get(), FlyTypes.GOLD.get()),
-                Breeding.of(FlyTypes.LIME.get(), FlyTypes.GOLD.get(), FlyTypes.EMERALD.get()),
-                Breeding.of(FlyTypes.GOLD.get(), FlyTypes.EMERALD.get(), FlyTypes.DIAMOND.get()),
-                Breeding.of(FlyTypes.EMERALD.get(), FlyTypes.DIAMOND.get(), FlyTypes.NETHERITE.get()),
-                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.COPPER.get(), FlyTypes.BLACK.get()),
+                Breeding.of(FlyTypes.BLACK.get(), FlyTypes.YELLOW.get(), FlyTypes.BROWN.get(), 1),
+                Breeding.of(FlyTypes.GREEN.get(), FlyTypes.BLUE.get(), FlyTypes.CYAN.get(), 1),
+                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.PINK.get(), FlyTypes.MAGENTA.get(), 1),
+                Breeding.of(FlyTypes.RED.get(), FlyTypes.BLUE.get(), FlyTypes.PURPLE.get(), 1),
+                Breeding.of(FlyTypes.RED.get(), FlyTypes.GREEN.get(), FlyTypes.YELLOW.get(), 1),
+                Breeding.of(FlyTypes.RED.get(), FlyTypes.YELLOW.get(), FlyTypes.ORANGE.get(), 1),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.BLACK.get(), FlyTypes.GRAY.get(), 1),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.BLUE.get(), FlyTypes.LIGHT_BLUE.get(), 1),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.GRAY.get(), FlyTypes.LIGHT_GRAY.get(), 1),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.GREEN.get(), FlyTypes.LIME.get(), 1),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.RED.get(), FlyTypes.PINK.get(), 1),
+                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.CYAN.get(), FlyTypes.ENDER.get(), 2),
+                Breeding.of(FlyTypes.GREEN.get(), FlyTypes.YELLOW.get(), FlyTypes.DRAGON_FRUIT.get(), 2),
+                Breeding.of(FlyTypes.DRAGON_FRUIT.get(), FlyTypes.YELLOW.get(), FlyTypes.GLOWSTONE.get(), 2),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.ORANGE.get(), FlyTypes.COPPER.get(), 2),
+                Breeding.of(FlyTypes.LIGHT_GRAY.get(), FlyTypes.COPPER.get(), FlyTypes.IRON.get(), 2),
+                Breeding.of(FlyTypes.GLOWSTONE.get(), FlyTypes.COPPER.get(), FlyTypes.GOLD.get(), 2),
+                Breeding.of(FlyTypes.LIME.get(), FlyTypes.GOLD.get(), FlyTypes.EMERALD.get(), 2),
+                Breeding.of(FlyTypes.GOLD.get(), FlyTypes.EMERALD.get(), FlyTypes.DIAMOND.get(), 3),
+                Breeding.of(FlyTypes.EMERALD.get(), FlyTypes.DIAMOND.get(), FlyTypes.NETHERITE.get(), 3),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.COPPER.get(), FlyTypes.BLACK.get(), 1),
                 // Create
-                Breeding.of(FlyTypes.CYAN.get(), FlyTypes.IRON.get(), FlyTypes.ZINC.get()).loaded(create),
+                Breeding.of(FlyTypes.CYAN.get(), FlyTypes.IRON.get(), FlyTypes.ZINC.get(), 2).loaded(create),
                 // AE2
-                Breeding.of(FlyTypes.LIGHT_BLUE.get(), FlyTypes.DIAMOND.get(), FlyTypes.CERTUS.get()).loaded(ae2),
-                Breeding.of(FlyTypes.BLACK.get(), FlyTypes.GLOWSTONE.get(), FlyTypes.SKY_DUST.get()).loaded(ae2),
+                Breeding.of(FlyTypes.LIGHT_BLUE.get(), FlyTypes.DIAMOND.get(), FlyTypes.CERTUS.get(), 3).loaded(ae2),
+                Breeding.of(FlyTypes.BLACK.get(), FlyTypes.GLOWSTONE.get(), FlyTypes.SKY_DUST.get(), 2).loaded(ae2),
                 // MEK
-                Breeding.of(FlyTypes.LIGHT_GRAY.get(), FlyTypes.IRON.get(), FlyTypes.TIN.get()).loaded(mekanism),
-                Breeding.of(FlyTypes.IRON.get(), FlyTypes.TIN.get(), FlyTypes.LEAD.get()).loaded(mekanism),
-                Breeding.of(FlyTypes.DIAMOND.get(), FlyTypes.LEAD.get(), FlyTypes.OSMIUM.get()).loaded(mekanism),
-                Breeding.of(FlyTypes.DRAGON_FRUIT.get(), FlyTypes.EMERALD.get(), FlyTypes.URANIUM.get()).loaded(mekanism),
-                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.OSMIUM.get(), FlyTypes.FLUORITE.get()).loaded(mekanism)
+                Breeding.of(FlyTypes.LIGHT_GRAY.get(), FlyTypes.IRON.get(), FlyTypes.TIN.get(), 2).loaded(mekanism),
+                Breeding.of(FlyTypes.IRON.get(), FlyTypes.TIN.get(), FlyTypes.LEAD.get(), 2).loaded(mekanism),
+                Breeding.of(FlyTypes.DIAMOND.get(), FlyTypes.LEAD.get(), FlyTypes.OSMIUM.get(), 3).loaded(mekanism),
+                Breeding.of(FlyTypes.DRAGON_FRUIT.get(), FlyTypes.EMERALD.get(), FlyTypes.URANIUM.get(), 3).loaded(mekanism),
+                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.OSMIUM.get(), FlyTypes.FLUORITE.get(), 3).loaded(mekanism)
         );
 
         for (Breeding recipe : breedingRecipes) {
             String id = recipe.p1 + "_plus_" + recipe.p2;
-            var builder = BreedingChestRecipeBuilder.breedingChest(recipe.p1, recipe.p2, recipe.result);
+            var builder = BreedingChestRecipeBuilder.breedingChest(recipe.p1, recipe.p2, recipe.result)
+                    .level(recipe.level);
             builder.unlockedBy(getHasName(PoBlocks.FLY_BARREL), has(PoBlocks.FLY_BARREL))
                     .save(recipe.output != null ? recipe.output : recipeOutput, id);
         }

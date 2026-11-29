@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +18,8 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+
+import java.util.function.Predicate;
 
 public record AnalPressingRecipe(Ingredient input, Block output, Block replaceTarget, int radius) implements Recipe<SingleRecipeInput> {
 
@@ -58,14 +61,26 @@ public record AnalPressingRecipe(Ingredient input, Block output, Block replaceTa
     }
 
     public void applyConversion(Level level, BlockPos centerPos) {
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                BlockPos targetPos = centerPos.offset(dx, 0, dz);
-                if (level.getBlockState(targetPos).is(replaceTarget)) {
-                    level.setBlockAndUpdate(targetPos, output.defaultBlockState());
+        applyConversion(level, centerPos, Direction.Axis.Y, pos -> true);
+    }
+
+    public boolean applyConversion(Level level, BlockPos centerPos, Direction.Axis normal, Predicate<BlockPos> canReplace) {
+        boolean changed = false;
+        var result = output.defaultBlockState();
+        for (int u = -radius; u <= radius; u++) {
+            for (int v = -radius; v <= radius; v++) {
+                BlockPos targetPos = switch (normal) {
+                    case X -> centerPos.offset(0, u, v);
+                    case Y -> centerPos.offset(u, 0, v);
+                    case Z -> centerPos.offset(u, v, 0);
+                };
+                if (level.isInWorldBounds(targetPos) && level.hasChunkAt(targetPos)
+                        && level.getBlockState(targetPos).is(replaceTarget) && canReplace.test(targetPos)) {
+                    changed |= level.setBlockAndUpdate(targetPos, result);
                 }
             }
         }
+        return changed;
     }
 
     public static class Serializer implements RecipeSerializer<AnalPressingRecipe> {

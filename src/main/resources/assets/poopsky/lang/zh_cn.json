@@ -45,6 +45,7 @@
   "message.poopsky.time_bell.unfrozen": "已解冻游戏时间",
 
   "item.poopsky.toilet_plug_wand": "马桶制杖",
+  "item.poopsky.dragon_fruit_plunger": "火龙果搋子",
   "message.poopsky.toilet_linker.1": "连接厕所①",
   "message.poopsky.toilet_linker.2": "连接厕所②",
   "message.poopsky.toilet_linker.3": "已绑定",
@@ -163,6 +164,9 @@
   "block.poopsky.shit": "大便",
   "block.poopsky.chili_shit": "辣味大便",
   "block.poopsky.golden_shit": "黄金大便",
+  "block.poopsky.feces": "粪堆",
+  "block.poopsky.chili_feces": "辣味粪堆",
+  "block.poopsky.golden_feces": "黄金粪堆",
   "block.poopsky.potted_shit_dandelion": "蒲公英大便",
   "block.poopsky.potted_shit_poppy": "虞美人大便",
   "block.poopsky.potted_shit_blue_orchid": "兰花大便",

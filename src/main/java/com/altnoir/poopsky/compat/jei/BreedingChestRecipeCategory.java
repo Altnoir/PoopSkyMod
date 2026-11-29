@@ -17,16 +17,18 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class BreedingChestRecipeCategory implements IRecipeCategory<RecipeHolder<BreedingChestRecipe>> {
     public static final RecipeType<RecipeHolder<BreedingChestRecipe>> TYPE = RecipeType.createRecipeHolderType(PoopSky.loc("breeding_chest"));
 
     private static final int HEIGHT = 36;
-    private static final int INPUT_X = 1;
+    private static final int MATERIAL_X = 1;
+    private static final int INPUT_X = MATERIAL_X + 22;
     private static final int INPUT_Y = 1;
     private static final int INPUT2_Y = INPUT_Y + 18;
-    private static final int ARROW_X = INPUT_X + 24;
+    private static final int ARROW_X = INPUT_X + 23;
     private static final int ARROW_Y = INPUT_Y + 9;
     private static final int OUTPUT_X = ARROW_X + 31;
     private static final int OUTPUT_Y = ARROW_Y;
@@ -75,6 +77,9 @@ public class BreedingChestRecipeCategory implements IRecipeCategory<RecipeHolder
         var recipe = recipeHolder.value();
         builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, INPUT_Y).addItemStack(FlyItem.withType(FlyType.byId(recipe.parent1())));
         builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, INPUT2_Y).addItemStack(FlyItem.withType(FlyType.byId(recipe.parent2())));
+        builder.addSlot(RecipeIngredientRole.INPUT, MATERIAL_X, OUTPUT_Y)
+                .setBackground(slot, -1, -1)
+                .addIngredients(Ingredient.of(BreedingChestRecipe.materialTag(recipe.level())));
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y)
                 .addItemStack(FlyItem.withType(FlyType.byId(recipe.result())))

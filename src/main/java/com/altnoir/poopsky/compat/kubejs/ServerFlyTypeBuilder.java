@@ -26,4 +26,9 @@ public final class ServerFlyTypeBuilder {
         delegate.breeding(parent1, parent2, chance);
         return this;
     }
+
+    public ServerFlyTypeBuilder breeding(String parent1, String parent2, float chance, int level) {
+        delegate.breeding(parent1, parent2, chance, level);
+        return this;
+    }
 }

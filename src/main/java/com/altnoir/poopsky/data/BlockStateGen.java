@@ -102,6 +102,9 @@ public class BlockStateGen extends ReginthBlockstateProvider {
         shitBlock(PoBlocks.SHIT.get(), PoBlocks.POOP_BLOCK.get());
         shitBlock(PoBlocks.CHILI_SHIT.get(), PoBlocks.CHILI_POOP_BLOCK.get());
         shitBlock(PoBlocks.GOLDEN_SHIT.get(), PoBlocks.GOLDEN_POOP_BLOCK.get());
+        simpleBlockWithItem(PoBlocks.FECES.get(), models().getExistingFile(modLoc("block/feces")));
+        simpleBlockWithItem(PoBlocks.CHILI_FECES.get(), models().getExistingFile(modLoc("block/chili_feces")));
+        simpleBlockWithItem(PoBlocks.GOLDEN_FECES.get(), models().getExistingFile(modLoc("block/golden_feces")));
         PoBlocks.getPottedShits().forEach(entry -> pottedShitBlock(entry.get()));
 
         fluidBlockWithItem(PoBlocks.URINE_LIQUID.get());

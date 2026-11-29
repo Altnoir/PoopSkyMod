@@ -25,6 +25,7 @@ public final class BreedingChestRecipeBuilder implements RecipeBuilder {
     private final String parent2;
     private final String result;
     private float chance = 0.2f;
+    private int level = 1;
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 
     public BreedingChestRecipeBuilder(String parent1, String parent2, String result) {
@@ -39,6 +40,11 @@ public final class BreedingChestRecipeBuilder implements RecipeBuilder {
 
     public BreedingChestRecipeBuilder chance(float chance) {
         this.chance = chance;
+        return this;
+    }
+
+    public BreedingChestRecipeBuilder level(int level) {
+        this.level = level;
         return this;
     }
 
@@ -72,7 +78,7 @@ public final class BreedingChestRecipeBuilder implements RecipeBuilder {
                 .requirements(AdvancementRequirements.Strategy.OR);
         criteria.forEach(advancementBuilder::addCriterion);
 
-        BreedingChestRecipe recipe = new BreedingChestRecipe(parent1, parent2, result, chance);
+        BreedingChestRecipe recipe = new BreedingChestRecipe(parent1, parent2, result, chance, level);
         recipeOutput.accept(id, recipe, advancementBuilder.build(id.withPrefix("recipes/")));
     }
 

@@ -45,6 +45,7 @@ public final class ItemTagGen {
                         PoBlocks.CHILI_SHIT.asItem(),
                         PoBlocks.GOLDEN_SHIT.asItem()
                 );
+        tag(PoTags.Items.FECES).add(PoBlocks.FECES.asItem(), PoBlocks.CHILI_FECES.asItem(), PoBlocks.GOLDEN_FECES.asItem());
         copy(PoTags.Blocks.TOILET_BLOCKS, PoTags.Items.TOILET_BLOCKS);
         copy(PoTags.Blocks.FLUSH_TOILET_BLOCKS, PoTags.Items.FLUSH_TOILET_BLOCKS);
         copy(PoTags.Blocks.GINKGO_LOGS, PoTags.Items.GINKGO_LOGS);
@@ -93,7 +94,9 @@ public final class ItemTagGen {
             }
         }
 
-        tag(ItemTags.DURABILITY_ENCHANTABLE).add(PoItems.POOP_ON_A_STICK.get());
+        tag(ItemTags.DURABILITY_ENCHANTABLE).add(PoItems.POOP_ON_A_STICK.get(), PoItems.DRAGON_FRUIT_PLUNGER.get());
+        tag(ItemTags.MINING_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_PLUNGER.get());
+        tag(ItemTags.MINING_LOOT_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_PLUNGER.get());
 
         tag(PoTags.Items.CAN_COMPOSTABLE)
                 .add(

@@ -109,6 +109,9 @@ public class PoItems {
                     .component(PoComponents.TOILET_COMPONENT, ToiletComponent.EMPTY)
                     .stacksTo(1)));
 
+    public static final ItemEntry<DragonFruitPlungerItem> DRAGON_FRUIT_PLUNGER = registerHandheldItem("dragon_fruit_plunger",
+            props -> new DragonFruitPlungerItem(props.attributes(PickaxeItem.createAttributes(PToolTiers.MILOS, 1.0F, -2.8F))));
+
     public static final ItemEntry<Item> OMINOUS_FILTHY_INGOT = registerItem("ominous_filthy_ingot", Item::new);
     public static final ItemEntry<MilosSwordItem> MILOS_SWORD = registerItemNoModel("milos_sword",
             prop -> new MilosSwordItem(PToolTiers.MILOS,

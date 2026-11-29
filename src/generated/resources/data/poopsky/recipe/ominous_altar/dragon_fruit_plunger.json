@@ -1,0 +1,29 @@
+{
+  "type": "poopsky:ominous_altar",
+  "duration": 800,
+  "fluid": {
+    "amount": 4000,
+    "id": "poopsky:urine"
+  },
+  "input": {
+    "item": "poopsky:toilet_plug"
+  },
+  "pedestals": [
+    {
+      "item": "poopsky:king_of_dragon_fruit"
+    },
+    {
+      "item": "poopsky:dragon_breath_chili"
+    },
+    {
+      "item": "poopsky:dragon_breath_chili"
+    },
+    {
+      "item": "minecraft:breeze_rod"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "poopsky:dragon_fruit_plunger"
+  }
+}

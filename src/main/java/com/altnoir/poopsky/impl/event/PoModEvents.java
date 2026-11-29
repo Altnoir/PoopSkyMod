@@ -62,6 +62,11 @@ public class PoModEvents {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
+                PoBlockEntityType.FECES.get(),
+                (blockEntity, direction) -> blockEntity.getInventory()
+        );
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
                 PoBlockEntityType.OMINOUS_ALTAR.get(),
                 (blockEntity, direction) -> blockEntity.getHandler(direction)
         );

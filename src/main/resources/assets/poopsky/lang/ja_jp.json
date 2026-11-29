@@ -45,6 +45,7 @@
   "message.poopsky.time_bell.unfrozen": "時間の停止を解除しました",
 
   "item.poopsky.toilet_plug_wand": "トイレリンカー",
+  "item.poopsky.dragon_fruit_plunger": "ドラゴンフルーツのラバーカップ",
   "message.poopsky.toilet_linker.1": "トイレ①を接続",
   "message.poopsky.toilet_linker.2": "トイレ②を接続",
   "message.poopsky.toilet_linker.3": "接続済み",
@@ -163,6 +164,9 @@
   "block.poopsky.shit": "大便",
   "block.poopsky.chili_shit": "辛い大便",
   "block.poopsky.golden_shit": "黄金の大便",
+  "block.poopsky.feces": "糞の山",
+  "block.poopsky.chili_feces": "激辛の糞の山",
+  "block.poopsky.golden_feces": "黄金の糞の山",
   "block.poopsky.potted_shit_dandelion": "タンポポ 大便",
   "block.poopsky.potted_shit_poppy": "ポピー 大便",
   "block.poopsky.potted_shit_blue_orchid": "ヒスイラン 大便",

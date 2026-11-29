@@ -54,6 +54,8 @@ public class PoConfigureFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> GINKGO_BEE_TREE = resourceKey("ginkgo_bee_tree");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PRIMO_FUNGUS = resourceKey("primo_fungus");
     public static final ResourceKey<ConfiguredFeature<?, ?>> GLOW_PRIMO_FUNGUS = resourceKey("glow_primo_fungus");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PRIMO_FUNGUS_FD = resourceKey("primo_fungus_fd");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> GLOW_PRIMO_FUNGUS_FD = resourceKey("glow_primo_fungus_fd");
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> POOP_VEGETATION = resourceKey("poop_vegetation");
     public static final ResourceKey<ConfiguredFeature<?, ?>> POOP_PATCH_BONEMEAL = resourceKey("poop_patch_bonemeal");
@@ -205,6 +207,22 @@ public class PoConfigureFeatures {
                 PoBlocks.PRIMO_STEM.get().defaultBlockState(),
                 PoBlocks.GLOW_PRIMO_CAP.get().defaultBlockState(),
                 Optional.empty(),
+                blockpredicate
+        ));
+
+        register(context, PRIMO_FUNGUS_FD, PoFeatures.HUGE_PRIMO_FUNGUS.get(), new PoHugeFungusConfiguration(
+                BlockTags.DIRT,
+                PoBlocks.PRIMO_STEM.get().defaultBlockState(),
+                PoBlocks.PRIMO_CAP.get().defaultBlockState(),
+                Optional.of(Blocks.BUDDING_AMETHYST.defaultBlockState()),
+                blockpredicate,
+                true
+        ));
+        register(context, GLOW_PRIMO_FUNGUS_FD, PoFeatures.HUGE_PRIMO_FUNGUS.get(), new PoHugeFungusConfiguration(
+                BlockTags.DIRT,
+                PoBlocks.PRIMO_STEM.get().defaultBlockState(),
+                PoBlocks.GLOW_PRIMO_CAP.get().defaultBlockState(),
+                Optional.of(Blocks.BUDDING_AMETHYST.defaultBlockState()),
                 blockpredicate
         ));
 

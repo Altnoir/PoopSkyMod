@@ -1,6 +1,8 @@
 package com.altnoir.poopsky.worldgen.feature;
 
+import com.altnoir.poopsky.init.PoBlocks;
 import com.mojang.serialization.Codec;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -12,6 +14,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class PoHugeFungusFeature extends Feature<PoHugeFungusConfiguration> {
     public PoHugeFungusFeature(Codec<PoHugeFungusConfiguration> codec) {
@@ -86,6 +91,7 @@ public class PoHugeFungusFeature extends Feature<PoHugeFungusConfiguration> {
         BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
         int hatHeight = Math.min(random.nextInt(1 + totalHeight / 3) + 5, totalHeight);
         int hatStartY = totalHeight - hatHeight;
+        List<BlockPos> capBlocks = config.growsRoundworms() ? new ArrayList<>() : List.of();
 
         for (int dy = hatStartY; dy <= totalHeight; dy++) {
             int radius = dy < totalHeight - random.nextInt(3) ? 2 : 1;
@@ -139,7 +145,28 @@ public class PoHugeFungusFeature extends Feature<PoHugeFungusConfiguration> {
                                     0.98F
                             );
                         }
+                        if (config.growsRoundworms() && level.getBlockState(blockPos).is(config.hatState().getBlock())) {
+                            capBlocks.add(blockPos.immutable());
+                        }
                     }
+                }
+            }
+        }
+        if (!capBlocks.isEmpty()) {
+            placeRoundworms(level, random, capBlocks);
+        }
+    }
+
+    private void placeRoundworms(WorldGenLevel level, RandomSource random, List<BlockPos> capBlocks) {
+        BlockState worm = PoBlocks.ROUNDWORM_VINES.get().defaultBlockState();
+        int remaining = Mth.nextInt(random, 1, 3);
+        Util.shuffle(capBlocks, random);
+        for (BlockPos cap : capBlocks) {
+            BlockPos pos = cap.above();
+            if (!level.isOutsideBuildHeight(pos) && level.isEmptyBlock(pos) && worm.canSurvive(level, pos)) {
+                setBlock(level, pos, worm);
+                if (--remaining == 0) {
+                    return;
                 }
             }
         }

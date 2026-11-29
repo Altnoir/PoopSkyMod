@@ -29,6 +29,12 @@ public final class BlockTagGen {
     private static void generate(ReginthTagsProvider.IntrinsicImpl<Block> provider) {
         BlockTagGen.provider = provider;
 
+        tag(PoTags.Blocks.PLUNGER_MINEABLE)
+                .addTag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .addTag(BlockTags.MINEABLE_WITH_AXE)
+                .addTag(BlockTags.MINEABLE_WITH_SHOVEL)
+                .addTag(BlockTags.MINEABLE_WITH_HOE);
+
         tag(PoTags.Blocks.POOP_PATCH).add(PoBlocks.POOP_BLOCK.get());
         tag(PoTags.Blocks.CHILI_POOP_PATCH).add(PoBlocks.CHILI_POOP_BLOCK.get());
         tag(PoTags.Blocks.GOLDEN_POOP_PATCH).add(PoBlocks.GOLDEN_POOP_BLOCK.get());
@@ -353,6 +359,9 @@ public final class BlockTagGen {
                         PoBlocks.SHIT.get(),
                         PoBlocks.CHILI_SHIT.get(),
                         PoBlocks.GOLDEN_SHIT.get(),
+                        PoBlocks.FECES.get(),
+                        PoBlocks.CHILI_FECES.get(),
+                        PoBlocks.GOLDEN_FECES.get(),
                         PoBlocks.GINKGO_LEAVES.get(),
                         PoBlocks.PRIMO_CAP.get(),
                         PoBlocks.GLOW_PRIMO_CAP.get(),

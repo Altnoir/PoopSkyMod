@@ -1,7 +1,7 @@
 package com.altnoir.poopsky.client.inventory;
 
 import com.altnoir.poopsky.content.item.p.FlyItem;
-import com.altnoir.poopsky.impl.PoTags;
+import com.altnoir.poopsky.content.recipe.BreedingChestRecipe;
 import com.altnoir.poopsky.init.PoMenuTypes;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -53,7 +53,7 @@ public class BreedingChestMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(container, FECES_SLOT, 8, 20) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(PoTags.Items.POOPS);
+                return BreedingChestRecipe.materialLevel(stack) > 0;
             }
         });
 
@@ -120,7 +120,7 @@ public class BreedingChestMenu extends AbstractContainerMenu {
                 if (!this.moveItemStackTo(itemstack1, INV_SLOT_START, HOTBAR_SLOT_END, true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (itemstack1.is(PoTags.Items.POOPS)) {
+            } else if (BreedingChestRecipe.materialLevel(itemstack1) > 0) {
                 // 粪便 -> 粪便槽
                 if (!this.moveItemStackTo(itemstack1, FECES_SLOT, FECES_SLOT + 1, false)) {
                     return ItemStack.EMPTY;

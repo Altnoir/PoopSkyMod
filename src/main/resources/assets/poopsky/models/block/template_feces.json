@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#body"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 16, 15],
+      "faces": {
+        "north": { "uv": [1, 0, 15, 16], "texture": "#body" },
+        "east": { "uv": [1, 0, 15, 16], "texture": "#body" },
+        "south": { "uv": [1, 0, 15, 16], "texture": "#body" },
+        "west": { "uv": [1, 0, 15, 16], "texture": "#body" },
+        "up": { "uv": [1, 1, 15, 15], "texture": "#top" },
+        "down": { "uv": [1, 1, 15, 15], "texture": "#top", "cullface": "down" }
+      }
+    },
+    {
+      "from": [4, 16, 4],
+      "to": [12, 19, 12],
+      "faces": {
+        "north": { "uv": [4, 0, 12, 3], "texture": "#body" },
+        "east": { "uv": [4, 0, 12, 3], "texture": "#body" },
+        "south": { "uv": [4, 0, 12, 3], "texture": "#body" },
+        "west": { "uv": [4, 0, 12, 3], "texture": "#body" },
+        "up": { "uv": [4, 4, 12, 12], "texture": "#top" }
+      }
+    }
+  ]
+}

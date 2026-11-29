@@ -16,6 +16,7 @@ import net.minecraft.world.level.material.Fluid;
 
 public class PoTags {
     public interface Blocks {
+        TagKey<Block> PLUNGER_MINEABLE = create("mineable/dragon_fruit_plunger");
         TagKey<Block> TOILET_BLOCKS = create("toilet_blocks");
         TagKey<Block> FLUSH_TOILET_BLOCKS = create("flush_toilet_blocks");
         TagKey<Block> POOP_BLOCKS = create("poop_blocks");
@@ -54,6 +55,7 @@ public class PoTags {
     public interface Items {
         TagKey<Item> POOPS = create("poops");
         TagKey<Item> SHITS = create("shits");
+        TagKey<Item> FECES = create("feces");
         TagKey<Item> MAGGOTS = create("maggots");
         TagKey<Item> POOP_BLOCKS = create("poop_blocks");
         TagKey<Item> TOILET_BLOCKS = create("toilet_blocks");

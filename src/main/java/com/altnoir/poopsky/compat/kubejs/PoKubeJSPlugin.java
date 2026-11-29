@@ -78,6 +78,7 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
             recipe.addProperty("parent2", breeding.parent2());
             recipe.addProperty("result", builder.id());
             recipe.addProperty("chance", breeding.chance());
+            recipe.addProperty("level", breeding.level());
             String path = "recipe/breeding_chest/" + builder.id() + "_from_" + breeding.parent1() + "_and_" + breeding.parent2();
             recipes.add(new GeneratedRecipe(PoopSky.loc(path), recipe));
         }
@@ -241,9 +242,14 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
                 .otherKey("chance")
                 .optional(0.2F)
                 .alwaysWrite();
-        poopsky.register("breeding_chest", new RecipeSchema(parent1, parent2, breedingResult, chance)
+        RecipeKey<Integer> breedingLevel = NumberComponent.NON_NEGATIVE_INT
+                .otherKey("level")
+                .optional(1)
+                .alwaysWrite();
+        poopsky.register("breeding_chest", new RecipeSchema(parent1, parent2, breedingResult, chance, breedingLevel)
                 .constructor(parent1, parent2, breedingResult)
-                .constructor(parent1, parent2, breedingResult, chance));
+                .constructor(parent1, parent2, breedingResult, chance)
+                .constructor(parent1, parent2, breedingResult, chance, breedingLevel));
 
         RecipeKey<Ingredient> popInput = IngredientComponent.INGREDIENT.inputKey("input");
         RecipeKey<POPExplosionRecipe.Output> popOutput = KubeJSRecipeComponents.BLOCK_OR_ITEM.outputKey("output");

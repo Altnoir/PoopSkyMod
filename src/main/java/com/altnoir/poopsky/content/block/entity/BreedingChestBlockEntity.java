@@ -3,6 +3,7 @@ package com.altnoir.poopsky.content.block.entity;
 import com.altnoir.poopsky.client.inventory.BreedingChestMenu;
 import com.altnoir.poopsky.content.FlyType;
 import com.altnoir.poopsky.content.item.p.FlyItem;
+import com.altnoir.poopsky.content.recipe.BreedingChestRecipe;
 import com.altnoir.poopsky.content.recipe.PFlyRecipes;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoBlockEntityType;
@@ -96,7 +97,7 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            if (slot == SLOT_FECES) return stack.is(PoTags.Items.POOPS);
+            if (slot == SLOT_FECES) return BreedingChestRecipe.materialLevel(stack) > 0;
             if (slot == SLOT_FLY_1 || slot == SLOT_FLY_2) return FlyItem.isFlyItem(stack);
             return false;
         }
@@ -162,6 +163,16 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
         // 所有输出槽满则停止
         if (be.areOutputsFull()) return;
 
+        int materialLevel = BreedingChestRecipe.materialLevel(feces);
+        FlyType.Type type1 = FlyItem.getFlyType(fly1);
+        FlyType.Type type2 = FlyItem.getFlyType(fly2);
+        var match = PFlyRecipes.findBreedingMatch(level, type1, type2, materialLevel);
+        if (!match.canBreed()) {
+            be.progress = 0;
+            be.currentInterval = BASE_TICK_INTERVAL;
+            return;
+        }
+
         if (be.scanIndex >= 0) {
             be.continueScan(level, pos);
         }
@@ -190,7 +201,7 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
                 be.progress = 0;
                 break;
             }
-            be.breed();
+            be.breed(type1, type2, match);
             be.progress -= be.currentInterval;
         }
 
@@ -242,13 +253,7 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
         return true;
     }
 
-    private void breed() {
-        ItemStack fly1 = itemHandler.getStackInSlot(SLOT_FLY_1);
-        ItemStack fly2 = itemHandler.getStackInSlot(SLOT_FLY_2);
-
-        FlyType.Type type1 = FlyItem.getFlyType(fly1);
-        FlyType.Type type2 = FlyItem.getFlyType(fly2);
-
+    private void breed(FlyType.Type type1, FlyType.Type type2, PFlyRecipes.BreedingMatch match) {
         // 产卵数量：基础1个 + 每个蛆块+1
         int count = 1 + currentMaggotsBonus;
 
@@ -261,8 +266,7 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
 
         // 每个产物独立进行变异判定
         for (int j = 0; j < count; j++) {
-            PFlyRecipes.MutationResult result = PFlyRecipes.tryMutate(level, type1, type2);
-            ItemStack flyProduct = FlyItem.withType(result.result());
+            ItemStack flyProduct = FlyItem.withType(match.roll(level, type1, type2));
             flyProduct.setCount(1);
 
             // 尝试放入输出槽

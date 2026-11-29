@@ -5,6 +5,7 @@ import com.altnoir.abysslib.reginth.util.entry.BlockEntityEntry;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.entity.*;
 import com.altnoir.poopsky.content.block.renderer.ArcadeBlockEntityRenderer;
+import com.altnoir.poopsky.content.block.renderer.FecesBlockEntityRenderer;
 import com.altnoir.poopsky.content.block.renderer.MaggotsChunkLoaderBlockEntityRenderer;
 import com.altnoir.poopsky.content.block.renderer.SieveBlockEntityRenderer;
 
@@ -82,6 +83,12 @@ public class PoBlockEntityType {
             .<ArcadeBlockEntity>blockEntity("arcade_block_entity", (type, pos, state) -> new ArcadeBlockEntity(pos, state))
             .validBlocks(PoBlocks.BROWN_ARCADE, PoBlocks.RED_ARCADE, PoBlocks.BLUE_ARCADE)
             .renderer(() -> ArcadeBlockEntityRenderer::new)
+            .register();
+
+    public static final BlockEntityEntry<FecesBlockEntity> FECES = REGISTRATE
+            .<FecesBlockEntity>blockEntity("feces", (type, pos, state) -> new FecesBlockEntity(pos, state))
+            .validBlocks(PoBlocks.FECES, PoBlocks.CHILI_FECES, PoBlocks.GOLDEN_FECES)
+            .renderer(() -> FecesBlockEntityRenderer::new)
             .register();
 
     public static void register() {
