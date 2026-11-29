@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.content.block.entity;
 
 import com.altnoir.poopsky.init.PoBlockEntityType;
+import it.unimi.dsi.fastutil.HashCommon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -21,38 +22,34 @@ public class FilthySeedbedBlockEntity extends BlockEntity {
     private static final int SPAWN_ATTEMPTS = 4;
     private static final int SPAWN_RANGE = 4;
 
-    private int cooldown;
+    private final int spawnPhase;
 
     public FilthySeedbedBlockEntity(BlockPos pos, BlockState state) {
         super(PoBlockEntityType.FILTHY_SEEDBED.get(), pos, state);
-        this.cooldown = SPAWN_INTERVAL;
+        this.spawnPhase = Math.floorMod(HashCommon.mix(pos.asLong()), SPAWN_INTERVAL);
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, FilthySeedbedBlockEntity seedbed) {
-        if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
+        if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
 
-        if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+        if (Math.floorMod(serverLevel.getGameTime(), SPAWN_INTERVAL) != seedbed.spawnPhase
+                || !serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
             return;
         }
-
-        if (seedbed.cooldown-- > 0) {
-            return;
-        }
-        seedbed.cooldown = SPAWN_INTERVAL;
 
         MobCategory category = MobCategory.MONSTER;
-        if (countCategory(serverLevel, category) >= category.getMaxInstancesPerChunk()) {
-            return;
-        }
-
         RandomSource random = serverLevel.getRandom();
         for (int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++) {
             BlockPos spawnPos = pos.offset(
                     random.nextInt(SPAWN_RANGE * 2 + 1) - SPAWN_RANGE,
                     random.nextInt(3) - 1,
                     random.nextInt(SPAWN_RANGE * 2 + 1) - SPAWN_RANGE);
+            if (!serverLevel.isInWorldBounds(spawnPos) || !serverLevel.getWorldBorder().isWithinBounds(spawnPos)
+                    || !serverLevel.hasChunkAt(spawnPos) || !serverLevel.isPositionEntityTicking(spawnPos)) {
+                continue;
+            }
 
             Optional<MobSpawnSettings.SpawnerData> spawnData = getRandomSpawnData(serverLevel, spawnPos, category, random);
             if (spawnData.isEmpty()) {
@@ -91,15 +88,5 @@ public class FilthySeedbedBlockEntity extends BlockEntity {
                 .getGenerator()
                 .getMobsAt(level.getBiome(pos), level.structureManager(), category, pos);
         return EventHooks.getPotentialSpawns(level, category, pos, spawns).getRandom(random);
-    }
-
-    private static int countCategory(ServerLevel level, MobCategory category) {
-        int count = 0;
-        for (Entity entity : level.getAllEntities()) {
-            if (entity.getType().getCategory() == category) {
-                count++;
-            }
-        }
-        return count;
     }
 }

@@ -33,7 +33,8 @@ public class FilthySeedbedBlock extends BaseEntityBlock {
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        return createTickerHelper(type, PoBlockEntityType.FILTHY_SEEDBED.get(), FilthySeedbedBlockEntity::tick);
+        return level.isClientSide ? null
+                : createTickerHelper(type, PoBlockEntityType.FILTHY_SEEDBED.get(), FilthySeedbedBlockEntity::tick);
     }
 
     @Override
