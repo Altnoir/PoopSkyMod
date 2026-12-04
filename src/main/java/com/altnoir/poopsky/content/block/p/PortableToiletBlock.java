@@ -3,12 +3,12 @@ package com.altnoir.poopsky.content.block.p;
 import com.altnoir.poopsky.client.inventory.PortableToiletMenu;
 import com.altnoir.poopsky.content.block.abs.AbsHorDirBlock;
 import com.altnoir.poopsky.impl.util.ToiletUtil;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -299,7 +299,7 @@ public class PortableToiletBlock extends AbsHorDirBlock {
         if (otherState.is(this) && otherState.getValue(HALF) != state.getValue(HALF)) {
             level.setBlock(otherPos, otherState.setValue(OPEN, open), 10);
         }
-        level.playSound(null, pos, open ? SoundEvents.WOODEN_DOOR_OPEN : SoundEvents.WOODEN_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+        level.playSound(null, pos, open ? PoSoundEvents.BLOCK_PORTABLE_TOILET_OPEN.get() : PoSoundEvents.BLOCK_PORTABLE_TOILET_CLOSE.get(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
     }
 
     @Override

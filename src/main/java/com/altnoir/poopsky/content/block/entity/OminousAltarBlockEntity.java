@@ -4,6 +4,7 @@ import com.altnoir.poopsky.content.block.AltarRitualAnimation;
 import com.altnoir.poopsky.content.recipe.AltarRecipe;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoRecipes;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -14,7 +15,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
@@ -346,7 +346,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
             double y = worldPosition.getY() + AltarRitualAnimation.altarItemY(level.getGameTime());
             serverLevel.sendParticles(ParticleTypes.FIREWORK, worldPosition.getX() + 0.5D, y, worldPosition.getZ() + 0.5D,
                     12, 0.05D, 0.05D, 0.05D, 0.12D);
-            serverLevel.playSound(null, worldPosition, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS, 0.65F, 1.1F);
+            serverLevel.playSound(null, worldPosition, PoSoundEvents.BLOCK_OMINOUS_ALTAR_COMPLETE.get(), SoundSource.BLOCKS, 0.65F, 1.1F);
         }
     }
 

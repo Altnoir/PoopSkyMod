@@ -11,6 +11,7 @@ import com.altnoir.poopsky.impl.network.ArcadeGameSnapshotPacket;
 import com.altnoir.poopsky.impl.util.DispenseUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoItems;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -19,7 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -171,7 +171,7 @@ public class ArcadeBlockEntity extends BlockEntity {
         }
         beginControl(player.getUUID());
         if (level != null) {
-            level.playSound(null, getBlockPos(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, 0.6F);
+            level.playSound(null, getBlockPos(), PoSoundEvents.BLOCK_ARCADE_CLICK.get(), SoundSource.BLOCKS, 0.5F, 0.6F);
         }
     }
 
@@ -181,7 +181,7 @@ public class ArcadeBlockEntity extends BlockEntity {
         }
         endControl();
         if (level != null) {
-            level.playSound(null, getBlockPos(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, 0.5F);
+            level.playSound(null, getBlockPos(), PoSoundEvents.BLOCK_ARCADE_CLICK.get(), SoundSource.BLOCKS, 0.5F, 0.5F);
         }
     }
 
@@ -353,7 +353,7 @@ public class ArcadeBlockEntity extends BlockEntity {
         }
 
         if (rewardCount <= 0) {
-            level.playSound(null, getBlockPos(), SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 1.0F, 1.2F);
+            level.playSound(null, getBlockPos(), PoSoundEvents.BLOCK_ARCADE_REWARD_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.2F);
             return;
         }
 
@@ -364,7 +364,7 @@ public class ArcadeBlockEntity extends BlockEntity {
         }
 
         Direction facing = getBlockState().getValue(ArcadeBlock.FACING);
-        level.playSound(null, getBlockPos(), SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, getBlockPos(), PoSoundEvents.BLOCK_ARCADE_REWARD.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         level.levelEvent(2000, getBlockPos(), facing.get3DDataValue());
         markStatusChanged();
     }
@@ -387,7 +387,7 @@ public class ArcadeBlockEntity extends BlockEntity {
         }
         Direction facing = getBlockState().getValue(ArcadeBlock.FACING);
         for (ItemStack stack : rewards) {
-            DispenseUtil.spawnItem(serverLevel, stack, 0.1, facing, getBlockPos());
+            DispenseUtil.spawnItem(serverLevel, stack, 0.1, facing, getBlockPos(), PoSoundEvents.BLOCK_ARCADE_REWARD.get());
         }
     }
 

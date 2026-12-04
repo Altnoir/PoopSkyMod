@@ -2,6 +2,7 @@ package com.altnoir.poopsky.content.block.p;
 
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoParticles;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -42,7 +43,7 @@ public class PoopCakeBlock extends CakeBlock {
         }
 
         stack.consume(1, player);
-        level.playSound(null, pos, SoundEvents.CAKE_ADD_CANDLE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, pos, PoSoundEvents.BLOCK_POOP_CAKE_ADD_CANDLE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         level.setBlockAndUpdate(pos, candleCake);
         level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         player.awardStat(Stats.ITEM_USED.get(item));

@@ -3,9 +3,9 @@ package com.altnoir.poopsky.content.block.p;
 import com.altnoir.poopsky.content.block.abs.AbstractWaterloggedEntityBlock;
 import com.altnoir.poopsky.content.block.entity.OminousAltarBlockEntity;
 import com.altnoir.poopsky.init.PoBlockEntityType;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -79,14 +79,14 @@ public class OminousAltarBlock extends AbstractWaterloggedEntityBlock {
                     ItemStack previous = altar.removeInput();
                     if (altar.insertOne(stack)) {
                         giveBack(player, stack, hand, previous);
-                        level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.5F, 1.0F);
+                        level.playSound(null, pos, PoSoundEvents.BLOCK_OMINOUS_ALTAR_INSERT.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
                     } else if (!previous.isEmpty()) {
                         altar.insertOne(previous);
                     }
                 }
                 if (!altar.getOutput().isEmpty()) {
                     player.getInventory().placeItemBackInInventory(altar.takeItem());
-                    level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.5F, 1.0F);
+                    level.playSound(null, pos, PoSoundEvents.BLOCK_OMINOUS_ALTAR_REMOVE.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
                 }
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -100,7 +100,7 @@ public class OminousAltarBlock extends AbstractWaterloggedEntityBlock {
                 && (!altar.getInput().isEmpty() || !altar.getOutput().isEmpty())) {
             if (!level.isClientSide) {
                 player.getInventory().placeItemBackInInventory(altar.takeItem());
-                level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.5F, 1.0F);
+                level.playSound(null, pos, PoSoundEvents.BLOCK_OMINOUS_ALTAR_REMOVE.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

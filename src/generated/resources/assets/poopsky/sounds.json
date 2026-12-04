@@ -1,4 +1,40 @@
 {
+  "block.arcade.click": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.lever.click"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.arcade.click"
+  },
+  "block.arcade.note": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.note_block.bit"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.game.point"
+  },
+  "block.arcade.reward": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.dispenser.dispense"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.arcade.reward"
+  },
+  "block.arcade.reward_fail": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.dispenser.fail"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.arcade.reward_fail"
+  },
   "block.breeding_chest.work": {
     "sounds": [
       {
@@ -7,6 +43,24 @@
       }
     ],
     "subtitle": "subtitle.poopsky.breeding_chest.work"
+  },
+  "block.chili_vines.pick": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.cave_vines.pick_berries"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.chili_vines.pick"
+  },
+  "block.compooper.brew": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.brewing_stand.brew"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.compooper.brew"
   },
   "block.compooper.bucket_fill": {
     "sounds": [
@@ -62,6 +116,15 @@
     ],
     "subtitle": "subtitle.poopsky.compooper.maggots"
   },
+  "block.compooper.process": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.firework_rocket.blast"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.compooper.process"
+  },
   "block.compooper.ready": {
     "sounds": [
       {
@@ -71,6 +134,24 @@
     ],
     "subtitle": "subtitle.poopsky.block.compooper.ready"
   },
+  "block.feces.insert": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.decorated_pot.insert"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.feces.insert"
+  },
+  "block.feces.insert_fail": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.decorated_pot.insert_fail"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.feces.insert_fail"
+  },
   "block.flush_toilet.close": {
     "sounds": [
       {
@@ -79,6 +160,15 @@
       }
     ],
     "subtitle": "subtitle.poopsky.block.flush_toilet.close"
+  },
+  "block.flush_toilet.flush": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.piston.extend"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.flush_toilet.flush"
   },
   "block.flush_toilet.open": {
     "sounds": [
@@ -116,6 +206,60 @@
     ],
     "subtitle": "subtitle.poopsky.fly_barrel.work"
   },
+  "block.gacha_machine.click": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.lever.click"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.gacha_machine.click"
+  },
+  "block.gacha_machine.dispense": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.dispenser.dispense"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.gacha_machine.dispense"
+  },
+  "block.glass_jar.empty": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "item.bucket.empty"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.glass_jar.empty"
+  },
+  "block.glass_jar.empty_lava": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "item.bucket.empty_lava"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.glass_jar.empty"
+  },
+  "block.glass_jar.fill": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "item.bucket.fill"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.glass_jar.fill"
+  },
+  "block.glass_jar.fill_lava": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "item.bucket.fill_lava"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.glass_jar.fill"
+  },
   "block.maggots_chunk_loader.activate": {
     "sounds": [
       {
@@ -143,6 +287,51 @@
     ],
     "subtitle": "subtitle.poopsky.block.maggots_chunk_loader.deactivate"
   },
+  "block.ominous_altar.complete": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.firework_rocket.blast"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.ominous_altar.complete"
+  },
+  "block.ominous_altar.insert": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.item_frame.add_item"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.ominous_altar.insert"
+  },
+  "block.ominous_altar.remove": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.item_frame.remove_item"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.ominous_altar.remove"
+  },
+  "block.pedestal.insert": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.item_frame.add_item"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.pedestal.insert"
+  },
+  "block.pedestal.remove": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.item_frame.remove_item"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.pedestal.remove"
+  },
   "block.poop_block.slide": {
     "sounds": [
       {
@@ -151,6 +340,42 @@
       }
     ],
     "subtitle": "subtitle.poopsky.block.poop_block.slide"
+  },
+  "block.poop_cake.add_candle": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.cake.add_candle"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.poop_cake.add_candle"
+  },
+  "block.portable_toilet.close": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.wooden_door.close"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.portable_toilet.close"
+  },
+  "block.portable_toilet.open": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.wooden_door.open"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.portable_toilet.open"
+  },
+  "block.roundworm_vines.pick": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.cave_vines.pick_berries"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.roundworm_vines.pick"
   },
   "block.saltpeter.chime": {
     "sounds": [
@@ -197,6 +422,15 @@
     ],
     "subtitle": "subtitle.poopsky.fly.death"
   },
+  "entity.fly.egg": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.chicken.egg"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.entity.fly.egg"
+  },
   "entity.fly.hurt": {
     "sounds": [
       {
@@ -205,6 +439,15 @@
       }
     ],
     "subtitle": "subtitle.poopsky.fly.hurt"
+  },
+  "entity.gachapon.open": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.chicken.egg"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.entity.gachapon.open"
   },
   "entity.poolime.attack": {
     "sounds": [
@@ -378,6 +621,24 @@
     ],
     "subtitle": "subtitle.poopsky.game.point"
   },
+  "game.pong_bounce": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.bone_block.break"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.game.swing"
+  },
+  "game.roundworm_bump": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.slime.squish"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.game.swing"
+  },
   "game.shoot": {
     "sounds": [
       "poopsky:game/shoot"
@@ -390,6 +651,15 @@
     ],
     "subtitle": "subtitle.poopsky.game.swing"
   },
+  "item.gachapon.throw": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.egg.throw"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.item.gachapon.throw"
+  },
   "item.jinkela.use": {
     "sounds": [
       {
@@ -398,6 +668,24 @@
       }
     ],
     "subtitle": "subtitle.poopsky.item.jinkela.use"
+  },
+  "item.omen_armor.equip": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "item.armor.equip_netherite"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.item.omen_armor.equip"
+  },
+  "item.sapling_poop_ball.grow": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.chicken.egg"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.item.sapling_poop_ball.grow"
   },
   "item.time_bell.close": {
     "sounds": [
@@ -431,6 +719,24 @@
       }
     ],
     "subtitle": "subtitle.poopsky.item.toilet_linker.success"
+  },
+  "item.toilet_plug.deploy": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.item_frame.remove_item"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.item.toilet_plug.deploy"
+  },
+  "item.totem_of_unpooping.use": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "item.totem.use"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.item.totem_of_unpooping.use"
   },
   "lawrence": {
     "sounds": [

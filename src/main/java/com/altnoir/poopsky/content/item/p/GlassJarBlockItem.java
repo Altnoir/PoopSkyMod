@@ -1,8 +1,10 @@
 package com.altnoir.poopsky.content.item.p;
 
+
 import com.altnoir.poopsky.content.block.abs.AbstractCompooperBlock;
 import com.altnoir.poopsky.content.block.entity.GlassJarBlockEntity;
 import com.altnoir.poopsky.init.PoBlockEntityType;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -12,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -91,8 +94,24 @@ public class GlassJarBlockItem extends BlockItem {
             sound = pickup ? (lava ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL)
                     : (lava ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY);
         }
-        level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, pos, jarSound(sound), SoundSource.BLOCKS, 1.0F, 1.0F);
         level.gameEvent(player, pickup ? GameEvent.FLUID_PICKUP : GameEvent.FLUID_PLACE, pos);
+    }
+
+    private static SoundEvent jarSound(SoundEvent sound) {
+        if (sound == SoundEvents.BUCKET_FILL) {
+            return PoSoundEvents.BLOCK_GLASS_JAR_FILL.get();
+        }
+        if (sound == SoundEvents.BUCKET_FILL_LAVA) {
+            return PoSoundEvents.BLOCK_GLASS_JAR_FILL_LAVA.get();
+        }
+        if (sound == SoundEvents.BUCKET_EMPTY) {
+            return PoSoundEvents.BLOCK_GLASS_JAR_EMPTY.get();
+        }
+        if (sound == SoundEvents.BUCKET_EMPTY_LAVA) {
+            return PoSoundEvents.BLOCK_GLASS_JAR_EMPTY_LAVA.get();
+        }
+        return sound;
     }
 
     private static ItemStack withFluid(ItemStack stack, FluidStack fluid, HolderLookup.Provider registries) {
@@ -220,7 +239,8 @@ public class GlassJarBlockItem extends BlockItem {
         if (pickup.pickupBlock(player, level, pos, state).isEmpty()) {
             return InteractionResultHolder.fail(stack);
         }
-        level.playSound(null, pos, pickup.getPickupSound(state).orElse(SoundEvents.BUCKET_FILL), SoundSource.BLOCKS, 1.0F, 1.0F);
+        SoundEvent sound = pickup.getPickupSound(state).orElse(SoundEvents.BUCKET_FILL);
+        level.playSound(null, pos, jarSound(sound), SoundSource.BLOCKS, 1.0F, 1.0F);
         level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
         player.awardStat(Stats.ITEM_USED.get(this));
         return InteractionResultHolder.consume(storePickup(stack, player, hand, stored, filled, level.registryAccess()));

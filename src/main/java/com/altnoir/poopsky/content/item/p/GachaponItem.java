@@ -4,6 +4,7 @@ import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.content.entity.p.GachaponEntity;
 import com.altnoir.poopsky.init.PoComponents;
 import com.altnoir.poopsky.init.PoItems;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
@@ -12,7 +13,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -86,7 +86,7 @@ public class GachaponItem extends Item implements ProjectileItem {
             projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.5F, 1.0F);
             level.addFreshEntity(projectile);
         }
-        level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.EGG_THROW, SoundSource.PLAYERS,
+        level.playSound(player, player.getX(), player.getY(), player.getZ(), PoSoundEvents.ITEM_GACHAPON_THROW.get(), SoundSource.PLAYERS,
                 0.5F, level.getRandom().nextFloat() * 0.4F + 0.5F);
         player.awardStat(Stats.ITEM_USED.get(this));
         itemstack.shrink(1);

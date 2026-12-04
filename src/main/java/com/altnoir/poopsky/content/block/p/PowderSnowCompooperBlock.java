@@ -3,6 +3,7 @@ package com.altnoir.poopsky.content.block.p;
 import com.altnoir.poopsky.content.block.CompooperType;
 import com.altnoir.poopsky.content.block.abs.AbstractCompooperBlock;
 import com.altnoir.poopsky.init.PoBlocks;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -68,7 +69,7 @@ public class PowderSnowCompooperBlock extends AbstractCompooperBlock {
         if (entity instanceof ItemEntity itemEntity) {
             ItemStack stack = itemEntity.getItem();
 
-            if (processRecipe(CompooperType.POWDER_SNOW, itemEntity, state, level, pos, SoundEvents.FIREWORK_ROCKET_BLAST)) {
+            if (processRecipe(CompooperType.POWDER_SNOW, itemEntity, state, level, pos, PoSoundEvents.BLOCK_COMPOOPER_PROCESS.get())) {
                 return;
             }
 

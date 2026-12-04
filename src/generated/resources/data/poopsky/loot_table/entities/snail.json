@@ -21,11 +21,11 @@
               "condition": "minecraft:random_chance_with_enchanted_bonus",
               "enchanted_chance": {
                 "type": "minecraft:linear",
-                "base": 0.935,
+                "base": 0.035,
                 "per_level_above_first": 0.01
               },
               "enchantment": "minecraft:looting",
-              "unenchanted_chance": 0.925
+              "unenchanted_chance": 0.025
             }
           ],
           "name": "poopsky:snail_shell"
@@ -47,11 +47,11 @@
               "condition": "minecraft:random_chance_with_enchanted_bonus",
               "enchanted_chance": {
                 "type": "minecraft:linear",
-                "base": 0.935,
+                "base": 0.035,
                 "per_level_above_first": 0.01
               },
               "enchantment": "minecraft:looting",
-              "unenchanted_chance": 0.925
+              "unenchanted_chance": 0.025
             }
           ],
           "name": "poopsky:red_snail_shell"
@@ -73,11 +73,11 @@
               "condition": "minecraft:random_chance_with_enchanted_bonus",
               "enchanted_chance": {
                 "type": "minecraft:linear",
-                "base": 0.935,
+                "base": 0.035,
                 "per_level_above_first": 0.01
               },
               "enchantment": "minecraft:looting",
-              "unenchanted_chance": 0.925
+              "unenchanted_chance": 0.025
             }
           ],
           "name": "poopsky:brown_snail_shell"
@@ -99,11 +99,11 @@
               "condition": "minecraft:random_chance_with_enchanted_bonus",
               "enchanted_chance": {
                 "type": "minecraft:linear",
-                "base": 0.935,
+                "base": 0.035,
                 "per_level_above_first": 0.01
               },
               "enchantment": "minecraft:looting",
-              "unenchanted_chance": 0.925
+              "unenchanted_chance": 0.025
             }
           ],
           "name": "poopsky:black_snail_shell"

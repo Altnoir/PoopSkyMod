@@ -1,9 +1,9 @@
 package com.altnoir.poopsky.content.block.p;
 
 import com.altnoir.poopsky.content.block.entity.FecesBlockEntity;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
@@ -37,7 +37,7 @@ public class FecesBlock extends BaseEntityBlock {
 
     private static void playFeedback(Level level, BlockPos pos, Player player, FecesBlockEntity feces, boolean inserted) {
         feces.wobble(inserted);
-        level.playSound(null, pos, inserted ? SoundEvents.DECORATED_POT_INSERT : SoundEvents.DECORATED_POT_INSERT_FAIL,
+        level.playSound(null, pos, inserted ? PoSoundEvents.BLOCK_FECES_INSERT.get() : PoSoundEvents.BLOCK_FECES_INSERT_FAIL.get(),
                 SoundSource.BLOCKS, 1.0F, inserted ? 0.7F + 0.5F * feces.fullness() : 1.0F);
         level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
     }

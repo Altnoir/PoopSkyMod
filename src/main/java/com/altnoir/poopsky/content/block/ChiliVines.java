@@ -1,8 +1,8 @@
 package com.altnoir.poopsky.content.block;
 
 import com.altnoir.poopsky.init.PoItems;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
@@ -26,7 +26,7 @@ public interface ChiliVines {
         if (state.getValue(CHILI)) {
             Block.popResource(level, pos, new ItemStack(PoItems.DRAGON_BREATH_CHILI.get(), 1));
             float f = Mth.randomBetween(level.random, 0.8F, 1.2F);
-            level.playSound(null, pos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, f);
+            level.playSound(null, pos, PoSoundEvents.BLOCK_CHILI_VINES_PICK.get(), SoundSource.BLOCKS, 1.0F, f);
             BlockState blockstate = state.setValue(CHILI, false);
             level.setBlock(pos, blockstate, 2);
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(entity, blockstate));

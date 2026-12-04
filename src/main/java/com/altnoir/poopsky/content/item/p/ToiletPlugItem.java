@@ -2,9 +2,9 @@ package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoEntityType;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -92,7 +92,7 @@ public class ToiletPlugItem extends Item {
 
         plug.setPos(x, y, z);
         level.addFreshEntity(plug);
-        player.level().playSound(null, plug.getX(), plug.getY(), plug.getZ(), SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.PLAYERS, 0.5F, 1.0F);
+        player.level().playSound(null, plug.getX(), plug.getY(), plug.getZ(), PoSoundEvents.ITEM_TOILET_PLUG_DEPLOY.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
 
         if (!player.isCreative()) stack.shrink(1);
 

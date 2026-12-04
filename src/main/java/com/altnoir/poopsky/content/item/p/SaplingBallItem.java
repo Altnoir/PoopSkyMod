@@ -1,9 +1,9 @@
 package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.content.item.IFeedable;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -44,7 +44,7 @@ public class SaplingBallItem extends Item implements IFeedable {
             return new ItemStack(randomProduce());
         } else {
             if (livingEntity instanceof Player player) {
-                player.playSound(SoundEvents.CHICKEN_EGG);
+                player.playSound(PoSoundEvents.ITEM_SAPLING_POOP_BALL_GROW.get());
                 ItemStack itemstack = new ItemStack(randomProduce());
                 player.drop(itemstack, false);
             }

@@ -2,9 +2,9 @@ package com.altnoir.poopsky.content.block.p;
 
 import com.altnoir.poopsky.content.block.abs.AbstractWaterloggedEntityBlock;
 import com.altnoir.poopsky.content.block.entity.PedestalBlockEntity;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -74,7 +74,7 @@ public class PedestalBlock extends AbstractWaterloggedEntityBlock {
                 ItemStack previous = pedestal.removeItem();
                 if (pedestal.insertOne(stack)) {
                     giveBack(player, stack, hand, previous);
-                    level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.5F, 1.0F);
+                    level.playSound(null, pos, PoSoundEvents.BLOCK_PEDESTAL_INSERT.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
                 } else if (!previous.isEmpty()) {
                     pedestal.insertOne(previous);
                 }
@@ -89,7 +89,7 @@ public class PedestalBlock extends AbstractWaterloggedEntityBlock {
         if (level.getBlockEntity(pos) instanceof PedestalBlockEntity pedestal && !pedestal.getItem().isEmpty()) {
             if (!level.isClientSide) {
                 player.getInventory().placeItemBackInInventory(pedestal.removeItem());
-                level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.5F, 1.0F);
+                level.playSound(null, pos, PoSoundEvents.BLOCK_PEDESTAL_REMOVE.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

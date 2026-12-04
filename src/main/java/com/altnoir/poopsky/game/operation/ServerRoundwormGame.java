@@ -36,7 +36,7 @@ public class ServerRoundwormGame extends ServerGame {
             default -> null;
         };
         if (state.requestDirection(next)) {
-            playSound(SoundEvents.SLIME_SQUISH, 0.1F, 0.5F);
+            playSound(PoSoundEvents.GAME_ROUNDWORM_BUMP.get(), 0.1F, 0.5F);
         }
     }
 

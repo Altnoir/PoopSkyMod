@@ -11,7 +11,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
@@ -229,7 +228,7 @@ public class FlushToiletBlock extends AbsHorDirEntityBlock {
             if (level.getBlockEntity(pos) instanceof FlushToiletBlockEntity be) {
                 be.clearContents();
             }
-            level.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.25F, 1.0F);
+            level.playSound(null, pos, PoSoundEvents.BLOCK_FLUSH_TOILET_FLUSH.get(), SoundSource.BLOCKS, 0.25F, 1.0F);
         }
         if (newState.getValue(CLOSED) != state.getValue(CLOSED)) {
             level.playSound(null, pos, powered ? PoSoundEvents.BLOCK_FLUSH_TOILET_CLOSE.get() : PoSoundEvents.BLOCK_FLUSH_TOILET_OPEN.get(), SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.1F + 0.9F);

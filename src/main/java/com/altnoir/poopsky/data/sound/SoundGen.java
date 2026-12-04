@@ -5,9 +5,12 @@ import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.common.data.SoundDefinition;
 import net.neoforged.neoforge.common.data.SoundDefinitionsProvider;
+
+import java.util.function.Supplier;
 
 public class SoundGen extends SoundDefinitionsProvider {
     public SoundGen(PackOutput output, ExistingFileHelper helper) {
@@ -110,6 +113,47 @@ public class SoundGen extends SoundDefinitionsProvider {
                 .with(
                         sound(mcloc("block.bamboo_wood_trapdoor.close"), SoundDefinition.SoundType.EVENT)
                 ));
+
+        add(PoSoundEvents.BLOCK_FECES_INSERT, definition()
+                .subtitle("subtitle.poopsky.block.feces.insert")
+                .with(sound(mcloc("block.decorated_pot.insert"), SoundDefinition.SoundType.EVENT)));
+
+        add(PoSoundEvents.BLOCK_FECES_INSERT_FAIL, definition()
+                .subtitle("subtitle.poopsky.block.feces.insert_fail")
+                .with(sound(mcloc("block.decorated_pot.insert_fail"), SoundDefinition.SoundType.EVENT)));
+
+        addVanillaSound(PoSoundEvents.BLOCK_ARCADE_CLICK, "block.lever.click", "block.arcade.click");
+        addVanillaSound(PoSoundEvents.BLOCK_ARCADE_REWARD_FAIL, "block.dispenser.fail", "block.arcade.reward_fail");
+        addVanillaSound(PoSoundEvents.BLOCK_GACHA_MACHINE_CLICK, "block.lever.click", "block.gacha_machine.click");
+        addVanillaSound(PoSoundEvents.BLOCK_FLUSH_TOILET_FLUSH, "block.piston.extend", "block.flush_toilet.flush");
+        addVanillaSound(PoSoundEvents.BLOCK_PORTABLE_TOILET_OPEN, "block.wooden_door.open", "block.portable_toilet.open");
+        addVanillaSound(PoSoundEvents.BLOCK_PORTABLE_TOILET_CLOSE, "block.wooden_door.close", "block.portable_toilet.close");
+        addVanillaSound(PoSoundEvents.BLOCK_OMINOUS_ALTAR_INSERT, "entity.item_frame.add_item", "block.ominous_altar.insert");
+        addVanillaSound(PoSoundEvents.BLOCK_OMINOUS_ALTAR_REMOVE, "entity.item_frame.remove_item", "block.ominous_altar.remove");
+        addVanillaSound(PoSoundEvents.BLOCK_OMINOUS_ALTAR_COMPLETE, "entity.firework_rocket.blast", "block.ominous_altar.complete");
+        addVanillaSound(PoSoundEvents.BLOCK_PEDESTAL_INSERT, "entity.item_frame.add_item", "block.pedestal.insert");
+        addVanillaSound(PoSoundEvents.BLOCK_PEDESTAL_REMOVE, "entity.item_frame.remove_item", "block.pedestal.remove");
+        addVanillaSound(PoSoundEvents.BLOCK_COMPOOPER_PROCESS, "entity.firework_rocket.blast", "block.compooper.process");
+        addVanillaSound(PoSoundEvents.BLOCK_COMPOOPER_BREW, "block.brewing_stand.brew", "block.compooper.brew");
+        addVanillaSound(PoSoundEvents.BLOCK_CHILI_VINES_PICK, "block.cave_vines.pick_berries", "block.chili_vines.pick");
+        addVanillaSound(PoSoundEvents.BLOCK_ROUNDWORM_VINES_PICK, "block.cave_vines.pick_berries", "block.roundworm_vines.pick");
+        addVanillaSound(PoSoundEvents.BLOCK_POOP_CAKE_ADD_CANDLE, "block.cake.add_candle", "block.poop_cake.add_candle");
+        addVanillaSound(PoSoundEvents.BLOCK_GLASS_JAR_FILL, "item.bucket.fill", "block.glass_jar.fill");
+        addVanillaSound(PoSoundEvents.BLOCK_GLASS_JAR_EMPTY, "item.bucket.empty", "block.glass_jar.empty");
+        addVanillaSound(PoSoundEvents.ITEM_TOILET_PLUG_DEPLOY, "entity.item_frame.remove_item", "item.toilet_plug.deploy");
+        addVanillaSound(PoSoundEvents.ITEM_GACHAPON_THROW, "entity.egg.throw", "item.gachapon.throw");
+        addVanillaSound(PoSoundEvents.ITEM_SAPLING_POOP_BALL_GROW, "entity.chicken.egg", "item.sapling_poop_ball.grow");
+        addVanillaSound(PoSoundEvents.ITEM_TOTEM_OF_UNPOOPING_USE, "item.totem.use", "item.totem_of_unpooping.use");
+        addVanillaSound(PoSoundEvents.ITEM_OMEN_ARMOR_EQUIP, "item.armor.equip_netherite", "item.omen_armor.equip");
+        addVanillaSound(PoSoundEvents.ENTITY_FLY_EGG, "entity.chicken.egg", "entity.fly.egg");
+        addVanillaSound(PoSoundEvents.ENTITY_GACHAPON_OPEN, "entity.chicken.egg", "entity.gachapon.open");
+        addVanillaSound(PoSoundEvents.BLOCK_GLASS_JAR_FILL_LAVA, "item.bucket.fill_lava", "block.glass_jar.fill");
+        addVanillaSound(PoSoundEvents.BLOCK_GLASS_JAR_EMPTY_LAVA, "item.bucket.empty_lava", "block.glass_jar.empty");
+        addVanillaSound(PoSoundEvents.BLOCK_ARCADE_NOTE, "block.note_block.bit", "game.point");
+        addVanillaSound(PoSoundEvents.GAME_ROUNDWORM_BUMP, "entity.slime.squish", "game.swing");
+        addVanillaSound(PoSoundEvents.BLOCK_ARCADE_REWARD, "block.dispenser.dispense", "block.arcade.reward");
+        addVanillaSound(PoSoundEvents.BLOCK_GACHA_MACHINE_DISPENSE, "block.dispenser.dispense", "block.gacha_machine.dispense");
+        addVanillaSound(PoSoundEvents.GAME_PONG_BOUNCE, "block.bone_block.break", "game.swing");
 
         add(PoSoundEvents.BLOCK_FLY_BARREL_WORK, definition()
                 .subtitle("subtitle.poopsky.fly_barrel.work")
@@ -299,6 +343,12 @@ public class SoundGen extends SoundDefinitionsProvider {
         add(PoSoundEvents.SWING, definition()
                 .subtitle("subtitle.poopsky.game.swing")
                 .with(sound(PoopSky.loc("game/swing"))));
+    }
+
+    private void addVanillaSound(Supplier<SoundEvent> event, String vanillaSound, String subtitle) {
+        add(event, definition()
+                .subtitle("subtitle.poopsky." + subtitle)
+                .with(sound(mcloc(vanillaSound), SoundDefinition.SoundType.EVENT)));
     }
 
     public static ResourceLocation mcloc(String path) {
