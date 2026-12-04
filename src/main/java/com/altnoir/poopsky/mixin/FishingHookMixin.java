@@ -17,23 +17,22 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(value = FishingHook.class)
 public class FishingHookMixin {
-    @Unique
-    private final FishingHook poopSky$fishingHook = (FishingHook) (Object) this;
-
     @ModifyReturnValue(method = "calculateOpenWater", at = @At("RETURN"))
     private boolean poopsky$calculateOpenWater(boolean original, BlockPos pos) {
-        FluidState fluidstate = poopSky$fishingHook.level().getFluidState(pos);
-        return original || fluidstate.is(PoFluids.URINE.get()) || fluidstate.is(PoFluids.FLOWING_URINE.get());
+        FishingHook self = (FishingHook) (Object) this;
+        return original || poopsky$isUrine(self.level().getFluidState(pos));
     }
 
     @WrapOperation(method = "retrieve", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/ReloadableServerRegistries$Holder;getLootTable(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/world/level/storage/loot/LootTable;"))
     private LootTable poopsky$getLootTable(ReloadableServerRegistries.Holder lookup, ResourceKey<LootTable> key,
-                                           Operation<LootTable> original) {
-        if ((poopSky$fishingHook.level().getFluidState(poopSky$fishingHook.blockPosition()).is(PoFluids.URINE.get())
-                || poopSky$fishingHook.level().getFluidState(poopSky$fishingHook.blockPosition()).is(PoFluids.FLOWING_URINE.get()))
-        ) {
-            return original.call(lookup, FishingLootGen.FISHING_URINE);
-        }
-        return original.call(lookup, key);
+                                          Operation<LootTable> original) {
+        FishingHook self = (FishingHook) (Object) this;
+        FluidState fluid = self.level().getFluidState(self.blockPosition());
+        return original.call(lookup, poopsky$isUrine(fluid) ? FishingLootGen.FISHING_URINE : key);
+    }
+
+    @Unique
+    private static boolean poopsky$isUrine(FluidState fluid) {
+        return fluid.is(PoFluids.URINE.get()) || fluid.is(PoFluids.FLOWING_URINE.get());
     }
 }

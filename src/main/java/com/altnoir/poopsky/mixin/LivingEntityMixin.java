@@ -3,62 +3,49 @@ package com.altnoir.poopsky.mixin;
 import com.altnoir.poopsky.content.item.p.TimeBellItem;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoEffects;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
-    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
-    private void poopsky$ignoreProjectiles(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    @WrapMethod(method = "hurt")
+    private boolean poopsky$ignoreProjectiles(DamageSource source, float amount, Operation<Boolean> original) {
         LivingEntity self = (LivingEntity) (Object) this;
-        if (poopSky$hasCurse(self) && source.is(DamageTypeTags.IS_PROJECTILE)) {
-            cir.setReturnValue(false);
+        if (self.hasEffect(PoEffects.SEEDBED_CURSE) && source.is(DamageTypeTags.IS_PROJECTILE)) {
+            return false;
         }
+        return original.call(source, amount);
     }
 
-    @ModifyArg(
+    @WrapOperation(
             method = "actuallyHurt",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"),
-            index = 1
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F")
     )
-    private float poopsky$applyDamage(DamageSource damageSource, float amount) {
+    private float poopsky$applyDamage(LivingEntity entity, DamageSource source, float amount, Operation<Float> original) {
+        var bleeding = entity.getEffect(PoEffects.BLEEDING);
+        if (bleeding != null && !source.is(PoTags.DamageTypes.BYPASSES_BLEEDING)) {
+            float amplifier = (bleeding.getAmplifier() + 1) * 0.1F;
+            amount *= 1 + amplifier;
+        }
+        if (source.getEntity() instanceof LivingEntity attacker && attacker.hasEffect(PoEffects.SEEDBED_CURSE)) {
+            amount *= 2.0F;
+        }
+        return original.call(entity, source, amount);
+    }
+
+    @ModifyReturnValue(method = "hurt", at = @At("TAIL"))
+    private boolean poopsky$removeInvulnerabilityDuringTimeFreeze(boolean original) {
         LivingEntity self = (LivingEntity) (Object) this;
-        float finalAmount = amount;
-        if (poopSky$hasBleeding(self) && !damageSource.is(PoTags.DamageTypes.BYPASSES_BLEEDING)) {
-            float amplifier = (self.getEffect(PoEffects.BLEEDING).getAmplifier() + 1) * 0.1F;
-            finalAmount = finalAmount * (1 + amplifier);
+        if (original && !self.level().isClientSide && TimeBellItem.isTimeBellFreeze()) {
+            self.invulnerableTime = 0;
         }
-        if (damageSource.getEntity() instanceof LivingEntity attacker && poopSky$hasCurse(attacker)) {
-            finalAmount = finalAmount * 2.0F;
-        }
-        return finalAmount;
-    }
-
-    @Inject(method = "hurt", at = @At("TAIL"))
-    private void poopsky$removeInvulnerabilityDuringTimeFreeze(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValueZ()) {
-            Entity self = (Entity) (Object) this;
-            if (!self.level().isClientSide && TimeBellItem.isTimeBellFreeze()) {
-                self.invulnerableTime = 0;
-            }
-        }
-    }
-
-    @Unique
-    private boolean poopSky$hasCurse(LivingEntity self) {
-        return self.hasEffect(PoEffects.SEEDBED_CURSE);
-    }
-
-    @Unique
-    private boolean poopSky$hasBleeding(LivingEntity self) {
-        return self.hasEffect(PoEffects.BLEEDING);
+        return original;
     }
 }

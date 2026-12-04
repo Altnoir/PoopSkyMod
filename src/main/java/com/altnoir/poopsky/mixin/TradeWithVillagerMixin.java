@@ -16,15 +16,16 @@ import java.util.Set;
 @Mixin(value = TradeWithVillager.class)
 public class TradeWithVillagerMixin {
     @WrapOperation(
-            method = "tick*",
+            method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/Villager;J)V",
             at = @At(value = "INVOKE", target = "Ljava/util/Map;keySet()Ljava/util/Set;", remap = false, ordinal = 0)
     )
-    private Set<Item> poopsky$foodPointsKeySet(Map<Item, Integer> item, Operation<Set<Item>> original) {
-        if (item == Villager.FOOD_POINTS) {
-            Set<Item> originalKeys = new HashSet<>(original.call(item));
-            originalKeys.add(PoItems.POOP.get());
-            return originalKeys;
+    private Set<Item> poopsky$foodPointsKeySet(Map<Item, Integer> map, Operation<Set<Item>> original) {
+        Set<Item> keys = original.call(map);
+        if (map != Villager.FOOD_POINTS) {
+            return keys;
         }
-        return original.call(item);
+        Set<Item> foodItems = new HashSet<>(keys);
+        foodItems.add(PoItems.POOP.get());
+        return foodItems;
     }
 }

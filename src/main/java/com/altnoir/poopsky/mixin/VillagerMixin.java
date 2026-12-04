@@ -20,7 +20,9 @@ public class VillagerMixin {
     )
     private Object poopsky$foodPointsGet(Map<Item, Integer> map, Object item, Operation<Object> original) {
         Object value = original.call(map, item);
-        if (value == null && map == Villager.FOOD_POINTS && item == PoItems.POOP.get()) return 1;
+        if (value == null && map == Villager.FOOD_POINTS && item == PoItems.POOP.get()) {
+            return 1;
+        }
         return value;
     }
 
@@ -28,14 +30,16 @@ public class VillagerMixin {
             method = "countFoodPointsInInventory",
             at = @At(value = "INVOKE", target = "Ljava/util/Map;entrySet()Ljava/util/Set;", remap = false, ordinal = 0)
     )
-    private Set<Map.Entry<Item, Integer>> poopsky$foodPointsEntrySet(Map<Item, Integer> item, Operation<Set<Map.Entry<Item, Integer>>> original) {
-        if (item == Villager.FOOD_POINTS) {
-            Map<Item, Integer> foodPoints = new HashMap<>();
-            original.call(item).forEach(entry -> foodPoints.put(entry.getKey(), entry.getValue()));
-            foodPoints.putIfAbsent(PoItems.POOP.get(), 1);
-            return foodPoints.entrySet();
+    private Set<Map.Entry<Item, Integer>> poopsky$foodPointsEntrySet(
+            Map<Item, Integer> map, Operation<Set<Map.Entry<Item, Integer>>> original) {
+        Set<Map.Entry<Item, Integer>> entries = original.call(map);
+        if (map != Villager.FOOD_POINTS) {
+            return entries;
         }
-        return original.call(item);
+        Map<Item, Integer> foodPoints = new HashMap<>();
+        entries.forEach(entry -> foodPoints.put(entry.getKey(), entry.getValue()));
+        foodPoints.putIfAbsent(PoItems.POOP.get(), 1);
+        return foodPoints.entrySet();
     }
 
     @WrapOperation(
