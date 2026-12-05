@@ -2,33 +2,54 @@
   "name": "杂交配方",
   "icon": "poopsky:fly",
   "category": "poopsky:fly",
-  "advancement": "poopsky:fly_catcher",
   "read_by_default": false,
-  "sortnum": 5,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "父母顺序可以互换。每个匹配配方有 20% 概率变异；$(br)失败时产出一只父本苍蝇。$(br2)以下为当前可用的杂交路线。"
+      "title": "看懂杂交表",
+      "text": "每行列出两只亲本和一种可能的子代，亲本顺序可互换。$(br2)以下是默认配方，变异率为 20%。失败时产生一种亲本品种，整合包改动以 JEI 为准。"
     },
     {
       "type": "patchouli:text",
-      "title": "基础颜色",
-      "text": "这里为了方便排版，去掉了后面苍蝇两字：$(br2)$(li)黑 + 黄 = 棕$(li)绿 + 蓝 = 青$(li)紫 + 粉红 = 嫣$(li)红 + 蓝 = 紫$(li)红 + 绿 = 黄$(li)红 + 黄 = 橙$(li)白 + 黑 = 灰$(li)白 + 蓝 = 淡蓝$(li)白 + 灰 = 淡灰$(li)白 + 绿 = 黄绿$(li)白 + 红 = 粉红"
+      "title": "一档 · 粪便①",
+      "text": "$(li)红 + 蓝 → 紫$(li)绿 + 蓝 → 青$(li)红 + 黄 → 橙$(li)原 + 黑 → 灰$(li)原 + 绿 → 黄绿$(li)红 + 绿 → 黄"
     },
     {
       "type": "patchouli:text",
-      "title": "特殊苍蝇",
-      "text": "$(br)$(li)紫 + 青 = 末影$(li)绿 + 黄 = 火龙果$(li)火龙果 + 黄 = 荧石$(li)白 + 橙 = 铜$(li)淡灰 + 铜 = 铁$(li)荧石 + 铜 = 金$(li)黄绿 + 金 = 绿宝石$(li)金 + 绿宝石 = 钻石$(li)绿宝石 + 钻石 = 下界合金$(li)原 + 铜 = 黑"
+      "title": "一档 · 粪便②",
+      "text": "$(li)黑 + 黄 → 棕$(li)紫 + 粉红 → 品红$(li)原 + 蓝 → 淡蓝$(li)原 + 灰 → 淡灰$(li)原 + 红 → 粉红$(li)原 + 铜 → 黑"
     },
     {
       "type": "patchouli:text",
-      "title": "联动配方",
-      "text": "以下配方需加载对应模组：$(br2)[Create]$(li)青 + 铁 = 锌$(br)[AE2]$(li)淡蓝 + 钻石 = 赛特斯石英$(li)黑 + 荧石 = 陨石粉$(br)[Mekanism]$(li)淡灰 + 铁 = 锡$(li)铁 + 锡 = 铅$(li)钻石 + 铅 = 锇$(li)火龙果 + 绿宝石 = 铀$(li)紫 + 锇 = 氟石"
+      "title": "二档 · 大便①",
+      "text": "$(li)原 + 橙 → 铜$(li)淡灰 + 铜 → 铁$(li)绿 + 黄 → 火龙果$(li)火龙果 + 黄 → 荧石"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "二档 · 大便②",
+      "text": "$(li)荧石 + 铜 → 金$(li)黄绿 + 金 → 绿宝石$(li)紫 + 青 → 末影"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "三档 · 粪堆",
+      "text": "$(li)金 + 绿宝石 → 钻石$(li)绿宝石 + 钻石 → 下界合金"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "联动 · Create / AE2",
+      "text": "加载对应模组后可用。$(li)Create 2档：青 + 铁 → 锌$(li)AE2 2档：黑 + 荧石 → 陨石粉$(li)AE2 3档：淡蓝 + 钻石 → 赛特斯石英"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "联动 · 通用机械",
+      "text": "加载对应模组后可用。$(li)2档：铁 + 锡 → 铅$(li)2档：淡灰 + 铁 → 锡$(li)3档：钻石 + 铅 → 锇$(li)3档：火龙果 + 绿宝石 → 铀$(li)3档：紫 + 锇 → 氟石"
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/breeding_chest",
+        "poopsky:automation/feces",
         "poopsky:fly/fly_barrel"
       ]
     }

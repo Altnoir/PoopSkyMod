@@ -3,17 +3,23 @@
   "icon": "poopsky:time_bell",
   "category": "poopsky:misc",
   "read_by_default": false,
-  "sortnum": 2,
+  "sortnum": 6,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "The Power of Time",
-      "item": "poopsky:time_bell",
-      "text": "The Time Bell can freeze or unfreeze game time.$(br2)In certain critical moments, it gives you valuable time to act."
+      "type": "patchouli:text",
+      "title": "Closed for a Moment",
+      "text": "Hold right-click with the Time Bell for about a second to freeze the server and other players. The bell user can fly. Release early and everyone stays on the clock."
     },
     {
       "type": "patchouli:text",
-      "text": "Time-stop behavior is affected by mod config options such as Unlimited Freeze and Freeze Filter. More details will be added later."
+      "title": "Back to Work",
+      "text": "The default freeze ends with the effect. With unlimited freeze enabled, wait for the cooldown and ring again. The visual filter can be disabled in mod settings."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/omen_armor"
+      ]
     }
   ]
 }

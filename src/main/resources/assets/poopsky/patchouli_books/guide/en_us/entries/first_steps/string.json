@@ -3,7 +3,7 @@
   "icon": "minecraft:string",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 12,
+  "sortnum": 11,
   "pages": [
     {
       "type": "patchouli:spotlight",
@@ -18,7 +18,6 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/roundworm",
         "poopsky:first_steps/sieve_stable"
       ]
     }

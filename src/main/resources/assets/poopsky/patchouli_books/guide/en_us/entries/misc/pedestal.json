@@ -1,0 +1,24 @@
+{
+  "name": "Pedestal",
+  "icon": "poopsky:pedestal",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "One Item per Pedestal",
+      "text": "Right-click with an item to place one. Right-click empty-handed to take it back. Items appear to fly toward the altar during a ritual and are consumed when it completes."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:pedestal"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/ominous_altar"
+      ]
+    }
+  ]
+}

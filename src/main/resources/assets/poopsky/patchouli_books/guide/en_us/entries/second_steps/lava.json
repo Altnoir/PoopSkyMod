@@ -3,7 +3,7 @@
   "icon": "minecraft:lava_bucket",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 12,
+  "sortnum": 6,
   "pages": [
     {
       "type": "patchouli:spotlight",
@@ -14,13 +14,12 @@
     {
       "type": "patchouli:text",
       "title": "Using Lava",
-      "text": "Pour lava into an empty compooper to make a lava compooper, or use it for fluid reactions.$(br2)Water and lava together make cobblestone."
+      "text": "Put lava in a Compooper for processing recipes. Flowing water meeting flowing lava can produce cobblestone. See JEI for urine and lava interactions."
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/toilet",
-        "poopsky:second_steps/dragon_breath_chili",
+        "poopsky:second_steps/liquid_interactions",
         "poopsky:second_steps/lava_compooper"
       ]
     }

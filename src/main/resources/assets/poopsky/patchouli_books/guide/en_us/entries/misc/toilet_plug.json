@@ -3,17 +3,25 @@
   "icon": "poopsky:toilet_plug",
   "category": "poopsky:misc",
   "read_by_default": false,
-  "sortnum": 1,
+  "sortnum": 3,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "A Classic Tool",
-      "item": "poopsky:toilet_plug",
-      "text": "The Toilet Plug is one of PoopSky's classic items.$(br2)It is closely tied to the toilet system and acts as a gateway to many advanced mechanics."
+      "type": "patchouli:text",
+      "title": "Default Altar Recipe",
+      "text": "$(li)Center: 1 Stick$(li)Pedestals: 1 Normal Fly$(li)Pedestals: 4 Breeze Rods$(li)Pedestals: 3 Ominous Filthy Ingots$(li)Fluid: 8,000 mB urine$(br2)Two full jars are enough. Collect the result empty-handed."
     },
     {
       "type": "patchouli:text",
-      "text": "More details about how to obtain and use the Toilet Plug will be added here later."
+      "title": "Deploy and Ride",
+      "text": "Right-click a block to deploy the Toilet Plug, then right-click the plug to mount it. C dismounts by default; change it in Controls. The plug is also used for the Placer and Dragon Fruit Plunger.$(br2)Next: $(l:poopsky:misc/dragon_fruit_plunger)Upgrade to the Dragon Fruit Plunger$()"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/ominous_altar",
+        "poopsky:automation/placer",
+        "poopsky:misc/dragon_fruit_plunger"
+      ]
     }
   ]
 }

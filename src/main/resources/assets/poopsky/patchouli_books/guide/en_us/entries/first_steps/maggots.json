@@ -3,7 +3,7 @@
   "icon": "poopsky:maggots_seeds",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 8,
+  "sortnum": 14,
   "pages": [
     {
       "type": "patchouli:spotlight",
@@ -24,9 +24,8 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:second_steps/urine_compooper",
-        "poopsky:first_steps/roundworm",
-        "poopsky:fly/fly"
+        "poopsky:fly/fly",
+        "poopsky:food/maggot_snacks"
       ]
     }
   ]

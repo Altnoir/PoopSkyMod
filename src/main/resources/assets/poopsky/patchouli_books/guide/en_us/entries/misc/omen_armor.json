@@ -1,0 +1,20 @@
+{
+  "name": "Omen Armor",
+  "icon": "poopsky:omen_upgrade_smithing_template",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Start with the Template",
+      "text": "Use the Ominous Altar to make an Omen Upgrade Smithing Template; see the default recipe in JEI. Combine the template with golden armor and an Ominous Filthy Ingot at a smithing table."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/ominous_altar"
+      ]
+    }
+  ]
+}

@@ -3,13 +3,13 @@
   "icon": "poopsky:sieve_stable",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 13,
+  "sortnum": 12,
   "pages": [
     {
       "type": "patchouli:spotlight",
       "title": "筛矿的开始",
       "item": "poopsky:sieve_stable",
-      "text": "用苔石墙和线搭成筛架。它是后续筛矿流程的核心结构，筛粪便块可以获得铁粒和粗铁，筛仙人掌可以获取帝王火龙果。"
+      "text": "用苔石墙和线合成筛架。$(li)手持粪便块右键放入。$(li)空手右键筛出铁粒或粗铁。$(br2)下一步：$(l:poopsky:second_steps/iron)第一批铁，拿去做桶$()"
     },
     {
       "type": "patchouli:crafting",
@@ -18,9 +18,8 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/string",
-        "poopsky:second_steps/cactus",
-        "poopsky:second_steps/iron"
+        "poopsky:second_steps/iron",
+        "poopsky:second_steps/king_of_dragon_fruit"
       ]
     }
   ]

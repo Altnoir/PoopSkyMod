@@ -3,7 +3,7 @@
   "icon": "poopsky:poop_sand",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 7,
+  "sortnum": 12,
   "pages": [
     {
       "type": "patchouli:spotlight",

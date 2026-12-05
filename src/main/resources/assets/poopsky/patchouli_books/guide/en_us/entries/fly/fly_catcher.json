@@ -2,15 +2,13 @@
   "name": "Fly Catcher",
   "icon": "poopsky:fly_catcher",
   "category": "poopsky:fly",
-  "advancement": "poopsky:fly_catcher",
   "read_by_default": false,
-  "sortnum": 2,
+  "sortnum": 1,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "Pocketing a Fly",
-      "item": "poopsky:fly_catcher",
-      "text": "Use a fly catcher on an adult fly to turn it into a carryable fly item. Each capture costs 1 durability.$(br2)Capturing a living fly currently gives a normal fly."
+      "type": "patchouli:text",
+      "title": "Catch an Adult Fly",
+      "text": "Right-click an adult fly with a Fly Catcher. You get the matching fly item and use one point of durability. Take the fly to a breeding or production machine."
     },
     {
       "type": "patchouli:crafting",
@@ -20,8 +18,7 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/fly",
-        "poopsky:fly/breeding_chest",
-        "poopsky:fly/fly_barrel"
+        "poopsky:fly/breeding_chest"
       ]
     }
   ]

@@ -2,33 +2,54 @@
   "name": "Breeding Recipes",
   "icon": "poopsky:fly",
   "category": "poopsky:fly",
-  "advancement": "poopsky:fly_catcher",
   "read_by_default": false,
-  "sortnum": 5,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Parent order does not matter. Each matching recipe has a 20% chance to mutate; failures produce one parent fly.$(br2)These are the current breeding routes."
+      "title": "Reading the Crosses",
+      "text": "Each row lists two interchangeable parents and a possible offspring.$(br2)Default crosses have a 20% mutation chance. A failed roll yields a parent type. For pack changes, check JEI."
     },
     {
       "type": "patchouli:text",
-      "title": "Base Routes 1",
-      "text": "$(li)Black + Yellow = Brown$(li)Green + Blue = Cyan$(li)Purple + Pink = Magenta$(li)Red + Blue = Purple$(li)Red + Green = Yellow$(li)Red + Yellow = Orange$(li)White + Black = Gray$(li)White + Blue = Light Blue$(li)White + Gray = Light Gray$(li)White + Green = Lime$(li)White + Red = Pink"
+      "title": "Level 1 · Poop (1/2)",
+      "text": "$(li)Red + Blue → Purple$(li)Green + Blue → Cyan$(li)Red + Yellow → Orange$(li)Normal + Black → Gray$(li)Normal + Green → Lime$(li)Red + Green → Yellow"
     },
     {
       "type": "patchouli:text",
-      "title": "Base Routes 2",
-      "text": "$(li)Purple + Cyan = Ender$(li)Green + Yellow = Dragon Fruit$(li)Dragon Fruit + Yellow = Glowstone$(li)White + Orange = Copper$(li)Light Gray + Copper = Iron$(li)Glowstone + Copper = Gold$(li)Lime + Gold = Emerald$(li)Gold + Emerald = Diamond$(li)Emerald + Diamond = Netherite$(li)Normal + Copper = Black"
+      "title": "Level 1 · Poop (2/2)",
+      "text": "$(li)Black + Yellow → Brown$(li)Purple + Pink → Magenta$(li)Normal + Blue → Light Blue$(li)Normal + Gray → Light Gray$(li)Normal + Red → Pink$(li)Normal + Copper → Black"
     },
     {
       "type": "patchouli:text",
-      "title": "Integration Recipes",
-      "text": "These recipes require their mods to be loaded:$(br2)$(li)Cyan + Iron = Zinc [Create]$(li)Light Blue + Diamond = Certus [AE2]$(li)Black + Glowstone = Sky Dust [AE2]$(li)Light Gray + Iron = Tin [Mekanism]$(li)Iron + Tin = Lead [Mekanism]$(li)Diamond + Lead = Osmium [Mekanism]$(li)Dragon Fruit + Emerald = Uranium [Mekanism]$(li)Purple + Osmium = Fluorite [Mekanism]"
+      "title": "Level 2 · Shit (1/2)",
+      "text": "$(li)Normal + Orange → Copper$(li)Light Gray + Copper → Iron$(li)Green + Yellow → Dragon Fruit$(li)Dragon Fruit + Yellow → Glowstone"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Level 2 · Shit (2/2)",
+      "text": "$(li)Glowstone + Copper → Gold$(li)Lime + Gold → Emerald$(li)Purple + Cyan → Ender"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Level 3 · Feces",
+      "text": "$(li)Gold + Emerald → Diamond$(li)Emerald + Diamond → Netherite"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Crosses · Create / AE2",
+      "text": "Requires the corresponding mod.$(li)Create Lv. 2: Cyan + Iron → Zinc$(li)AE2 Lv. 2: Black + Glowstone → Sky Dust$(li)AE2 Lv. 3: Light Blue + Diamond → Certus"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Crosses · Mekanism",
+      "text": "Requires the corresponding mod.$(li)Lv. 2: Iron + Tin → Lead$(li)Lv. 2: Light Gray + Iron → Tin$(li)Lv. 3: Diamond + Lead → Osmium$(li)Lv. 3: Dragon Fruit + Emerald → Uranium$(li)Lv. 3: Purple + Osmium → Fluorite"
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/breeding_chest",
+        "poopsky:automation/feces",
         "poopsky:fly/fly_barrel"
       ]
     }

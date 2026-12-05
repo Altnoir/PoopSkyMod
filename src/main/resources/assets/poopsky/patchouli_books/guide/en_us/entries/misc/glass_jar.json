@@ -1,0 +1,24 @@
+{
+  "name": "Glass Jar",
+  "icon": "poopsky:glass_jar",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "One Fluid per Jar",
+      "text": "Each jar holds 4,000 mB. Use buckets to transfer fluid, or hold the jar to collect and pour into the world or compatible tanks. Sneak-right-click to place a filled jar as a block. A broken jar keeps its liquid."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:glass_jar"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/ominous_altar"
+      ]
+    }
+  ]
+}

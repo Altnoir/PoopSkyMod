@@ -3,7 +3,7 @@
   "icon": "poopsky:lava_compooper",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 15,
+  "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:spotlight",

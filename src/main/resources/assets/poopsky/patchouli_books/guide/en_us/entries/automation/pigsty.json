@@ -1,0 +1,30 @@
+{
+  "name": "Pigsty",
+  "icon": "poopsky:pigsty",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Capture and Produce",
+      "text": "$(li)Right-click an adult pig with an empty Pigsty.$(li)Leave two blocks of space and place it like a bed.$(li)An occupied Pigsty fills its slots first, then drops poop into the world."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:pigsty"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Collect and Feed",
+      "text": "A hopper under either half can extract from the shared inventory. Empty-hand right-click takes a stack. Feed chili for chili poop. Fecal Incontinence speeds up production. Breaking the Pigsty releases the pig."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:automation/feces",
+        "poopsky:fly/breeding_chest"
+      ]
+    }
+  ]
+}

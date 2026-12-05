@@ -1,0 +1,31 @@
+{
+  "name": "Dragon Fruit Plunger",
+  "icon": "poopsky:dragon_fruit_plunger",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Default Altar Recipe",
+      "text": "$(li)Center: 1 Toilet Plug$(li)Pedestal: 1 King of Dragon Fruit$(li)Pedestals: 2 Dragon Breath Chilies$(li)Pedestal: 1 Breeze Rod$(li)Fluid: 4,000 mB urine"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "3×3 Mining",
+      "text": "In survival, break a block as usual to mine a 3×3 area along the face you hit.$(br2)Works on blocks suited to a pickaxe, axe, shovel or hoe."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Anal Pressing",
+      "text": "$(li)Hold the plunger in your main hand and the ingredient in your offhand.$(li)Right-click the target block face.$(li)A successful press uses one ingredient.$(br2)See JEI for blocks and ingredients."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/toilet_plug",
+        "poopsky:second_steps/king_of_dragon_fruit"
+      ]
+    }
+  ]
+}

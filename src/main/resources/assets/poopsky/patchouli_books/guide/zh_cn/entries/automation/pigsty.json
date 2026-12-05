@@ -1,0 +1,30 @@
+{
+  "name": "猪舍",
+  "icon": "poopsky:pigsty",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "从捕获到生产",
+      "text": "$(li)手持空猪舍，右键成年猪。$(li)像放床一样留两格，再放下猪舍。$(li)有猪才生产。两槽装满后，粪便会掉进世界。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:pigsty"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "收集与喂食",
+      "text": "漏斗接任意一半底下都能抽取共享库存。空手右键可取一组。喂辣椒可产辣味粪便，大便失禁会加快产出。拆掉猪舍会释放猪。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:automation/feces",
+        "poopsky:fly/breeding_chest"
+      ]
+    }
+  ]
+}

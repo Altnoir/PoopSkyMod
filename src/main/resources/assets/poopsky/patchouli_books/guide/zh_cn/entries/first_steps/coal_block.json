@@ -3,7 +3,7 @@
   "icon": "minecraft:coal_block",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 9,
+  "sortnum": 8,
   "pages": [
     {
       "type": "patchouli:spotlight",

@@ -1,0 +1,29 @@
+{
+  "name": "Filthy Seedbed",
+  "icon": "poopsky:filthy_seedbed",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Darkroom Recruitment",
+      "text": "Put the Seedbed in a dark room.$(li)Horizontal: within four blocks.$(li)Vertical: one block up or down.$(li)Requirements: local spawn pool, light, footing and space."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:filthy_seedbed"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "No Night Watch",
+      "text": "$(li)Keep the Seedbed and spawn point in ticking chunks.$(li)Enable doMobSpawning.$(li)Attempts run about every ten seconds, staggered by position.$(br2)No nearby player or separate Seedbed cap."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:automation/maggots_chunk_loader"
+      ]
+    }
+  ]
+}

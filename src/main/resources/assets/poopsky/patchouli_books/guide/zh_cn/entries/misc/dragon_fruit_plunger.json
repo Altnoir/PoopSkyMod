@@ -1,0 +1,31 @@
+{
+  "name": "火龙果搋子",
+  "icon": "poopsky:dragon_fruit_plunger",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "默认祭坛配方",
+      "text": "$(li)中央：马桶搋子 ×1$(li)置物台：帝王火龙果 ×1$(li)置物台：龙息辣椒 ×2$(li)置物台：旋风棒 ×1$(li)供液：粪水 4000 mB"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "3×3 挖掘",
+      "text": "生存模式下，正常挖掘会沿命中面扩大到 3×3。$(br2)适用于能用镐、斧、铲或锄采掘的方块。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "肛气冲压",
+      "text": "$(li)主手拿搋子，副手拿配方材料。$(li)右键要处理的方块表面。$(li)处理成功后消耗 1 个副手材料。$(br2)目标方块和材料见 JEI。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/toilet_plug",
+        "poopsky:second_steps/king_of_dragon_fruit"
+      ]
+    }
+  ]
+}

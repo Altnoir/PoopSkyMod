@@ -3,7 +3,7 @@
   "icon": "poopsky:dragon_breath_chili",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 10,
+  "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:spotlight",

@@ -1,0 +1,36 @@
+{
+  "name": "科技路线",
+  "icon": "poopsky:poop_sapling",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "第一桶金",
+      "text": "$(li)上厕所攒粪便，做粪便块和工作台。$(li)催熟粪便块得树苗；砍树取碎石做苔石。$(li)烤蛔虫得线，搭筛架筛出第一批铁。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "让苍蝇上班",
+      "text": "$(li)用铁做桶，收集粪水、水和熔岩。$(li)建材交给刷石机。$(li)抓苍蝇去杂交或放进桶里，繁育辅料由猪舍补货。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "祭坛也收粪水",
+      "text": "$(li)摆好置物台和玻璃罐。$(li)先做马桶搋子，再升成火龙果搋子。$(br2)想歇一歇？生活与娱乐里有吃的，也有街机。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/poop",
+        "poopsky:first_steps/sieve_stable",
+        "poopsky:second_steps/igneous_extruder",
+        "poopsky:fly/fly_catcher",
+        "poopsky:automation/pigsty",
+        "poopsky:misc/ominous_altar",
+        "poopsky:food/simple_foods"
+      ]
+    }
+  ]
+}

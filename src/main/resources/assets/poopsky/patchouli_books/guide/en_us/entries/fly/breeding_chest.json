@@ -2,15 +2,13 @@
   "name": "Breeding Chest",
   "icon": "poopsky:breeding_chest",
   "category": "poopsky:fly",
-  "advancement": "poopsky:fly_catcher",
   "read_by_default": false,
-  "sortnum": 3,
+  "sortnum": 2,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "Fly Hybrid Machine",
-      "item": "poopsky:breeding_chest",
-      "text": "Place two flies and poop inside. Each successful breed has a 20% chance to produce the recipe result; failures produce one parent."
+      "type": "patchouli:text",
+      "title": "Parents and Materials",
+      "text": "Insert two flies and the material for their recipe.$(li)Level 1: Poop$(li)Level 2: Shit$(li)Level 3: Feces$(br2)Normal, chili and golden variants all work at the matching tier.$(br2)Next: $(l:poopsky:fly/breeding_recipes)Look up parents and material tiers$()"
     },
     {
       "type": "patchouli:crafting",
@@ -18,19 +16,19 @@
     },
     {
       "type": "patchouli:text",
-      "title": "5x5x5 Speed and Output",
-      "text": "The breeding chest scans a 5x5x5 area around itself about every 4 seconds.$(br2)Each poop block in range shortens the breeding interval by 0.5 seconds; the base interval is 60 seconds and the fastest is 1 second.$(br2)Each maggot block in range adds +1 output per successful breed and consumes one extra poop per output."
+      "title": "Output and Mutation",
+      "text": "A failed mutation yields a parent type. Unlisted pairs can breed with level 1 material.$(br2)Within the surrounding 5×5×5:$(li)Poop Blocks shorten the wait.$(li)Maggots Blocks add an offspring and use one extra material each."
     },
     {
       "type": "patchouli:text",
       "title": "Automation",
-      "text": "Insert poop and flies from the top and sides, and extract products from the bottom.$(br2)Work pauses when the output slots are full, so it works well with hoppers and pipes."
+      "text": "$(li)Top or sides: insert materials.$(li)Bottom: extract offspring.$(li)Menu: insert parents by hand.$(br2)If it stalls, check the material tier, supply and output slots."
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:fly/fly",
         "poopsky:fly/breeding_recipes",
+        "poopsky:automation/feces",
         "poopsky:fly/fly_barrel"
       ]
     }

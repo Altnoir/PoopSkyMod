@@ -3,7 +3,7 @@
   "icon": "minecraft:sand",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 8,
+  "sortnum": 11,
   "pages": [
     {
       "type": "patchouli:spotlight",

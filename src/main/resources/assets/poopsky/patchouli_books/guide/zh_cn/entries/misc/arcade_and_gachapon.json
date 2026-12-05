@@ -1,19 +1,25 @@
 {
   "name": "街机与扭蛋",
   "icon": "poopsky:token",
-  "category": "poopsky:misc",
+  "category": "poopsky:food",
   "read_by_default": false,
-  "sortnum": 3,
+  "sortnum": 5,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "娱乐内容",
-      "item": "poopsky:token",
-      "text": "空中厕所里还有街机、游戏盘、扭蛋机和代币等娱乐内容。$(br2)它们能为空岛生存提供一些稀有资源。"
+      "type": "patchouli:text",
+      "title": "街机三步走",
+      "text": "$(li)插盘：手持游戏盘，右键上半部正面。$(li)开玩：右键屏幕，键位见按键设置。$(li)领奖：退出后右键下半部。$(br2)想换游戏？潜行右键上半部退盘。"
     },
     {
       "type": "patchouli:text",
-      "text": "街机小游戏包括贪吃小蛔虫、饿洛斯方块、方块蜣螂录和乒乓块。$(br2)具体规则和奖励表后续补充。"
+      "title": "使用扭蛋机",
+      "text": "$(li)手持代币对准扭蛋机。$(li)按住右键，等机器转完。$(li)完成后花掉一个代币，机器吐出奖励。$(br2)松手或移开准星，就得重新转。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:food/special_foods"
+      ]
     }
   ]
 }

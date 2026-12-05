@@ -831,7 +831,7 @@
   "pack.poopsky.community.name": "Когнитивный фильтр (версия сообщества)",
 
   "text.poopsky.book.title":"Писание осквернённой земли",
-  "text.poopsky.book.landing_text":"Благословлённый скверной, с этим писанием ты сможешь изменить царство пустоты!$(br)$(l:https://poop.vmct-cn.top/)Онлайн-документация$()",
+  "text.poopsky.book.landing_text":"Благословлённый скверной, с этим писанием ты сможешь изменить царство пустоты!$(br)$(l:poopsky:first_steps/roadmap)Маршрут развития$()$(br)$(l:https://poop.vmct-cn.top/)Онлайн-документация$()",
   "text.poopsky.arcade.total_reward": "Общий счёт[%s]",
   "tag.item.poopsky.compooper_saplings": "Компупер может производить саженцы",
   "tag.item.poopsky.can_compooper": "Можно компостировать",

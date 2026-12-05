@@ -2,27 +2,30 @@
   "name": "苍蝇",
   "icon": "poopsky:fly",
   "category": "poopsky:fly",
-  "advancement": "poopsky:fly_catcher",
   "read_by_default": false,
-  "sortnum": 1,
+  "sortnum": 0,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "秽壤的黑色生产工",
-      "item": "poopsky:fly",
-      "text": "在蛆块上放置雕刻南瓜，可以生成一只苍蝇。$(br2)苍蝇是繁育箱和苍蝇桶的基础原料。"
+      "type": "patchouli:text",
+      "title": "取得原苍蝇",
+      "text": "$(li)在蛆块上放雕刻南瓜。$(li)用捕蝇网抓成年苍蝇。$(li)带去繁育箱或苍蝇桶。"
     },
     {
       "type": "patchouli:text",
-      "title": "基础品种",
-      "text": "$(br2)苍蝇受到溺水伤害变成蓝苍蝇；$(br)接触仙人掌变成绿苍蝇；$(br)受到粪便球伤害变成棕苍蝇；$(br)被雷击变成黑苍蝇。$(br2)对苍蝇使用辣椒可以使其变成红苍蝇。"
+      "title": "基础染色",
+      "text": "对成年苍蝇右键使用染料。$(li)白色染料 → 原苍蝇$(li)受到溺水伤害 → 蓝苍蝇$(li)喂龙息辣椒 → 红苍蝇"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "彩色幼虫",
+      "text": "同色亲本会把颜色传给幼虫。$(br2)双亲异色时先查染料混色配方；没有配方，就随机继承一个亲本。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/fly_catcher",
         "poopsky:fly/breeding_chest",
-        "poopsky:fly/fly_barrel"
+        "poopsky:first_steps/maggots"
       ]
     }
   ]

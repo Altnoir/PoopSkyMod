@@ -3,19 +3,19 @@
   "icon": "minecraft:iron_ingot",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 5,
+  "sortnum": 0,
   "pages": [
     {
       "type": "patchouli:spotlight",
       "title": "First Sieve Yield",
       "item": "minecraft:iron_ingot",
-      "text": "Sieve poop blocks on the sieve stable to obtain iron nuggets and a chance at raw iron.$(br2)Craft the iron into ingots to make buckets."
+      "text": "Sieve poop blocks on the sieve stable to obtain iron nuggets and a chance at raw iron.$(br2)Craft the iron into ingots to make buckets.$(br2)Next: $(l:poopsky:second_steps/urine_bucket)Take a bucket to the toilet$()"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/sieve_stable",
-        "poopsky:second_steps/urine_bucket"
+        "poopsky:second_steps/urine_bucket",
+        "poopsky:second_steps/igneous_extruder"
       ]
     }
   ]

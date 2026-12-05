@@ -3,7 +3,7 @@
   "icon": "minecraft:villager_spawn_egg",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 11,
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:spotlight",

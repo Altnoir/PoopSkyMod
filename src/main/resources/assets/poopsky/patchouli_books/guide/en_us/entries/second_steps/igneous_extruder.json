@@ -1,0 +1,30 @@
+{
+  "name": "Igneous Extruder",
+  "icon": "poopsky:igneous_extruder",
+  "category": "poopsky:second_steps",
+  "read_by_default": false,
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Where Things Go",
+      "text": "$(li)Sides: place the required fluid sources.$(li)Below: place a matching base if needed.$(li)Top: leave clear to eject, or add a container.$(br2)Water and lava sources yield cobblestone by default. Stone or obsidian bases take priority."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:igneous_extruder"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "If It Stops",
+      "text": "$(li)Is a block obstructing the top?$(li)Can the container accept another output?$(li)Are the side fluids flowing or mismatched?$(br2)Two independent input pairs double production. See JEI for recipes."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/liquid_interactions",
+        "poopsky:automation/overclock_unit"
+      ]
+    }
+  ]
+}

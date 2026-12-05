@@ -3,17 +3,23 @@
   "icon": "poopsky:time_bell",
   "category": "poopsky:misc",
   "read_by_default": false,
-  "sortnum": 2,
+  "sortnum": 6,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "时间的力量",
-      "item": "poopsky:time_bell",
-      "text": "屎溅之铃可以冻结或解冻游戏时间。$(br2)在某些关键场景下，它能为你争取宝贵的操作时间。"
+      "type": "patchouli:text",
+      "title": "暂停营业",
+      "text": "手持屎溅之铃按住右键约一秒，服务器和其他玩家便会停住。摇铃的人能飞。松手太早，大家照常上班。"
     },
     {
       "type": "patchouli:text",
-      "text": "时停相关行为会受到模组配置影响，例如无限时停和时停滤镜。具体机制后续补充。"
+      "title": "恢复营业",
+      "text": "默认在效果结束时解冻。开启无限时停后，等冷却结束再摇一次铃。时停滤镜可在模组配置中关闭。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/omen_armor"
+      ]
     }
   ]
 }

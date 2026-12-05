@@ -3,7 +3,7 @@
   "icon": "minecraft:cactus",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 1,
+  "sortnum": 13,
   "pages": [
     {
       "type": "patchouli:spotlight",

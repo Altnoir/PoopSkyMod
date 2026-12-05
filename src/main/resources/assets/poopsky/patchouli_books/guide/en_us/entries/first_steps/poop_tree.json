@@ -31,8 +31,8 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:first_steps/spall",
-        "poopsky:first_steps/coal_block",
-        "poopsky:second_steps/poop_tnt"
+        "poopsky:first_steps/roundworm",
+        "poopsky:first_steps/coal_block"
       ]
     }
   ]

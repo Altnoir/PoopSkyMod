@@ -1,0 +1,36 @@
+{
+  "name": "Progression Roadmap",
+  "icon": "poopsky:poop_sapling",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "First Fortune",
+      "text": "$(li)Collect poop and craft a block and table.$(li)Fertilize a Poop Block for a tree; use its spall to make mossy cobblestone.$(li)Cook roundworms for string, then sieve Poop Blocks for iron."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Put Flies to Work",
+      "text": "$(li)Make buckets and collect urine, water and lava.$(li)Make building blocks with the extruder.$(li)Catch flies for breeding or production. Let the Pigsty supply the Breeding Chest."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "The Altar Takes Urine",
+      "text": "$(li)Set up pedestals and jars.$(li)Craft a Toilet Plug, then upgrade it to a Dragon Fruit Plunger.$(br2)Need a break? Food & Recreation has meals and arcade games."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/poop",
+        "poopsky:first_steps/sieve_stable",
+        "poopsky:second_steps/igneous_extruder",
+        "poopsky:fly/fly_catcher",
+        "poopsky:automation/pigsty",
+        "poopsky:misc/ominous_altar",
+        "poopsky:food/simple_foods"
+      ]
+    }
+  ]
+}

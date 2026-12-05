@@ -3,7 +3,7 @@
   "icon": "minecraft:campfire",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 10,
+  "sortnum": 9,
   "pages": [
     {
       "type": "patchouli:spotlight",

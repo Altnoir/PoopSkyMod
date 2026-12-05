@@ -18,6 +18,13 @@
       "text": "Nine spall can be compacted into one mossy cobblestone."
     },
     {
+      "type": "patchouli:crafting",
+      "title": "Building Materials",
+      "recipe": "minecraft:mossy_cobblestone_slab",
+      "recipe2": "minecraft:mossy_cobblestone_wall",
+      "text": "Use mossy cobblestone slabs for the Compooper and mossy cobblestone walls for the sieve."
+    },
+    {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:first_steps/compooper",

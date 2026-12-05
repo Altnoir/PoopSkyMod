@@ -15,7 +15,8 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/poop_block"
+        "poopsky:first_steps/poop_block",
+        "poopsky:automation/feces"
       ]
     }
   ]

@@ -3,7 +3,7 @@
   "icon": "poopsky:poop_tnt",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 4,
+  "sortnum": 15,
   "pages": [
     {
       "type": "patchouli:spotlight",

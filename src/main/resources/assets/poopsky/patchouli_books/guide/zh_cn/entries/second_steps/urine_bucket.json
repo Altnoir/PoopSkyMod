@@ -3,7 +3,7 @@
   "icon": "poopsky:urine_bucket",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 6,
+  "sortnum": 1,
   "pages": [
     {
       "type": "patchouli:spotlight",
@@ -19,10 +19,8 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/toilet",
-        "poopsky:second_steps/iron",
-        "poopsky:second_steps/poop_sand",
-        "poopsky:second_steps/urine_compooper"
+        "poopsky:second_steps/urine_compooper",
+        "poopsky:second_steps/liquid_interactions"
       ]
     }
   ]

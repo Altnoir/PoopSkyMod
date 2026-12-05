@@ -24,7 +24,8 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/poop_crafting_table"
+        "poopsky:first_steps/poop_crafting_table",
+        "poopsky:first_steps/poop_sapling"
       ]
     }
   ]

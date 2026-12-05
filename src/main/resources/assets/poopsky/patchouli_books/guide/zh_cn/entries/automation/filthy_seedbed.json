@@ -1,0 +1,29 @@
+{
+  "name": "污秽温床",
+  "icon": "poopsky:filthy_seedbed",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "暗室招工",
+      "text": "把温床放进暗室。$(li)水平：四格以内$(li)高度：上下各一格$(li)条件：当地刷怪表，以及怪物所需的亮度、落脚和空间"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:filthy_seedbed"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "不用人值班",
+      "text": "$(li)温床和刷怪点所在区块要能运行。$(li)需开启 doMobSpawning。$(li)每台约 10 秒试一轮，按位置错峰。$(br2)不需要玩家在附近，温床本身不限制怪物总数。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:automation/maggots_chunk_loader"
+      ]
+    }
+  ]
+}

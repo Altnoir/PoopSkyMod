@@ -1,19 +1,25 @@
 {
   "name": "Arcade & Gachapon",
   "icon": "poopsky:token",
-  "category": "poopsky:misc",
+  "category": "poopsky:food",
   "read_by_default": false,
-  "sortnum": 3,
+  "sortnum": 5,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "Fun Content",
-      "item": "poopsky:token",
-      "text": "PoopSky also includes arcade machines, game discs, gachapon machines, and tokens.$(br2)They are not required for the main survival path, but offer extra challenges and rewards."
+      "type": "patchouli:text",
+      "title": "Play the Arcade",
+      "text": "$(li)Insert: right-click the upper front with a game disk.$(li)Play: right-click the screen. See Controls for keybinds.$(li)Collect: after exiting, right-click the lower half.$(br2)Sneak-right-click the upper half to eject the disk."
     },
     {
       "type": "patchouli:text",
-      "text": "The arcade games include Roundworm, Blocktris, Block Dung Beetle Record, and Pong.$(br2)Specific rules and reward tables will be added later."
+      "title": "Use the Gachapon",
+      "text": "$(li)Aim at the Gachapon with a token in hand.$(li)Hold right-click until the spin finishes.$(li)A completed spin spends one token and dispenses a reward.$(br2)If you release or look away, start over."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:food/special_foods"
+      ]
     }
   ]
 }

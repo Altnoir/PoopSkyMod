@@ -1,0 +1,26 @@
+{
+  "name": "Overclock Unit",
+  "icon": "poopsky:overclock_unit",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Place Around Machines",
+      "text": "Put Overclock Units in the 3×3×3 area around a compatible machine such as the Igneous Extruder, Fly Barrel or Breeding Chest. Make sure the inputs and output are working first."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:overclock_unit"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/igneous_extruder",
+        "poopsky:fly/fly_barrel",
+        "poopsky:fly/breeding_chest"
+      ]
+    }
+  ]
+}

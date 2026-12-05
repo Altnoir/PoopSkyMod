@@ -20,7 +20,8 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/poop"
+        "poopsky:first_steps/poop",
+        "poopsky:second_steps/urine_bucket"
       ]
     }
   ]

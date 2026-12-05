@@ -1,0 +1,55 @@
+{
+  "name": "Ominous Altar",
+  "icon": "poopsky:ominous_altar",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Build the Altar",
+      "text": "$(li)Keep the altar, pedestals and jars on one level.$(li)Place cardinal pedestals three blocks out.$(li)Place diagonal pedestals two blocks out on each axis.$(br2)Leave unused pedestals empty."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Altar Layout",
+      "enable_visualize": true,
+      "multiblock": {
+        "pattern": [
+          [
+            "___P___",
+            "_P___P_",
+            "_______",
+            "P__0__P",
+            "_______",
+            "_P___P_",
+            "___P___"
+          ]
+        ],
+        "mapping": {
+          "0": "poopsky:ominous_altar",
+          "P": "poopsky:pedestal"
+        },
+        "symmetrical": true
+      },
+      "text": "Click the eye to preview in-world. Place jars anywhere free within the same-level 7×7 area."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:ominous_altar"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Start and Finish",
+      "text": "$(li)Match ingredients and supply enough fluid to start.$(li)More jars speed it up for the same cost.$(li)Collect the result with an empty hand.$(br2)Removing a supplying jar or ingredient cancels the ritual. Spent fluid is lost.$(br2)Next: $(l:poopsky:misc/toilet_plug)Craft your first Toilet Plug$()"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/glass_jar",
+        "poopsky:misc/pedestal",
+        "poopsky:misc/toilet_plug"
+      ]
+    }
+  ]
+}

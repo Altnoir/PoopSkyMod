@@ -3,7 +3,7 @@
   "icon": "minecraft:lava_bucket",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 12,
+  "sortnum": 6,
   "pages": [
     {
       "type": "patchouli:spotlight",
@@ -14,13 +14,12 @@
     {
       "type": "patchouli:text",
       "title": "熔岩的用途",
-      "text": "熔岩可以倒入堆粪桶，得到装有熔岩的堆粪桶；也可以与粪水反应，生成熔岩块或黑曜石。$(br2)与普通水接触就能生成圆石。"
+      "text": "熔岩可倒进堆粪桶处理物品。让水流接触流动熔岩可生成圆石；粪水和熔岩的交互在 JEI 中查看。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/toilet",
-        "poopsky:second_steps/dragon_breath_chili",
+        "poopsky:second_steps/liquid_interactions",
         "poopsky:second_steps/lava_compooper"
       ]
     }

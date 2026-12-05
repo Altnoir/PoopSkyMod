@@ -1,0 +1,26 @@
+{
+  "name": "超频单元",
+  "icon": "poopsky:overclock_unit",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "放在机器周围",
+      "text": "把超频单元放在支持超频的机器周围 3×3×3 范围内。可用于自动刷石机、苍蝇桶和繁育箱。先让机器的原料与输出通畅，再加超频。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:overclock_unit"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/igneous_extruder",
+        "poopsky:fly/fly_barrel",
+        "poopsky:fly/breeding_chest"
+      ]
+    }
+  ]
+}

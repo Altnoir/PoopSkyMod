@@ -1,0 +1,24 @@
+{
+  "name": "Placer",
+  "icon": "poopsky:placer",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Redstone Placement",
+      "text": "Craft a Placer using a Toilet Plug. Load its inventory and pulse it with redstone to place blocks in front of it. Check the facing and that the destination can be replaced."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:placer"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/toilet_plug"
+      ]
+    }
+  ]
+}

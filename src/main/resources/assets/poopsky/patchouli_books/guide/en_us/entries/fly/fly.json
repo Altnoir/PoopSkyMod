@@ -2,27 +2,30 @@
   "name": "Fly",
   "icon": "poopsky:fly",
   "category": "poopsky:fly",
-  "advancement": "poopsky:fly_catcher",
   "read_by_default": false,
-  "sortnum": 1,
+  "sortnum": 0,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "Black Worker of Filth",
-      "item": "poopsky:fly",
-      "text": "Place a carved pumpkin on a maggot block to summon a fly.$(br2)Flies are the basic resource for breeding chests and fly barrels."
+      "type": "patchouli:text",
+      "title": "Get a Normal Fly",
+      "text": "$(li)Place a carved pumpkin on a Maggots Block.$(li)Catch an adult with a Fly Catcher.$(li)Take it to a Breeding Chest or Fly Barrel."
     },
     {
       "type": "patchouli:text",
-      "title": "Special Variants",
-      "text": "A fly turns blue from drowning damage, green from cactus damage, brown from a poop ball, and black from a lightning strike.$(br2)Feeding a fly chili turns it red."
+      "title": "Basic Colors",
+      "text": "Right-click an adult with dye.$(li)White dye → Normal Fly$(li)Drowning damage → Blue Fly$(li)Dragon Breath Chili → Red Fly"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Colored Larvae",
+      "text": "Larvae inherit the color of matching parents.$(br2)Different parents use a dye mixing recipe if one exists. Otherwise, the larva inherits either parent’s color."
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/fly_catcher",
         "poopsky:fly/breeding_chest",
-        "poopsky:fly/fly_barrel"
+        "poopsky:first_steps/maggots"
       ]
     }
   ]

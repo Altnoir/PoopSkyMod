@@ -1,0 +1,34 @@
+{
+  "name": "粪便压缩与储物",
+  "icon": "poopsky:feces",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "万屎归一",
+      "text": "同种粪便 3 个压成 1 个大便，3 个大便再压成 1 个粪堆，也能逐级拆回。普通、辣味和黄金各算各的，三档都能当繁育辅料。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:feces_from_shit"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:shit_from_feces"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "字面意义上的屎柜",
+      "text": "右键放入一件，单槽可叠放同种物品。漏斗能存取，比较器能读库存。拆掉会掉出内容物，外加 9 个同类粪便；精准采集改掉空粪堆。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:fly/breeding_chest",
+        "poopsky:automation/pigsty"
+      ]
+    }
+  ]
+}

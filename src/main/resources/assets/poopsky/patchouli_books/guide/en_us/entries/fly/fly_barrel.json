@@ -2,15 +2,13 @@
   "name": "Fly Barrel",
   "icon": "poopsky:fly_barrel",
   "category": "poopsky:fly",
-  "advancement": "poopsky:fly_catcher",
   "read_by_default": false,
   "sortnum": 4,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "Automatic Producer",
-      "item": "poopsky:fly_barrel",
-      "text": "Put flies in the input slot and the barrel continuously produces the resource tied to that fly type."
+      "type": "patchouli:text",
+      "title": "Start Work",
+      "text": "$(li)Input slot: insert flies.$(li)Tank: holds up to 8,000 mB.$(li)Default cost: 800 mB urine per cycle.$(br2)See JEI for outputs and custom fluid requirements."
     },
     {
       "type": "patchouli:crafting",
@@ -18,19 +16,20 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Stacking Speed",
-      "text": "The base production interval is about 42.5 seconds. Each extra fly of the same type in the input slot shortens the interval by 0.5 seconds, down to 1 second minimum.$(br2)Insert flies from the top and sides, and extract products from the bottom."
+      "title": "Plumb in a Toilet",
+      "text": "A toilet below or beside the barrel can feed it automatically.$(br2)Default recipes use urine. The barrel can also draw lava, so check what is in the toilet first."
     },
     {
       "type": "patchouli:text",
-      "title": "Product Examples",
-      "text": "Normal flies produce maggot seeds, red flies produce redstone, iron flies produce raw iron, diamond flies produce diamonds, dragon fruit flies produce gunpowder, and ender flies produce ender pearls.$(br2)Check JEI for the full product list."
+      "title": "No More Buzz?",
+      "text": "Check the fly type, fluid and output slots.$(br2)Stack matching flies to speed up production. Extract from below.$(li)Normal Fly → Maggot Seeds$(li)Diamond Fly → Diamond"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:fly/fly",
-        "poopsky:fly/breeding_chest"
+        "poopsky:fly/breeding_chest",
+        "poopsky:second_steps/urine_bucket",
+        "poopsky:automation/overclock_unit"
       ]
     }
   ]

@@ -3,7 +3,7 @@
   "icon": "poopsky:urine_compooper",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 13,
+  "sortnum": 2,
   "pages": [
     {
       "type": "patchouli:spotlight",
@@ -19,9 +19,8 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/compooper",
-        "poopsky:second_steps/urine_bucket",
-        "poopsky:second_steps/water_compooper"
+        "poopsky:second_steps/water_compooper",
+        "poopsky:fly/fly_barrel"
       ]
     }
   ]

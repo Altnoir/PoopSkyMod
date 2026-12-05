@@ -1,0 +1,30 @@
+{
+  "name": "Maggots Chunk Loader",
+  "icon": "poopsky:maggots_chunk_loader",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Build Maggots Block Shells",
+      "text": "Build a complete 3×3×3 shell of Maggots Blocks around the loader and give it a redstone signal. Add complete shells of size 5, 7 and 9 to increase its range one tier at a time. Keep the inner shells intact."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:maggots_chunk_loader"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Pair with Filthy Seedbeds",
+      "text": "Keep machines and the spawning area inside the loaded chunks. Turning off redstone or breaking a shell reduces or stops the loading."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:automation/filthy_seedbed",
+        "poopsky:first_steps/maggots"
+      ]
+    }
+  ]
+}

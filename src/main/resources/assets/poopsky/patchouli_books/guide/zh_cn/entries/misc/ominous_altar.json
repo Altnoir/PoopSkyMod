@@ -1,0 +1,55 @@
+{
+  "name": "噩兆祭坛",
+  "icon": "poopsky:ominous_altar",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "搭建祭坛",
+      "text": "$(li)祭坛、置物台和玻璃罐同高。$(li)正方向的置物台各距 3 格。$(li)斜角的置物台横纵各偏 2 格。$(br2)没用到的置物台保持空着。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "祭坛结构",
+      "enable_visualize": true,
+      "multiblock": {
+        "pattern": [
+          [
+            "___P___",
+            "_P___P_",
+            "_______",
+            "P__0__P",
+            "_______",
+            "_P___P_",
+            "___P___"
+          ]
+        ],
+        "mapping": {
+          "0": "poopsky:ominous_altar",
+          "P": "poopsky:pedestal"
+        },
+        "symmetrical": true
+      },
+      "text": "点眼睛图标可在世界中预览。玻璃罐放在同高的 7×7 范围内，位置自选。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:ominous_altar"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "开始与收尾",
+      "text": "$(li)摆材料，备足配方液体，仪式自动开始。$(li)多罐供液更快，总用量不变。$(li)完成后空手右键取成品。$(br2)撤走参与供液的罐或材料会中断，已用液体不退。$(br2)下一步：$(l:poopsky:misc/toilet_plug)合成第一个马桶搋子$()"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/glass_jar",
+        "poopsky:misc/pedestal",
+        "poopsky:misc/toilet_plug"
+      ]
+    }
+  ]
+}

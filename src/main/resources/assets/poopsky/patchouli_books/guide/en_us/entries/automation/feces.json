@@ -1,0 +1,34 @@
+{
+  "name": "Poop Compression and Storage",
+  "icon": "poopsky:feces",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Dung in Bulk",
+      "text": "Three matching Poop items make one Shit; three Shit make one Feces. Both steps are reversible. Compress normal, chili and golden variants separately and use each tier for breeding."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:feces_from_shit"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:shit_from_feces"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Questionable Storage",
+      "text": "Right-click to insert one item. The slot stacks matching items. Hoppers transfer and comparators read fullness. Breaking it drops the contents plus nine matching Poop items, or the empty Feces block with Silk Touch."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:fly/breeding_chest",
+        "poopsky:automation/pigsty"
+      ]
+    }
+  ]
+}

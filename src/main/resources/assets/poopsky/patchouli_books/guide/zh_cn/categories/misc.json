@@ -1,6 +1,6 @@
 {
-  "name": "其他内容",
-  "description": "还没想好写什么，先放一些杂项占位，后续再补充。",
-  "icon": "poopsky:time_bell",
+  "name": "祭坛与进阶工具",
+  "description": "祭坛收供品，也收粪水。",
+  "icon": "poopsky:ominous_altar",
   "sortnum": 5
 }

@@ -1,0 +1,24 @@
+{
+  "name": "放置器",
+  "icon": "poopsky:placer",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "红石放置",
+      "text": "用马桶搋子制作放置器。打开库存放入材料，用红石脉冲触发，方块会朝机器正面尝试放置。检查朝向和目标格是否能被替换。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:placer"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/toilet_plug"
+      ]
+    }
+  ]
+}

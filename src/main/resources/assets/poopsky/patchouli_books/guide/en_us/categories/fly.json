@@ -1,6 +1,6 @@
 {
-  "name": "Flies",
-  "description": "Summon the first fly from a maggot block, collect it with a fly catcher, then breed and mass-produce resources.",
+  "name": "Fly Breeding",
+  "description": "Catch, dye and breed flies. That buzzing is your production line.",
   "icon": "poopsky:fly",
   "sortnum": 3
 }

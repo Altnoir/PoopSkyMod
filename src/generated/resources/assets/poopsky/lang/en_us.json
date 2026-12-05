@@ -867,7 +867,7 @@
   "task.poopsky.defecate": "Defecate",
   "task.poopsky.defecate.desc": "Maid will search for toilets around",
   "text.poopsky.arcade.total_reward": "Total Score[%s]",
-  "text.poopsky.book.landing_text": "Blessed by filth, this scripture empowers you to reshape this realm of void!$(br)$(l:https://poop.vmct-cn.top/)Online Documentation$()",
+  "text.poopsky.book.landing_text": "Blessed by filth, this scripture empowers you to reshape this realm of void!$(br)$(l:poopsky:first_steps/roadmap)Progression Roadmap$()$(br)$(l:https://poop.vmct-cn.top/)Online Documentation$()",
   "text.poopsky.book.title": "The Scripture of Filthy Soil",
   "tooltip.poopsky.equipment_slot.chest": "Chest",
   "tooltip.poopsky.equipment_slot.head": "Head",

@@ -3,7 +3,7 @@
   "icon": "poopsky:king_of_dragon_fruit",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 2,
+  "sortnum": 14,
   "pages": [
     {
       "type": "patchouli:spotlight",
