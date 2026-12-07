@@ -840,7 +840,7 @@
   "pack.poopsky.community.name": "認知フィルター（コミュニティ版）",
 
   "text.poopsky.book.title":"穢土真経",
-  "text.poopsky.book.landing_text":"穢れの恩寵を受けたあなたなら、この真経で虚無の領域を変えられる！$(br)$(l:poopsky:first_steps/roadmap)進行ガイド$()$(br)$(l:https://poop.vmct-cn.top/)オンラインドキュメント$()",
+  "text.poopsky.book.landing_text":"穢れの恩寵を受けたあなたなら、この真経で虚無の領域を変えられる！$(br)$(l:https://poop.vmct-cn.top/)オンラインドキュメント$()",
   "text.poopsky.arcade.total_reward": "合計スコア[%s]",
   "tag.item.poopsky.compooper_saplings": "コンポーパー用苗木",
   "tag.item.poopsky.can_compooper": "堆肥化可能",

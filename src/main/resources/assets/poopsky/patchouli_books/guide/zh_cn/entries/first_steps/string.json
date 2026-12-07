@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "烤出来的线",
+      "title": "拉出来的蚕",
       "item": "minecraft:string",
-      "text": "把蛔虫放到营火上烤，熟了就是线。营火旁有烤虫味，说明你走对了科技路线。"
+      "text": "把蛔虫放到营火上烤。"
     },
     {
       "type": "patchouli:campfire",

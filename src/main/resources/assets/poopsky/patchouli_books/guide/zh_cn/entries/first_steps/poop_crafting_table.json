@@ -7,10 +7,10 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "一块粪，八个岗",
+      "title": "一次性的工作台",
       "item": "poopsky:poop_crafting_table",
       "link_recipe": true,
-      "text": "一个粪便块能做出 8 个粪便工作台。放下一张，就有 3×3 的格子做堆粪桶等配方。"
+      "text": "两个粪便台阶能合成出 8 个粪便工作台。"
     },
     {
       "type": "patchouli:crafting",

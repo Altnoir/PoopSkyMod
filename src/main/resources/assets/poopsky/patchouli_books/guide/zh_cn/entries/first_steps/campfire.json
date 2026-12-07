@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "一把火，一锅蛔虫",
+      "title": "线性蛔虫",
       "item": "minecraft:campfire",
-      "text": "用煤炭、原木和木棍合成营火。粪便木也算原木。$(br2)火点着了，再看下方菜单。"
+      "text": "用煤炭、原木和木棍合成营火，粪便木也算原木。"
     },
     {
       "type": "patchouli:crafting",
@@ -18,7 +18,7 @@
     {
       "type": "patchouli:campfire",
       "recipe": "poopsky:string_from_campfire_cooking_roundworm",
-      "text": "蛔虫火上烤，线在营火找。"
+      "text": "用篝火处理蛔虫便能得到线。"
     },
     {
       "type": "patchouli:relations",

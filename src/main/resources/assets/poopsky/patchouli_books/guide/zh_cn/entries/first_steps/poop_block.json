@@ -10,7 +10,7 @@
       "title": "四屎成块",
       "item": "poopsky:poop_block",
       "link_recipe": true,
-      "text": "四个粪便摆成 2×2，就能压成一个粪便块。空岛第一份不动产。"
+      "text": "四个粪便摆成 2×2 就可合成一个粪便块。"
     },
     {
       "type": "patchouli:crafting",
@@ -19,7 +19,7 @@
     {
       "type": "patchouli:text",
       "title": "肥水流进自家田",
-      "text": "手持粪便右键粪便块，它会向周围扩散，还有机会长出粪便树苗。对新扩出来的方块继续催熟，多试几次。"
+      "text": "手持粪便右键粪便块，它会向周围扩散，还有概率长出粪便树苗。"
     },
     {
       "type": "patchouli:relations",

@@ -26,7 +26,8 @@ public record FlushToiletCartInputPayload(
 
     public static void handle(final FlushToiletCartInputPayload payload, final IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player && player.getVehicle() instanceof FlushToiletCartEntity cart) {
+            if (context.player() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()
+                    && player.getVehicle() instanceof FlushToiletCartEntity cart && cart.getControllingPassenger() == player) {
                 cart.setInput(
                         payload.forward(),
                         payload.backward(),

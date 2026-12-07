@@ -63,12 +63,7 @@ public class RoundwormVinesPlantBlock extends GrowingPlantBodyBlock implements B
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (state.getValue(SEEDS)) {
-            int chance = level.getRandom().nextInt(3);
-            ItemStack dropItem = switch (chance) {
-                case 0 -> new ItemStack(Items.MELON_SEEDS, 1);
-                case 1 -> new ItemStack(Items.PUMPKIN_SEEDS, 1);
-                default -> new ItemStack(Items.FROGSPAWN, 1);
-            };
+            ItemStack dropItem = new ItemStack(level.getRandom().nextBoolean() ? Items.MELON_SEEDS : Items.PUMPKIN_SEEDS);
             Block.popResource(level, pos, dropItem);
             float f = Mth.randomBetween(level.random, 0.8F, 1.2F);
             level.playSound(null, pos, PoSoundEvents.BLOCK_ROUNDWORM_VINES_PICK.get(), SoundSource.BLOCKS, 1.0F, f);

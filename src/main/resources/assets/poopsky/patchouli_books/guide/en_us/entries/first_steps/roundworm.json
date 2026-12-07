@@ -19,7 +19,7 @@
     {
       "type": "patchouli:text",
       "title": "A Worm’s Seed Catalogue",
-      "text": "Use Bone Meal on the column to make it go to seed. Harvest 1–3 Roundworms and one extra.$(li)Pumpkin Seeds$(li)Melon Seeds$(li)Beetroot Seeds$(li)Frogspawn"
+      "text": "Use Bone Meal on the column to make it go to seed. Right-click empty-handed for Pumpkin or Melon Seeds.$(br2)Break a seeded segment to collect Roundworms and one random seed.$(li)Pumpkin Seeds$(li)Melon Seeds$(li)Beetroot Seeds"
     },
     {
       "type": "patchouli:relations",

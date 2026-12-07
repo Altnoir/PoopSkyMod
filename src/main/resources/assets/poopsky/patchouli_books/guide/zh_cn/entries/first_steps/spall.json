@@ -7,22 +7,22 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "这树长得挺硬",
+      "title": "粪结石",
       "item": "poopsky:spall",
       "link_recipe": true,
-      "text": "敲粪便树的原木或木头就能拿到碎石。空岛没矿脉，先找树干。"
+      "text": "破坏粪便树的原木掉落碎石。"
     },
     {
       "type": "patchouli:crafting",
       "recipe": "poopsky:mossy_cobblestone_from_compacting",
-      "text": "9 个碎石压成一块苔石。小碎石们总算有了编制。"
+      "text": "9 个碎石压成一块苔石。"
     },
     {
       "type": "patchouli:crafting",
-      "title": "一块苔石，两条路",
+      "title": "苔石能干嘛？",
       "recipe": "minecraft:mossy_cobblestone_slab",
       "recipe2": "minecraft:mossy_cobblestone_wall",
-      "text": "苔石台阶做堆粪桶，苔石墙搭筛架。想先捣鼓堆肥还是先筛铁，就看这块石头往哪切了。"
+      "text": "苔石台阶可合成堆粪桶，苔石墙可合成筛架。"
     },
     {
       "type": "patchouli:relations",

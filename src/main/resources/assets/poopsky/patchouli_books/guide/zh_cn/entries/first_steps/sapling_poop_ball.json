@@ -10,12 +10,12 @@
       "title": "开袋有树",
       "item": "poopsky:sapling_poop_ball",
       "link_recipe": true,
-      "text": "堆粪桶满级后右键取出树苗粪便球。普通树苗藏在里面。"
+      "text": "通过堆粪桶堆粪获得。"
     },
     {
       "type": "patchouli:text",
-      "title": "请开口验货",
-      "text": "吃下树苗粪便球，会随机产出一棵原版树苗。品鉴环节可以省了。"
+      "title": "张嘴，啊——",
+      "text": "吃下树苗粪便球，会随机产出一棵原版树苗。"
     }
   ]
 }

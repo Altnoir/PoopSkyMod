@@ -9,7 +9,7 @@
       "type": "patchouli:spotlight",
       "title": "沙里淘金，屎里筛铁",
       "item": "poopsky:sieve_stable",
-      "text": "用苔石墙和线合成筛架。$(li)手持粪便块右键放入。$(li)空手右键筛出铁粒或粗铁。$(br2)下一步：$(l:poopsky:second_steps/iron)攒铁做桶$()"
+      "text": "用苔石墙和线合成筛架。$(li)手持粪便块右键放入。$(li)按住右键或使用红石自动筛出铁。$(br2)下一步：$(l:poopsky:second_steps/iron)攒铁做桶$()"
     },
     {
       "type": "patchouli:crafting",

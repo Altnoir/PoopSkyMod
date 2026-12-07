@@ -32,6 +32,9 @@ import java.util.List;
 import java.util.Map;
 
 public class FlushToiletCartEntity extends VehicleEntity {
+    private static final float GROUND_JUMP_SPEED = 0.42F;
+    private static final float AIR_JUMP_SPEED = 0.68F;
+
     private static final Map<Pose, List<Integer>> POSE_DISMOUNT_HEIGHTS = Map.of(
             Pose.STANDING, List.of(0, 1, -1),
             Pose.CROUCHING, List.of(0, 1, -1),
@@ -49,7 +52,8 @@ public class FlushToiletCartEntity extends VehicleEntity {
     private boolean inputRight;
     private boolean inputFast;
     private boolean inputJump;
-    private static final float DIRECT_JUMP_SPEED = 0.42F;
+    private boolean jumpPressed;
+    private boolean airJumpAvailable;
 
     private float deltaRotation;
     private float currentSpeed;
@@ -143,9 +147,27 @@ public class FlushToiletCartEntity extends VehicleEntity {
     }
 
     @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        this.setInput(false, false, false, false, false, false);
+        this.jumpPressed = false;
+        this.airJumpAvailable = false;
+    }
+
+    @Override
     @Nullable
     public LivingEntity getControllingPassenger() {
         return this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : null;
+    }
+
+    @Override
+    public boolean isControlledByLocalInstance() {
+        // The server simulates the input payload. Do not also send vanilla vehicle positions from the client.
+        return !this.level().isClientSide;
+    }
+
+    private boolean hasLocalDriver() {
+        return this.getControllingPassenger() instanceof Player player && player.isLocalPlayer();
     }
 
     @Override
@@ -240,7 +262,7 @@ public class FlushToiletCartEntity extends VehicleEntity {
         this.lerpZ = z;
         this.lerpYRot = yRot;
         this.lerpXRot = xRot;
-        this.lerpSteps = 10;
+        this.lerpSteps = this.hasLocalDriver() ? steps : 10;
     }
 
     @Override
@@ -270,9 +292,6 @@ public class FlushToiletCartEntity extends VehicleEntity {
 
     @Override
     public void tick() {
-        if (this.getControllingPassenger() == null) {
-            this.inputJump = false;
-        }
         if (this.getHurtTime() > 0) {
             this.setHurtTime(this.getHurtTime() - 1);
         }
@@ -281,30 +300,23 @@ public class FlushToiletCartEntity extends VehicleEntity {
         }
 
         super.tick();
-        this.tickLerp();
-        this.tickWheelRotationSync();
-
-        boolean shouldProcessInput = this.isControlledByLocalInstance() || (!this.level().isClientSide && this.getControllingPassenger() != null);
-        if (shouldProcessInput) {
-            if (this.level().isClientSide) {
-                this.updateKeyStates();
+        if (this.level().isClientSide) {
+            this.tickLerp();
+            this.tickWheelRotationSync();
+            if (this.hasLocalDriver()) {
+                this.sendKeyStates();
             }
+            this.setDeltaMovement(Vec3.ZERO);
+        } else {
             this.moveByInput();
-            this.tryDirectJump();
+            boolean jumped = this.tryJump();
             Vec3 deltaMovement = this.getDeltaMovement();
-            if (!this.onGround()) {
+            if (!jumped) {
+                // Downward motion maintains a ground collision even when the cart is parked.
                 deltaMovement = deltaMovement.add(0, -0.08, 0);
                 deltaMovement = deltaMovement.multiply(1, 0.98, 1);
             }
             this.moveAndTickWheels(deltaMovement);
-        } else if (!this.level().isClientSide) {
-            Vec3 deltaMovement = this.getDeltaMovement().multiply(0.9, 1, 0.9).add(0, -0.08, 0);
-            if (this.onGround()) {
-                deltaMovement = deltaMovement.multiply(0.9, 0, 0.9);
-            }
-            this.moveAndTickWheels(deltaMovement);
-        } else {
-            this.setDeltaMovement(Vec3.ZERO);
         }
         this.resetPassengerFallDistance();
     }
@@ -312,21 +324,36 @@ public class FlushToiletCartEntity extends VehicleEntity {
     private void moveAndTickWheels(Vec3 deltaMovement) {
         this.setDeltaMovement(deltaMovement);
         this.move(MoverType.SELF, deltaMovement);
+        if (this.onGround()) {
+            this.airJumpAvailable = false;
+        }
         if (this.horizontalCollision) {
             this.currentSpeed *= 0.6F;
         }
         this.updateWheelRotations();
     }
 
-    private void tryDirectJump() {
-        if (this.inputJump) {
-            if (this.hasOmenDriver()) {
-                Vec3 movement = this.getDeltaMovement();
-                this.setDeltaMovement(movement.x, DIRECT_JUMP_SPEED, movement.z);
-                this.hasImpulse = true;
-            }
-            this.inputJump = false;
+    private boolean tryJump() {
+        boolean pressed = this.jumpPressed;
+        this.jumpPressed = false;
+
+        if (!pressed || !(this.getControllingPassenger() instanceof Player)) return false;
+        if (this.onGround()) {
+            this.airJumpAvailable = true;
+            this.jump(GROUND_JUMP_SPEED);
+        } else if (this.airJumpAvailable && this.hasOmenDriver()) {
+            this.airJumpAvailable = false;
+            this.jump(AIR_JUMP_SPEED);
+        } else {
+            return false;
         }
+        return true;
+    }
+
+    private void jump(float speed) {
+        Vec3 movement = this.getDeltaMovement();
+        this.setDeltaMovement(movement.x, speed, movement.z);
+        this.hasImpulse = true;
     }
 
     private boolean hasOmenDriver() {
@@ -347,11 +374,14 @@ public class FlushToiletCartEntity extends VehicleEntity {
         this.inputLeft = left;
         this.inputRight = right;
         this.inputFast = fast;
+        if (jump && !this.inputJump) {
+            this.jumpPressed = true;
+        }
         this.inputJump = jump;
     }
 
     @OnlyIn(Dist.CLIENT)
-    private void updateKeyStates() {
+    private void sendKeyStates() {
         var mc = Minecraft.getInstance();
         boolean forward = mc.options.keyUp.isDown();
         boolean backward = mc.options.keyDown.isDown();
@@ -360,16 +390,10 @@ public class FlushToiletCartEntity extends VehicleEntity {
         boolean fast = mc.options.keySprint.isDown();
         boolean jump = mc.options.keyJump.isDown();
 
-        this.setInput(forward, backward, left, right, fast, jump);
         PacketDistributor.sendToServer(new FlushToiletCartInputPayload(forward, backward, left, right, fast, jump));
     }
 
     private void tickLerp() {
-        if (this.isControlledByLocalInstance()) {
-            this.lerpSteps = 0;
-            this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
-        }
-
         if (this.lerpSteps > 0) {
             this.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
             this.lerpSteps--;

@@ -96,6 +96,7 @@ public class PoEntityType {
             .properties(properties -> properties
                     .sized(0.75F, 0.5F)
                     .eyeHeight(0.375F)
+                    .updateInterval(1)
                     .clientTrackingRange(10))
             .renderer(() -> FlushToiletCartRenderer::new)
             .lang("Flush Toilet Cart")
@@ -105,6 +106,7 @@ public class PoEntityType {
             .properties(properties -> properties
                     .sized(0.75F, 0.5F)
                     .eyeHeight(0.375F)
+                    .updateInterval(1)
                     .clientTrackingRange(10))
             .renderer(() -> FlushToiletCartRenderer::new)
             .lang("Golden Flush Toilet Cart")

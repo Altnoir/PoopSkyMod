@@ -10,12 +10,12 @@
       "title": "一支独臭",
       "item": "poopsky:poop_sapling",
       "link_recipe": true,
-      "text": "用粪便催熟粪便块，有概率长出粪便树苗。种到适合树苗生长的地面上，等它长成粪便树。"
+      "text": "催熟粪便块，有概率长出粪便树苗。"
     },
     {
       "type": "patchouli:text",
       "title": "揠苗助长，确有其屎",
-      "text": "手持粪便右键树苗可以催熟，一次没长大就继续试。"
+      "text": "手持粪便右键树苗可以催熟。"
     },
     {
       "type": "patchouli:relations",

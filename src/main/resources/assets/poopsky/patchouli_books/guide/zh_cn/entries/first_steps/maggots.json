@@ -7,19 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "桶里长出了房客",
+      "title": "桶里来小宠物",
       "item": "poopsky:maggots_seeds",
-      "text": "装满粪水的堆粪桶等一阵就会产蛆。右键收取，或者从底部抽取。$(br2)它们住桶，租金按只交。"
+      "text": "装满粪水的堆粪桶等一阵就会产蛆，可右键收取也可从底部抽取。"
     },
     {
       "type": "patchouli:text",
       "title": "种蛆得蛆",
-      "text": "把蛆当种子种下，就会长成蛆作物。既能留种，也能给苍蝇养殖备料。"
-    },
-    {
-      "type": "patchouli:text",
-      "title": "菜里有蛆，蛆里有菜",
-      "text": "成熟后收获 1～3 个蛆，外加以下随机一项。$(li)甜浆果$(li)胡萝卜$(li)土豆$(li)甜菜种子"
+      "text": "把蛆当种子种下，成熟后可获取随机的农作物$(li)甜浆果$(li)胡萝卜$(li)土豆$(li)甜菜种子"
     },
     {
       "type": "patchouli:relations",
