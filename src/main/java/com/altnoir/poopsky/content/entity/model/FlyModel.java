@@ -76,10 +76,7 @@ public class FlyModel<T extends FlyEntity> extends AgeableListModel<T> {
     public static LayerDefinition createSaddleLayer() {
         MeshDefinition mesh = new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("saddle", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-2.5F, -5.0F, -1.0F, 4, 1, 5)
-                .texOffs(0, 8).addBox(-3.5F, -4.0F, 0.0F, 6, 5, 2, new CubeDeformation(0.1F))
-                .texOffs(0, 17).addBox(-2.5F, -5.75F, -1.0F, 4, 1, 1)
-                .texOffs(12, 17).addBox(-2.5F, -5.75F, 3.0F, 4, 1, 1), PartPose.ZERO);
+                .texOffs(0, 0).addBox(-3.5F, -4.0F, -1.0F, 6, 3, 6, new CubeDeformation(0.1F)), PartPose.ZERO);
         return LayerDefinition.create(mesh, 32, 32);
     }
 
