@@ -145,6 +145,7 @@ public class SoundGen extends SoundDefinitionsProvider {
         addVanillaSound(PoSoundEvents.ITEM_SAPLING_POOP_BALL_GROW, "entity.chicken.egg", "item.sapling_poop_ball.grow");
         addVanillaSound(PoSoundEvents.ITEM_TOTEM_OF_UNPOOPING_USE, "item.totem.use", "item.totem_of_unpooping.use");
         addVanillaSound(PoSoundEvents.ITEM_OMEN_ARMOR_EQUIP, "item.armor.equip_netherite", "item.omen_armor.equip");
+        addVanillaSound(PoSoundEvents.ITEM_SNAIL_SHELL_EQUIP, "item.armor.equip_turtle", "item.snail_shell.equip");
         addVanillaSound(PoSoundEvents.ENTITY_FLY_EGG, "entity.chicken.egg", "entity.fly.egg");
         addVanillaSound(PoSoundEvents.ENTITY_GACHAPON_OPEN, "entity.chicken.egg", "entity.gachapon.open");
         addVanillaSound(PoSoundEvents.BLOCK_GLASS_JAR_FILL_LAVA, "item.bucket.fill_lava", "block.glass_jar.fill");
@@ -295,6 +296,9 @@ public class SoundGen extends SoundDefinitionsProvider {
                         sound(mcloc("mob/turtle/hurt4")),
                         sound(mcloc("mob/turtle/hurt5"))
                 ));
+
+        addVanillaSound(PoSoundEvents.ENTITY_DUNG_BEETLE_HURT, "entity.ocelot.hurt", "dung_beetle.hurt");
+        addVanillaSound(PoSoundEvents.ENTITY_DUNG_BEETLE_DEATH, "entity.ocelot.death", "dung_beetle.death");
 
         add(PoSoundEvents.ITEM_JINKELA_USE, definition()
                 .subtitle("subtitle.poopsky.item.jinkela.use")

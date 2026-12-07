@@ -2,9 +2,12 @@ package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.impl.PoTags;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
@@ -22,6 +25,11 @@ public class SnailShellItem extends ArmorItem {
     @Override
     public int getDefense() {
         return 4;
+    }
+
+    @Override
+    public Holder<SoundEvent> getEquipSound() {
+        return PoSoundEvents.ITEM_SNAIL_SHELL_EQUIP;
     }
 
     @Override
