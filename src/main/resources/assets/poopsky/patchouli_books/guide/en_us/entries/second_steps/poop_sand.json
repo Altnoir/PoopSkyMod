@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Urine-Soaked Sand",
+      "title": "Enriched Sand",
       "item": "poopsky:poop_sand",
-      "text": "When urine touches normal sand, the sand turns into poop sand.$(br2)Bonemeal poop sand to grow cactus; with water nearby, sugar cane can also appear."
+      "text": "Urine touching Sand turns it into Poop Sand. Fertilize it to grow Cactus. With Water nearby it can also grow Sugar Cane.$(br2)You can eat what grows here. Let’s leave the bedding out of it."
     },
     {
       "type": "patchouli:relations",

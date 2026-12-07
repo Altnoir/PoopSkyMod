@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Dung in Bulk",
-      "text": "Three matching Poop items make one Shit. Three Shit make one Feces. Both steps are reversible.$(br2)Bone Meal on a placed Shit block has a 45% chance to advance its growth. Two successes produce the matching Feces. Normal, chili and golden blocks all work.$(br2)All three tiers can be used for breeding."
+      "title": "Dung and Compounded",
+      "text": "Press three matching Poop into one Shit, then three Shit into one pile of Feces. Both steps are reversible.$(br2)Bone Meal on placed Shit has a 45% chance to advance growth. Two successes grow matching Feces. All three tiers work as breeding material."
     },
     {
       "type": "patchouli:crafting",
@@ -20,14 +20,20 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Questionable Storage",
-      "text": "Right-click to insert one item. The slot stacks matching items. Hoppers transfer and comparators read fullness. Breaking it drops the contents plus nine matching Poop items, or the empty Feces block with Silk Touch."
+      "title": "A Dung Drawer",
+      "text": "Right-click to insert one item. The single slot can stack matching items. Hoppers can transfer them, and a Comparator reads the fill level.$(br2)Breaking it drops the contents and nine matching Poop. Silk Touch gives an empty pile instead of the Poop."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Build a Beetle Bait Pile",
+      "text": "Put a plain Shit block directly on any Feces pile to attract a $(l:poopsky:second_steps/dung_beetle)Dung Beetle$(). Leave clear ground nearby and wait for random ticks. If one is already nearby, wait for it to leave.$(br2)The bait stays put. The beetle brings its own ball."
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/breeding_chest",
-        "poopsky:automation/pigsty"
+        "poopsky:automation/pigsty",
+        "poopsky:second_steps/dung_beetle"
       ]
     }
   ]

@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Where Things Go",
-      "text": "$(li)Sides: place the required fluid sources.$(li)Below: place a matching base if needed.$(li)Top: leave clear to eject, or add a container.$(br2)Water and lava sources yield cobblestone by default. Stone or obsidian bases take priority."
+      "title": "Rocks on Tap",
+      "text": "$(li)Put the required fluid sources beside the machine.$(li)Set its recipe base below, if needed.$(li)Leave the top clear for drops or put a container there.$(br2)Water and Lava sources give Cobblestone by default. Stone or Obsidian bases take priority."
     },
     {
       "type": "patchouli:crafting",
@@ -16,8 +16,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "If It Stops",
-      "text": "$(li)Is a block obstructing the top?$(li)Can the container accept another output?$(li)Are the side fluids flowing or mismatched?$(br2)Two independent input pairs double production. See JEI for recipes."
+      "title": "Is It Choking?",
+      "text": "$(li)Check for a blocked top or a full container.$(li)Check for flowing fluids or mismatched inputs.$(br2)Two separate matching pairs around the sides double the rate. JEI lists the pairs."
     },
     {
       "type": "patchouli:relations",

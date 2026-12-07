@@ -447,7 +447,6 @@
   "tooltip.poopsky.glass_jar.empty": "Пустая банка",
   "message.poopsky.scale_pellet.minimum": "Твой размер уже минимальный.",
   "message.poopsky.scale_pellet.maximum": "Твой размер уже максимальный.",
-  "message.poopsky.scale_pellet.blocked": "Здесь слишком тесно, чтобы вырасти.",
 
   "block.poopsky.toilet.oak": "Дубовый",
   "block.poopsky.toilet.spruce": "Еловый",

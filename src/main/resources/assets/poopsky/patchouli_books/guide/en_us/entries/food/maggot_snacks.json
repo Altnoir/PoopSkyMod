@@ -7,13 +7,13 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Don't Ask, It's Protein",
+      "title": "A Good Source of Protein",
       "item": "poopsky:baked_maggots",
-      "text": "Baked Maggots are processed from maggots and can be obtained while building a fly farm.$(br2)Roundworms drop from poop leaves and can be eaten, but they are more often cooked into string."
+      "text": "You can roast Maggots for a snack while you raise flies. Roundworms from Poop Leaves are edible too. Save one from your mouth if you need String."
     },
     {
       "type": "patchouli:text",
-      "text": "If you are brave, you can try raw maggots or roundworms.$(br2)However, cooking them first is usually the wiser choice."
+      "text": "You can eat either raw. The scripture suggests cooking them first, if only so dinner sits still."
     }
   ]
 }

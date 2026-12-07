@@ -16,8 +16,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
 
@@ -38,9 +36,8 @@ public class ArcadeBlockEntityRenderer implements BlockEntityRenderer<ArcadeBloc
             return;
         }
 
-        ItemStack cartridge = blockEntity.getCartridge();
-        ResourceLocation texture = ArcadeWorldScreenRenderer.getScreenTexture(blockEntity.getBlockPos(), cartridge);
-        if (texture == null) {
+        RenderType screenRenderType = ArcadeWorldScreenRenderer.getScreenRenderType(blockEntity);
+        if (screenRenderType == null) {
             return;
         }
 
@@ -49,7 +46,7 @@ public class ArcadeBlockEntityRenderer implements BlockEntityRenderer<ArcadeBloc
         poseStack.mulPose(Axis.YP.rotationDegrees(-horizontalRotation(state.getValue(ArcadeBlock.FACING))));
         poseStack.translate(-0.5F, -0.5F, -0.5F);
 
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(texture));
+        VertexConsumer consumer = bufferSource.getBuffer(screenRenderType);
         PoseStack.Pose pose = poseStack.last();
         renderScreenQuad(consumer, pose, packedLight);
         renderRewardText(blockEntity, bufferSource, pose, packedLight);

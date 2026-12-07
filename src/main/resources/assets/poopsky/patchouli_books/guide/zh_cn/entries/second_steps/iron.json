@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "筛架的第一批收获",
+      "title": "头一回筛出铁，手先洗一洗",
       "item": "minecraft:iron_ingot",
-      "text": "在筛架中筛粪便块，可以获得铁粒，也有概率得到粗铁。$(br2)把铁粒合成铁锭后，就能制作桶。$(br2)下一步：$(l:poopsky:second_steps/urine_bucket)拿桶去厕所取液$()"
+      "text": "筛粪便块会出铁粒，也有概率出粗铁。把铁粒合成铁锭就能做桶。$(br2)$(l:poopsky:second_steps/urine_bucket)拿桶回厕所$()"
     },
     {
       "type": "patchouli:relations",

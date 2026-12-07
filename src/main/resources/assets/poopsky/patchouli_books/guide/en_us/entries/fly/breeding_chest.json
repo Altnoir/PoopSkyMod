@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Parents and Materials",
-      "text": "Insert two flies and the material for their recipe.$(li)Level 1: Poop$(li)Level 2: Shit$(li)Level 3: Feces$(br2)Normal, chili and golden variants all work at the matching tier.$(br2)Next: $(l:poopsky:fly/breeding_recipes)Look up parents and material tiers$()"
+      "title": "A Match Made in Manure",
+      "text": "Add two flies and the material their recipe calls for.$(li)Tier 1 takes Poop.$(li)Tier 2 takes Shit.$(li)Tier 3 takes Feces.$(br2)Regular, Chili, and Golden variants all work at the right tier. $(l:poopsky:fly/breeding_recipes)Check the family tree$()."
     },
     {
       "type": "patchouli:crafting",
@@ -16,13 +16,13 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Output and Mutation",
-      "text": "A failed mutation yields a parent type. Unlisted pairs can breed with level 1 material.$(br2)Within the surrounding 5×5×5:$(li)Poop Blocks shorten the wait.$(li)Maggots Blocks add an offspring and use one extra material each."
+      "title": "More Grubs, More Grub",
+      "text": "A failed mutation gives one of the parent types. Pairs without a recipe can breed with tier 1 material.$(br2)Within 5×5×5, Poop Blocks shorten the interval. Each Maggot Block adds one offspring and costs one extra portion."
     },
     {
       "type": "patchouli:text",
-      "title": "Automation",
-      "text": "$(li)Top or sides: insert materials.$(li)Bottom: extract offspring.$(li)Menu: insert parents by hand.$(br2)If it stalls, check the material tier, supply and output slots."
+      "title": "Parents Through the Front Door",
+      "text": "$(li)Put the parents in the menu by hand.$(li)Feed breeding material through the top or sides.$(li)Extract offspring from below.$(br2)If the box stops, check material tier, supply, and output space."
     },
     {
       "type": "patchouli:relations",

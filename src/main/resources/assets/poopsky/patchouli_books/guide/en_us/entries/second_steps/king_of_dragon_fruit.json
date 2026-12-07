@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Gunpowder Fruit",
+      "title": "Fruit by the Fuse",
       "item": "poopsky:king_of_dragon_fruit",
-      "text": "Sieve cactus on the sieve stable for a chance to obtain King of Dragon Fruit.$(br2)It counts as gunpowder material and can be used directly to craft POP."
+      "text": "Sift Cactus for a chance at a King of Dragon Fruit. It works as gunpowder in POP recipes.$(br2)Put this fruit bowl down under ammunition."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "poopsky:gunpowder_from_king_of_dragon_fruit",
-      "text": "One King of Dragon Fruit can also be broken down into one gunpowder."
+      "text": "One King of Dragon Fruit also crafts into one Gunpowder. That powdery aftertaste was literal."
     },
     {
       "type": "patchouli:relations",

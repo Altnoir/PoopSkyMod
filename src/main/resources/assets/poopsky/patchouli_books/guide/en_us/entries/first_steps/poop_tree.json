@@ -7,25 +7,25 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Poop Tree",
+      "title": "A Tree, Technically",
       "item": "poopsky:poop_log",
       "link_recipe": true,
-      "text": "The mature form of a poop sapling, made of poop logs, poop wood, and poop leaves."
+      "text": "A Poop Sapling grows into a tree made of Poop Logs, Poop Wood, and Poop Leaves. The scripture assures you it’s a tree."
     },
     {
       "type": "patchouli:stonecutting",
       "recipe": "poopsky:poop_empty_log_from_poop_log_stonecutting",
-      "text": "Use a stonecutter to turn poop logs into poop empty logs.$(br2)Empty logs accelerate POP later in the second category, Filth Gives Life."
+      "text": "Cut a Poop Log into Poop Empty Log at a Stonecutter. Make a launch tube for $(l:poopsky:second_steps/poop_tnt)POP$()."
     },
     {
       "type": "patchouli:text",
-      "title": "Carbonizing",
-      "text": "When poop wood is enclosed on all six sides by opaque solid blocks, it slowly turns into a coal block.$(br2)Leaves cannot seal it, so keep every side filled while you wait."
+      "title": "Shut the Flue",
+      "text": "Surround all six faces of Poop Wood with solid opaque blocks and wait for a Coal Block. Leaves won’t make an airtight wall."
     },
     {
       "type": "patchouli:text",
-      "title": "Harvest",
-      "text": "Without Silk Touch, breaking poop logs or poop wood drops 4 to 5 spall.$(br2)Leaves drop poop and may also drop roundworms."
+      "title": "Stone Fruit",
+      "text": "Break Poop Logs or Poop Wood without Silk Touch for 4–5 Spalls. Poop Leaves drop Poop and can shake loose a Roundworm."
     },
     {
       "type": "patchouli:relations",

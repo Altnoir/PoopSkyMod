@@ -10,7 +10,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record ArcadeGameSnapshotPacket(BlockPos machinePos, CompoundTag gameSnapshot) implements CustomPacketPayload {
@@ -38,13 +37,7 @@ public record ArcadeGameSnapshotPacket(BlockPos machinePos, CompoundTag gameSnap
                 return;
             }
             if (level.getBlockEntity(payload.machinePos()) instanceof ArcadeBlockEntity arcade) {
-                ArcadeWorldScreenRenderer.applyRemoteSnapshot(
-                        payload.machinePos(),
-                        arcade.getCartridge(),
-                        payload.gameSnapshot()
-                );
-            } else {
-                ArcadeWorldScreenRenderer.applyRemoteSnapshot(payload.machinePos(), ItemStack.EMPTY, null);
+                ArcadeWorldScreenRenderer.applyRemoteSnapshot(arcade, payload.gameSnapshot());
             }
         });
     }

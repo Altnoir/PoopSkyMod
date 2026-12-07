@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Reading the Crosses",
-      "text": "Each row lists two interchangeable parents and a possible offspring.$(br2)Default crosses have a 20% mutation chance. A failed roll yields a parent type. For pack changes, check JEI."
+      "title": "The Fly Family Tree",
+      "text": "Each row shows two parents and a possible offspring. Parent order doesn’t matter.$(br2)These default recipes have a 20% mutation chance. A miss gives one parent type. If your pack rewrote the family tree, check JEI."
     },
     {
       "type": "patchouli:text",

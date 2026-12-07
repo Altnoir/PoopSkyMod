@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Collecting from a Toilet",
+      "title": "Your First Liquid Gold",
       "item": "poopsky:urine_bucket",
-      "text": "Use a bucket on a default toilet to collect urine.$(br2)Pour it out to place urine fluid."
+      "text": "Right-click the default toilet with an empty Bucket to collect Urine. Pour it out to place the fluid.$(br2)It’s gold-colored. Check the label before offering it in trade."
     },
     {
       "type": "patchouli:text",
-      "title": "Urine and Sand",
-      "text": "When urine touches normal sand, the sand becomes poop sand.$(br2)You can also pour urine into an empty compooper to make a urine compooper."
+      "title": "Mind the Beach",
+      "text": "Urine turns Sand into Poop Sand on contact. Pour it into an empty Compooper if you’d rather keep it for later."
     },
     {
       "type": "patchouli:relations",

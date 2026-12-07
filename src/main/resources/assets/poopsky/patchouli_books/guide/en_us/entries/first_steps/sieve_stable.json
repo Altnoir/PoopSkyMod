@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "The Start of Sieving",
+      "title": "Sift Happens",
       "item": "poopsky:sieve_stable",
-      "text": "Craft the sieve with mossy cobblestone walls and string.$(li)Right-click with a Poop Block to load it.$(li)Right-click empty-handed to sieve for iron.$(br2)Next: $(l:poopsky:second_steps/iron)Turn your first iron into a bucket$()"
+      "text": "Craft a Sieve Stable from Mossy Cobblestone Walls and String.$(li)Right-click with a Poop Block to load it.$(li)Right-click with an empty hand for Iron Nuggets or Raw Iron.$(br2)Next: $(l:poopsky:second_steps/iron)make a Bucket$()"
     },
     {
       "type": "patchouli:crafting",

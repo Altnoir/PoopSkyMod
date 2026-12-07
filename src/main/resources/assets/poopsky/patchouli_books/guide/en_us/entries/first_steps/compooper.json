@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Craft a Compooper",
-      "text": "Craft a Compooper from mossy cobblestone slabs. Add compostable materials such as Poop, Poop Blocks or leaves. Right-click when full to collect a Sapling Poop Ball."
+      "title": "A Heap of Ambition",
+      "text": "Craft a Compooper from Mossy Cobblestone Slabs. Add compostables such as Poop, Poop Blocks, or leaves. Once full, right-click to collect a Sapling Poop Ball."
     },
     {
       "type": "patchouli:crafting",
@@ -16,8 +16,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Use It to Store Liquids",
-      "text": "An empty Compooper can collect urine or lava from a toilet. A Urine Compooper can be processed further, for example by distilling it over a lit campfire."
+      "title": "Side Work",
+      "text": "An empty Compooper can collect Urine or Lava from a toilet. Put a urine-filled Compooper above a lit Campfire to distill Water. Check what’s in the pot first."
     },
     {
       "type": "patchouli:relations",

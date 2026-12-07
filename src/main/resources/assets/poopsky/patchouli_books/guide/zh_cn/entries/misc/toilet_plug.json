@@ -7,13 +7,13 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "默认祭坛配方",
-      "text": "$(li)中央：木棍 ×1$(li)置物台：原苍蝇 ×1$(li)置物台：旋风棒 ×4$(li)置物台：恶兆污秽锭 ×3$(li)供液：粪水 8000 mB$(br2)备两满罐即可。成品空手右键取出。"
+      "title": "默认配方 · 两罐换一搋",
+      "text": "$(li)中央：木棍 ×1$(li)置物台：原苍蝇 ×1、旋风棒 ×4、恶兆污秽锭 ×3$(li)粪水：8000 mB，两满罐$(br2)做完空手右键取出。"
     },
     {
       "type": "patchouli:text",
-      "title": "放置与骑乘",
-      "text": "手持搋子右键方块放置，再右键搋子骑上去。下车默认按 C，可在按键设置里修改。搋子还是放置器与火龙果搋子的材料。$(br2)下一步：$(l:poopsky:misc/dragon_fruit_plunger)升级成火龙果搋子$()"
+      "title": "驾照上写着搋子",
+      "text": "右键方块放下搋子，再右键搋子骑上去。默认按 C 下车，键位可改。$(br2)搋子能做放置器，也能$(l:poopsky:misc/dragon_fruit_plunger)升级成火龙果搋子$()。"
     },
     {
       "type": "patchouli:relations",

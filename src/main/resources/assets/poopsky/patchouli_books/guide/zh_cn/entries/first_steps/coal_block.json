@@ -7,15 +7,15 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "密封碳化",
+      "title": "闭门造煤",
       "item": "minecraft:coal_block",
-      "text": "当粪便木的六个面都被不透光的实心方块包围时，经过一段时间会转化为煤炭块。$(br2)树叶不能参与密封，等待过程中请保持周围方块不变。"
+      "text": "用不透光的实心方块封住粪便木的六个面，等它变成煤炭块。$(br2)树叶封不住，碳化期间也别拆开偷看。"
     },
     {
       "type": "patchouli:crafting",
       "recipe": "minecraft:coal",
-      "title": "拆回煤炭",
-      "text": "煤炭块可以拆回九个煤炭，用于制作营火。"
+      "title": "拆煤见火",
+      "text": "一块煤炭块拆回 9 个煤炭。取一块去做营火，剩下的终于可以见见光。"
     },
     {
       "type": "patchouli:relations",

@@ -7,15 +7,15 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Gift from the Compooper",
+      "title": "A Tree in Every Ball",
       "item": "poopsky:sapling_poop_ball",
       "link_recipe": true,
-      "text": "A special product collected from a full compooper. It can give you your first ordinary tree sapling."
+      "text": "Right-click a full Compooper to collect a Sapling Poop Ball. An ordinary sapling is waiting inside."
     },
     {
       "type": "patchouli:text",
-      "title": "Using It",
-      "text": "Eating a sapling poop ball produces one random vanilla sapling.$(br2)This is an important way to restore tree resources in the sky."
+      "title": "Taste Test",
+      "text": "Eat the ball to get a random vanilla sapling. The scripture recommends swallowing in one go."
     }
   ]
 }

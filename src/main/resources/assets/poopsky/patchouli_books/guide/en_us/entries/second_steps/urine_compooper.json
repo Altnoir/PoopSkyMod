@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "A Compooper Full of Urine",
+      "title": "Bucket to Go",
       "item": "poopsky:urine_compooper",
-      "text": "Right-click a default toilet while holding an empty compooper to collect urine.$(br2)You can also pour a urine bucket into an empty compooper."
+      "text": "Right-click the default toilet with an empty Compooper to fill it directly. A Urine Bucket can fill an empty Compooper too."
     },
     {
       "type": "patchouli:text",
-      "title": "Distillation",
-      "text": "Place a urine compooper above a lit campfire and wait. It distills into a water compooper.$(br2)This also produces urea."
+      "title": "Distilled Indignity",
+      "text": "Set the Urine Compooper above a lit Campfire and wait for it to become a Water Compooper. You’ll also get Urea from the process."
     },
     {
       "type": "patchouli:relations",

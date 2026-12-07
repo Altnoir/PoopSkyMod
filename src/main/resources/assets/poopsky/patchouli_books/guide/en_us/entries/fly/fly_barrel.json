@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Start Work",
-      "text": "$(li)Input slot: insert flies.$(li)Tank: holds up to 8,000 mB.$(li)Default cost: 800 mB urine per cycle.$(br2)See JEI for outputs and custom fluid requirements."
+      "title": "Your New Barrel Employee",
+      "text": "$(li)Put flies in the input slot.$(li)The tank holds up to 8,000 mB.$(li)Default recipes drink 800 mB of Urine per run.$(br2)JEI lists each product and its required fluid."
     },
     {
       "type": "patchouli:crafting",
@@ -16,13 +16,13 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Plumb in a Toilet",
-      "text": "A toilet below or beside the barrel can feed it automatically.$(br2)Default recipes use urine. The barrel can also draw lava, so check what is in the toilet first."
+      "title": "Drinks from the Toilet",
+      "text": "A toilet against the bottom or sides feeds fluid into the barrel. The default recipes want Urine, but a toilet can also pump Lava. Check your plumbing before serving drinks."
     },
     {
       "type": "patchouli:text",
-      "title": "No More Buzz?",
-      "text": "Check the fly type, fluid and output slots.$(br2)Stack matching flies to speed up production. Extract from below.$(li)Normal Fly → Maggot Seeds$(li)Diamond Fly → Diamond"
+      "title": "Lost Its Buzz?",
+      "text": "Check fly type, fluid level, and output space. Add flies of the same type to speed things up. Extract from below.$(li)The normal fly makes Maggot Seeds.$(li)The Diamond Fly makes Diamonds."
     },
     {
       "type": "patchouli:relations",

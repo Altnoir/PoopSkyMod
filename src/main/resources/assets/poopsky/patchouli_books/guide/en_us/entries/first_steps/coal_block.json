@@ -7,15 +7,15 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Sealed Carbon",
+      "title": "Carbon Copy",
       "item": "minecraft:coal_block",
-      "text": "When poop wood is enclosed on all six sides by opaque solid blocks, it slowly turns into a coal block.$(br2)Leaves cannot seal it, so keep every side filled while you wait."
+      "text": "Seal all six faces of Poop Wood with solid opaque blocks and wait for Coal. Leaves won’t seal it, and opening the wall early ruins the experiment."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "minecraft:coal",
-      "title": "Back to Coal",
-      "text": "A coal block can be broken back into nine coal, which is enough to craft a campfire."
+      "title": "Out of the Dark",
+      "text": "Craft a Coal Block back into nine Coal. Take one for a Campfire and let the rest see daylight."
     },
     {
       "type": "patchouli:relations",

@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Catch an Adult Fly",
-      "text": "Right-click an adult fly with a Fly Catcher. You get the matching fly item and use one point of durability. Take the fly to a breeding or production machine."
+      "title": "A Fly in Your Pocket",
+      "text": "Right-click an adult with a Fly Catcher to turn it into an item of its color at a cost of one durability. You can’t catch an occupied mount. Catching a saddled fly leaves its saddle on the ground.$(br2)That buzz in your pocket is productive capital."
     },
     {
       "type": "patchouli:crafting",

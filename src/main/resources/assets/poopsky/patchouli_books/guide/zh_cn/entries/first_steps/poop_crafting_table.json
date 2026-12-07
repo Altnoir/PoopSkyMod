@@ -7,10 +7,10 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "3x3 合成空间",
+      "title": "一块粪，八个岗",
       "item": "poopsky:poop_crafting_table",
       "link_recipe": true,
-      "text": "一个粪便块可以制作出八个粪便工作台。$(br2)后续的堆粪桶等 3x3 配方都需要工作台支持。"
+      "text": "一个粪便块能做出 8 个粪便工作台。放下一张，就有 3×3 的格子做堆粪桶等配方。"
     },
     {
       "type": "patchouli:crafting",

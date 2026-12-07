@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "火药味水果",
+      "title": "果不其燃",
       "item": "poopsky:king_of_dragon_fruit",
-      "text": "把仙人掌放进筛架筛矿，有概率得到帝王火龙果。$(br2)它属于火药类材料，可以直接用于合成 POP。"
+      "text": "筛仙人掌有概率出帝王火龙果。想造个 POP，可以直接拿它当火药用。$(br2)今天的果盘，走军火那边的账。"
     },
     {
       "type": "patchouli:crafting",
       "recipe": "poopsky:gunpowder_from_king_of_dragon_fruit",
-      "text": "也可以把一个帝王火龙果拆成一份火药。"
+      "text": "一个帝王火龙果还能拆成一份火药。怪不得吃着一股火药味。"
     },
     {
       "type": "patchouli:relations",

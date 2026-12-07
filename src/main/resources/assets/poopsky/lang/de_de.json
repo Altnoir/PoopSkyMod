@@ -447,7 +447,6 @@
   "tooltip.poopsky.glass_jar.empty": "Leeres Glas",
   "message.poopsky.scale_pellet.minimum": "Du hast bereits die kleinste Größe erreicht.",
   "message.poopsky.scale_pellet.maximum": "Du hast bereits die größte Größe erreicht.",
-  "message.poopsky.scale_pellet.blocked": "Hier ist nicht genug Platz zum Wachsen.",
 
   "block.poopsky.toilet.oak": "Eiche",
   "block.poopsky.toilet.spruce": "Fichte",

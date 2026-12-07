@@ -7,13 +7,13 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Collect Water",
-      "text": "Distill a urine-filled Compooper above a lit campfire. An empty Compooper can also catch rain or be filled with a water bucket. Right-click with an empty bucket to collect the water."
+      "title": "At Last, Water",
+      "text": "Distill a Urine Compooper above a lit Campfire to get Water. An empty Compooper can also catch rain or take a Water Bucket. Use an empty Bucket to collect the Water."
     },
     {
       "type": "patchouli:text",
-      "title": "Next: Building Materials",
-      "text": "Water flowing into flowing lava can form cobblestone. Alternatively, place water and lava sources beside an Igneous Extruder for continuous production."
+      "title": "Just Add Lava",
+      "text": "Flowing Water touching flowing Lava makes Cobblestone. With a steady source of each, an $(l:poopsky:second_steps/igneous_extruder)Igneous Extruder$() can keep it coming."
     },
     {
       "type": "patchouli:relations",

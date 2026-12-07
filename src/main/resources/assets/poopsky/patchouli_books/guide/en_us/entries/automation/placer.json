@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Redstone Placement",
-      "text": "Craft a Placer using a Toilet Plug. Load its inventory and pulse it with redstone to place blocks in front of it. Check the facing and that the destination can be replaced."
+      "title": "Plunger on Placement Duty",
+      "text": "Craft a Placer with a Toilet Plug. Load blocks into its inventory and give it a redstone pulse. It tries to place a block in front. If it fails, check the orientation and the target space."
     },
     {
       "type": "patchouli:crafting",

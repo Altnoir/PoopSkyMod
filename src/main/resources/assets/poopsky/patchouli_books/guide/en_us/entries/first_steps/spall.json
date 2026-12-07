@@ -7,22 +7,22 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Trunk Shards",
+      "title": "A Tree with Grit",
       "item": "poopsky:spall",
       "link_recipe": true,
-      "text": "A material left behind by broken poop tree trunks, and a key early-game resource."
+      "text": "Break Poop Logs or Poop Wood for Spalls. On this island, your first quarry has leaves."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "poopsky:mossy_cobblestone_from_compacting",
-      "text": "Nine spall can be compacted into one mossy cobblestone."
+      "text": "Press nine Spalls into one Mossy Cobblestone. They’ve finally made something of themselves."
     },
     {
       "type": "patchouli:crafting",
-      "title": "Building Materials",
+      "title": "Two Ways to Cut It",
       "recipe": "minecraft:mossy_cobblestone_slab",
       "recipe2": "minecraft:mossy_cobblestone_wall",
-      "text": "Use mossy cobblestone slabs for the Compooper and mossy cobblestone walls for the sieve."
+      "text": "Use Mossy Cobblestone Slabs for a Compooper, or Walls for a Sieve Stable. One stone, two very different jobs."
     },
     {
       "type": "patchouli:relations",

@@ -7,10 +7,10 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "基础资源",
+      "title": "屎于足下，终于手里",
       "item": "poopsky:poop",
       "link_recipe": true,
-      "text": "厕所排出的基础产物。$(br2)它既是制作粪便块的材料，也可以像骨粉一样使用，是加速秽壤生长的关键。"
+      "text": "在厕所排便获得粪便。攒四个能做粪便块，拿在手上还能像骨粉一样给秽壤植物催熟。$(br2)开荒的底气，来自蹲得够久。"
     },
     {
       "type": "patchouli:relations",

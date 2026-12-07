@@ -1,6 +1,6 @@
 {
   "name": "Resource Gathering",
-  "description": "Start with a bucket of urine and see what the island can make of it.",
+  "description": "Give water and lava adjoining desks. See what they make.",
   "icon": "poopsky:urine_bucket",
   "sortnum": 2
 }

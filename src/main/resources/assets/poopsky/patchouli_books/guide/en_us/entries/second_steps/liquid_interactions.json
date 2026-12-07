@@ -7,13 +7,13 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Liquids in the World",
-      "text": "Once you have water, lava and urine, use liquid contact to make building materials. Water touching a lava source can form obsidian, while water meeting flowing lava can form cobblestone. See Liquid Interactions in JEI for the mod’s urine reactions."
+      "title": "Water and Fire Make Good Neighbors",
+      "text": "Flowing Water turns a Lava source into Obsidian and flowing Lava into Cobblestone. See Liquid Interactions in JEI for Urine combinations.$(br2)Try it with one bucket before betting the whole supply."
     },
     {
       "type": "patchouli:text",
-      "title": "Repeatable Production",
-      "text": "Use the Igneous Extruder for repeatable production. It uses its own recipes; see its entry for the setup."
+      "title": "Hand the Pot to a Machine",
+      "text": "Use an $(l:poopsky:second_steps/igneous_extruder)Igneous Extruder$() for a steady supply. It has its own recipes, so check which sources and base it wants first."
     },
     {
       "type": "patchouli:relations",

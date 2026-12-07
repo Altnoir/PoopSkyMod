@@ -7,10 +7,10 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "First Craft",
+      "title": "Prime Real Estate",
       "item": "poopsky:poop_block",
       "link_recipe": true,
-      "text": "Four poop arranged in a 2x2 square can be pressed into one poop block."
+      "text": "Craft four Poop in a 2×2 square for one Poop Block. Congratulations on your first property."
     },
     {
       "type": "patchouli:crafting",
@@ -18,8 +18,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Fertilizing",
-      "text": "Use poop on a poop block to spread the filth outward and sometimes grow a poop sapling.$(br2)Keep fertilizing new poop blocks to improve your chance of finding saplings."
+      "title": "Spreading Your Assets",
+      "text": "Right-click a Poop Block with Poop to spread it nearby and possibly grow a Poop Sapling. Fertilize the new blocks for more chances."
     },
     {
       "type": "patchouli:relations",

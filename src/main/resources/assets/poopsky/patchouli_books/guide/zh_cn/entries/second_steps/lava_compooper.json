@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "随身熔岩",
+      "title": "一桶热乎的",
       "item": "poopsky:lava_compooper",
-      "text": "手拿空堆粪桶右击熔岩厕所，可以取走熔岩，变成装有熔岩的堆粪桶。$(br2)用桶右击可以舀出熔岩桶。"
+      "text": "拿空堆粪桶右键熔岩厕所，取走熔岩。再用空桶右键装有熔岩的堆粪桶，就能舀出熔岩桶。"
     },
     {
       "type": "patchouli:text",
-      "title": "熔岩的用处",
-      "text": "装有熔岩的堆粪桶能保存熔岩，也可以直接处理物品。$(br2)把熔岩倒到水边，就能获得圆石。"
+      "title": "有锅就能开火",
+      "text": "熔岩存在堆粪桶里就能加工物品。要做圆石，取出来让水流接触流动熔岩。熔岩源遇水流会成黑曜石。"
     },
     {
       "type": "patchouli:relations",

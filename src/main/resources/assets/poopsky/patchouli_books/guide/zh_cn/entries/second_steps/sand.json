@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "熔炉烘烤",
+      "title": "一把虫，烧成一把沙",
       "item": "minecraft:sand",
-      "text": "把蛔虫块放进熔炉烧制，可以得到普通沙子。$(br2)沙子也是筛架的重要原料，筛沙子可以获得铁粒等资源。"
+      "text": "熔炉烧蛔虫块得普通沙子。沙子上筛架，还能筛出铁粒等资源。"
     },
     {
       "type": "patchouli:smelting",

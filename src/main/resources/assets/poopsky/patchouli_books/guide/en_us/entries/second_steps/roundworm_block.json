@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Ready for the Furnace",
+      "title": "A Wormy Nine-Square",
       "item": "poopsky:roundworm_block",
-      "text": "Nine roundworms can be crafted into one roundworm block.$(br2)Smelt it in a furnace to obtain normal sand."
+      "text": "Craft nine Roundworms into a Roundworm Block, then smelt it into regular Sand. Best keep the furnace door shut."
     },
     {
       "type": "patchouli:crafting",
@@ -18,7 +18,7 @@
     {
       "type": "patchouli:smelting",
       "recipe": "poopsky:sand_from_smelting_roundworm_block",
-      "text": "A roundworm block becomes sand after smelting."
+      "text": "Roundworm Block in, Sand out."
     },
     {
       "type": "patchouli:relations",

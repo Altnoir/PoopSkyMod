@@ -7,25 +7,40 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "取得原苍蝇",
-      "text": "$(li)在蛆块上放雕刻南瓜。$(li)用捕蝇网抓成年苍蝇。$(li)带去繁育箱或苍蝇桶。"
+      "title": "秽壤的黑色生产工",
+      "text": "$(li)在蛆块上放雕刻南瓜，召来原苍蝇。$(li)用捕蝇网抓成年苍蝇。$(li)带去繁育箱或苍蝇桶。$(br2)工牌就免了，反正都在嗡嗡叫。"
     },
     {
       "type": "patchouli:text",
-      "title": "基础染色",
-      "text": "对成年苍蝇右键使用染料。$(li)白色染料 → 原苍蝇$(li)受到溺水伤害 → 蓝苍蝇$(li)喂龙息辣椒 → 红苍蝇"
+      "title": "染色，全凭本蝇自愿",
+      "text": "用染料右键成年苍蝇，白染料会变回原苍蝇。还有几个偏方。$(li)溺水受伤变蓝，喂龙息辣椒变红。$(li)仙人掌扎绿，粪便球打棕，雷劈成黑。"
     },
     {
       "type": "patchouli:text",
-      "title": "彩色幼虫",
-      "text": "同色亲本会把颜色传给幼虫。$(br2)双亲异色时先查染料混色配方；没有配方，就随机继承一个亲本。"
+      "title": "孩子随谁？",
+      "text": "同色亲本生同色幼虫。亲本异色时，先试染料混色配方。混不出来，就随机随爹妈其中一个。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "苍蝇也能当座驾",
+      "text": "给成年苍蝇用原版鞍。实际体型 ≤ 0.5 时，空手右键即可骑乘。$(br2)标准体型吃两颗$(l:poopsky:food/scale_pellets)缩水屎丸$()就够。出门可以吹牛了，本人是飞行员，只是机舱得自己缩。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:poop_on_a_stick"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "看哪儿飞哪儿",
+      "text": "$(li)主手或副手持粪便钓竿，沿视线飞。$(li)切走钓竿会悬停，潜行下坐骑。$(li)右键加速扣 7 点耐久。加速中连点也不会再扣。$(br2)耐久耗尽，钓竿变回普通钓竿。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/fly_catcher",
         "poopsky:fly/breeding_chest",
-        "poopsky:first_steps/maggots"
+        "poopsky:first_steps/maggots",
+        "poopsky:food/scale_pellets"
       ]
     }
   ]

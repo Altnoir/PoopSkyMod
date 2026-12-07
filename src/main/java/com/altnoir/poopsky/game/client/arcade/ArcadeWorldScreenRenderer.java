@@ -1,10 +1,12 @@
 package com.altnoir.poopsky.game.client.arcade;
 
 import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.content.block.entity.ArcadeBlockEntity;
 import com.altnoir.poopsky.content.item.p.GameDiskItem;
 import com.altnoir.poopsky.game.client.ArcadeControlSession;
 import com.altnoir.poopsky.game.client.ClientGame;
 import com.altnoir.poopsky.game.client.ClientGameTypes;
+import com.altnoir.poopsky.init.PoRenderTypes;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -12,20 +14,23 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 @OnlyIn(Dist.CLIENT)
@@ -47,71 +52,72 @@ public final class ArcadeWorldScreenRenderer {
         onClientStop();
     }
 
-    public static ResourceLocation getScreenTexture(BlockPos pos, ItemStack cartridge) {
-        if (cartridge.isEmpty() || !(cartridge.getItem() instanceof GameDiskItem disc)) {
-            ScreenState state = SCREENS.remove(pos);
-            if (state != null) {
-                state.close();
-            }
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ClientLevel) {
+            onClientStop();
+        }
+    }
+
+    public static RenderType getScreenRenderType(ArcadeBlockEntity arcade) {
+        ScreenState state = getOrCreate(arcade);
+        if (state == null) {
             return null;
         }
-
-        ScreenState state = getOrCreate(pos, disc);
         state.ensureResources();
-        return state.textureLocation;
+        return state.renderType;
     }
 
-    public static void applyRemoteSnapshot(BlockPos pos, ItemStack cartridge, CompoundTag snapshot) {
-        if (cartridge.isEmpty() || !(cartridge.getItem() instanceof GameDiskItem disc)) {
-            ScreenState state = SCREENS.remove(pos);
-            if (state != null) {
-                state.close();
-            }
-            return;
+    public static void applyRemoteSnapshot(ArcadeBlockEntity arcade, CompoundTag snapshot) {
+        ScreenState state = getOrCreate(arcade);
+        if (state != null) {
+            state.hasSnapshot = !snapshot.isEmpty();
+            state.cartridgeClientGame.applySnapshot(snapshot);
         }
-
-        ScreenState state = getOrCreate(pos, disc);
-        state.snapshot = snapshot;
-        state.cartridgeClientGame.applySnapshot(snapshot);
     }
 
-    public static void onClientStop() {
+    private static void onClientStop() {
         SCREENS.values().forEach(ScreenState::close);
         SCREENS.clear();
     }
 
     private static void renderFrame() {
-        if (Minecraft.getInstance().level == null) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
             return;
         }
 
-        for (ScreenState state : SCREENS.values()) {
-            if (state.cartridgeClientGame == null || state.snapshot == null || state.snapshot.isEmpty()) {
-                continue;
+        Iterator<ScreenState> screens = SCREENS.values().iterator();
+        while (screens.hasNext()) {
+            ScreenState state = screens.next();
+            if (state.arcade.getLevel() != level || state.arcade.isRemoved() || !state.hasCartridge()) {
+                screens.remove();
+                state.close();
+            } else if (state.target != null && state.hasSnapshot) {
+                renderState(state);
             }
-            state.ensureResources();
-            renderState(state);
         }
     }
 
-    private static ScreenState getOrCreate(BlockPos pos, GameDiskItem disc) {
+    private static ScreenState getOrCreate(ArcadeBlockEntity arcade) {
+        BlockPos pos = arcade.getBlockPos();
         ScreenState state = SCREENS.get(pos);
-        if (state != null && state.cartridge == disc) {
+        if (state != null && state.arcade == arcade && state.hasCartridge()) {
             return state;
         }
 
         if (state != null) {
+            SCREENS.remove(pos);
             state.close();
         }
-        state = new ScreenState(pos, disc);
+        if (arcade.getCartridge().isEmpty() || !(arcade.getCartridge().getItem() instanceof GameDiskItem disc)) {
+            return null;
+        }
+        state = new ScreenState(arcade, disc);
         SCREENS.put(pos, state);
         return state;
     }
 
     private static void renderState(ScreenState state) {
-        if (state.cartridgeClientGame == null) {
-            return;
-        }
         RenderSystem.backupProjectionMatrix();
         Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
         modelViewStack.pushMatrix();
@@ -147,22 +153,28 @@ public final class ArcadeWorldScreenRenderer {
     }
 
     private static final class ScreenState {
-        private final BlockPos pos;
+        private final ArcadeBlockEntity arcade;
         private final ResourceLocation textureLocation;
         private final GameDiskItem cartridge;
         private final ClientGame cartridgeClientGame;
-        private CompoundTag snapshot;
+        private boolean hasSnapshot;
+        private RenderType renderType;
         private RenderTarget target;
         private DynamicTexture texture;
         private ByteBufferBuilder bufferBuilder;
         private MultiBufferSource.BufferSource bufferSource;
 
-        private ScreenState(BlockPos pos, GameDiskItem cartridge) {
-            this.pos = pos;
+        private ScreenState(ArcadeBlockEntity arcade, GameDiskItem cartridge) {
+            this.arcade = arcade;
             this.cartridge = cartridge;
+            BlockPos pos = arcade.getBlockPos();
             this.textureLocation = PoopSky.loc(texturePath(pos));
             this.cartridgeClientGame = ClientGameTypes.newGameFor(cartridge);
             this.cartridgeClientGame.setArcadeMachine(pos);
+        }
+
+        private boolean hasCartridge() {
+            return arcade.hasCartridge() && arcade.getCartridge().is(cartridge);
         }
 
         private void ensureResources() {
@@ -174,6 +186,7 @@ public final class ArcadeWorldScreenRenderer {
             if (texture == null) {
                 texture = new DynamicTexture(TEXTURE_WIDTH, TEXTURE_HEIGHT, false);
                 Minecraft.getInstance().getTextureManager().register(textureLocation, texture);
+                renderType = PoRenderTypes.arcadeScreen(textureLocation);
             }
             if (bufferBuilder == null) {
                 bufferBuilder = new ByteBufferBuilder(786432);
@@ -182,17 +195,16 @@ public final class ArcadeWorldScreenRenderer {
         }
 
         private void close() {
-            if (cartridgeClientGame != null) {
-                cartridgeClientGame.onRemoved();
-            }
+            cartridgeClientGame.onRemoved();
             if (bufferBuilder != null) {
                 bufferBuilder.close();
                 bufferBuilder = null;
                 bufferSource = null;
             }
             if (texture != null) {
-                texture.close();
+                Minecraft.getInstance().getTextureManager().release(textureLocation);
                 texture = null;
+                renderType = null;
             }
             if (target != null) {
                 target.destroyBuffers();

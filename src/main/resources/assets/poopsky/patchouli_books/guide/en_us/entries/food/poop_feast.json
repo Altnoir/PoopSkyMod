@@ -9,12 +9,12 @@
       "type": "patchouli:spotlight",
       "title": "A Hearty Meal",
       "item": "poopsky:pooburger",
-      "text": "Once simple snacks are no longer enough, craft a Pooburger, Poop Soup, Poop Pasta, or Poodding.$(br2)These foods restore more hunger and are great before exploring or fighting."
+      "text": "Pooburgers, Poop Soup, Poop Pasta, and Poodding fill you up more than snacks. Bring some before a fight or a trip. Decide who does the dishes afterward."
     },
     {
       "type": "patchouli:text",
-      "title": "Festive and Advanced",
-      "text": "Poop Mooncakes, Chili Poop Mooncakes, and Golden Poop Mooncakes are more distinctive filth foods.$(br2)They usually require more ingredients but provide better benefits."
+      "title": "Mooncakes for Close Friends",
+      "text": "Poop Mooncakes also come in Chili and Golden varieties. They take more ingredients for better effects. Share one with a friend who’ll still speak to you afterward."
     }
   ]
 }

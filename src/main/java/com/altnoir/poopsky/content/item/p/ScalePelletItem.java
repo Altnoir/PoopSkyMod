@@ -41,7 +41,7 @@ public class ScalePelletItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide) {
-            // The server starts the eating animation after checking size and available space.
+            // The server checks the size limit before starting the eating animation.
             return InteractionResultHolder.consume(stack);
         }
         if (player instanceof ServerPlayer serverPlayer) {
@@ -88,19 +88,6 @@ public class ScalePelletItem extends Item {
             return false;
         }
 
-        // Preview the effective scale with the same modifiers as the live attribute.
-        AttributeInstance preview = new AttributeInstance(Attributes.SCALE, ignored -> {});
-        preview.replaceFrom(scale);
-        preview.setBaseValue(nextScale);
-        float effectiveScale = (float) preview.getValue();
-        if (effectiveScale > player.getScale()) {
-            var bounds = player.getDefaultDimensions(player.getPose()).scale(effectiveScale)
-                    .makeBoundingBox(player.position()).deflate(1.0E-7);
-            if (!player.level().noCollision(player, bounds)) {
-                player.displayClientMessage(Component.translatable("message.poopsky.scale_pellet.blocked"), true);
-                return false;
-            }
-        }
         return true;
     }
 }

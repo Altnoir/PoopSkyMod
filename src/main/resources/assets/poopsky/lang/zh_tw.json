@@ -447,7 +447,6 @@
   "tooltip.poopsky.glass_jar.empty": "空罐",
   "message.poopsky.scale_pellet.minimum": "你的體型已經縮到最小了。",
   "message.poopsky.scale_pellet.maximum": "你的體型已經增到最大了。",
-  "message.poopsky.scale_pellet.blocked": "這裡太擠，沒辦法變大。",
 
   "block.poopsky.toilet.oak": "橡木",
   "block.poopsky.toilet.spruce": "杉木",

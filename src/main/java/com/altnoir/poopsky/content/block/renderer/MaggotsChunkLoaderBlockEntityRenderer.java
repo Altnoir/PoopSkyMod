@@ -9,14 +9,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.WeakHashMap;
 
 public class MaggotsChunkLoaderBlockEntityRenderer implements BlockEntityRenderer<MaggotsChunkLoaderBlockEntity> {
     private static final float GLOW_SMOOTHING = 0.25F;
@@ -28,9 +26,15 @@ public class MaggotsChunkLoaderBlockEntityRenderer implements BlockEntityRendere
     private static final float MODEL_MAX_Z = 13.0F / 16.0F;
     private static final float MIN_GLOW_SCALE = 0.1F;
     private static final float MAX_GLOW_SCALE = MIN_GLOW_SCALE + (MaggotsChunkLoaderBlockEntity.MAX_STRUCTURE_LEVEL - 1) * 0.2F;
-    private static final Map<GlowKey, GlowState> GLOW_STATES = new HashMap<>();
+    private static final Map<MaggotsChunkLoaderBlockEntity, GlowState> GLOW_STATES = new WeakHashMap<>();
 
     public MaggotsChunkLoaderBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ClientLevel level) {
+            GLOW_STATES.keySet().removeIf(entity -> entity.getLevel() == level);
+        }
     }
 
     @Override
@@ -43,16 +47,14 @@ public class MaggotsChunkLoaderBlockEntityRenderer implements BlockEntityRendere
         boolean powered = blockEntity.getBlockState().getValue(MaggotsChunkLoaderBlock.POWERED);
         int radius = powered ? blockEntity.getLoadedRadius() : -1;
         float time = level.getGameTime() + partialTick;
-        BlockPos pos = blockEntity.getBlockPos();
-        GlowKey key = new GlowKey(level.dimension(), pos);
-        GlowState state = GLOW_STATES.computeIfAbsent(key, p -> new GlowState());
+        GlowState state = GLOW_STATES.computeIfAbsent(blockEntity, entity -> new GlowState());
         state.update(time, radius < 0 ? 0.0F : MIN_GLOW_SCALE + radius * 0.2F, radius < 0 ? 0.0F : 1.0F);
 
         float glow = state.scale;
         float alphaFactor = state.alpha;
         if (glow <= 0.001F || alphaFactor <= 0.001F) {
             if (radius < 0) {
-                GLOW_STATES.remove(key);
+                GLOW_STATES.remove(blockEntity);
             }
             return;
         }
@@ -77,15 +79,6 @@ public class MaggotsChunkLoaderBlockEntityRenderer implements BlockEntityRendere
                     MODEL_MIN_Z - glow * layerScale, MODEL_MAX_Z + glow * layerScale,
                     layerAlpha, red, green, blue);
         }
-    }
-
-    public static void onLevelUnload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ClientLevel level) {
-            GLOW_STATES.keySet().removeIf(key -> key.dimension().equals(level.dimension()));
-        }
-    }
-
-    private record GlowKey(ResourceKey<Level> dimension, BlockPos pos) {
     }
 
     private static final class GlowState {

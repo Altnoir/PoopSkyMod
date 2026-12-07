@@ -740,7 +740,6 @@
   "message.poopsky.arcade.reward_full": "Reward capacity is full",
   "message.poopsky.return_totem.not_bound": "Not bound to a Portable Toilet",
   "message.poopsky.return_totem.obstructed": "The Portable Toilet is obstructed",
-  "message.poopsky.scale_pellet.blocked": "There's not enough room to grow here.",
   "message.poopsky.scale_pellet.maximum": "You've reached the largest size.",
   "message.poopsky.scale_pellet.minimum": "You've reached the smallest size.",
   "message.poopsky.time_bell.frozen": "Game time frozen",

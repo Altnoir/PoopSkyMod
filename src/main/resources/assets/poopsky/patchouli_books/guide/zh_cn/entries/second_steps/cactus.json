@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "筛矿的原料",
+      "title": "扎手归扎手，能筛出好货",
       "item": "minecraft:cactus",
-      "text": "在干粪便块上有概率催熟出仙人掌，粪便沙催熟也会长出仙人掌。$(br2)把仙人掌放进筛架筛矿，就能获取帝王火龙果。"
+      "text": "干粪便块催熟有机会出仙人掌，粪便沙催熟也会长。把仙人掌放进筛架，可以筛出帝王火龙果。"
     },
     {
       "type": "patchouli:relations",

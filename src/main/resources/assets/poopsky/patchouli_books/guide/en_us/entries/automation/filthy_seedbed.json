@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Darkroom Recruitment",
-      "text": "Put the Seedbed in a dark room.$(li)Horizontal: within four blocks.$(li)Vertical: one block up or down.$(li)Requirements: local spawn pool, light, footing and space."
+      "title": "Help Wanted After Dark",
+      "text": "Put the Filthy Seedbed in a dark room with space above it. It can spawn one mob per round, directly on top. Build it at any height. The local spawn list and each mob’s usual height, light, and space rules still apply."
     },
     {
       "type": "patchouli:crafting",
@@ -16,8 +16,13 @@
     },
     {
       "type": "patchouli:text",
-      "title": "No Night Watch",
-      "text": "$(li)Keep the Seedbed and spawn point in ticking chunks.$(li)Enable doMobSpawning.$(li)Attempts run about every ten seconds, staggered by position.$(br2)No nearby player or separate Seedbed cap."
+      "title": "Give Them a Way In",
+      "text": "Lay leaves or flooring at Seedbed level, up to four blocks out along both axes. A random walk that reaches the top of the Seedbed makes a spawn attempt.$(br2)A bare Seedbed tries 12.5% of rounds. With all starts available, it tries about 22%."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "The Unsupervised Shift",
+      "text": "The chunk must be ticking, and mob spawning must be on. Each Seedbed rolls roughly every ten seconds, staggered by position.$(br2)Players can leave. The Seedbed has no population cap of its own."
     },
     {
       "type": "patchouli:relations",

@@ -7,13 +7,13 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Filling Your Stomach",
+      "title": "Packed Lunch",
       "item": "poopsky:poop_bread",
-      "text": "Poop Bread, Poop Dumplings, and Poopsicles are basic filth foods.$(br2)They provide a steady food source in the early game and make great rations for your skyblock start."
+      "text": "Poop Bread, Poop Dumplings, and Poopsicles are early-game snacks. Pick one with your eyes closed."
     },
     {
       "type": "patchouli:text",
-      "text": "Some filth foods can be processed further, turning basic ingredients into heartier filth meals.$(br2)Check JEI for the exact crafting recipes."
+      "text": "Some snacks can go into the Filth Feast. See JEI for recipes. See JEI again if you dare read the ingredients."
     }
   ]
 }

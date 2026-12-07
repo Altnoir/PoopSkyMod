@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Capture and Produce",
-      "text": "$(li)Right-click an adult pig with an empty Pigsty.$(li)Leave two blocks of space and place it like a bed.$(li)An occupied Pigsty fills its slots first, then drops poop into the world."
+      "title": "Pig Recruitment",
+      "text": "$(li)Right-click an adult Pig with an empty Pigsty.$(li)Leave two blocks free, as for a bed, and place the Pigsty.$(li)A Pig makes Poop. When both slots are full, it goes straight onto the ground."
     },
     {
       "type": "patchouli:crafting",
@@ -16,8 +16,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Collect and Feed",
-      "text": "A hopper under either half can extract from the shared inventory. Empty-hand right-click takes a stack. Feed chili for chili poop. Fecal Incontinence speeds up production. Breaking the Pigsty releases the pig."
+      "title": "Hot-Seat Delivery",
+      "text": "A hopper under either half can pull from both slots. Right-click empty-handed to take a stack.$(br2)Feed chili for Chili Poop. Fecal Incontinence speeds up production. Break the Pigsty to release the Pig."
     },
     {
       "type": "patchouli:relations",

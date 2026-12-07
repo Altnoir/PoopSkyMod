@@ -8,12 +8,12 @@
     {
       "type": "patchouli:text",
       "title": "Closed for a Moment",
-      "text": "Hold right-click with the Time Bell for about a second to freeze the server and other players. The bell user can fly. Release early and everyone stays on the clock."
+      "text": "Hold right-click for about a second to freeze the server and other players. Whoever rings the bell can fly.$(br2)Let go too quick and the clock keeps ticking."
     },
     {
       "type": "patchouli:text",
-      "title": "Back to Work",
-      "text": "The default freeze ends with the effect. With unlimited freeze enabled, wait for the cooldown and ring again. The visual filter can be disabled in mod settings."
+      "title": "Back in Business",
+      "text": "Time resumes when the effect ends. With unlimited freeze enabled, wait for the cooldown and ring again. You can disable the filter in mod settings. The bell won’t pay for lost shifts."
     },
     {
       "type": "patchouli:relations",

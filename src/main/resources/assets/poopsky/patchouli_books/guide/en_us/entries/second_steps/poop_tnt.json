@@ -7,10 +7,10 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Filth Propulsion",
+      "title": "Ready to Blow",
       "item": "poopsky:poop_tnt",
       "link_recipe": true,
-      "text": "Craft POP from poop blocks and gunpowder material.$(br2)Both gunpowder and King of Dragon Fruit work as gunpowder material."
+      "text": "Craft POP from Poop Blocks and a gunpowder ingredient. Gunpowder and King of Dragon Fruit both work."
     },
     {
       "type": "patchouli:crafting",
@@ -18,8 +18,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Acceleration and Explosion",
-      "text": "Send POP through a pipe made of poop empty logs. The empty logs keep pushing it, raising its speed and explosion radius.$(br2)When triggered, POP converts blocks in range according to its recipes."
+      "title": "Down the Tube",
+      "text": "Send lit POP through Poop Empty Log. The tube boosts its speed and increases the blast radius. The explosion converts nearby blocks according to recipes.$(br2)Build the tube before lighting it, and stand clear of the exit."
     },
     {
       "type": "patchouli:relations",

@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "从厕所取液",
+      "title": "第一桶金黄",
       "item": "poopsky:urine_bucket",
-      "text": "用桶右击默认厕所，可以取得粪水桶。$(br2)把粪水桶倒出去，会形成粪水。"
+      "text": "拿空桶右键默认厕所舀粪水，倒出来就能放出粪水。$(br2)颜色是金的，交易前记得先看品名。"
     },
     {
       "type": "patchouli:text",
-      "title": "粪水与沙子",
-      "text": "粪水接触普通沙子时，会把沙子变成粪便沙。$(br2)也可以把粪水倒进空堆粪桶，得到装有粪的堆粪桶。"
+      "title": "别朝沙滩乱倒",
+      "text": "粪水碰普通沙子会变成粪便沙。想留着用，可以倒进空堆粪桶。"
     },
     {
       "type": "patchouli:relations",

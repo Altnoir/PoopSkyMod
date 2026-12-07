@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Place Around Machines",
-      "text": "Put Overclock Units in the 3×3×3 area around a compatible machine such as the Igneous Extruder, Fly Barrel or Breeding Chest. Make sure the inputs and output are working first."
+      "title": "Overtime by the Block",
+      "text": "Place Overclock Units within the machine’s 3×3×3 neighborhood. They work with the Igneous Extruder, Fly Barrel, and Breeding Chest. Clear the inputs and outputs before asking for overtime."
     },
     {
       "type": "patchouli:crafting",

@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Two Professions of Filth",
+      "title": "Two Honest Trades",
       "item": "minecraft:villager_spawn_egg",
-      "text": "Two villager professions are connected to filth.$(br2)The Poopmaker works at a compooper, while the Gastronome works at a toilet."
+      "text": "A Compooper is the Poopmaker’s job block. A Toilet is the Gourmet’s.$(br2)One handles production, the other handles quality control."
     },
     {
       "type": "patchouli:relations",

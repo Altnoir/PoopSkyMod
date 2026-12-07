@@ -7,13 +7,13 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Default Altar Recipe",
-      "text": "$(li)Center: 1 Stick$(li)Pedestals: 1 Normal Fly$(li)Pedestals: 4 Breeze Rods$(li)Pedestals: 3 Ominous Filthy Ingots$(li)Fluid: 8,000 mB urine$(br2)Two full jars are enough. Collect the result empty-handed."
+      "title": "Default Recipe",
+      "text": "$(li)Center: one Stick.$(li)Pedestals: one normal fly, four Breeze Rods, three Ominous Filthy Ingots.$(li)Urine: 8,000 mB, or two full jars.$(br2)Right-click empty-handed to collect."
     },
     {
       "type": "patchouli:text",
-      "title": "Deploy and Ride",
-      "text": "Right-click a block to deploy the Toilet Plug, then right-click the plug to mount it. C dismounts by default; change it in Controls. The plug is also used for the Placer and Dragon Fruit Plunger.$(br2)Next: $(l:poopsky:misc/dragon_fruit_plunger)Upgrade to the Dragon Fruit Plunger$()"
+      "title": "A License to Plunge",
+      "text": "Right-click a block to place the Plunger, then right-click it to ride. Press C by default to get off. You can rebind the key.$(br2)It’s also a component for the Placer and the $(l:poopsky:misc/dragon_fruit_plunger)Dragon Fruit Plunger$()."
     },
     {
       "type": "patchouli:relations",

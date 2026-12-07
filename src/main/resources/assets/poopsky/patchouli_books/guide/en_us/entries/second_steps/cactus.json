@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Sieving Material",
+      "title": "Worth the Prickles",
       "item": "minecraft:cactus",
-      "text": "Cactus can grow on dried poop blocks, and poop sand can also grow it when fertilized.$(br2)Sieve cactus on the sieve stable to obtain King of Dragon Fruit."
+      "text": "Fertilize a dried Poop Block for a chance at Cactus. Fertilizing Poop Sand can grow it too. Sift Cactus for a chance at a King of Dragon Fruit."
     },
     {
       "type": "patchouli:relations",

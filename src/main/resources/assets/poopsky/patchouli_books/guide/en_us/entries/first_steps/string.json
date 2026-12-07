@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "From Roundworm to String",
+      "title": "String Theory",
       "item": "minecraft:string",
-      "text": "Put a roundworm on a campfire and wait for it to finish cooking to get string."
+      "text": "Roast a Roundworm on a Campfire until it becomes String. That smell means you’re making progress."
     },
     {
       "type": "patchouli:campfire",

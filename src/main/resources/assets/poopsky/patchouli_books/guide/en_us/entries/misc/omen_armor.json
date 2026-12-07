@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Start with the Template",
-      "text": "Use the Ominous Altar to make an Omen Upgrade Smithing Template; see the default recipe in JEI. Combine the template with golden armor and an Ominous Filthy Ingot at a smithing table."
+      "title": "All That Glitters",
+      "text": "Check JEI for the altar recipe for the Omen Upgrade Smithing Template. Use it with gold armor and an Ominous Filthy Ingot at a Smithing Table to upgrade a piece. People will notice the shine first."
     },
     {
       "type": "patchouli:relations",

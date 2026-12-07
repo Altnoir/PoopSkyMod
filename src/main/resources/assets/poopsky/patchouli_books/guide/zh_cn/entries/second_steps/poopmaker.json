@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "两种秽壤职业",
+      "title": "村里有两门正经生意",
       "item": "minecraft:villager_spawn_egg",
-      "text": "秽壤相关的村民职业有两种。$(br2)养粪人以堆粪桶为职业方块，美食家以厕所为职业方块。"
+      "text": "养粪人的职业方块是堆粪桶，美食家的职业方块是厕所。$(br2)一个管生产，一个管品鉴。村里的分工相当严谨。"
     },
     {
       "type": "patchouli:relations",

@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "One Item per Pedestal",
-      "text": "Right-click with an item to place one. Right-click empty-handed to take it back. Items appear to fly toward the altar during a ritual and are consumed when it completes."
+      "title": "One Offering per Stand",
+      "text": "Right-click with an ingredient to place one, or empty-handed to take it. Offerings appear to fly during a ritual. They’re consumed only when it finishes."
     },
     {
       "type": "patchouli:crafting",

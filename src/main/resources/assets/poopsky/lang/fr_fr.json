@@ -447,7 +447,6 @@
   "tooltip.poopsky.glass_jar.empty": "Bocal vide",
   "message.poopsky.scale_pellet.minimum": "Tu as atteint la taille minimale.",
   "message.poopsky.scale_pellet.maximum": "Tu as atteint la taille maximale.",
-  "message.poopsky.scale_pellet.blocked": "Tu manques de place pour grandir ici.",
 
   "block.poopsky.toilet.oak": "chêne",
   "block.poopsky.toilet.spruce": "sapin",

@@ -7,15 +7,15 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "秽壤的第一株植物",
+      "title": "一支独臭",
       "item": "poopsky:poop_sapling",
       "link_recipe": true,
-      "text": "催熟粪便块时概率得到粪便树苗。$(br2)把它种在适合树苗生长的地面上，它会慢慢长成粪便树。"
+      "text": "用粪便催熟粪便块，有概率长出粪便树苗。种到适合树苗生长的地面上，等它长成粪便树。"
     },
     {
       "type": "patchouli:text",
-      "title": "加速生长",
-      "text": "粪便树苗也可以被粪便催熟。$(br2)使用粪便加速生长并不保证一次成功，但可以明显缩短等待时间。"
+      "title": "揠苗助长，确有其屎",
+      "text": "手持粪便右键树苗可以催熟，一次没长大就继续试。"
     },
     {
       "type": "patchouli:relations",

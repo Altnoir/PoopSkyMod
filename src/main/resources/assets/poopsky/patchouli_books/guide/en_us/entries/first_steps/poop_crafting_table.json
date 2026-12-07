@@ -7,10 +7,10 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "3x3 Crafting",
+      "title": "Eight Workstations",
       "item": "poopsky:poop_crafting_table",
       "link_recipe": true,
-      "text": "One poop block can be crafted into eight poop crafting tables.$(br2)Later recipes such as the compooper require a 3x3 crafting grid."
+      "text": "One Poop Block makes eight Poop Crafting Tables. Place one to get the 3×3 grid needed for a Compooper and other recipes."
     },
     {
       "type": "patchouli:crafting",

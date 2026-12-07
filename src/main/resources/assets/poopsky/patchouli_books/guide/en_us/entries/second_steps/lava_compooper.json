@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "A Compooper Full of Lava",
+      "title": "Fresh from the Throne",
       "item": "poopsky:lava_compooper",
-      "text": "Right-click a lava toilet while holding an empty compooper to collect lava.$(br2)Use a bucket on the lava compooper to get a lava bucket."
+      "text": "Right-click a lava toilet with an empty Compooper to collect the Lava. Use an empty Bucket on the filled Compooper to take a Lava Bucket."
     },
     {
       "type": "patchouli:text",
-      "title": "Using Lava",
-      "text": "A lava compooper stores lava and can process items.$(br2)Pour lava next to water to obtain cobblestone."
+      "title": "A Very Hot Pot",
+      "text": "Lava in a Compooper can process items. For Cobblestone, take it out and bring flowing Water into contact with flowing Lava. Flowing Water touching a Lava source makes Obsidian."
     },
     {
       "type": "patchouli:relations",

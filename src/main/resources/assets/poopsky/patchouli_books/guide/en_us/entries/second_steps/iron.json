@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "First Sieve Yield",
+      "title": "Iron Stomach",
       "item": "minecraft:iron_ingot",
-      "text": "Sieve poop blocks on the sieve stable to obtain iron nuggets and a chance at raw iron.$(br2)Craft the iron into ingots to make buckets.$(br2)Next: $(l:poopsky:second_steps/urine_bucket)Take a bucket to the toilet$()"
+      "text": "Sifting Poop Blocks gives Iron Nuggets or sometimes Raw Iron. Craft the nuggets into Ingots for a Bucket.$(br2)$(l:poopsky:second_steps/urine_bucket)Take your Bucket to the toilet$()."
     },
     {
       "type": "patchouli:relations",

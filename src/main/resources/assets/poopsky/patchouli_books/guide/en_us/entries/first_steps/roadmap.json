@@ -7,18 +7,18 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "First Fortune",
-      "text": "$(li)Collect poop and craft a block and table.$(li)Fertilize a Poop Block for a tree; use its spall to make mossy cobblestone.$(li)Cook roundworms for string, then sieve Poop Blocks for iron."
+      "title": "A Squat Start",
+      "text": "$(li)Use the toilet. Make a Poop Block and a crafting table from what you collect.$(li)Grow a tree, chop it for Spalls, and press nine into Mossy Cobblestone.$(li)Roast Roundworms for String, then build a Sieve Stable and sift your first iron."
     },
     {
       "type": "patchouli:text",
-      "title": "Put Flies to Work",
-      "text": "$(li)Make buckets and collect urine, water and lava.$(li)Make building blocks with the extruder.$(li)Catch flies for breeding or production. Let the Pigsty supply the Breeding Chest."
+      "title": "Put Flies on Payroll",
+      "text": "$(li)Make an iron Bucket and collect Urine, Water, and Lava.$(li)Set up an Igneous Extruder for building materials.$(li)Catch flies for the Breeding Chest or Fly Barrel. A Pigsty can supply breeding material."
     },
     {
       "type": "patchouli:text",
-      "title": "The Altar Takes Urine",
-      "text": "$(li)Set up pedestals and jars.$(li)Craft a Toilet Plug, then upgrade it to a Dragon Fruit Plunger.$(br2)Need a break? Food & Recreation has meals and arcade games."
+      "title": "Two Jars and a Prayer",
+      "text": "$(li)Set up the altar and pedestals, and fill Glass Jars with Urine.$(li)Make a Toilet Plug, then upgrade it to a Dragon Fruit Plunger.$(br2)After the ceremony, take a break at the arcade."
     },
     {
       "type": "patchouli:relations",

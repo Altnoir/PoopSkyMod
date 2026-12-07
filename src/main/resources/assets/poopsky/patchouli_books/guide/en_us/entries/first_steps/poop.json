@@ -7,10 +7,10 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Basic Resource",
+      "title": "The First Deposit",
       "item": "poopsky:poop",
       "link_recipe": true,
-      "text": "The basic product of a toilet trip.$(br2)It is both a material for crafting poop blocks and a bone meal substitute that fuels the growth of filth."
+      "text": "Use a toilet to collect Poop. Save four for a Poop Block, or use it like Bone Meal to grow the island’s plants. Every empire starts with a deposit."
     },
     {
       "type": "patchouli:relations",

@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Poopmaker's Goods",
+      "title": "Burns at Both Ends",
       "item": "poopsky:dragon_breath_chili",
-      "text": "Buy Dragon Breath Chili from a Poopmaker villager.$(br2)Eating it gives Intestinal Spasm and sets you on fire briefly."
+      "text": "Buy Dragon Breath Chili from a Poopmaker. Eating it causes Intestinal Spasm and briefly sets you on fire.$(br2)The next page has a toilet. Stay close."
     },
     {
       "type": "patchouli:text",
-      "title": "Lava from the Toilet",
-      "text": "While affected by Intestinal Spasm, sneak on a non-wood toilet to turn it into a lava toilet.$(br2)Use a bucket on it to collect lava."
+      "title": "Lava on the Way Out",
+      "text": "While you have Intestinal Spasm, hold Sneak on a non-wooden toilet to turn it into a lava toilet. Right-click with an empty Bucket to collect the Lava."
     },
     {
       "type": "patchouli:relations",

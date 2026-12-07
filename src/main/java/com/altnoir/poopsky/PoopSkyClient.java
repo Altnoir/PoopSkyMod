@@ -112,6 +112,7 @@ public class PoopSkyClient {
         modEventBus.addListener(ClientGameEvents::onRenderPlayer);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onRenderFrame);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onLoggingOut);
+        modEventBus.addListener(ArcadeWorldScreenRenderer::onLevelUnload);
         modEventBus.addListener(ToiletHighlightRenderer::onRenderLevel);
         modEventBus.addListener(MaggotsChunkLoaderBlockEntityRenderer::onLevelUnload);
         modEventBus.addListener(IntroController::onLoggingOut);

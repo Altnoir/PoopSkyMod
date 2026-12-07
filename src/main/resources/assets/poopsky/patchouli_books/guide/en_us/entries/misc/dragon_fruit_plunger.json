@@ -7,18 +7,18 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Default Altar Recipe",
-      "text": "$(li)Place 1 Toilet Plug in the center.$(li)Fill the pedestals with 1 King of Dragon Fruit, 4 Dragon Breath Chilies, and 3 Breeze Rods.$(li)Supply 4,000 mB of urine."
+      "title": "Default Recipe",
+      "text": "$(li)Center: one Toilet Plug.$(li)Pedestals: one King of Dragon Fruit, four Dragon Breath Chilies, three Breeze Rods.$(li)Urine: 4,000 mB."
     },
     {
       "type": "patchouli:text",
-      "title": "3×3 Mining",
-      "text": "In survival, break a block as usual to mine a 3×3 area along the face you hit.$(br2)Works on blocks suited to a pickaxe, axe, shovel or hoe."
+      "title": "Nine Blocks, One Plunge",
+      "text": "In Survival, mining extends across a 3×3 area on the face you hit. It works on blocks you can mine with a pickaxe, axe, shovel, or hoe."
     },
     {
       "type": "patchouli:text",
       "title": "Anal Pressing",
-      "text": "$(li)Hold the plunger in your main hand and the ingredient in your offhand.$(li)Right-click the target block face.$(li)A successful press uses one ingredient.$(br2)See JEI for blocks and ingredients."
+      "text": "$(li)Hold the Plunger in your main hand and the recipe material in your offhand.$(li)Right-click the target block’s face.$(li)A successful press consumes one offhand ingredient.$(br2)Check JEI for ingredients and targets."
     },
     {
       "type": "patchouli:relations",

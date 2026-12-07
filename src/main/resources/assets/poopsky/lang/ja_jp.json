@@ -447,7 +447,6 @@
   "tooltip.poopsky.glass_jar.empty": "空の瓶",
   "message.poopsky.scale_pellet.minimum": "これ以上小さくなれない。",
   "message.poopsky.scale_pellet.maximum": "これ以上大きくなれない。",
-  "message.poopsky.scale_pellet.blocked": "ここは狭すぎて大きくなれない。",
 
   "block.poopsky.toilet.oak": "オーク",
   "block.poopsky.toilet.spruce": "トウヒ",

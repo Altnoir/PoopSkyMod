@@ -9,23 +9,34 @@
       "type": "patchouli:entity",
       "entity": "poopsky:dung_beetle",
       "scale": 0.45,
-      "text": "Backs into work with all its worldly goods."
+      "text": "Works backward. Pushes everything it owns."
     },
     {
       "type": "patchouli:spotlight",
       "item": "poopsky:poop_piece",
-      "title": "A Trail of Evidence",
-      "text": "As it walks, the beetle leaves a thin Poop Piece trail on suitable ground, much like a Snow Golem leaves snow. Follow the trail and you might catch one on the job.$(br2)The trail requires mob griefing to be enabled."
+      "title": "Follow the Dung Prints",
+      "text": "Dung Beetles leave Poop Pieces on suitable ground if mob griefing is enabled.$(br2)Hit one and it pushes its ball away. Bane of Arthropods works on it."
     },
     {
       "type": "patchouli:text",
-      "title": "Read the Ball",
-      "text": "Use its creative spawn egg or $(thing)/summon poopsky:dung_beetle$(). Beetles come in five looks. Watch the sparks around the ball to tell what it carries.$(br2)$(li)$(bold)White$() marks Rare, a 90% chance.$(li)$(bold)Gold$() marks Epic, a 10% chance."
+      "title": "A Help Wanted Pile",
+      "text": "Put a plain Shit block directly on top of Feces. Any color combination works. With mob spawning enabled, random ticks try to spawn a beetle on clear ground nearby.$(br2)An existing beetle nearby puts hiring on hold."
     },
     {
       "type": "patchouli:text",
-      "title": "One Ball, One Prize",
-      "text": "Hit one and it rolls away. Bane of Arthropods works on it. A player kill rolls one prize.$(br2)$(li)$(bold)Rare$() gives a random pottery sherd (70%) or armor trim template (30%).$(li)$(bold)Epic$() gives a Dragon Head, Heavy Core, Nether Star, 4–16 Crying Obsidian, Sculk Catalyst, or book randomly enchanted at level 100. Each prize is equally likely."
+      "title": "White for Sherds, Gold for Prizes",
+      "text": "Beetles have five looks. Sparks on the ball mark their tier: white for Rare (90%), gold for Epic (10%).$(br2)A player kill rolls one prize. Rare gives a random Pottery Sherd (70%) or Armor Trim Smithing Template (30%)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "What’s in the Gold Ball?",
+      "text": "Epic rolls one of six equally likely prizes.$(li)Dragon Head$(li)Heavy Core$(li)Nether Star$(li)4–16 Crying Obsidian$(li)Sculk Catalyst$(li)A book randomly enchanted at level 100"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:automation/feces"
+      ]
     }
   ]
 }

@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Scooped from a Toilet",
+      "title": "A Throne with a Volcano Under It",
       "item": "minecraft:lava_bucket",
-      "text": "After eating Dragon Breath Chili, use a non-wood toilet to turn it into a lava toilet.$(br2)Scoop it with a bucket to collect lava and clear the toilet."
+      "text": "Eat Dragon Breath Chili and use a non-wooden toilet while you have Intestinal Spasm. Then right-click with an empty Bucket to collect the Lava and clear the toilet."
     },
     {
       "type": "patchouli:text",
-      "title": "Using Lava",
-      "text": "Put lava in a Compooper for processing recipes. Flowing water meeting flowing lava can produce cobblestone. See JEI for urine and lava interactions."
+      "title": "Use While Hot",
+      "text": "Use Lava in a Compooper to process items. Flowing Water makes Cobblestone against flowing Lava, or Obsidian against a Lava source. Check JEI’s Liquid Interactions for Urine and Lava."
     },
     {
       "type": "patchouli:relations",

@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "烘烤前的原料",
+      "title": "九蛔归一",
       "item": "poopsky:roundworm_block",
-      "text": "九个蛔虫可以合成一个蛔虫块。$(br2)把蛔虫块放进熔炉烧制，就能得到普通沙子。"
+      "text": "9 个蛔虫合成 1 个蛔虫块。放进熔炉烧成普通沙子。$(br2)过程请勿开盖。"
     },
     {
       "type": "patchouli:crafting",
@@ -18,7 +18,7 @@
     {
       "type": "patchouli:smelting",
       "recipe": "poopsky:sand_from_smelting_roundworm_block",
-      "text": "蛔虫块烧制后会变成沙子。"
+      "text": "蛔虫块进炉，普通沙子出炉。"
     },
     {
       "type": "patchouli:relations",

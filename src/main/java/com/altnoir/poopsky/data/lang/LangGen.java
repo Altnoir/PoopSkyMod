@@ -441,7 +441,6 @@ public final class LangGen {
         provider.add("tooltip.poopsky.glass_jar.empty", "Empty jar");
         provider.add("message.poopsky.scale_pellet.minimum", "You've reached the smallest size.");
         provider.add("message.poopsky.scale_pellet.maximum", "You've reached the largest size.");
-        provider.add("message.poopsky.scale_pellet.blocked", "There's not enough room to grow here.");
         provider.add("tooltip.poopsky.item.info_0", "§7Hold §6[Shift] §7to show details");
         provider.add("tooltip.poopsky.item.info_1", "§8Right-click two different toilet blocks to link channels");
         provider.add("tooltip.poopsky.toilet_linker.info_1", "Toilet① - DimID: %1$s, Coordinates: %2$s, %3$s, %4$s");

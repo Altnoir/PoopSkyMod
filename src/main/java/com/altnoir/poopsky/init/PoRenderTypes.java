@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 
 public final class PoRenderTypes {
     private static final RenderType CHUNK_LOADER_GLOW = RenderType.create(
@@ -44,5 +45,24 @@ public final class PoRenderTypes {
 
     public static RenderType altarBeam() {
         return ALTAR_BEAM;
+    }
+
+    public static RenderType arcadeScreen(ResourceLocation texture) {
+        // The vanilla cutout and outline factories cache every texture ID for the lifetime of the client.
+        return RenderType.create(
+                "poopsky_arcade_screen",
+                DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS,
+                1536,
+                true,
+                false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
+                        .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                        .setCullState(RenderStateShard.NO_CULL)
+                        .setLightmapState(RenderStateShard.LIGHTMAP)
+                        .setOverlayState(RenderStateShard.OVERLAY)
+                        .createCompositeState(false)
+        );
     }
 }

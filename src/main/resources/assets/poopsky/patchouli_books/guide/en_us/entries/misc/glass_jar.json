@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "One Fluid per Jar",
-      "text": "Holds up to 4,000 mB of one fluid and keeps it when broken.$(br2)$(li)$(bold)Right-click$() to place the jar.$(li)$(bold)Sneak-right-click$() to scoop a fluid source or pour against a block.$(li)On a tank, sneak-right-click with an empty jar to draw fluid or a filled jar to fill the tank.$(br2)Use buckets to transfer fluid in and out of a placed jar."
+      "title": "What’s in the Jar?",
+      "text": "One fluid per jar, up to 4,000 mB. Breaking it keeps the contents.$(li)Right-click to place.$(li)Sneak-right-click to scoop a source or pour.$(li)Sneak-right-click a tank to fill an empty jar or empty a filled jar into it.$(br2)Use buckets on placed jars to transfer fluid."
     },
     {
       "type": "patchouli:crafting",

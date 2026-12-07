@@ -447,7 +447,6 @@
   "tooltip.poopsky.glass_jar.empty": "빈 유리병",
   "message.poopsky.scale_pellet.minimum": "이미 가장 작은 크기입니다.",
   "message.poopsky.scale_pellet.maximum": "이미 가장 큰 크기입니다.",
-  "message.poopsky.scale_pellet.blocked": "공간이 좁아서 커질 수 없습니다.",
 
   "block.poopsky.toilet.oak": "참나무",
   "block.poopsky.toilet.spruce": "가문비나무",

@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "First Fire",
+      "title": "Campfire Special",
       "item": "minecraft:campfire",
-      "text": "Craft a campfire from coal, logs, and sticks.$(br2)Poop wood counts as logs, so it can provide the campfire's wood."
+      "text": "Craft a Campfire with Coal, Logs, and Sticks. Poop Wood counts as a log. The menu is below."
     },
     {
       "type": "patchouli:crafting",
@@ -18,7 +18,7 @@
     {
       "type": "patchouli:campfire",
       "recipe": "poopsky:string_from_campfire_cooking_roundworm",
-      "text": "Roasting a roundworm on the campfire turns it into string."
+      "text": "Roast a Roundworm and watch it turn into String."
     },
     {
       "type": "patchouli:relations",

@@ -1,5 +1,5 @@
 {
-  "name": "粪便压缩与储物",
+  "name": "粪便与储物",
   "icon": "poopsky:feces",
   "category": "poopsky:automation",
   "read_by_default": false,
@@ -8,7 +8,7 @@
     {
       "type": "patchouli:text",
       "title": "万屎归一",
-      "text": "同种粪便 3 个压成 1 个大便，3 个大便再压成 1 个粪堆，也能逐级拆回。$(br2)对放在地上的大便用骨粉，每次有 45% 概率推进一阶段。成功两次后长成同种粪堆，普通、辣味和黄金都适用。$(br2)三档都能当繁育辅料。"
+      "text": "同种粪便 3 个压成 1 个大便，3 个大便再压成 1 个粪堆，也能逐级拆回。$(br2)骨粉可以催熟大便变为成同种粪堆。"
     },
     {
       "type": "patchouli:crafting",
@@ -21,13 +21,19 @@
     {
       "type": "patchouli:text",
       "title": "字面意义上的屎柜",
-      "text": "右键放入一件，单槽可叠放同种物品。漏斗能存取，比较器能读库存。拆掉会掉出内容物，外加 9 个同类粪便；精准采集改掉空粪堆。"
+      "text": "右键可放入，漏斗可存取，比较器也能读库存。$(br2)破坏会吐出内容物和 9 个同类粪便。精准采集时则掉落粪堆本身。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "堆上加一坨，等虫自来啄",
+      "text": "任意粪堆正上方放置未插花的大便，就能招$(l:poopsky:second_steps/dung_beetle)屎壳郎$()。屎壳郎会根据随机刻在周围空地刷新。附近已有一只就不会生成。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/breeding_chest",
-        "poopsky:automation/pigsty"
+        "poopsky:automation/pigsty",
+        "poopsky:second_steps/dung_beetle"
       ]
     }
   ]

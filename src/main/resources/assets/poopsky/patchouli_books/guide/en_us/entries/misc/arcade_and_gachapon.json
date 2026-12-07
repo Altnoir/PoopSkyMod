@@ -7,13 +7,13 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Play the Arcade",
-      "text": "$(li)Insert: right-click the upper front with a game disk.$(li)Play: right-click the screen. See Controls for keybinds.$(li)Collect: after exiting, right-click the lower half.$(br2)Sneak-right-click the upper half to eject the disk."
+      "title": "Clock Out, Game On",
+      "text": "$(li)Right-click the front of the arcade’s upper half with a game disc.$(li)Right-click the screen to play. Your controls are in Key Binds.$(li)Exit and right-click the lower half to collect prizes.$(br2)Sneak-right-click the top to eject the disc."
     },
     {
       "type": "patchouli:text",
-      "title": "Use the Gachapon",
-      "text": "$(li)Aim at the Gachapon with a token in hand.$(li)Hold right-click until the spin finishes.$(li)A completed spin spends one token and dispenses a reward.$(br2)If you release or look away, start over."
+      "title": "One Token, One Spin",
+      "text": "Aim at the Gachapon with a token and hold right-click until it finishes. It takes one token and gives one prize.$(br2)Let go or look away early and you’ll have to start over."
     },
     {
       "type": "patchouli:relations",

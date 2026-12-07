@@ -7,22 +7,22 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "树干碎料",
+      "title": "这树长得挺硬",
       "item": "poopsky:spall",
       "link_recipe": true,
-      "text": "粪便树的树干破碎后形成的材料，也是第一阶段的主要资源来源。"
+      "text": "敲粪便树的原木或木头就能拿到碎石。空岛没矿脉，先找树干。"
     },
     {
       "type": "patchouli:crafting",
       "recipe": "poopsky:mossy_cobblestone_from_compacting",
-      "text": "九个碎石可以压实成一个苔石。"
+      "text": "9 个碎石压成一块苔石。小碎石们总算有了编制。"
     },
     {
       "type": "patchouli:crafting",
-      "title": "建材分支",
+      "title": "一块苔石，两条路",
       "recipe": "minecraft:mossy_cobblestone_slab",
       "recipe2": "minecraft:mossy_cobblestone_wall",
-      "text": "苔石台阶用于堆粪桶，苔石墙用于后续搭建筛架。"
+      "text": "苔石台阶做堆粪桶，苔石墙搭筛架。想先捣鼓堆肥还是先筛铁，就看这块石头往哪切了。"
     },
     {
       "type": "patchouli:relations",
