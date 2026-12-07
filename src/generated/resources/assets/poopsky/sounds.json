@@ -395,6 +395,24 @@
     ],
     "subtitle": "subtitle.poopsky.block.toilet.lava_empty"
   },
+  "entity.dung_beetle.death": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.ocelot.death"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.dung_beetle.death"
+  },
+  "entity.dung_beetle.hurt": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.ocelot.hurt"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.dung_beetle.hurt"
+  },
   "entity.fly.ambient": {
     "sounds": [
       {
@@ -686,6 +704,15 @@
       }
     ],
     "subtitle": "subtitle.poopsky.item.sapling_poop_ball.grow"
+  },
+  "item.snail_shell.equip": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "item.armor.equip_turtle"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.item.snail_shell.equip"
   },
   "item.time_bell.close": {
     "sounds": [

@@ -254,6 +254,8 @@ public final class LangGen {
         addSubtitle("fly.hurt", "Fly hurts");
         addSubtitle("fly.death", "Fly dies");
         addSubtitle("snail.hurt", "Snail hurts");
+        addSubtitle("dung_beetle.hurt", "Dung Beetle hurts");
+        addSubtitle("dung_beetle.death", "Dung Beetle dies");
         addSubtitle("fly.capture", "Fly captured");
         addSubtitle("pop.primed", "POP fizzes");
         addSubtitle("item.toilet_linker.boop", "Toilet Plug Wand links");
@@ -287,6 +289,7 @@ public final class LangGen {
         addSubtitle("item.sapling_poop_ball.grow", "Sapling pops out");
         addSubtitle("item.totem_of_unpooping.use", "Totem of Unpooping activates");
         addSubtitle("item.omen_armor.equip", "Omen Armor clanks");
+        addSubtitle("item.snail_shell.equip", "Snail Shell equips");
         addSubtitle("entity.fly.egg", "Fly lays eggs");
         addSubtitle("entity.gachapon.open", "Gachapon opens");
         addSubtitle("block.arcade.reward", "Arcade dispenses a reward");
@@ -350,7 +353,6 @@ public final class LangGen {
         provider.add("pack.poopsky.official.name", "Cognitive Filter");
         provider.add("pack.poopsky.community.name", "Cognitive Filter (Community Edition)");
         provider.add("text.poopsky.book.title", "The Scripture of Filthy Soil");
-        provider.add("text.poopsky.book.landing_text", "Blessed by filth, this scripture empowers you to reshape this realm of void!$(br)$(l:poopsky:first_steps/roadmap)Progression Roadmap$()$(br)$(l:https://poop.vmct-cn.top/)Online Documentation$()");
 
         // Effects
         provider.add("effect.poopsky.fecal_incontinence", "Fecal Incontinence");

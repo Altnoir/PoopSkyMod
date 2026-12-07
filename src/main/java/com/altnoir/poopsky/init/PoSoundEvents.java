@@ -63,6 +63,7 @@ public class PoSoundEvents {
     public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_SAPLING_POOP_BALL_GROW = registerSoundEvent("item.sapling_poop_ball.grow");
     public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_TOTEM_OF_UNPOOPING_USE = registerSoundEvent("item.totem_of_unpooping.use");
     public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_OMEN_ARMOR_EQUIP = registerSoundEvent("item.omen_armor.equip");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_SNAIL_SHELL_EQUIP = registerSoundEvent("item.snail_shell.equip");
     public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_FLY_EGG = registerSoundEvent("entity.fly.egg");
     public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_GACHAPON_OPEN = registerSoundEvent("entity.gachapon.open");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_GLASS_JAR_FILL_LAVA = registerSoundEvent("block.glass_jar.fill_lava");
@@ -95,6 +96,8 @@ public class PoSoundEvents {
     public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_FLY_DEATH = registerSoundEvent("entity.fly.death");
     public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_FLY_CAPTURE = registerSoundEvent("entity.fly.capture");
     public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_SNAIL_HURT = registerSoundEvent("entity.snail.hurt");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_DUNG_BEETLE_HURT = registerSoundEvent("entity.dung_beetle.hurt");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_DUNG_BEETLE_DEATH = registerSoundEvent("entity.dung_beetle.death");
 
     public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_TOILET_LINKER_BOOP = registerSoundEvent("item.toilet_linker.boop");
     public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_TOILET_LINKER_SUCCESS = registerSoundEvent("item.toilet_linker.success");

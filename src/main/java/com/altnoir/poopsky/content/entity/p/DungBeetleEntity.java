@@ -3,6 +3,7 @@ package com.altnoir.poopsky.content.entity.p;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoParticles;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -34,6 +35,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
+import java.util.function.Function;
 
 public class DungBeetleEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> VARIANT =
@@ -90,7 +94,7 @@ public class DungBeetleEntity extends PathfinderMob {
     }
 
     public Variant getVariant() {
-        return Variant.CODEC.byName(this.entityData.get(VARIANT), Variant.COMMON);
+        return Variant.byName(this.entityData.get(VARIANT));
     }
 
     public LootTier getLootTier() {
@@ -112,7 +116,7 @@ public class DungBeetleEntity extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.entityData.set(VARIANT, Variant.CODEC.byName(tag.getString("Variant"), Variant.COMMON).getSerializedName());
+        this.entityData.set(VARIANT, Variant.byName(tag.getString("Variant")).getSerializedName());
         this.entityData.set(EPIC_LOOT, LootTier.EPIC.getSerializedName().equals(tag.getString("LootTier")));
     }
 
@@ -128,17 +132,17 @@ public class DungBeetleEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.OCELOT_HURT;
+        return PoSoundEvents.ENTITY_DUNG_BEETLE_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.OCELOT_DEATH;
+        return PoSoundEvents.ENTITY_DUNG_BEETLE_DEATH.get();
     }
 
     @Override
     public void playSound(SoundEvent sound, float volume, float pitch) {
-        if (sound == SoundEvents.OCELOT_HURT || sound == SoundEvents.OCELOT_DEATH) {
+        if (sound == PoSoundEvents.ENTITY_DUNG_BEETLE_HURT.get() || sound == PoSoundEvents.ENTITY_DUNG_BEETLE_DEATH.get()) {
             pitch -= 0.5F;
         }
         super.playSound(sound, volume, pitch);
@@ -167,7 +171,8 @@ public class DungBeetleEntity extends PathfinderMob {
         double dz = this.getZ() - oldZ;
         if (this.level().isClientSide) {
             this.updatePushAnimation(dx, dz);
-            if (this.isAlive() && !this.isInvisible()) {
+            boolean moving = dx * dx + dz * dz > 1.0E-6;
+            if (this.isAlive() && !this.isInvisible() && (moving || (this.tickCount + this.getId()) % 4 == 0)) {
                 this.spawnBallSparkle();
             }
         } else if (this.isAlive() && this.onGround() && !this.isPassenger() && (dx != 0.0 || dz != 0.0)) {
@@ -272,11 +277,15 @@ public class DungBeetleEntity extends PathfinderMob {
         TRICORN("tricorn");
 
         private static final Variant[] VALUES = values();
-        private static final EnumCodec<Variant> CODEC = StringRepresentable.fromEnum(Variant::values);
+        private static final Function<String, Variant> BY_NAME = StringRepresentable.createNameLookup(VALUES, Function.identity());
         private final String name;
 
         Variant(String name) {
             this.name = name;
+        }
+
+        private static Variant byName(String name) {
+            return Objects.requireNonNullElse(BY_NAME.apply(name), COMMON);
         }
 
         @Override
@@ -290,7 +299,7 @@ public class DungBeetleEntity extends PathfinderMob {
         private LivingEntity attacker;
 
         FleeAttackerGoal(DungBeetleEntity beetle) {
-            super(beetle, 1.5);
+            super(beetle, 1.3);
         }
 
         @Override

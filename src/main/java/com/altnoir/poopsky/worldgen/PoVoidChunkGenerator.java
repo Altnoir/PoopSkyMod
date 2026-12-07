@@ -91,12 +91,21 @@ public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
     @Nullable
     private final AllowedStructureSets allowedStructureSets;
     private final boolean generateNormal;
+    // Set during spawn initialization and read by chunk generation workers.
+    @Nullable
+    private volatile BlockPos guaranteedSpawnIslandCenter;
 
     public PoVoidChunkGenerator(BiomeSource biomeSource, Holder<NoiseGeneratorSettings> settings, @Nullable AllowedStructureSets allowedStructureSets) {
         super(biomeSource, settings);
         this.settings = settings;
         this.allowedStructureSets = allowedStructureSets;
         this.generateNormal = settings.is(AbyssLib.parse("minecraft:nether")) && !Config.voidNetherGeneration;
+    }
+
+    public BlockPos registerGuaranteedSpawn(long seed, BlockPos spawn) {
+        BlockPos center = PoopIslandStructure.getGuaranteedSpawnIslandCenter(seed, spawn);
+        guaranteedSpawnIslandCenter = center;
+        return center;
     }
 
     @Override
@@ -200,7 +209,8 @@ public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
         }
 
         if (!generateNormal && settings.is(AbyssLib.parse("minecraft:overworld")) && isStructureAllowed(registries, PoopSky.loc("poop_island"))) {
-            PoopIslandStructure.addGuaranteedSpawnStart(registries, chunk, structureManager, templateManager, structureState.getLevelSeed());
+            PoopIslandStructure.addGuaranteedSpawnStart(registries, chunk, structureManager, templateManager,
+                    structureState.getLevelSeed(), guaranteedSpawnIslandCenter);
         }
     }
 
@@ -306,7 +316,10 @@ public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
             return null;
         }
 
-        BlockPos center = PoopIslandStructure.getGuaranteedSpawnIslandCenter(level);
+        BlockPos center = guaranteedSpawnIslandCenter;
+        if (center == null) {
+            center = PoopIslandStructure.getGuaranteedSpawnIslandCenter(level.getSeed(), level.getSharedSpawnPos());
+        }
         int chunkDistance = Math.max(
                 Math.abs(SectionPos.blockToSectionCoord(pos.getX()) - SectionPos.blockToSectionCoord(center.getX())),
                 Math.abs(SectionPos.blockToSectionCoord(pos.getZ()) - SectionPos.blockToSectionCoord(center.getZ()))

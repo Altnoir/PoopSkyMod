@@ -24,7 +24,6 @@ import com.altnoir.poopsky.impl.util.ToiletUtil;
 import com.altnoir.poopsky.impl.util.TotemEffectUtil;
 import com.altnoir.poopsky.init.*;
 import com.altnoir.poopsky.worldgen.PoVoidChunkGenerator;
-import com.altnoir.poopsky.worldgen.structure.PoopIslandStructure;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -276,7 +275,7 @@ public class PoGameEvents {
     }
 
     public static void onCreateSpawnToilet(LevelEvent.CreateSpawnPosition event) {
-        if (event.getLevel() instanceof ServerLevel level && level.getChunkSource().getGenerator() instanceof PoVoidChunkGenerator) {
+        if (event.getLevel() instanceof ServerLevel level && level.getChunkSource().getGenerator() instanceof PoVoidChunkGenerator generator) {
             BlockPos pos = PoVoidChunkGenerator.defaultSpawnPosition(level.getSeed());
 
             placeSpawnToilet(level, pos);
@@ -286,8 +285,7 @@ public class PoGameEvents {
             event.getSettings().setSpawn(spawn, 90.0F);
             level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
 
-            PoopIslandStructure.registerGuaranteedSpawn(level.getSeed(), spawn);
-            BlockPos islandCenter = PoopIslandStructure.getGuaranteedSpawnIslandCenter(level.getSeed(), spawn);
+            BlockPos islandCenter = generator.registerGuaranteedSpawn(level.getSeed(), spawn);
             ChunkPos islandChunk = new ChunkPos(islandCenter);
             level.getChunk(islandChunk.x, islandChunk.z);
         }
