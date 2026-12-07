@@ -1,0 +1,31 @@
+{
+  "name": "Dung Beetle",
+  "icon": "poopsky:dung_beetle_spawn_egg",
+  "category": "poopsky:second_steps",
+  "read_by_default": false,
+  "sortnum": 16,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:dung_beetle",
+      "scale": 0.45,
+      "text": "Backs into work with all its worldly goods."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:poop_piece",
+      "title": "A Trail of Evidence",
+      "text": "As it walks, the beetle leaves a thin Poop Piece trail on suitable ground, much like a Snow Golem leaves snow. Follow the trail and you might catch one on the job.$(br2)The trail requires mob griefing to be enabled."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Read the Ball",
+      "text": "Use its creative spawn egg or $(thing)/summon poopsky:dung_beetle$(). Beetles come in five looks. Watch the sparks around the ball to tell what it carries.$(br2)$(li)$(bold)White$() marks Rare, a 90% chance.$(li)$(bold)Gold$() marks Epic, a 10% chance."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "One Ball, One Prize",
+      "text": "Hit one and it rolls away. Bane of Arthropods works on it. A player kill rolls one prize.$(br2)$(li)$(bold)Rare$() gives a random pottery sherd (70%) or armor trim template (30%).$(li)$(bold)Epic$() gives a Dragon Head, Heavy Core, Nether Star, 4–16 Crying Obsidian, Sculk Catalyst, or book randomly enchanted at level 100. Each prize is equally likely."
+    }
+  ]
+}

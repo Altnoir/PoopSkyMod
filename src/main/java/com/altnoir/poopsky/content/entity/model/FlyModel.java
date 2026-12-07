@@ -3,18 +3,17 @@ package com.altnoir.poopsky.content.entity.model;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.entity.p.FlyEntity;
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.AgeableListModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 
 public class FlyModel<T extends FlyEntity> extends AgeableListModel<T> {
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(PoopSky.loc("fly"), "main");
+    public static final ModelLayerLocation SADDLE_LAYER_LOCATION = new ModelLayerLocation(PoopSky.loc("fly"), "saddle");
 
     private final ModelPart bone;
     private final ModelPart rightWing;
@@ -72,6 +71,21 @@ public class FlyModel<T extends FlyEntity> extends AgeableListModel<T> {
         );
 
         return LayerDefinition.create(meshdefinition, 64, 64);
+    }
+
+    public static LayerDefinition createSaddleLayer() {
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("saddle", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-2.5F, -5.0F, -1.0F, 4, 1, 5)
+                .texOffs(0, 8).addBox(-3.5F, -4.0F, 0.0F, 6, 5, 2, new CubeDeformation(0.1F))
+                .texOffs(0, 17).addBox(-2.5F, -5.75F, -1.0F, 4, 1, 1)
+                .texOffs(12, 17).addBox(-2.5F, -5.75F, 3.0F, 4, 1, 1), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 32, 32);
+    }
+
+    public void translateToSaddle(PoseStack poseStack) {
+        this.bone.translateAndRotate(poseStack);
+        this.bone.getChild("body").translateAndRotate(poseStack);
     }
 
     private static PartDefinition addPart(

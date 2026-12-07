@@ -39,6 +39,7 @@ public class PoEntityType {
             .properties(properties -> properties
                     .sized(0.5F, 0.6F)
                     .eyeHeight(0.3F)
+                    .passengerAttachments(0.625F)
                     .clientTrackingRange(8))
             .renderer(() -> FlyRenderer::new)
             .setData(ProviderType.LANG, NonNullBiConsumer.noop())
@@ -62,6 +63,16 @@ public class PoEntityType {
                     .clientTrackingRange(8))
             .renderer(() -> SnailRenderer::new)
             .lang("Snail")
+            .register();
+
+    public static final EntityEntry<DungBeetleEntity> DUNG_BEETLE = REGISTRATE
+            .entity("dung_beetle", DungBeetleEntity::new, MobCategory.CREATURE)
+            .properties(properties -> properties
+                    .sized(0.75F, 0.65F)
+                    .eyeHeight(0.35F)
+                    .clientTrackingRange(8))
+            .renderer(() -> DungBeetleRenderer::new)
+            .lang("Dung Beetle")
             .register();
 
     public static final EntityEntry<ChairEntity> STOOL = REGISTRATE

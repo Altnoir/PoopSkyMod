@@ -1045,6 +1045,18 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
     }
 
     private void buildAltarRecipes(RecipeOutput recipeOutput) {
+        AltarRecipeBuilder.altar(PoItems.POOP_DUMPLINGS, PoItems.SHRINKING_PELLET)
+                .pedestals(PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS,
+                        PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, Items.FERMENTED_SPIDER_EYE)
+                .fluid(PoFluids.URINE.get(), 4000)
+                .duration(200)
+                .save(recipeOutput, PoItems.SHRINKING_PELLET.getId().getPath());
+        AltarRecipeBuilder.altar(PoItems.POOP_DUMPLINGS, PoItems.GROWING_PELLET)
+                .pedestals(PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS,
+                        PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, Items.MAGMA_CREAM)
+                .fluid(PoFluids.URINE.get(), 4000)
+                .duration(200)
+                .save(recipeOutput, PoItems.GROWING_PELLET.getId().getPath());
         AltarRecipeBuilder.altar(Items.STICK, PoItems.TOILET_PLUG)
                 .pedestals(PoItems.FLY, Items.BREEZE_ROD, Items.BREEZE_ROD, PoItems.OMINOUS_FILTHY_INGOT,
                         PoItems.OMINOUS_FILTHY_INGOT, PoItems.OMINOUS_FILTHY_INGOT, Items.BREEZE_ROD, Items.BREEZE_ROD)
@@ -1052,8 +1064,9 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                 .duration(800)
                 .save(recipeOutput, PoItems.TOILET_PLUG.getId().getPath());
         AltarRecipeBuilder.altar(PoItems.TOILET_PLUG, PoItems.DRAGON_FRUIT_PLUNGER)
-                .pedestals(PoItems.KING_OF_DRAGON_FRUIT, PoItems.DRAGON_BREATH_CHILI,
-                        PoItems.DRAGON_BREATH_CHILI, Items.BREEZE_ROD)
+                .pedestals(PoItems.KING_OF_DRAGON_FRUIT, PoItems.DRAGON_BREATH_CHILI, PoItems.DRAGON_BREATH_CHILI,
+                        PoItems.DRAGON_BREATH_CHILI, PoItems.DRAGON_BREATH_CHILI,
+                        Items.BREEZE_ROD, Items.BREEZE_ROD, Items.BREEZE_ROD)
                 .fluid(PoFluids.URINE.get(), 4000)
                 .duration(800)
                 .save(recipeOutput, PoItems.DRAGON_FRUIT_PLUNGER.getId().getPath());

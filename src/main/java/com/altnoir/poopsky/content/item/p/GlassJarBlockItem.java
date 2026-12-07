@@ -7,6 +7,7 @@ import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
@@ -41,6 +42,7 @@ import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,21 +53,9 @@ public class GlassJarBlockItem extends BlockItem {
         super(block, properties);
     }
 
-    private static @Nullable BlockHitResult getPickupHit(Level level, Player player, FluidStack stored) {
-        if (stored.getAmount() > GlassJarBlockEntity.CAPACITY - FluidType.BUCKET_VOLUME) {
-            return null;
-        }
+    private static @Nullable BlockHitResult getSourceHit(Level level, Player player) {
         BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
-        BlockPos pos = hit.getBlockPos();
-        if (hit.getType() == HitResult.Type.MISS || !(level.getBlockState(pos).getBlock() instanceof BucketPickup)) {
-            return null;
-        }
-        var source = level.getFluidState(pos);
-        if (!source.isSource()) {
-            return null;
-        }
-        var pickedUp = new FluidStack(source.getType(), FluidType.BUCKET_VOLUME);
-        return stored.isEmpty() || FluidStack.isSameFluidSameComponents(stored, pickedUp) ? hit : null;
+        return hit.getType() == HitResult.Type.BLOCK && level.getFluidState(hit.getBlockPos()).isSource() ? hit : null;
     }
 
     private static boolean canUseAt(Level level, Player player, ItemStack stack, BlockHitResult hit, BlockPos destination) {
@@ -137,95 +127,136 @@ public class GlassJarBlockItem extends BlockItem {
                 .copyTag().getCompound("tank").getCompound("Fluid");
     }
 
+    private static boolean hasFluidAccessElsewhere(Level level, BlockPos pos, Direction clickedFace) {
+        if (FluidUtil.getFluidHandler(level, pos, null).isPresent()) return true;
+        for (Direction face : Direction.values()) {
+            if (face != clickedFace && FluidUtil.getFluidHandler(level, pos, face).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         Player player = context.getPlayer();
-        if (player == null || player.isSecondaryUseActive()) {
+        if (player == null || stack.isEmpty() || !isEnabled(context.getLevel().enabledFeatures())
+                || player.getCooldowns().isOnCooldown(this)) {
             return InteractionResult.PASS;
         }
-
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        var handler = FluidUtil.getFluidHandler(level, pos, context.getClickedFace())
-                .orElseGet(() -> AbstractCompooperBlock.bucketFluidHandler(level, pos));
-        if (handler == null) {
-            return InteractionResult.PASS;
-        }
-        if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, context.getClickedFace(), stack)) {
-            return InteractionResult.FAIL;
-        }
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-
-        var registries = level.registryAccess();
-        FluidStack stored = getStoredFluid(stack, registries);
-        var jar = new FluidTank(GlassJarBlockEntity.CAPACITY);
-        jar.setFluid(stored.copy());
-
-        FluidStack poured = FluidUtil.tryFluidTransfer(handler, jar, FluidType.BUCKET_VOLUME, true);
-        if (!poured.isEmpty()) {
-            if (!player.hasInfiniteMaterials()) {
-                player.setItemInHand(context.getHand(), ItemUtils.createFilledResult(stack, player, withFluid(stack, jar.getFluid(), registries)));
+        if (player.isSecondaryUseActive()) {
+            var hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside());
+            var result = useFluid(context.getLevel(), player, context.getHand(), hit);
+            if (result.getObject() != player.getItemInHand(context.getHand())) {
+                player.setItemInHand(context.getHand(), result.getObject());
             }
-            playTransferSound(level, player, pos, poured, false);
-            return InteractionResult.CONSUME;
+            return result.getResult();
         }
 
-        int space = Math.min(jar.getSpace(), FluidType.BUCKET_VOLUME);
-        if (space > 0) {
-            FluidStack pickedUp = stored.isEmpty()
-                    ? FluidUtil.tryFluidTransfer(jar, handler, space, true)
-                    : FluidUtil.tryFluidTransfer(jar, handler, stored.copyWithAmount(space), true);
-            if (!pickedUp.isEmpty()) {
-                player.setItemInHand(context.getHand(), storePickup(stack, player, context.getHand(), stored, jar.getFluid(), registries));
-                playTransferSound(level, player, pos, pickedUp, true);
-            }
-        }
-        return InteractionResult.CONSUME;
+        // Keep NeoForge's block placement checks and events when placing before block interaction.
+        return switch (stack.useOn(context)) {
+            case SUCCESS, SUCCESS_NO_ITEM_USED -> InteractionResult.SUCCESS_NO_ITEM_USED;
+            case CONSUME, CONSUME_PARTIAL -> InteractionResult.CONSUME_PARTIAL;
+            case PASS, FAIL -> InteractionResult.FAIL;
+        };
     }
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
-        if (player == null || player.isSecondaryUseActive()) {
-            return super.useOn(context);
-        }
-
-        Level level = context.getLevel();
-        ItemStack stack = context.getItemInHand();
-        if (!getStoredFluidTag(stack).isEmpty()
-                || getPickupHit(level, player, FluidStack.EMPTY) != null) {
-            return InteractionResult.PASS;
-        }
-        return super.useOn(context);
+        return player != null && player.isSecondaryUseActive() ? InteractionResult.FAIL : super.useOn(context);
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (!player.isSecondaryUseActive()) {
+            return InteractionResultHolder.pass(player.getItemInHand(hand));
+        }
+        var result = useFluid(level, player, hand, getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE));
+        if (result.getResult() == InteractionResult.FAIL) {
+            // Consume the click so a failed attempt cannot fall through to the off hand.
+            return new InteractionResultHolder<>(InteractionResult.CONSUME_PARTIAL, result.getObject());
+        }
+        if (!level.isClientSide && result.getResult().indicateItemUse()) {
+            player.awardStat(Stats.ITEM_USED.get(this));
+        }
+        return result;
+    }
+
+    private InteractionResultHolder<ItemStack> useFluid(Level level, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack stack = player.getItemInHand(hand);
-        if (player.isSecondaryUseActive()) {
-            return InteractionResultHolder.pass(stack);
+        FluidStack stored = getStoredFluid(stack, level.registryAccess());
+        if (hit.getType() == HitResult.Type.BLOCK) {
+            BlockPos pos = hit.getBlockPos();
+            Direction face = hit.getDirection();
+            var handler = FluidUtil.getFluidHandler(level, pos, face)
+                    .orElseGet(() -> AbstractCompooperBlock.bucketFluidHandler(level, pos));
+            if (handler != null) {
+                return canUseAt(level, player, stack, hit, pos)
+                        ? transferWithContainer(level, player, hand, stack, stored, pos, handler)
+                        : InteractionResultHolder.fail(stack);
+            }
+            if (hasFluidAccessElsewhere(level, pos, face)
+                    || level.getBlockState(pos).getBlock() instanceof AbstractCompooperBlock) {
+                return InteractionResultHolder.fail(stack);
+            }
         }
 
-        FluidStack stored = getStoredFluid(stack, level.registryAccess());
-        BlockHitResult pickupHit = getPickupHit(level, player, stored);
-        if (pickupHit != null) {
-            return pickUpFluid(level, player, hand, stack, stored, pickupHit);
+        // A source hit commits this click to pickup, even when the jar cannot accept it.
+        BlockHitResult sourceHit = getSourceHit(level, player);
+        if (sourceHit != null) {
+            return pickUpFluid(level, player, hand, stack, stored, sourceHit);
         }
-        if (stored.getAmount() < FluidType.BUCKET_VOLUME) {
-            return InteractionResultHolder.pass(stack);
+        if (hit.getType() == HitResult.Type.BLOCK && stored.getAmount() >= FluidType.BUCKET_VOLUME) {
+            return pourFluid(level, player, stack, stored, hit);
         }
-        BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
-        if (hit.getType() == HitResult.Type.MISS) {
-            return InteractionResultHolder.pass(stack);
+        return hit.getType() == HitResult.Type.MISS ? InteractionResultHolder.pass(stack) : InteractionResultHolder.fail(stack);
+    }
+
+    private InteractionResultHolder<ItemStack> transferWithContainer(Level level, Player player, InteractionHand hand,
+                                                                      ItemStack stack, FluidStack stored, BlockPos pos,
+                                                                      IFluidHandler handler) {
+        if (level.isClientSide) {
+            return InteractionResultHolder.success(stack);
         }
-        return pourFluid(level, player, stack, stored, hit);
+        var registries = level.registryAccess();
+        var jar = new FluidTank(GlassJarBlockEntity.CAPACITY);
+        jar.setFluid(stored.copy());
+
+        if (stored.isEmpty()) {
+            FluidStack pickedUp = FluidUtil.tryFluidTransfer(jar, handler, FluidType.BUCKET_VOLUME, true);
+            if (pickedUp.isEmpty()) {
+                return InteractionResultHolder.fail(stack);
+            }
+            playTransferSound(level, player, pos, pickedUp, true);
+            return InteractionResultHolder.consume(storePickup(stack, player, hand, stored, jar.getFluid(), registries));
+        }
+
+        FluidStack poured = FluidUtil.tryFluidTransfer(handler, jar, FluidType.BUCKET_VOLUME, true);
+        if (poured.isEmpty()) {
+            return InteractionResultHolder.fail(stack);
+        }
+        playTransferSound(level, player, pos, poured, false);
+        if (player.hasInfiniteMaterials()) {
+            return InteractionResultHolder.consume(stack);
+        }
+        return InteractionResultHolder.consume(ItemUtils.createFilledResult(stack, player, withFluid(stack, jar.getFluid(), registries)));
     }
 
     private InteractionResultHolder<ItemStack> pickUpFluid(Level level, Player player, InteractionHand hand, ItemStack stack,
                                                            FluidStack stored, BlockHitResult hit) {
         BlockPos pos = hit.getBlockPos();
+        var state = level.getBlockState(pos);
+        var source = level.getFluidState(pos);
+        if (!(state.getBlock() instanceof BucketPickup pickup)
+                || !source.isSource()
+                || stored.getAmount() > GlassJarBlockEntity.CAPACITY - FluidType.BUCKET_VOLUME) {
+            return InteractionResultHolder.fail(stack);
+        }
+        var dose = new FluidStack(source.getType(), FluidType.BUCKET_VOLUME);
+        if (!stored.isEmpty() && !FluidStack.isSameFluidSameComponents(stored, dose)) {
+            return InteractionResultHolder.fail(stack);
+        }
         if (!canUseAt(level, player, stack, hit, pos.relative(hit.getDirection()))) {
             return InteractionResultHolder.fail(stack);
         }
@@ -233,16 +264,13 @@ public class GlassJarBlockItem extends BlockItem {
             return InteractionResultHolder.success(stack);
         }
 
-        var state = level.getBlockState(pos);
-        var pickup = (BucketPickup) state.getBlock();
-        FluidStack filled = new FluidStack(level.getFluidState(pos).getType(), stored.getAmount() + FluidType.BUCKET_VOLUME);
+        FluidStack filled = dose.copyWithAmount(stored.getAmount() + FluidType.BUCKET_VOLUME);
         if (pickup.pickupBlock(player, level, pos, state).isEmpty()) {
             return InteractionResultHolder.fail(stack);
         }
         SoundEvent sound = pickup.getPickupSound(state).orElse(SoundEvents.BUCKET_FILL);
         level.playSound(null, pos, jarSound(sound), SoundSource.BLOCKS, 1.0F, 1.0F);
         level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
-        player.awardStat(Stats.ITEM_USED.get(this));
         return InteractionResultHolder.consume(storePickup(stack, player, hand, stored, filled, level.registryAccess()));
     }
 
@@ -281,7 +309,6 @@ public class GlassJarBlockItem extends BlockItem {
             playTransferSound(level, player, destination, dose, false);
         }
 
-        player.awardStat(Stats.ITEM_USED.get(this));
         if (player.hasInfiniteMaterials()) {
             return InteractionResultHolder.consume(stack);
         }

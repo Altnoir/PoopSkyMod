@@ -7,6 +7,12 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Items;
 
 public class PFoods {
+    public static final FoodProperties SCALE_PELLET = new FoodProperties.Builder()
+            .nutrition(2)
+            .saturationModifier(0.2F)
+            .alwaysEdible()
+            .build();
+
     public static final FoodProperties POOP = new FoodProperties.Builder()
             .nutrition(2)
             .saturationModifier(0.2F)

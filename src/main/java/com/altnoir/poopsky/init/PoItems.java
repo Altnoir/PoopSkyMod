@@ -63,6 +63,14 @@ public class PoItems {
     public static final ItemEntry<SimpleFeedableItem> POOPSICLE = registerFood("poopsicle", PFoods.POOPSICLE);
     public static final ItemEntry<SimpleFeedableItem> POOP_BREAD = registerFood("poop_bread", PFoods.POOP_BREAD);
     public static final ItemEntry<SimpleFeedableItem> POOP_DUMPLINGS = registerFood("poop_dumplings", PFoods.POOP_DUMPLINGS);
+    public static final ItemEntry<ScalePelletItem> SHRINKING_PELLET = REGISTRATE
+            .item("shrinking_pellet", props -> new ScalePelletItem(props.food(PFoods.SCALE_PELLET), -0.25))
+            .lang("Shrinking Poop Pellet")
+            .register();
+    public static final ItemEntry<ScalePelletItem> GROWING_PELLET = REGISTRATE
+            .item("growing_pellet", props -> new ScalePelletItem(props.food(PFoods.SCALE_PELLET), 0.25))
+            .lang("Growing Poop Pellet")
+            .register();
     public static final ItemEntry<SimpleFeedableItem> POOP_SOUP = registerFood("poop_soup", PFoods.POOP_SOUP);
     public static final ItemEntry<SimpleFeedableItem> POOP_VEGETABLE_STICKS = registerFood("poop_vegetable_sticks", PFoods.POOP_VEGETABLE_STICKS);
     public static final ItemEntry<SimpleFeedableItem> POOBURGER_MEAT = registerFood("pooburger_meat", PFoods.POOBURGER_MEAT);
@@ -137,7 +145,7 @@ public class PoItems {
     public static final ItemEntry<FlyCatcherItem> FLY_CATCHER = registerItemNoModel("fly_catcher",
             props -> new FlyCatcherItem(props.stacksTo(1).durability(88)));
     public static final ItemEntry<Item> POOP_ON_A_STICK = registerItemNoModel("poop_on_a_stick",
-            props -> new Item(props.stacksTo(1).durability(64)));
+            props -> new FoodOnAStickItem<>(props.durability(64), PoEntityType.FLY.get(), 7));
     public static final ItemEntry<JinKeLaItem> JINKELA = registerItem("jinkela", JinKeLaItem::new);
     public static final ItemEntry<ReturnTotemItem> RETURN_TOTEM = registerItem("return_totem",
             props -> new ReturnTotemItem(props.stacksTo(8)));
@@ -232,7 +240,9 @@ public class PoItems {
     public static final ItemEntry<DeferredSpawnEggItem> POP_CHICKEN_SPAWN_EGG = registerItemNoModel("pop_chicken_spawn_egg",
             prop -> new DeferredSpawnEggItem(PoEntityType.POP_CHICKEN, 0xA1A1A1, 0x8B5A2B, prop));
     public static final ItemEntry<DeferredSpawnEggItem> SNAIL_SPAWN_EGG = registerItemNoModel("snail_spawn_egg",
-            prop -> new DeferredSpawnEggItem(PoEntityType.SNAIL, 0xE7C83F, 0x9A3B26, prop));
+            prop -> new DeferredSpawnEggItem(PoEntityType.SNAIL, 0xF2E9D3, 0xA09D90, prop));
+    public static final ItemEntry<DeferredSpawnEggItem> DUNG_BEETLE_SPAWN_EGG = registerItemNoModel("dung_beetle_spawn_egg",
+            prop -> new DeferredSpawnEggItem(PoEntityType.DUNG_BEETLE, 0x1E1D1B, 0x6F5138, prop));
 
     public static final ItemEntry<FlyItem> FLY = registerItemNoModel("fly",
             props -> new FlyItem(props.stacksTo(88)));

@@ -26,10 +26,12 @@
         "poopsky:first_steps/poop",
         "poopsky:first_steps/sieve_stable",
         "poopsky:second_steps/igneous_extruder",
+        "poopsky:second_steps/dung_beetle",
         "poopsky:fly/fly_catcher",
         "poopsky:automation/pigsty",
         "poopsky:misc/ominous_altar",
-        "poopsky:food/simple_foods"
+        "poopsky:food/simple_foods",
+        "poopsky:food/scale_pellets"
       ]
     }
   ]

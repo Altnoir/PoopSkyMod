@@ -18,6 +18,11 @@
       "text": "Normal trips have a cooldown of about one second and cost a little hunger.$(br2)If your hunger is empty, you cannot poop normally and will be hurt instead."
     },
     {
+      "type": "patchouli:text",
+      "title": "Snails at the Toilet",
+      "text": "Place urine near a wooden or hard toilet to attract snails.$(li)The toilet checks a 9×9 square, four blocks out on each axis.$(li)Urine can be level with the toilet or one block below it.$(li)Keep the space above the toilet clear and dry.$(br2)Snails spawn on random ticks when mob spawning is enabled."
+    },
+    {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:first_steps/poop",

@@ -6,10 +6,7 @@ import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.impl.util.ToiletUtil;
-import com.altnoir.poopsky.init.PoBlockEntityType;
-import com.altnoir.poopsky.init.PoEffects;
-import com.altnoir.poopsky.init.PoItems;
-import com.altnoir.poopsky.init.ToiletTypes;
+import com.altnoir.poopsky.init.*;
 import com.altnoir.poopsky.worldgen.PoConfigureFeatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +25,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -36,10 +34,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -52,10 +47,12 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -66,6 +63,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
     private static final float EXPLOSION_POWER = 4.0F;
     private static final int EXPLOSION_POOP_COUNT = 88;
     private static final int ANVIL_POOP_COUNT = 8;
+    private static final int SNAIL_URINE_RANGE = 4;
     private static final double TOILET_USE_Y = 1.5;
 
     private static final VoxelShape NORTH_SOUTH_BASE_SHAPE = Shapes.or(
@@ -289,6 +287,46 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
         }
     }
 
+    private static void trySpawnSnail(ServerLevel level, BlockPos toiletPos, RandomSource random) {
+        BlockPos spawnPos = toiletPos.above();
+        if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+                || !level.isInWorldBounds(spawnPos)
+                || !level.getWorldBorder().isWithinBounds(spawnPos)
+                || !level.getFluidState(spawnPos).isEmpty()) {
+            return;
+        }
+
+        var type = PoEntityType.SNAIL.get();
+        Vec3 spawn = Vec3.atBottomCenterOf(spawnPos);
+        var bounds = type.getSpawnAABB(spawn.x, spawn.y, spawn.z);
+        if (!level.noCollision(bounds) || !level.isUnobstructed(null, Shapes.create(bounds)) || !hasNearbyUrine(level, toiletPos)) {
+            return;
+        }
+
+        var snail = type.create(level);
+        if (snail == null) {
+            return;
+        }
+        snail.moveTo(spawn, random.nextFloat() * 360.0F, 0.0F);
+        MobSpawnType spawnType = MobSpawnType.TRIGGERED;
+        if (EventHooks.checkSpawnPosition(snail, level, spawnType)) {
+            EventHooks.finalizeMobSpawn(snail, level, level.getCurrentDifficultyAt(spawnPos), spawnType, null);
+            level.addFreshEntity(snail);
+        }
+    }
+
+    private static boolean hasNearbyUrine(ServerLevel level, BlockPos toiletPos) {
+        var urineType = PFluidTypes.URINE_FLUID_TYPE.get();
+        for (BlockPos pos : BlockPos.betweenClosed(
+                toiletPos.offset(-SNAIL_URINE_RANGE, -1, -SNAIL_URINE_RANGE),
+                toiletPos.offset(SNAIL_URINE_RANGE, 0, SNAIL_URINE_RANGE))) {
+            if (level.hasChunkAt(pos) && level.getFluidState(pos).getFluidType() == urineType) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getBlock() instanceof BaseToiletLavaBlock && state.getValue(BaseToiletLavaBlock.LAVA)) {
@@ -303,6 +341,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
                     .flatMap(holder -> holder.getHolder(PoConfigureFeatures.SALTPETER_PATCH))
                     .ifPresent(reference -> reference.value().place(level, level.getChunkSource().getGenerator(), random, pos.above()));
         }
+        trySpawnSnail(level, pos, random);
     }
 
     @Override

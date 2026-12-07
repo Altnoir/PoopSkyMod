@@ -5,6 +5,7 @@ import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.loot.ReginthEntityLootTables;
 import com.altnoir.abysslib.reginth.providers.loot.ReginthLootTableProvider.LootType;
 import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.content.entity.p.DungBeetleEntity;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoEntityType;
 import com.altnoir.poopsky.init.PoItems;
@@ -13,6 +14,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -23,7 +26,9 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import net.minecraft.world.level.storage.loot.entries.TagEntry;
+import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction;
 import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.functions.SmeltItemFunction;
@@ -39,6 +44,12 @@ public final class EntityLootTableGen {
     private EntityLootTableGen() {
     }
 
+    private static LootTable oneItemFromTag(TagKey<Item> tag) {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1)).add(TagEntry.expandTag(tag)))
+                .build();
+    }
+
     public static void register() {
         REGISTRATE.addDataGenerator(
                 ProviderType.LOOT,
@@ -47,6 +58,23 @@ public final class EntityLootTableGen {
 
     private static void generate(ReginthEntityLootTables loot) {
         HolderLookup.Provider registries = loot.getRegistries();
+        loot.add(PoEntityType.DUNG_BEETLE.get(), DungBeetleEntity.LootTier.RARE.lootTable(),
+                LootTable.lootTable().withPool(LootPool.lootPool()
+                        .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                        .setRolls(ConstantValue.exactly(1))
+                        .add(NestedLootTable.inlineLootTable(oneItemFromTag(ItemTags.DECORATED_POT_SHERDS)).setWeight(70))
+                        .add(NestedLootTable.inlineLootTable(oneItemFromTag(ItemTags.TRIM_TEMPLATES)).setWeight(30))));
+        loot.add(PoEntityType.DUNG_BEETLE.get(), DungBeetleEntity.LootTier.EPIC.lootTable(),
+                LootTable.lootTable().withPool(LootPool.lootPool()
+                        .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                        .setRolls(ConstantValue.exactly(1))
+                        .add(LootItem.lootTableItem(Items.DRAGON_HEAD))
+                        .add(LootItem.lootTableItem(Items.HEAVY_CORE))
+                        .add(LootItem.lootTableItem(Items.NETHER_STAR))
+                        .add(LootItem.lootTableItem(Items.SCULK_CATALYST))
+                        // Include enchantments such as Swift Sneak whose cost can exceed the ordinary loot range.
+                        .add(LootItem.lootTableItem(Items.BOOK)
+                                .apply(new EnchantWithLevelsFunction.Builder(ConstantValue.exactly(100))))));
 
         loot.add(
                 PoEntityType.POOLIME.get(),

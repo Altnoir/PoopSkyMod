@@ -41,6 +41,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -57,10 +58,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 import java.util.List;
 
-public class FlyEntity extends Animal implements FlyingAnimal {
+public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemSteerable {
     public static final int TICKS_PER_FLAP = Mth.ceil(1.4959966F);
     private static final double RIDE_SCALE_LIMIT = 0.5D;
-    private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(FlyEntity.class, EntityDataSerializers.BYTE);
+    private static final double FLIGHT_ACCELERATION = 0.25;
+    // Ridden motion sets velocity directly. Match the usual AI cruising speed after vanilla air drag.
+    private static final double RIDDEN_FLIGHT_SPEED_MULTIPLIER = 0.36;
+    private static final EntityDataAccessor<Boolean> DATA_SADDLED = SynchedEntityData.defineId(FlyEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_BOOST_TIME = SynchedEntityData.defineId(FlyEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_COLOR = SynchedEntityData.defineId(FlyEntity.class, EntityDataSerializers.INT);
 
     public float flap;
@@ -70,7 +75,7 @@ public class FlyEntity extends Animal implements FlyingAnimal {
     public float flapping = 1.0F;
     public int eggTime = this.random.nextInt(6000) + 6000;
     private int underWaterTicks;
-    private boolean riddenFlight;
+    private final ItemBasedSteering steering = new ItemBasedSteering(this.entityData, DATA_BOOST_TIME, DATA_SADDLED);
 
     private FlyBuzzSoundWrapper buzzSound;
 
@@ -158,7 +163,7 @@ public class FlyEntity extends Animal implements FlyingAnimal {
 
         // 减缓下落速度
         Vec3 vec3 = this.getDeltaMovement();
-        if (!this.isBaby() && !this.onGround() && vec3.y < 0.0) {
+        if (!this.isBaby() && this.getControllingPassenger() == null && !this.onGround() && vec3.y < 0.0) {
             this.setDeltaMovement(vec3.x, vec3.y * 0.6, vec3.z);
         }
         this.flap = this.flap + this.flapping * 2.0F;
@@ -174,10 +179,20 @@ public class FlyEntity extends Animal implements FlyingAnimal {
 
     @Override
     public void tick() {
+        if (!this.level().isClientSide && this.getFirstPassenger() instanceof Player player && !this.canRide(player)) {
+            player.stopRiding();
+        }
+        this.steering.tickBoost();
         super.tick();
-        if (this.getControllingPassenger() == null && this.riddenFlight) {
-            this.setNoGravity(false);
-            this.riddenFlight = false;
+    }
+
+    @Override
+    protected void updateControlFlags() {
+        super.updateControlFlags();
+        if (this.getControllingPassenger() != null) {
+            this.goalSelector.disableControlFlag(Goal.Flag.MOVE);
+            this.goalSelector.disableControlFlag(Goal.Flag.JUMP);
+            this.goalSelector.disableControlFlag(Goal.Flag.LOOK);
         }
     }
 
@@ -185,8 +200,7 @@ public class FlyEntity extends Animal implements FlyingAnimal {
     protected void tickRidden(Player player, Vec3 travelVector) {
         super.tickRidden(player, travelVector);
         this.getNavigation().stop();
-        this.setNoGravity(true);
-        this.riddenFlight = true;
+        this.setJumping(false);
         this.setRot(player.getYRot(), player.getXRot());
         this.yRotO = this.getYRot();
         this.setYBodyRot(this.getYRot());
@@ -195,15 +209,51 @@ public class FlyEntity extends Animal implements FlyingAnimal {
 
     @Override
     protected Vec3 getRiddenInput(Player player, Vec3 travelVector) {
+        if (!this.isHoldingPoopOnAStick(player)) {
+            return Vec3.ZERO;
+        }
         float pitch = player.getXRot() * Mth.DEG_TO_RAD;
         return new Vec3(0.0, -Mth.sin(pitch), Mth.cos(pitch));
     }
 
     @Override
     protected float getRiddenSpeed(Player player) {
-        return (float) this.getAttributeValue(this.onGround()
-                ? Attributes.MOVEMENT_SPEED
-                : Attributes.FLYING_SPEED);
+        return (float) this.getAttributeValue(Attributes.FLYING_SPEED) * this.steering.boostFactor();
+    }
+
+    @Override
+    public boolean boost() {
+        if (this.level().isClientSide || !(this.getControllingPassenger() instanceof Player)
+                || !this.steering.boost(this.getRandom())) {
+            return false;
+        }
+
+        // Send the boost again even when it rolls the previous duration.
+        this.entityData.set(DATA_BOOST_TIME, this.entityData.get(DATA_BOOST_TIME), true);
+        return true;
+    }
+
+    @Override
+    public void travel(Vec3 travelVector) {
+        if (this.getControllingPassenger() == null || this.isInWaterOrBubble() || this.isInLava()) {
+            super.travel(travelVector);
+            return;
+        }
+
+        if (this.isControlledByLocalInstance()) {
+            Vec3 target = travelVector.yRot(-this.getYRot() * Mth.DEG_TO_RAD)
+                    .scale(this.getSpeed() * RIDDEN_FLIGHT_SPEED_MULTIPLIER);
+            Vec3 motion = this.getDeltaMovement().lerp(target, FLIGHT_ACCELERATION);
+            if (target.equals(Vec3.ZERO) && motion.lengthSqr() < 1.0E-6) {
+                motion = Vec3.ZERO;
+            }
+            this.setDeltaMovement(motion);
+            this.move(MoverType.SELF, motion);
+            if (this.verticalCollision) {
+                this.setDeltaMovement(this.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+            }
+        }
+        this.calculateEntityAnimation(true);
     }
 
     private boolean isHoldingPoopOnAStick(Player player) {
@@ -212,9 +262,8 @@ public class FlyEntity extends Animal implements FlyingAnimal {
     }
 
     private boolean canRide(Player player) {
-        return !this.isBaby()
-                && player.getAttributeValue(Attributes.SCALE) <= RIDE_SCALE_LIMIT
-                && this.isHoldingPoopOnAStick(player);
+        return this.isSaddleable() && this.isSaddled() && player.isAlive() && !player.isSpectator()
+                && player.getAttributeValue(Attributes.SCALE) <= RIDE_SCALE_LIMIT;
     }
 
     @Override
@@ -228,7 +277,8 @@ public class FlyEntity extends Animal implements FlyingAnimal {
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
-        if (!this.canRide(player)) {
+        if ((!stack.isEmpty() && !stack.is(PoItems.POOP_ON_A_STICK.get()))
+                || player.isSecondaryUseActive() || this.isVehicle() || !this.canRide(player)) {
             return super.mobInteract(player, hand);
         }
 
@@ -248,9 +298,46 @@ public class FlyEntity extends Animal implements FlyingAnimal {
     @Override
     @Nullable
     public LivingEntity getControllingPassenger() {
-        return this.getFirstPassenger() instanceof Player player && this.isHoldingPoopOnAStick(player)
+        return this.getFirstPassenger() instanceof Player player && this.canRide(player)
                 ? player
                 : super.getControllingPassenger();
+    }
+
+    @Override
+    public boolean isNoGravity() {
+        // Vanilla's vehicle movement check consults this while the fly is hovering.
+        return super.isNoGravity() || this.getControllingPassenger() instanceof Player;
+    }
+
+    @Override
+    public boolean isSaddleable() {
+        return this.isAlive() && !this.isBaby();
+    }
+
+    @Override
+    public boolean isSaddled() {
+        return this.steering.hasSaddle();
+    }
+
+    @Override
+    public void equipSaddle(ItemStack stack, @Nullable SoundSource soundSource) {
+        this.steering.setSaddle(true);
+        if (soundSource != null) {
+            this.level().playSound(null, this, SoundEvents.PIG_SADDLE, soundSource, 0.5F, 1.0F);
+        }
+    }
+
+    public void dropSaddle() {
+        if (!this.level().isClientSide && this.isSaddled()) {
+            this.steering.setSaddle(false);
+            this.spawnAtLocation(Items.SADDLE);
+        }
+    }
+
+    @Override
+    protected void dropEquipment() {
+        super.dropEquipment();
+        this.dropSaddle();
     }
 
     @Override
@@ -348,6 +435,7 @@ public class FlyEntity extends Animal implements FlyingAnimal {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
+        this.steering.readAdditionalSaveData(compound);
         this.setColor(DyeColor.byId(compound.getInt("Color")));
         if (compound.contains("EggLayTime")) {
             this.eggTime = compound.getInt("EggLayTime");
@@ -357,6 +445,10 @@ public class FlyEntity extends Animal implements FlyingAnimal {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
+        if (!super.isNoGravity()) {
+            compound.remove("NoGravity");
+        }
+        this.steering.addAdditionalSaveData(compound);
         compound.putInt("Color", this.getColor().getId());
         compound.putInt("EggLayTime", this.eggTime);
     }
@@ -461,8 +553,17 @@ public class FlyEntity extends Animal implements FlyingAnimal {
     @Override
     protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_FLAGS_ID, (byte) 0);
+        builder.define(DATA_SADDLED, false);
+        builder.define(DATA_BOOST_TIME, 0);
         builder.define(DATA_COLOR, DyeColor.WHITE.getId());
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        if (DATA_BOOST_TIME.equals(key) && this.level().isClientSide) {
+            this.steering.onSynced();
+        }
+        super.onSyncedDataUpdated(key);
     }
 
     public DyeColor getColor() {

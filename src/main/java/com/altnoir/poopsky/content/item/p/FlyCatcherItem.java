@@ -22,6 +22,9 @@ public class FlyCatcherItem extends Item {
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (target instanceof FlyEntity fly && fly.isAlive() && !fly.isBaby()) {
+            if (fly.isVehicle()) {
+                return InteractionResult.FAIL;
+            }
             Level level = player.level();
             if (!level.isClientSide) {
                 FlyType.Type type = getFlyTypeFromEntity(fly);
@@ -38,6 +41,7 @@ public class FlyCatcherItem extends Item {
                     stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
                 }
 
+                fly.dropSaddle();
                 fly.discard();
             }
             return InteractionResult.SUCCESS;

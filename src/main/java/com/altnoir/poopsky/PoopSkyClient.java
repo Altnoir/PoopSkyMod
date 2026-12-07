@@ -3,10 +3,7 @@ package com.altnoir.poopsky;
 import com.altnoir.poopsky.client.*;
 import com.altnoir.poopsky.client.model.BakedModelEventHandler;
 import com.altnoir.poopsky.client.model.SnailShellArmorModel;
-import com.altnoir.poopsky.client.particle.DeathBlightParticle;
-import com.altnoir.poopsky.client.particle.LeavesParticle;
-import com.altnoir.poopsky.client.particle.PoopParticle;
-import com.altnoir.poopsky.client.particle.ToiletParticle;
+import com.altnoir.poopsky.client.particle.*;
 import com.altnoir.poopsky.client.renderer.IgneousExtruderBlockEntityRenderer;
 import com.altnoir.poopsky.client.renderer.TimeBellOverlay;
 import com.altnoir.poopsky.client.renderer.ToiletHighlightRenderer;
@@ -129,6 +126,7 @@ public class PoopSkyClient {
 
         public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(FlyModel.LAYER_LOCATION, FlyModel::createFlyBodyLayer);
+            event.registerLayerDefinition(FlyModel.SADDLE_LAYER_LOCATION, FlyModel::createSaddleLayer);
             event.registerLayerDefinition(PoBoatRenderer.boatLayer("ginkgo"), BoatModel::createBodyModel);
             event.registerLayerDefinition(PoBoatRenderer.chestBoatLayer("ginkgo"), ChestBoatModel::createBodyModel);
             event.registerLayerDefinition(PoBoatRenderer.boatLayer("primo"), BoatModel::createBodyModel);
@@ -191,6 +189,8 @@ public class PoopSkyClient {
             event.registerSpriteSet(PoParticles.POOP_PARTICLE.get(), PoopParticle.Provider::new);
             event.registerSpriteSet(PoParticles.TOILET_PARTICLE.get(), ToiletParticle.Provider::new);
             event.registerSpriteSet(PoParticles.DEATH_BLIGHT.get(), DeathBlightParticle.Provider::new);
+            event.registerSpriteSet(PoParticles.DUNG_BEETLE_SPARKLE.get(), DungBeetleSparkleParticle.Provider::new);
+            event.registerSpriteSet(PoParticles.DUNG_BEETLE_GOLD_SPARKLE.get(), DungBeetleGoldParticle.Provider::new);
             event.registerSpriteSet(PoParticles.LEAVES_PARTICLE.get(), LeavesParticle.provider());
         }
 

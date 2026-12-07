@@ -8,7 +8,7 @@
     {
       "type": "patchouli:text",
       "title": "Build the Altar",
-      "text": "$(li)Keep the altar, pedestals and jars on one level.$(li)Place cardinal pedestals three blocks out.$(li)Place diagonal pedestals two blocks out on each axis.$(br2)Leave unused pedestals empty."
+      "text": "$(li)Keep the altar, pedestals and jars on one level.$(li)Place cardinal pedestals three blocks out.$(li)Place diagonal pedestals two blocks out on each axis.$(br2)Default rituals use all eight pedestals. Leave unused spots empty for custom recipes."
     },
     {
       "type": "patchouli:multiblock",
@@ -48,7 +48,8 @@
       "entries": [
         "poopsky:misc/glass_jar",
         "poopsky:misc/pedestal",
-        "poopsky:misc/toilet_plug"
+        "poopsky:misc/toilet_plug",
+        "poopsky:food/scale_pellets"
       ]
     }
   ]

@@ -8,7 +8,7 @@
     {
       "type": "patchouli:text",
       "title": "搭建祭坛",
-      "text": "$(li)祭坛、置物台和玻璃罐同高。$(li)正方向的置物台各距 3 格。$(li)斜角的置物台横纵各偏 2 格。$(br2)没用到的置物台保持空着。"
+      "text": "$(li)祭坛、置物台和玻璃罐同高。$(li)正方向的置物台各距 3 格。$(li)斜角的置物台横纵各偏 2 格。$(br2)默认仪式用满八个置物台。自定义配方用不到的置物台保持空着。"
     },
     {
       "type": "patchouli:multiblock",
@@ -48,7 +48,8 @@
       "entries": [
         "poopsky:misc/glass_jar",
         "poopsky:misc/pedestal",
-        "poopsky:misc/toilet_plug"
+        "poopsky:misc/toilet_plug",
+        "poopsky:food/scale_pellets"
       ]
     }
   ]

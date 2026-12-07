@@ -1,0 +1,31 @@
+{
+  "name": "屎壳郎",
+  "icon": "poopsky:dung_beetle_spawn_egg",
+  "category": "poopsky:second_steps",
+  "read_by_default": false,
+  "sortnum": 16,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:dung_beetle",
+      "scale": 0.45,
+      "text": "倒着上班，推着一整球的家当。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:poop_piece",
+      "title": "沿路留印",
+      "text": "屎壳郎会在走过的合适地面上留下一层粪便片，和雪傀儡铺雪一样。顺着痕迹找，有机会撞见一只正在上班的。$(br2)世界开启生物破坏方块规则时才会留下痕迹。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "看球挑货",
+      "text": "目前可以用创造栏里的刷怪蛋或 $(thing)/summon poopsky:dung_beetle$() 生成。共有五种外观。想辨认战利品档位，得看球面持续冒出的星点。$(br2)$(li)$(bold)白色$()是稀有，出现概率 90%。$(li)$(bold)金色$()是史诗，出现概率 10%。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "一球一件",
+      "text": "被打后它会推着球逃跑，节肢杀手对它有效。玩家击杀后抽一次奖。$(br2)$(li)$(bold)稀有$()有 70% 概率掉随机陶片，30% 掉随机盔甲纹饰模板。$(li)$(bold)史诗$()等概率抽龙首、沉重核心、下界之星、4～16 个哭泣的黑曜石、幽匿催发体或一本按 100 级生成的随机附魔书。"
+    }
+  ]
+}

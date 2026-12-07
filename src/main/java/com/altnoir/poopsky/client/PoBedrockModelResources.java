@@ -14,6 +14,7 @@ public final class PoBedrockModelResources {
     public static final ResourceLocation SNAIL_ANIMATION = PoopSky.loc("snail.animation");
     public static final ResourceLocation MAGGOT_MODEL = PoopSky.loc("maggot.geo");
     public static final ResourceLocation POP_CHICKEN_MODEL = PoopSky.loc("pop_chicken.geo");
+    public static final ResourceLocation DUNG_BEETLE_MODEL = PoopSky.loc("dung_beetle.geo");
     public static final ResourceLocation TOILET_PLUG_MODEL = PoopSky.loc("toilet_plug.geo");
 
     private PoBedrockModelResources() {
@@ -42,6 +43,9 @@ public final class PoBedrockModelResources {
                 .register();
         event.bakedModel(POP_CHICKEN_MODEL)
                 .options(BakerOptions.ofAnimatedBones(Set.of("left", "right")))
+                .register();
+        event.bakedModel(DUNG_BEETLE_MODEL)
+                .options(BakerOptions.ofAnimatedBones(Set.of("ball", "left_1", "left_2", "left_3", "right_1", "right_2", "right_3")))
                 .register();
     }
 }

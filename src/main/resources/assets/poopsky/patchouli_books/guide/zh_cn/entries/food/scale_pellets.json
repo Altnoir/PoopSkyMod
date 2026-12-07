@@ -1,0 +1,32 @@
+{
+  "name": "缩水与膨胀屎丸",
+  "icon": "poopsky:shrinking_pellet",
+  "category": "poopsky:food",
+  "read_by_default": false,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:shrinking_pellet",
+      "text": "每吃一颗，基础体型减 0.25，最低 0.0625。肚子饱了也能吃。缩到头时，这一颗会留在手里。$(br2)想把自己吃回来？翻页。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:growing_pellet",
+      "text": "每吃一颗，基础体型加 0.25，最高 2。从最小体型开始，第一颗回到 0.25，四颗刚好回到 1。$(br2)肚子饱了也能吃。地方太挤或已到上限时，屎丸会留在手里。$(br2)体型在重登和换维度时保留，死亡重生后恢复到 1。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "默认祭坛配方",
+      "text": "两种屎丸都在$(l:poopsky:misc/ominous_altar)噩兆祭坛$()合成。$(li)中央放 1 个粪便粽。$(li)七个置物台各放 1 个烤蛆。$(li)最后一个放发酵蛛眼做缩水屎丸，或放岩浆膏做膨胀屎丸。$(li)每次消耗 4000 mB 粪水，单罐耗时 10 秒。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/ominous_altar",
+        "poopsky:food/maggot_snacks",
+        "poopsky:food/poop_feast"
+      ]
+    }
+  ]
+}

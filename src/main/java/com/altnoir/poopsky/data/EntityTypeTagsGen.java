@@ -1,11 +1,11 @@
 package com.altnoir.poopsky.data;
 
-import com.altnoir.poopsky.PoopSky;
-import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.abysslib.reginth.Reginth;
-import com.altnoir.poopsky.init.PoEntityType;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.ReginthTagsProvider;
+import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.impl.PoTags;
+import com.altnoir.poopsky.init.PoEntityType;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.EntityType;
 
@@ -62,9 +62,10 @@ public final class EntityTypeTagsGen {
                 .add(PoEntityType.STOOL.get(), PoEntityType.FLUSH_TOILET.get());
 
         provider.addTag(EntityTypeTags.IGNORES_POISON_AND_REGEN)
-                .add(PoEntityType.POOLIME.get(), PoEntityType.FLY.get());
+                .add(PoEntityType.POOLIME.get(), PoEntityType.FLY.get(),
+                        PoEntityType.SNAIL.get(), PoEntityType.POP_CHICKEN.get(), PoEntityType.DUNG_BEETLE.get());
 
         provider.addTag(EntityTypeTags.ARTHROPOD)
-                .add(PoEntityType.FLY.get());
+                .add(PoEntityType.FLY.get(), PoEntityType.DUNG_BEETLE.get());
     }
 }

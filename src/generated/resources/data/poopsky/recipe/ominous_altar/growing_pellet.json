@@ -1,0 +1,40 @@
+{
+  "type": "poopsky:ominous_altar",
+  "fluid": {
+    "amount": 4000,
+    "id": "poopsky:urine"
+  },
+  "input": {
+    "item": "poopsky:poop_dumplings"
+  },
+  "pedestals": [
+    {
+      "item": "poopsky:baked_maggots"
+    },
+    {
+      "item": "poopsky:baked_maggots"
+    },
+    {
+      "item": "poopsky:baked_maggots"
+    },
+    {
+      "item": "poopsky:baked_maggots"
+    },
+    {
+      "item": "poopsky:baked_maggots"
+    },
+    {
+      "item": "poopsky:baked_maggots"
+    },
+    {
+      "item": "poopsky:baked_maggots"
+    },
+    {
+      "item": "minecraft:magma_cream"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "poopsky:growing_pellet"
+  }
+}

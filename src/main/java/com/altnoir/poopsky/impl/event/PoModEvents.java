@@ -3,20 +3,19 @@ package com.altnoir.poopsky.impl.event;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.entity.MaggotsChunkLoaderBlockEntity;
-import com.altnoir.poopsky.content.entity.p.ExplosiveChickenEntity;
-import com.altnoir.poopsky.content.entity.p.FlyEntity;
-import com.altnoir.poopsky.content.entity.p.PoolimeEntity;
-import com.altnoir.poopsky.content.entity.p.SnailEntity;
+import com.altnoir.poopsky.content.entity.p.*;
 import com.altnoir.poopsky.impl.DataGenerators;
 import com.altnoir.poopsky.impl.network.PoNetworking;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoEntityType;
+import com.altnoir.poopsky.init.PoItems;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -24,6 +23,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 
@@ -37,6 +37,14 @@ public class PoModEvents {
         modEventBus.addListener(PoModEvents::registerCapabilities);
         modEventBus.addListener(PoModEvents::registerTicketControllers);
         modEventBus.addListener(PoModEvents::packSetup);
+        modEventBus.addListener(PoModEvents::addScalePelletsToFoodTab);
+    }
+
+    public static void addScalePelletsToFoodTab(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(CreativeModeTabs.FOOD_AND_DRINKS)) {
+            event.accept(PoItems.SHRINKING_PELLET.get());
+            event.accept(PoItems.GROWING_PELLET.get());
+        }
     }
 
     public static void modLoad(final ModConfigEvent event) {
@@ -49,6 +57,7 @@ public class PoModEvents {
         event.put(PoEntityType.POOLIME.get(), PoolimeEntity.createAttributes().build());
         event.put(PoEntityType.FLY.get(), FlyEntity.createAttributes().build());
         event.put(PoEntityType.SNAIL.get(), SnailEntity.createAttributes().build());
+        event.put(PoEntityType.DUNG_BEETLE.get(), DungBeetleEntity.createAttributes().build());
         event.put(PoEntityType.POP_CHICKEN.get(), ExplosiveChickenEntity.createAttributes().build());
     }
 

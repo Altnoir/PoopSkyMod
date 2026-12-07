@@ -6,7 +6,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -17,11 +19,14 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
@@ -35,8 +40,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
-public class ShitBlock extends AbsHorDirBlock implements Equipable {
+public class ShitBlock extends AbsHorDirBlock implements Equipable, BonemealableBlock {
+    public static final IntegerProperty STAGE = BlockStateProperties.STAGE;
     private static final VoxelShape NORTH_SHAPE = Shapes.or(
             Block.box(3, 0, 3, 13, 3, 13),
             Block.box(4, 3, 4, 12, 6, 12),
@@ -45,10 +52,39 @@ public class ShitBlock extends AbsHorDirBlock implements Equipable {
     );
 
     private static final Map<Direction, VoxelShape> SHAPES = computeShapes(NORTH_SHAPE);
+    @Nullable
+    private final Supplier<? extends FecesBlock> growthTarget;
 
     public ShitBlock(Properties properties) {
+        this(properties, null);
+    }
+
+    public ShitBlock(Properties properties, @Nullable Supplier<? extends FecesBlock> growthTarget) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.growthTarget = growthTarget;
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(STAGE, 0));
+    }
+
+    @Override
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+        return this.growthTarget != null;
+    }
+
+    @Override
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
+        return this.growthTarget != null && random.nextFloat() < 0.45;
+    }
+
+    @Override
+    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+        if (this.growthTarget == null) {
+            return;
+        }
+        if (state.getValue(STAGE) == 0) {
+            level.setBlock(pos, state.setValue(STAGE, 1), Block.UPDATE_INVISIBLE);
+        } else {
+            level.setBlockAndUpdate(pos, this.growthTarget.get().defaultBlockState());
+        }
     }
 
     @Override
@@ -76,7 +112,7 @@ public class ShitBlock extends AbsHorDirBlock implements Equipable {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, STAGE);
     }
 
     @Override
@@ -125,7 +161,7 @@ public class ShitBlock extends AbsHorDirBlock implements Equipable {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (this instanceof PottedShitBlock potted && player.getMainHandItem().isEmpty()) {
             if (!level.isClientSide) {
-                level.setBlock(pos, potted.getBase().defaultBlockState().setValue(FACING, state.getValue(FACING)), 3);
+                level.setBlock(pos, potted.getBase().withPropertiesOf(state), 3);
                 giveFlower(player, new ItemStack(potted.getFlower()));
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             }
@@ -145,7 +181,7 @@ public class ShitBlock extends AbsHorDirBlock implements Equipable {
             Block potted = PoBlocks.getPottedShit(this, item.getBlock());
             if (potted == null) return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
             if (!level.isClientSide) {
-                level.setBlock(pos, potted.defaultBlockState().setValue(FACING, state.getValue(FACING)), 3);
+                level.setBlock(pos, potted.withPropertiesOf(state), 3);
                 stack.consume(1, player);
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             }

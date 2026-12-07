@@ -8,7 +8,7 @@
     {
       "type": "patchouli:text",
       "title": "Default Altar Recipe",
-      "text": "$(li)Center: 1 Toilet Plug$(li)Pedestal: 1 King of Dragon Fruit$(li)Pedestals: 2 Dragon Breath Chilies$(li)Pedestal: 1 Breeze Rod$(li)Fluid: 4,000 mB urine"
+      "text": "$(li)Place 1 Toilet Plug in the center.$(li)Fill the pedestals with 1 King of Dragon Fruit, 4 Dragon Breath Chilies, and 3 Breeze Rods.$(li)Supply 4,000 mB of urine."
     },
     {
       "type": "patchouli:text",

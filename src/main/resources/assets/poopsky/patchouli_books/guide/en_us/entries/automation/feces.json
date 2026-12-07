@@ -8,7 +8,7 @@
     {
       "type": "patchouli:text",
       "title": "Dung in Bulk",
-      "text": "Three matching Poop items make one Shit; three Shit make one Feces. Both steps are reversible. Compress normal, chili and golden variants separately and use each tier for breeding."
+      "text": "Three matching Poop items make one Shit. Three Shit make one Feces. Both steps are reversible.$(br2)Bone Meal on a placed Shit block has a 45% chance to advance its growth. Two successes produce the matching Feces. Normal, chili and golden blocks all work.$(br2)All three tiers can be used for breeding."
     },
     {
       "type": "patchouli:crafting",

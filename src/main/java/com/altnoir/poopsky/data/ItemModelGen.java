@@ -58,6 +58,7 @@ public class ItemModelGen extends ReginthItemModelProvider {
         withExistingParent(name(PoItems.POOLIME_SPAWN_EGG), mcLoc("item/template_spawn_egg"));
         withExistingParent(name(PoItems.FLY_SPAWN_EGG), mcLoc("item/template_spawn_egg"));
         withExistingParent(name(PoItems.SNAIL_SPAWN_EGG), mcLoc("item/template_spawn_egg"));
+        withExistingParent(name(PoItems.DUNG_BEETLE_SPAWN_EGG), mcLoc("item/template_spawn_egg"));
         withExistingParent(name(PoItems.POP_CHICKEN_SPAWN_EGG), mcLoc("item/template_spawn_egg"));
         snailShell(PoItems.SNAIL_SHELL, "yellow");
         snailShell(PoItems.RED_SNAIL_SHELL, "red");

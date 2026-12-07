@@ -76,8 +76,7 @@ public final class ItemTagGen {
         copy(PoTags.Blocks.BREEDING_CHEST_ACCELERATOR, PoTags.Items.BREEDING_CHEST_ACCELERATOR);
         copy(PoTags.Blocks.BREEDING_CHEST_PARALLELISM, PoTags.Items.BREEDING_CHEST_PARALLELISM);
         tag(PoTags.Items.FLY_LIKE)
-                .addTag(PoTags.Items.FLUSH_TOILET_SAVE)
-                .add(PoItems.POOP_ON_A_STICK.get());
+                .addTag(PoTags.Items.FLUSH_TOILET_SAVE);
         tag(PoTags.Items.VILLAGER_LIKE).addTag(PoTags.Items.FLUSH_TOILET_SAVE);
         tag(PoTags.Items.POP_CHICKEN_LIKE).addTag(PoTags.Items.FLY_LIKE);
         tag(PoTags.Items.SNAIL_LIKE)

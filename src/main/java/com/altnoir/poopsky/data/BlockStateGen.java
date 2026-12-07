@@ -1048,13 +1048,13 @@ public class BlockStateGen extends ReginthBlockstateProvider {
                     .texture("shit", texture);
         }
 
-        getVariantBuilder(block).forAllStates(state -> {
+        getVariantBuilder(block).forAllStatesExcept(state -> {
             Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
             return ConfiguredModel.builder()
                     .modelFile(model)
                     .rotationY(horizontalRotation(facing))
                     .build();
-        });
+        }, ShitBlock.STAGE);
 
         String itemPath = getItemPath(block);
         var baseModel = itemModels().nested()
@@ -1080,10 +1080,10 @@ public class BlockStateGen extends ReginthBlockstateProvider {
         ModelFile model = models().withExistingParent(path, modLoc("block/potted_" + basePath))
                 .texture("plant", flowerTexture);
 
-        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+        getVariantBuilder(block).forAllStatesExcept(state -> ConfiguredModel.builder()
                 .modelFile(model)
                 .rotationY(horizontalRotation(state.getValue(ShitBlock.FACING)))
-                .build());
+                .build(), ShitBlock.STAGE);
     }
 
     private void blockWithItem(Block block) {

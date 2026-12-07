@@ -9,6 +9,7 @@ import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import com.altnoir.poopsky.content.block.p.PigstyBlock;
 import com.altnoir.poopsky.content.block.p.PortableToiletBlock;
 import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
+import com.altnoir.poopsky.content.item.p.ScalePelletItem;
 import com.altnoir.poopsky.content.item.p.SnailShellItem;
 import com.altnoir.poopsky.content.item.p.TimeBellItem;
 import com.altnoir.poopsky.content.villager.PVillagerBehaviors;
@@ -102,6 +103,7 @@ public class PoGameEvents {
         gameEventBus.addListener(PoGameEvents::onCreateSpawnToilet);
         gameEventBus.addListener(PoGameEvents::onPlayerLoggedIn);
         gameEventBus.addListener(PoGameEvents::onPlayerLoggedOut);
+        gameEventBus.addListener(PoGameEvents::onPlayerClone);
         gameEventBus.addListener(PoGameEvents::onPlayerRespawn);
         gameEventBus.addListener(PoGameEvents::onPlayerTick);
         gameEventBus.addListener(PoGameEvents::onServerTick);
@@ -347,6 +349,12 @@ public class PoGameEvents {
 
         if (crawling && player.getPose() != Pose.SWIMMING) {
             player.setPose(Pose.SWIMMING);
+        }
+    }
+
+    public static void onPlayerClone(PlayerEvent.Clone event) {
+        if (event.isWasDeath()) {
+            ScalePelletItem.resetScaleAfterDeath(event.getEntity());
         }
     }
 

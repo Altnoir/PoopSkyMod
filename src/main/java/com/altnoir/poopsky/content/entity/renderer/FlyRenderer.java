@@ -16,10 +16,13 @@ import com.maydaymemory.mae.blend.SimpleEulerAdditiveBlender;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -29,6 +32,7 @@ import org.joml.Vector3f;
 import java.util.*;
 
 public class FlyRenderer extends MobRenderer<FlyEntity, FlyModel<FlyEntity>> {
+    private static final ResourceLocation SADDLE_TEXTURE = PoopSky.loc("textures/entity/fly/saddle.png");
     private static final Map<DyeColor, ResourceLocation> MAGGOT_TEXTURES = new EnumMap<>(DyeColor.class);
     private static final Map<DyeColor, ResourceLocation> FLY_TEXTURES = new EnumMap<>(DyeColor.class);
     private static final ZYXBoneTransformFactory TRANSFORM_FACTORY = new ZYXBoneTransformFactory();
@@ -48,13 +52,7 @@ public class FlyRenderer extends MobRenderer<FlyEntity, FlyModel<FlyEntity>> {
 
     public FlyRenderer(EntityRendererProvider.Context context) {
         super(context, new FlyModel<>(context.bakeLayer(FlyModel.LAYER_LOCATION)), 0.4F);
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(FlyEntity entity) {
-        return entity.isBaby()
-                ? MAGGOT_TEXTURES.get(entity.getColor())
-                : FLY_TEXTURES.get(entity.getColor());
+        this.addLayer(new SaddleLayer(this, context.bakeLayer(FlyModel.SADDLE_LAYER_LOCATION)));
     }
 
     @Override
@@ -75,10 +73,40 @@ public class FlyRenderer extends MobRenderer<FlyEntity, FlyModel<FlyEntity>> {
         instance.applyPose(BLENDER.blend(instance.getBindPose(), this.createSilverfishPose(entity.tickCount + partialTick)));
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot)));
+        poseStack.scale(0.75F, 0.75F, 0.75F);
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutout(this.getTextureLocation(entity)));
         instance.renderToBuffer(poseStack, consumer, packedLight,
                 OverlayTexture.pack(0.0F, entity.hurtTime > 0 || entity.deathTime > 0));
         poseStack.popPose();
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(FlyEntity entity) {
+        return entity.isBaby()
+                ? MAGGOT_TEXTURES.get(entity.getColor())
+                : FLY_TEXTURES.get(entity.getColor());
+    }
+
+    private static class SaddleLayer extends RenderLayer<FlyEntity, FlyModel<FlyEntity>> {
+        private final ModelPart saddle;
+
+        private SaddleLayer(FlyRenderer renderer, ModelPart saddle) {
+            super(renderer);
+            this.saddle = saddle;
+        }
+
+        @Override
+        public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, FlyEntity fly,
+                           float limbSwing, float limbSwingAmount, float partialTick,
+                           float ageInTicks, float netHeadYaw, float headPitch) {
+            if (!fly.isSaddled() || fly.isInvisible()) return;
+
+            poseStack.pushPose();
+            this.getParentModel().translateToSaddle(poseStack);
+            this.saddle.render(poseStack, bufferSource.getBuffer(RenderType.entityCutoutNoCull(SADDLE_TEXTURE)),
+                    packedLight, LivingEntityRenderer.getOverlayCoords(fly, 0.0F));
+            poseStack.popPose();
+        }
     }
 
     private void refreshMaggotResources() {

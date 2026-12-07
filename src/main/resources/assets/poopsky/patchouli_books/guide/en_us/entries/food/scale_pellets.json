@@ -1,0 +1,32 @@
+{
+  "name": "Size Pellets",
+  "icon": "poopsky:shrinking_pellet",
+  "category": "poopsky:food",
+  "read_by_default": false,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:shrinking_pellet",
+      "text": "Each pellet takes 0.25 off your base size, down to 0.0625. Eat it even at full hunger. At the limit, the pellet stays in your hand.$(br2)Want to eat your way back to size? Turn the page."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:growing_pellet",
+      "text": "Each pellet adds 0.25, up to size 2. From the minimum, the first takes you to 0.25 and the fourth takes you to 1.$(br2)Eat it even at full hunger. Keep the pellet if you're at the limit or cramped.$(br2)Size survives logins and dimension changes. Death resets it to 1."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Default Altar Recipes",
+      "text": "Make both pellets at the $(l:poopsky:misc/ominous_altar)Ominous Altar$().$(li)Put one serving of Poop Dumplings in the center.$(li)Put 1 Baked Maggot on each of seven pedestals.$(li)On the last pedestal, use a Fermented Spider Eye to shrink or Magma Cream to grow.$(li)Each recipe uses 4,000 mB of urine and takes 10 seconds with one jar."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/ominous_altar",
+        "poopsky:food/maggot_snacks",
+        "poopsky:food/poop_feast"
+      ]
+    }
+  ]
+}
