@@ -2,6 +2,7 @@ package com.altnoir.poopsky.impl.network;
 
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
+import com.altnoir.poopsky.impl.util.ItemStackUtil;
 import com.altnoir.poopsky.init.PoEntityType;
 import com.altnoir.poopsky.init.PoItems;
 import com.altnoir.poopsky.init.PoSoundEvents;
@@ -56,13 +57,7 @@ public record PlugActionPayload() implements CustomPacketPayload {
         Level level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 1.0F);
         if (!player.isCreative()) {
-            giveOrDropItem(player, new ItemStack(PoItems.TOILET_PLUG.get()));
-        }
-    }
-
-    private static void giveOrDropItem(ServerPlayer player, ItemStack stack) {
-        if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
+            ItemStackUtil.giveOrDrop(player, new ItemStack(PoItems.TOILET_PLUG.get()));
         }
     }
 

@@ -2,6 +2,7 @@ package com.altnoir.poopsky.content.block.entity;
 
 import com.altnoir.poopsky.client.inventory.FlushToiletMenu;
 import com.altnoir.poopsky.content.block.abs.AbstractLinkedToiletBlockEntity;
+import com.altnoir.poopsky.impl.util.BlockEntityUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -29,7 +30,7 @@ public class FlushToiletBlockEntity extends AbstractLinkedToiletBlockEntity impl
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
-            syncToClient();
+            BlockEntityUtil.syncToClient(FlushToiletBlockEntity.this, Block.UPDATE_ALL);
         }
     };
 
@@ -144,9 +145,7 @@ public class FlushToiletBlockEntity extends AbstractLinkedToiletBlockEntity impl
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registries);
-        return tag;
+        return saveCustomOnly(registries);
     }
 
     @Override
@@ -159,12 +158,5 @@ public class FlushToiletBlockEntity extends AbstractLinkedToiletBlockEntity impl
     @Nullable
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    private void syncToClient() {
-        if (level != null && !level.isClientSide) {
-            BlockState state = getBlockState();
-            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
-        }
     }
 }

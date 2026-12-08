@@ -2,6 +2,7 @@ package com.altnoir.poopsky.content.block.entity;
 
 import com.altnoir.poopsky.content.block.AltarRitualAnimation;
 import com.altnoir.poopsky.content.recipe.AltarRecipe;
+import com.altnoir.poopsky.impl.util.BlockEntityUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoRecipes;
 import com.altnoir.poopsky.init.PoSoundEvents;
@@ -52,7 +53,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
         protected void onContentsChanged(int slot) {
             if (slot == INPUT) inputVersion++;
             setChanged();
-            sync();
+            BlockEntityUtil.syncToClient(OminousAltarBlockEntity.this, Block.UPDATE_CLIENTS);
         }
     };
     private final IItemHandler top = new RangedWrapper(inventory, INPUT, INPUT + 1) {
@@ -255,7 +256,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
         consumed = 0;
         rateRemainder = 0;
         setChanged();
-        sync();
+        BlockEntityUtil.syncToClient(this, Block.UPDATE_CLIENTS);
     }
 
     private void scanJars() {
@@ -316,7 +317,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
             complete(recipe);
         } else {
             setChanged();
-            sync();
+            BlockEntityUtil.syncToClient(this, Block.UPDATE_CLIENTS);
         }
     }
 
@@ -391,14 +392,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
         consumed = 0;
         rateRemainder = 0;
         setChanged();
-        sync();
-    }
-
-    private void sync() {
-        if (level != null && !level.isClientSide) {
-            BlockState state = getBlockState();
-            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
-        }
+        BlockEntityUtil.syncToClient(this, Block.UPDATE_CLIENTS);
     }
 
     @Override
@@ -550,7 +544,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
         consumed = saved.getInt("consumed");
         rateRemainder = Math.max(0, saved.getLong("remainder"));
         pendingRitual = null;
-        sync();
+        BlockEntityUtil.syncToClient(this, Block.UPDATE_CLIENTS);
         return true;
     }
 }

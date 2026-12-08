@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.content.item.IFeedable;
+import com.altnoir.poopsky.impl.util.ItemStackUtil;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -41,10 +42,7 @@ public class UrineBottleItem extends Item implements IFeedable {
         } else {
             if (entity instanceof Player player) {
                 if (!player.hasInfiniteMaterials()) {
-                    ItemStack itemstack = new ItemStack(Items.GLASS_BOTTLE);
-                    if (!player.getInventory().add(itemstack)) {
-                        player.drop(itemstack, false);
-                    }
+                    ItemStackUtil.giveOrDrop(player, new ItemStack(Items.GLASS_BOTTLE));
                 }
             }
             return stack;

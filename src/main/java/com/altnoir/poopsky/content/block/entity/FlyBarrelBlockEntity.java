@@ -4,6 +4,7 @@ import com.altnoir.poopsky.client.inventory.FlyBarrelMenu;
 import com.altnoir.poopsky.content.item.p.FlyItem;
 import com.altnoir.poopsky.content.recipe.FlyBarrelRecipe;
 import com.altnoir.poopsky.content.recipe.PFlyRecipes;
+import com.altnoir.poopsky.impl.util.BlockEntityUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.core.BlockPos;
@@ -62,7 +63,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
         @Override
         protected void onContentsChanged() {
             setChanged();
-            syncToClient();
+            BlockEntityUtil.syncToClient(FlyBarrelBlockEntity.this, Block.UPDATE_ALL);
         }
     };
 
@@ -101,7 +102,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
-            syncToClient();
+            BlockEntityUtil.syncToClient(FlyBarrelBlockEntity.this, Block.UPDATE_ALL);
         }
 
         @Override
@@ -370,20 +371,11 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registries);
-        return tag;
+        return saveCustomOnly(registries);
     }
 
     @Override
     public @Nullable ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    private void syncToClient() {
-        if (level != null && !level.isClientSide) {
-            BlockState state = getBlockState();
-            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
-        }
     }
 }

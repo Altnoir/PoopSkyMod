@@ -209,7 +209,7 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
     }
 
     @Override
-    public void clearCaches() {
+    public void beforeScriptsLoaded(ScriptManager scriptManager) {
         PoFlyTypes.INSTANCE.clear();
     }
 
