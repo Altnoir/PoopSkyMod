@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import com.altnoir.poopsky.impl.util.BlockEntityUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -18,10 +19,7 @@ public class GlassJarBlockEntity extends BlockEntity {
         @Override
         protected void onContentsChanged() {
             setChanged();
-            if (level != null && !level.isClientSide) {
-                BlockState state = getBlockState();
-                level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
-            }
+            BlockEntityUtil.syncToClient(GlassJarBlockEntity.this, Block.UPDATE_CLIENTS);
         }
     };
     private UUID identity = UUID.randomUUID();

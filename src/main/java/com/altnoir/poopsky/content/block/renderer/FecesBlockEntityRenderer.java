@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 public class FecesBlockEntityRenderer implements BlockEntityRenderer<FecesBlockEntity> {
     private final BlockRenderDispatcher blocks;
@@ -37,7 +38,7 @@ public class FecesBlockEntityRenderer implements BlockEntityRenderer<FecesBlockE
         }
         var state = feces.getBlockState();
         blocks.getModelRenderer().renderModel(poses.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()),
-                state, blocks.getBlockModel(state), 1.0F, 1.0F, 1.0F, light, overlay);
+                state, blocks.getBlockModel(state), 1.0F, 1.0F, 1.0F, light, overlay, ModelData.EMPTY, null);
         poses.popPose();
     }
 

@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.client.renderer;
 
+import com.altnoir.poopsky.impl.util.ClientUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -21,7 +22,7 @@ public final class FloatingItemRenderer {
             return;
         }
         var model = itemRenderer.getModel(stack, level, null, 0);
-        var offset = model.getTransforms().getTransform(ItemDisplayContext.GROUND).translation;
+        var offset = ClientUtil.getGroundTransformOffset(model);
         poses.pushPose();
         poses.translate(position.x, position.y, position.z);
         poses.mulPose(Axis.YP.rotation((float) (time / 20.0D % Mth.TWO_PI)));

@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.content.block.p.PigstyBlock;
+import com.altnoir.poopsky.impl.util.ItemStackUtil;
 import com.altnoir.poopsky.init.PoComponents;
 import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.ChatFormatting;
@@ -42,9 +43,7 @@ public class PigstyBlockItem extends BlockItem {
                 player.setItemInHand(hand, captured);
             } else {
                 player.getItemInHand(hand).shrink(1);
-                if (!player.getInventory().add(captured)) {
-                    player.drop(captured, false);
-                }
+                ItemStackUtil.giveOrDrop(player, captured);
             }
             player.level().playSound(null, pig.getX(), pig.getY(), pig.getZ(),
                     PoSoundEvents.ENTITY_FLY_CAPTURE.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);

@@ -12,6 +12,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.LightLayer;
@@ -34,6 +35,12 @@ public class ClientUtil {
 
     private static final Vector3f L1 = new Vector3f(0.4F, 0.0F, 1.0F).normalize();
     private static final Vector3f L2 = new Vector3f(-0.4F, 1.0F, -0.2F).normalize();
+
+    public static Vector3f getGroundTransformOffset(BakedModel model) {
+        PoseStack transform = new PoseStack();
+        model.applyTransform(ItemDisplayContext.GROUND, transform, false);
+        return transform.last().pose().getTranslation(new Vector3f());
+    }
 
     public static void renderBlock(GuiGraphics guiGraphics, BlockState state, float x, float y, float z, float scale) {
         PoseStack poseStack = guiGraphics.pose();

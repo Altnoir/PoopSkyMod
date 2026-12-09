@@ -2,6 +2,7 @@ package com.altnoir.poopsky.content.block.entity;
 
 import com.altnoir.poopsky.content.block.p.SieveBlock;
 import com.altnoir.poopsky.content.recipe.SieveRecipe;
+import com.altnoir.poopsky.impl.util.BlockEntityUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoRecipes;
 import net.minecraft.core.BlockPos;
@@ -49,7 +50,7 @@ public class SieveBlockEntity extends BlockEntity implements Overclockable {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
-            syncToClient();
+            BlockEntityUtil.syncToClient(SieveBlockEntity.this, Block.UPDATE_ALL);
         }
 
         @Override
@@ -178,7 +179,7 @@ public class SieveBlockEntity extends BlockEntity implements Overclockable {
             }
         }
         setChanged();
-        syncToClient();
+        BlockEntityUtil.syncToClient(this, Block.UPDATE_ALL);
     }
 
     private boolean hasRecipe(ItemStack stack) {
@@ -265,7 +266,7 @@ public class SieveBlockEntity extends BlockEntity implements Overclockable {
         maxProgress = MANUAL_PROGRESS_PER_CLICK;
         autoMode = false;
         setChanged();
-        syncToClient();
+        BlockEntityUtil.syncToClient(this, Block.UPDATE_ALL);
     }
 
     public void dropContents() {
@@ -325,22 +326,11 @@ public class SieveBlockEntity extends BlockEntity implements Overclockable {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registries);
-        return tag;
+        return saveCustomOnly(registries);
     }
 
     @Override
     public @Nullable ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    private void syncToClient() {
-        if (level == null || level.isClientSide) {
-            return;
-        }
-
-        BlockState state = getBlockState();
-        level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
     }
 }
