@@ -68,7 +68,8 @@ public class PoEntityType {
     public static final EntityEntry<DungBeetleEntity> DUNG_BEETLE = REGISTRATE
             .entity("dung_beetle", DungBeetleEntity::new, MobCategory.CREATURE)
             .properties(properties -> properties
-                    .sized(0.75F, 0.65F)
+                    // Keep the box inside the gap to the rolling ball even at diagonal yaw.
+                    .sized(0.5F, 0.65F)
                     .eyeHeight(0.35F)
                     .clientTrackingRange(8))
             .renderer(() -> DungBeetleRenderer::new)

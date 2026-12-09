@@ -45,7 +45,7 @@ public final class PoBedrockModelResources {
                 .options(BakerOptions.ofAnimatedBones(Set.of("left", "right")))
                 .register();
         event.bakedModel(DUNG_BEETLE_MODEL)
-                .options(BakerOptions.ofAnimatedBones(Set.of("ball", "left_1", "left_2", "left_3", "right_1", "right_2", "right_3")))
+                .options(BakerOptions.ofAnimatedBones(Set.of("left_1", "left_2", "left_3", "right_1", "right_2", "right_3")))
                 .register();
     }
 }

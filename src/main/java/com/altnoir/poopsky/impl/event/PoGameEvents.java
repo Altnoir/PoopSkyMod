@@ -8,6 +8,7 @@ import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
 import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import com.altnoir.poopsky.content.block.p.PigstyBlock;
 import com.altnoir.poopsky.content.block.p.PortableToiletBlock;
+import com.altnoir.poopsky.content.entity.p.DungBeetleEntity;
 import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
 import com.altnoir.poopsky.content.item.p.ScalePelletItem;
 import com.altnoir.poopsky.content.item.p.SnailShellItem;
@@ -61,12 +62,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
@@ -93,6 +96,7 @@ public class PoGameEvents {
         gameEventBus.addListener(PoGameEvents::onBrewingRecipeRegistry);
         gameEventBus.addListener(PoGameEvents::onVillagerTrades);
         gameEventBus.addListener(PoGameEvents::onEntityDismount);
+        gameEventBus.addListener(PoGameEvents::onProjectileImpact);
         gameEventBus.addListener(PoGameEvents::onMobEffectApplicable);
         gameEventBus.addListener(PoGameEvents::onEntityTick);
         gameEventBus.addListener(PoGameEvents::onPigstyPigTick);
@@ -114,6 +118,24 @@ public class PoGameEvents {
                 && !player.level().isClientSide
                 && player.containerMenu instanceof PoopCraftingMenu menu) {
             menu.consumeCraftingTable();
+        }
+    }
+
+    private static void onProjectileImpact(ProjectileImpactEvent event) {
+        if (!(event.getRayTraceResult() instanceof EntityHitResult hit)
+                || !(hit.getEntity() instanceof DungBeetleEntity beetle)) {
+            return;
+        }
+
+        var projectile = event.getProjectile();
+        Vec3 start = projectile.position();
+        Vec3 end = start.add(projectile.getDeltaMovement());
+        var body = beetle.getBoundingBox();
+        // Vanilla expands projectile targets. Require contact with the beetle's actual body.
+        Vec3 unobstructedEnd = projectile.level().clip(new ClipContext(start, end,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, projectile)).getLocation();
+        if (!body.contains(start) && body.clip(start, unobstructedEnd).isEmpty()) {
+            event.setCanceled(true);
         }
     }
 

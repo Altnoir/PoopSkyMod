@@ -12,24 +12,6 @@
 			},
 			"bones": [
 				{
-					"name": "ball",
-					"pivot": [0, 7, 16],
-					"cubes": [
-						{
-							"origin": [-7, 0, 9],
-							"size": [14, 14, 14],
-							"uv": {
-								"north": {"uv": [1, 49], "uv_size": [14, 14]},
-								"east": {"uv": [1, 49], "uv_size": [14, 14]},
-								"south": {"uv": [1, 49], "uv_size": [14, 14]},
-								"west": {"uv": [1, 49], "uv_size": [14, 14]},
-								"up": {"uv": [1, 49], "uv_size": [14, 14]},
-								"down": {"uv": [1, 63], "uv_size": [14, -14]}
-							}
-						}
-					]
-				},
-				{
 					"name": "root",
 					"pivot": [0, 6.5, -4],
 					"rotation": [35, 0, 0],

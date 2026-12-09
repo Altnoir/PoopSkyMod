@@ -46,14 +46,13 @@ public class DungBeetleEntity extends PathfinderMob {
             SynchedEntityData.defineId(DungBeetleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> EPIC_LOOT =
             SynchedEntityData.defineId(DungBeetleEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final float BALL_RADIUS = 7.0F / 16.0F;
+    public static final float BALL_RADIUS = 7.0F / 16.0F;
+    public static final float BALL_DISTANCE = 1.0F;
     private static final float SPARKLE_SURFACE = BALL_RADIUS + 0.035F;
     private static final float STRIDE_DISTANCE = 0.6F;
 
     private int lastPositionRevision;
     private int skippedMotionTicks;
-    private float previousBallRoll;
-    private float ballRoll;
     private float previousStridePhase;
     private float stridePhase;
     private float previousStrideWeight;
@@ -170,7 +169,7 @@ public class DungBeetleEntity extends PathfinderMob {
         double dx = this.getX() - oldX;
         double dz = this.getZ() - oldZ;
         if (this.level().isClientSide) {
-            this.updatePushAnimation(dx, dz);
+            this.updateStrideAnimation(dx, dz);
             boolean moving = dx * dx + dz * dz > 1.0E-6;
             if (this.isAlive() && !this.isInvisible() && (moving || (this.tickCount + this.getId()) % 4 == 0)) {
                 this.spawnBallSparkle();
@@ -199,7 +198,8 @@ public class DungBeetleEntity extends PathfinderMob {
         // Roll around the ball's own center, then rotate its forward offset with the beetle's body.
         float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
         float scale = this.getScale();
-        Vec3 offset = surface.xRot(-this.ballRoll).add(0.0, BALL_RADIUS, 1.0).yRot(-yaw).scale(scale);
+        float roll = this.getBallRoll(1.0F);
+        Vec3 offset = surface.xRot(-roll).add(0.0, getBallCenterHeight(roll), BALL_DISTANCE).yRot(-yaw).scale(scale);
         this.level().addParticle(this.getSparkleParticle(),
                 this.getX() + offset.x, this.getY() + Math.max(offset.y, 0.035 * scale), this.getZ() + offset.z,
                 this.random.triangle(0.0, 0.012), 0.0, this.random.triangle(0.0, 0.012));
@@ -209,10 +209,8 @@ public class DungBeetleEntity extends PathfinderMob {
         return this.getLootTier() == LootTier.EPIC ? PoParticles.DUNG_BEETLE_GOLD_SPARKLE.get() : PoParticles.DUNG_BEETLE_SPARKLE.get();
     }
 
-    private void updatePushAnimation(double dx, double dz) {
-        this.ballRoll %= Mth.TWO_PI;
+    private void updateStrideAnimation(double dx, double dz) {
         this.stridePhase %= Mth.TWO_PI;
-        this.previousBallRoll = this.ballRoll;
         this.previousStridePhase = this.stridePhase;
         this.previousStrideWeight = this.strideWeight;
         if (!this.isAlive()) {
@@ -230,9 +228,6 @@ public class DungBeetleEntity extends PathfinderMob {
         if (this.skippedMotionTicks > 0) {
             this.skippedMotionTicks--;
         } else if (this.onGround() && !this.isPassenger() && distance > 0.001F && distance <= 1.0F) {
-            float yaw = Mth.rotLerp(0.5F, this.yBodyRotO, this.yBodyRot) * Mth.DEG_TO_RAD;
-            float forwardDistance = (float) (-dx * Mth.sin(yaw) + dz * Mth.cos(yaw));
-            this.ballRoll += forwardDistance / BALL_RADIUS;
             this.stridePhase += distance * Mth.TWO_PI / STRIDE_DISTANCE;
             weight = Math.min(distance * 10.0F, 1.0F);
         }
@@ -240,7 +235,12 @@ public class DungBeetleEntity extends PathfinderMob {
     }
 
     public float getBallRoll(float partialTick) {
-        return Mth.lerp(partialTick, this.previousBallRoll, this.ballRoll);
+        // Vanilla walk animation advances by four units per block at ordinary walking speeds.
+        return this.walkAnimation.position(partialTick) / (4.0F * BALL_RADIUS);
+    }
+
+    public static float getBallCenterHeight(float roll) {
+        return BALL_RADIUS * (Math.abs(Mth.sin(roll)) + Math.abs(Mth.cos(roll)));
     }
 
     public float getStrideSwing(float partialTick) {
