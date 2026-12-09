@@ -84,6 +84,7 @@ public class PoopSkyClient {
     public static void registerMod(IEventBus modEventBus) {
         BakedModelEventHandler.register(modEventBus);
         modEventBus.addListener(PoKeyBoardInput::registerKeyMappings);
+        modEventBus.addListener(ArcadeWorldScreenRenderer::onRegisterReloadListeners);
         modEventBus.addListener(PoBedrockModelResources::onRegisterV2BedrockResources);
         modEventBus.addListener(ClientModEvents::modLoad);
         modEventBus.addListener(ClientModEvents::registerLayers);
@@ -111,6 +112,7 @@ public class PoopSkyClient {
         modEventBus.addListener(ClientGameEvents::onPlayerHeartType);
         modEventBus.addListener(ClientGameEvents::onRenderPlayer);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onRenderFrame);
+        modEventBus.addListener(ArcadeWorldScreenRenderer::onClientTick);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onLoggingOut);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onLevelUnload);
         modEventBus.addListener(ToiletHighlightRenderer::onRenderLevel);

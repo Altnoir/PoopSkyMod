@@ -1,5 +1,5 @@
 {
-  "name": "屎壳郎",
+  "name": "蜣螂",
   "icon": "poopsky:dung_beetle_spawn_egg",
   "category": "poopsky:second_steps",
   "read_by_default": false,
@@ -15,12 +15,12 @@
       "type": "patchouli:spotlight",
       "item": "poopsky:poop_piece",
       "title": "顺着屎迹找球",
-      "text": "屎壳郎走过合适的地面会留下粪便片，开了生物破坏方块才会铺。$(br2)挨打就推球跑路。节肢杀手对它有效。"
+      "text": "蜣螂走过合适的地面会留下粪便片，开了生物破坏方块才会铺。$(br2)挨打就推球跑路。节肢杀手对它有效。"
     },
     {
       "type": "patchouli:text",
       "title": "挂一坨当招聘启屎",
-      "text": "任意粪堆正上方放一个未插花的大便方块，颜色随便搭。开启生物生成后，随机刻会在周围有空位的地面尝试生成屎壳郎。$(br2)附近已有一只就先等它走。"
+      "text": "任意粪堆正上方放一个未插花的大便方块，颜色随便搭。开启生物生成后，随机刻会在周围有空位的地面尝试生成蜣螂。$(br2)附近已有一只就先等它走。"
     },
     {
       "type": "patchouli:text",

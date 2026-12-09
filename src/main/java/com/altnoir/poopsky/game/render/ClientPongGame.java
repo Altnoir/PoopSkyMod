@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.game.render;
 
 import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.game.GameStage;
 import com.altnoir.poopsky.game.client.ClientGame;
 import com.altnoir.poopsky.game.client.graphics.MultiImage;
 import com.altnoir.poopsky.game.client.graphics.Sprite;
@@ -39,6 +40,7 @@ public class ClientPongGame extends ClientGame {
     private long lastSnapshotNanos;
     private long interpolationTime = DEFAULT_INTERPOLATION_TIME;
     private boolean hasPrevious;
+    private boolean interpolating;
 
     @Override
     public void applySnapshot(CompoundTag tag) {
@@ -61,6 +63,8 @@ public class ClientPongGame extends ClientGame {
                 && Math.abs(newBallY - state.getBallY()) <= 12;
         previousBallX = continuous ? state.getBallX() : newBallX;
         previousBallY = continuous ? state.getBallY() : newBallY;
+        interpolating = previousPlayerY != newPlayerY || previousOpponentY != newOpponentY
+                || previousBallX != newBallX || previousBallY != newBallY;
 
         long now = System.nanoTime();
         if (lastSnapshotNanos != 0) {
@@ -78,6 +82,7 @@ public class ClientPongGame extends ClientGame {
     @Override
     protected void renderGame(GuiGraphics graphics, int posX, int posY, float partialTick) {
         double delta = Math.min((System.nanoTime() - interpolationStartNanos) / (double) interpolationTime, 1.0);
+        interpolating &= delta < 1.0;
         player.setY((float) (previousPlayerY + (state.getPlayerY() - previousPlayerY) * delta));
         opponent.setY((float) (previousOpponentY + (state.getOpponentY() - previousOpponentY) * delta));
         ball.setPos(new Vec2(
@@ -122,6 +127,6 @@ public class ClientPongGame extends ClientGame {
 
     @Override
     public boolean requiresPerFrameRender() {
-        return true;
+        return getStage() == GameStage.PLAYING || interpolating;
     }
 }

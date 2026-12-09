@@ -134,6 +134,6 @@ public class ClientTouhouGame extends ClientGame {
 
     @Override
     public boolean requiresPerFrameRender() {
-        return true;
+        return getStage() == GameStage.PLAYING;
     }
 }

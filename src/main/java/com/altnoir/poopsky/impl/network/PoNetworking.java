@@ -5,6 +5,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public class PoNetworking {
     private static final String VERSION = "1";
+    private static final String ARCADE_SNAPSHOT_VERSION = "2";
 
     public static void registerNetworking(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(PoopSky.MOD_ID).versioned(VERSION);
@@ -73,7 +74,7 @@ public class PoNetworking {
                 ArcadeStopControlPacket.STREAM_CODEC,
                 ArcadeStopControlPacket::handle
         );
-        registrar.playToClient(
+        registrar.versioned(ARCADE_SNAPSHOT_VERSION).playToClient(
                 ArcadeGameSnapshotPacket.TYPE,
                 ArcadeGameSnapshotPacket.STREAM_CODEC,
                 ArcadeGameSnapshotPacket::handle

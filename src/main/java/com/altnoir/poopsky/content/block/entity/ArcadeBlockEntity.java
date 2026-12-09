@@ -17,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,17 +36,18 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class ArcadeBlockEntity extends BlockEntity {
     public static final int MAX_REWARD_COUNT = 99;
     private static final int DEBUG_CHECK_INTERVAL = 20;
+    private static final AtomicLong CARTRIDGE_SESSIONS = new AtomicLong();
 
     private final ItemStackHandler inventory = new ItemStackHandler(1) {
         @Override
@@ -54,14 +56,16 @@ public class ArcadeBlockEntity extends BlockEntity {
                 refreshSession();
                 updateGameState();
                 markStatusChanged();
-                sendGameSnapshot();
             }
         }
     };
     private final Map<UUID, Map<String, Integer>> bestScores = new HashMap<>();
     private int rewardCount;
     private ServerGame game;
-    private int snapshotCooldown;
+    private long cartridgeSession;
+    private long lastSentCartridgeSession;
+    @Nullable
+    private CompoundTag clientSnapshot;
     private UUID activePlayer;
     private boolean scoreSettled;
     private boolean serverInitialized;
@@ -78,6 +82,23 @@ public class ArcadeBlockEntity extends BlockEntity {
 
     public ItemStack getCartridge() {
         return inventory.getStackInSlot(0);
+    }
+
+    public long getCartridgeSession() {
+        return cartridgeSession;
+    }
+
+    @Nullable
+    public CompoundTag getClientSnapshot() {
+        return clientSnapshot;
+    }
+
+    public boolean acceptClientSnapshot(long session, CompoundTag snapshot) {
+        if (session == 0 || session != cartridgeSession || snapshot.isEmpty()) {
+            return false;
+        }
+        clientSnapshot = snapshot;
+        return true;
     }
 
     public boolean insertCartridge(ItemStack stack) {
@@ -116,9 +137,10 @@ public class ArcadeBlockEntity extends BlockEntity {
     public void handleInput(ServerPlayer player, Button button, boolean pressed) {
         if (game == null) {
             refreshSession();
-        }
-        if (game == null) {
-            return;
+            if (game == null) {
+                return;
+            }
+            markStatusChanged();
         }
         if (canControl(player)) {
             return;
@@ -142,10 +164,7 @@ public class ArcadeBlockEntity extends BlockEntity {
         if (game.getStage() == GameStage.START) {
             resetSessionState();
         }
-        if (pressed) {
-            snapshotCooldown = 0;
-        }
-        sendGameSnapshot();
+        sendGameSnapshotIfDirty();
     }
 
     public void resetGame(ServerPlayer player) {
@@ -161,7 +180,7 @@ public class ArcadeBlockEntity extends BlockEntity {
             }
             game.prepare();
             resetSessionState();
-            sendGameSnapshot();
+            sendGameSnapshotIfDirty();
         }
     }
 
@@ -212,11 +231,7 @@ public class ArcadeBlockEntity extends BlockEntity {
         if (!scoreSettled && (game.getStage() == GameStage.DIED || game.getStage() == GameStage.WON)) {
             settleActiveGame();
         }
-        snapshotCooldown--;
-        if (snapshotCooldown <= 0) {
-            snapshotCooldown = 1;
-            sendGameSnapshot();
-        }
+        sendGameSnapshotIfDirty();
     }
 
     private boolean hasDebugFrame(ServerLevel serverLevel) {
@@ -237,6 +252,7 @@ public class ArcadeBlockEntity extends BlockEntity {
             return;
         }
         game = ServerGame.create(disc);
+        cartridgeSession = CARTRIDGE_SESSIONS.incrementAndGet();
         resetSessionState();
         game.setSoundEmitter((event, pitch, volume) -> {
             if (level != null) {
@@ -249,7 +265,6 @@ public class ArcadeBlockEntity extends BlockEntity {
     private void beginControl(UUID player) {
         activePlayer = player;
         debugCheckCooldown = 0;
-        snapshotCooldown = 0;
         if (game == null || game.getStage() != GameStage.DIED && game.getStage() != GameStage.WON) {
             scoreSettled = false;
         }
@@ -263,13 +278,13 @@ public class ArcadeBlockEntity extends BlockEntity {
 
     private void clearSession() {
         game = null;
+        cartridgeSession = 0;
         activePlayer = null;
         resetSessionState();
     }
 
     private void resetSessionState() {
         scoreSettled = false;
-        snapshotCooldown = 0;
     }
 
     private boolean canControl(ServerPlayer player) {
@@ -304,7 +319,6 @@ public class ArcadeBlockEntity extends BlockEntity {
         refreshSession();
         updateGameState();
         markStatusChanged();
-        sendGameSnapshot();
     }
 
     private void settleActiveGame() {
@@ -413,18 +427,19 @@ public class ArcadeBlockEntity extends BlockEntity {
         }
     }
 
-    private void sendGameSnapshot() {
-        if (!(level instanceof ServerLevel serverLevel) || game == null) {
+    private void sendGameSnapshotIfDirty() {
+        if (!(level instanceof ServerLevel serverLevel) || game == null || !game.consumeSnapshotDirty()) {
             return;
         }
-        PacketDistributor.sendToPlayersTrackingChunk(
-                serverLevel,
-                new ChunkPos(getBlockPos()),
-                new ArcadeGameSnapshotPacket(
-                        getBlockPos(),
-                        game.writeSnapshot()
-                )
-        );
+        List<ServerPlayer> viewers = serverLevel.getChunkSource().chunkMap.getPlayers(new ChunkPos(getBlockPos()), false);
+        if (viewers.isEmpty()) {
+            return;
+        }
+        ArcadeGameSnapshotPacket snapshot = new ArcadeGameSnapshotPacket(getBlockPos(), cartridgeSession, game.writeSnapshot());
+        ClientboundCustomPayloadPacket packet = new ClientboundCustomPayloadPacket(snapshot);
+        for (ServerPlayer viewer : viewers) {
+            viewer.connection.send(packet);
+        }
     }
 
     @Override
@@ -435,16 +450,27 @@ public class ArcadeBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return createStatusTag(registries, true);
+    }
+
+    private CompoundTag createStatusTag(HolderLookup.Provider registries, boolean includeSnapshot) {
         CompoundTag tag = saveWithoutMetadata(registries);
         if (activePlayer != null) {
             tag.putString("active_player", activePlayer.toString());
+        }
+        tag.putLong("cartridge_session", cartridgeSession);
+        if (includeSnapshot && game != null) {
+            tag.put("game_snapshot", game.writeSnapshot());
         }
         return tag;
     }
 
     @Override
     public @Nullable ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
+        // The cartridge and its first frame must arrive together because a live snapshot can precede this update.
+        boolean cartridgeChanged = lastSentCartridgeSession != cartridgeSession;
+        lastSentCartridgeSession = cartridgeSession;
+        return ClientboundBlockEntityDataPacket.create(this, (entity, registries) -> createStatusTag(registries, cartridgeChanged));
     }
 
     @Override
@@ -472,6 +498,16 @@ public class ArcadeBlockEntity extends BlockEntity {
         rewardCount = tag.getInt("reward_count");
         bestScores.clear();
         activePlayer = tag.contains("active_player") ? UUID.fromString(tag.getString("active_player")) : null;
+        if (tag.contains("cartridge_session")) {
+            long session = tag.getLong("cartridge_session");
+            if (session != cartridgeSession) {
+                cartridgeSession = session;
+                clientSnapshot = null;
+            }
+            if (clientSnapshot == null && tag.contains("game_snapshot")) {
+                clientSnapshot = tag.getCompound("game_snapshot");
+            }
+        }
 
         CompoundTag scores = tag.getCompound("best_scores");
         for (String playerId : scores.getAllKeys()) {

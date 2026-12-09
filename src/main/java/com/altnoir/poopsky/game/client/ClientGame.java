@@ -81,7 +81,7 @@ public class ClientGame extends Game {
 
         if (showPressAnyKey()) {
             Component pressAnyKey = Component.translatable("gui.gamingconsole.press_any_key");
-            int offset = getTicks() % 40 <= 20 ? 0 : 1;
+            int offset = isPromptRaised() ? 1 : 0;
             drawCentered(graphics, font, pressAnyKey, posX + 1, posY + HEIGHT - font.lineHeight - 1 - offset, 0x373737);
             drawCentered(graphics, font, pressAnyKey, posX, posY + HEIGHT - font.lineHeight - 2 - offset, 0xFFFFFF);
         }

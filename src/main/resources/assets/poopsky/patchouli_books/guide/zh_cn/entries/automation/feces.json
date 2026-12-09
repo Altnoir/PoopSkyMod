@@ -26,7 +26,7 @@
     {
       "type": "patchouli:text",
       "title": "堆上加一坨，等虫自来啄",
-      "text": "任意粪堆正上方放置未插花的大便，就能招$(l:poopsky:second_steps/dung_beetle)屎壳郎$()。屎壳郎会根据随机刻在周围空地刷新。附近已有一只就不会生成。"
+      "text": "任意粪堆正上方放置未插花的大便，就能招$(l:poopsky:second_steps/dung_beetle)蜣螂$()。蜣螂会根据随机刻在周围空地刷新。附近已有一只就不会生成。"
     },
     {
       "type": "patchouli:relations",

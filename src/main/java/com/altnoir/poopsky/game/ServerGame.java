@@ -18,6 +18,7 @@ public abstract class ServerGame extends Game {
     };
     private GameDefinition gameDefinition;
     private int resultInputLockTicks;
+    private boolean snapshotDirty;
 
     protected ServerGame() {
     }
@@ -39,6 +40,7 @@ public abstract class ServerGame extends Game {
         resultInputLockTicks = 0;
         super.prepare();
         prepareState();
+        markSnapshotDirty();
     }
 
     protected void prepareState() {
@@ -49,6 +51,7 @@ public abstract class ServerGame extends Game {
         resultInputLockTicks = 0;
         super.start();
         startState();
+        markSnapshotDirty();
     }
 
     protected void startState() {
@@ -113,8 +116,10 @@ public abstract class ServerGame extends Game {
 
     public final void tick() {
         GameStage previousStage = stage;
+        boolean promptWasRaised = isPromptRaised();
         if (stage == GameStage.PLAYING && ticks % gameTickDuration() == 0) {
             gameTick();
+            markSnapshotDirty();
         }
         extraTick();
         if (resultInputLockTicks > 0) {
@@ -122,6 +127,19 @@ public abstract class ServerGame extends Game {
         }
         lockResultInputIfFinished(previousStage);
         ticks++;
+        if (stage != GameStage.PLAYING && promptWasRaised != isPromptRaised()) {
+            markSnapshotDirty();
+        }
+    }
+
+    protected final void markSnapshotDirty() {
+        snapshotDirty = true;
+    }
+
+    public final boolean consumeSnapshotDirty() {
+        boolean dirty = snapshotDirty;
+        snapshotDirty = false;
+        return dirty;
     }
 
     protected int gameTickDuration() {
@@ -137,6 +155,7 @@ public abstract class ServerGame extends Game {
         if (previousStage == GameStage.PLAYING && isFinishedStage(stage)) {
             clearButtons();
             resultInputLockTicks = RESULT_INPUT_LOCK_TICKS;
+            markSnapshotDirty();
         }
     }
 

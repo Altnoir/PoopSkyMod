@@ -32,23 +32,20 @@ public class ArcadeBlockEntityRenderer implements BlockEntityRenderer<ArcadeBloc
     @Override
     public void render(ArcadeBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         BlockState state = blockEntity.getBlockState();
-        if (!(state.getBlock() instanceof ArcadeBlock)) {
+        if (!(state.getBlock() instanceof ArcadeBlock) || !blockEntity.hasCartridge()) {
             return;
         }
 
         RenderType screenRenderType = ArcadeWorldScreenRenderer.getScreenRenderType(blockEntity);
-        if (screenRenderType == null) {
-            return;
-        }
-
         poseStack.pushPose();
         poseStack.translate(0.5F, 1.5F, 0.5F);
         poseStack.mulPose(Axis.YP.rotationDegrees(-horizontalRotation(state.getValue(ArcadeBlock.FACING))));
         poseStack.translate(-0.5F, -0.5F, -0.5F);
 
-        VertexConsumer consumer = bufferSource.getBuffer(screenRenderType);
         PoseStack.Pose pose = poseStack.last();
-        renderScreenQuad(consumer, pose, packedLight);
+        if (screenRenderType != null) {
+            renderScreenQuad(bufferSource.getBuffer(screenRenderType), pose, packedLight);
+        }
         renderRewardText(blockEntity, bufferSource, pose, packedLight);
 
         poseStack.popPose();
