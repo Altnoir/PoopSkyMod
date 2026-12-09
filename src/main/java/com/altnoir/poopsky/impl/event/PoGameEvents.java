@@ -16,10 +16,12 @@ import com.altnoir.poopsky.content.item.p.TimeBellItem;
 import com.altnoir.poopsky.content.villager.PVillagerBehaviors;
 import com.altnoir.poopsky.content.villager.PVillagerTrades;
 import com.altnoir.poopsky.impl.PoAnimationSavedData;
+import com.altnoir.poopsky.impl.VoidBlackHoleSavedData;
 import com.altnoir.poopsky.impl.command.PoCommands;
 import com.altnoir.poopsky.impl.network.PlayAnimationPayload;
 import com.altnoir.poopsky.impl.network.PoAnimation;
 import com.altnoir.poopsky.impl.network.UnpoopingTotemActivationPayload;
+import com.altnoir.poopsky.impl.network.VoidBlackHolePayload;
 import com.altnoir.poopsky.impl.util.PoopTntUtil;
 import com.altnoir.poopsky.impl.util.ToiletUtil;
 import com.altnoir.poopsky.impl.util.TotemEffectUtil;
@@ -333,7 +335,9 @@ public class PoGameEvents {
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
-        ServerLevel overworld = Objects.requireNonNull(player.getServer()).overworld();
+        var server = Objects.requireNonNull(player.getServer());
+        PacketDistributor.sendToPlayer(player, new VoidBlackHolePayload(VoidBlackHoleSavedData.get(server).isActive()));
+        ServerLevel overworld = server.overworld();
         if (!(overworld.getChunkSource().getGenerator() instanceof PoVoidChunkGenerator)) return;
 
         PoAnimationSavedData legacy = PoAnimationSavedData.get(overworld);

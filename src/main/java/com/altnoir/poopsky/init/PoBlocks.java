@@ -406,6 +406,15 @@ public class PoBlocks {
                     .strength(3.5F, 6.0F)
                     .sound(SoundType.NETHERITE_BLOCK)
                     .requiresCorrectToolForDrops().noOcclusion()));
+    public static final BlockEntry<BlackHoleBlock> BLACK_HOLE = registerBlock("black_hole",
+            props -> new BlackHoleBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.AMETHYST)
+                    .noCollission()
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isValidSpawn((state, level, pos, type) -> false)
+                    .pushReaction(PushReaction.BLOCK)));
     public static final BlockEntry<PedestalBlock> PEDESTAL = registerBlock("pedestal",
             props -> new PedestalBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_GREEN)

@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.init;
 
+import com.altnoir.poopsky.client.renderer.VoidBlackHoleRenderer;
+import com.altnoir.poopsky.content.block.renderer.BlackHoleBlockEntityRenderer;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderStateShard;
@@ -36,6 +38,36 @@ public final class PoRenderTypes {
                     .createCompositeState(false)
     );
 
+    private static final RenderType BLACK_HOLE = RenderType.create(
+            "poopsky_black_hole",
+            DefaultVertexFormat.POSITION_COLOR,
+            VertexFormat.Mode.QUADS,
+            1536,
+            false,
+            true,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new RenderStateShard.ShaderStateShard(BlackHoleBlockEntityRenderer::getShader))
+                    .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                    .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .createCompositeState(false)
+    );
+
+    private static final RenderType VOID_BLACK_HOLE = RenderType.create(
+            "poopsky_void_black_hole",
+            DefaultVertexFormat.POSITION,
+            VertexFormat.Mode.TRIANGLES,
+            256,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new RenderStateShard.ShaderStateShard(VoidBlackHoleRenderer::getShader))
+                    .setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .createCompositeState(false)
+    );
+
     private PoRenderTypes() {
     }
 
@@ -45,6 +77,14 @@ public final class PoRenderTypes {
 
     public static RenderType altarBeam() {
         return ALTAR_BEAM;
+    }
+
+    public static RenderType blackHole() {
+        return BLACK_HOLE;
+    }
+
+    public static RenderType voidBlackHole() {
+        return VOID_BLACK_HOLE;
     }
 
     public static RenderType arcadeScreen(ResourceLocation texture) {

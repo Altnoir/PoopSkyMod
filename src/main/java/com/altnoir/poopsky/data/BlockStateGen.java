@@ -79,6 +79,7 @@ public class BlockStateGen extends ReginthBlockstateProvider {
         overclockUnit();
         simpleBlockWithItem(PoBlocks.IGNEOUS_EXTRUDER.get(), models().getExistingFile(modLoc("block/igneous_extruder")));
         simpleBlockWithItem(PoBlocks.OMINOUS_ALTAR.get(), models().getExistingFile(modLoc("block/ominous_altar")));
+        simpleBlock(PoBlocks.BLACK_HOLE.get(), models().getBuilder("black_hole").texture("particle", modLoc("item/black_hole")));
         simpleBlockWithItem(PoBlocks.PEDESTAL.get(), models().getExistingFile(modLoc("block/pedestal")));
         simpleBlockWithItem(PoBlocks.GLASS_JAR.get(), models().getExistingFile(modLoc("block/glass_jar")));
         cubeBottomTop(PoBlocks.BREEDING_CHEST.get(), PoBlocks.CUT_POOP_BLOCK.get());

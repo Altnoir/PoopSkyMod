@@ -79,5 +79,10 @@ public class PoNetworking {
                 ArcadeGameSnapshotPacket.STREAM_CODEC,
                 ArcadeGameSnapshotPacket::handle
         );
+        registrar.playToClient(
+                VoidBlackHolePayload.TYPE,
+                VoidBlackHolePayload.STREAM_CODEC,
+                VoidBlackHolePayload::handle
+        );
     }
 }

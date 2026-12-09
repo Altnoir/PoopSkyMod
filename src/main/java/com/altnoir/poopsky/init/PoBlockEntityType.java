@@ -48,6 +48,11 @@ public class PoBlockEntityType {
             .validBlock(PoBlocks.OMINOUS_ALTAR)
             .register();
 
+    public static final BlockEntityEntry<BlackHoleBlockEntity> BLACK_HOLE = REGISTRATE
+            .<BlackHoleBlockEntity>blockEntity("black_hole", (type, pos, state) -> new BlackHoleBlockEntity(pos, state))
+            .validBlock(PoBlocks.BLACK_HOLE)
+            .register();
+
     public static final BlockEntityEntry<MaggotsChunkLoaderBlockEntity> MAGGOTS_CHUNK_LOADER = REGISTRATE
             .<MaggotsChunkLoaderBlockEntity>blockEntity("maggots_chunk_loader", (type, pos, state) -> new MaggotsChunkLoaderBlockEntity(pos, state))
             .validBlock(PoBlocks.MAGGOTS_CHUNK_LOADER)

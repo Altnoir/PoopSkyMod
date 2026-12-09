@@ -7,12 +7,10 @@ import com.altnoir.poopsky.client.particle.*;
 import com.altnoir.poopsky.client.renderer.IgneousExtruderBlockEntityRenderer;
 import com.altnoir.poopsky.client.renderer.TimeBellOverlay;
 import com.altnoir.poopsky.client.renderer.ToiletHighlightRenderer;
+import com.altnoir.poopsky.client.renderer.VoidBlackHoleRenderer;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.abs.AbstractCompooperBlock;
-import com.altnoir.poopsky.content.block.renderer.GlassJarBlockEntityRenderer;
-import com.altnoir.poopsky.content.block.renderer.MaggotsChunkLoaderBlockEntityRenderer;
-import com.altnoir.poopsky.content.block.renderer.OminousAltarBlockEntityRenderer;
-import com.altnoir.poopsky.content.block.renderer.PedestalBlockEntityRenderer;
+import com.altnoir.poopsky.content.block.renderer.*;
 import com.altnoir.poopsky.content.entity.model.FlyModel;
 import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
 import com.altnoir.poopsky.content.entity.renderer.PoBoatRenderer;
@@ -89,6 +87,8 @@ public class PoopSkyClient {
         modEventBus.addListener(ClientModEvents::modLoad);
         modEventBus.addListener(ClientModEvents::registerLayers);
         modEventBus.addListener(ClientModEvents::registerRenderers);
+        modEventBus.addListener(BlackHoleBlockEntityRenderer::registerShader);
+        modEventBus.addListener(VoidBlackHoleRenderer::registerShader);
         modEventBus.addListener(ClientModEvents::registerFluidRenderTypes);
         modEventBus.addListener(ClientModEvents::registerItemProperties);
         modEventBus.addListener(ClientModEvents::registerRenderTypes);
@@ -116,6 +116,8 @@ public class PoopSkyClient {
         modEventBus.addListener(ArcadeWorldScreenRenderer::onLoggingOut);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onLevelUnload);
         modEventBus.addListener(ToiletHighlightRenderer::onRenderLevel);
+        modEventBus.addListener(VoidBlackHoleRenderer::onRenderLevel);
+        modEventBus.addListener(VoidBlackHoleRenderer::onLoggingOut);
         modEventBus.addListener(MaggotsChunkLoaderBlockEntityRenderer::onLevelUnload);
         modEventBus.addListener(IntroController::onLoggingOut);
         modEventBus.addListener(IntroController::onSelectMusic);
@@ -141,6 +143,7 @@ public class PoopSkyClient {
             event.registerBlockEntityRenderer(PoBlockEntityType.GLASS_JAR.get(), GlassJarBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.PEDESTAL.get(), PedestalBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.OMINOUS_ALTAR.get(), OminousAltarBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(PoBlockEntityType.BLACK_HOLE.get(), BlackHoleBlockEntityRenderer::new);
         }
 
         public static void registerFluidRenderTypes(FMLClientSetupEvent event) {
@@ -216,6 +219,7 @@ public class PoopSkyClient {
         }
 
         public static void registerBlockRenderBuffers(RegisterRenderBuffersEvent event) {
+            event.registerRenderBuffer(PoRenderTypes.blackHole());
             event.registerRenderBuffer(RenderType.translucent());
             event.registerRenderBuffer(RenderType.lightning());
             event.registerRenderBuffer(PoRenderTypes.chunkLoaderGlow());
