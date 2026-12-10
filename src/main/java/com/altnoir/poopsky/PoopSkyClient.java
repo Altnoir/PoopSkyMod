@@ -4,10 +4,7 @@ import com.altnoir.poopsky.client.*;
 import com.altnoir.poopsky.client.model.BakedModelEventHandler;
 import com.altnoir.poopsky.client.model.SnailShellArmorModel;
 import com.altnoir.poopsky.client.particle.*;
-import com.altnoir.poopsky.client.renderer.IgneousExtruderBlockEntityRenderer;
-import com.altnoir.poopsky.client.renderer.TimeBellOverlay;
-import com.altnoir.poopsky.client.renderer.ToiletHighlightRenderer;
-import com.altnoir.poopsky.client.renderer.VoidBlackHoleRenderer;
+import com.altnoir.poopsky.client.renderer.*;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.abs.AbstractCompooperBlock;
 import com.altnoir.poopsky.content.block.renderer.*;
@@ -24,10 +21,12 @@ import com.altnoir.poopsky.game.client.arcade.ArcadeWorldScreenRenderer;
 import com.altnoir.poopsky.impl.network.PlugActionPayload;
 import com.altnoir.poopsky.impl.network.PlugDismountPayload;
 import com.altnoir.poopsky.init.*;
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.model.BoatModel;
@@ -42,6 +41,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -72,7 +72,8 @@ import org.jetbrains.annotations.NotNull;
 public class PoopSkyClient {
     public PoopSkyClient(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.CLIENT_SPEC);
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        modContainer.registerExtensionPoint(IConfigScreenFactory.class,
+                (mod, parent) -> new ConfigurationScreen(mod, parent, PoConfigurationSection::new));
 
         var gameEventBus = NeoForge.EVENT_BUS;
         PoopSkyClient.registerMod(modEventBus);
@@ -87,8 +88,9 @@ public class PoopSkyClient {
         modEventBus.addListener(ClientModEvents::modLoad);
         modEventBus.addListener(ClientModEvents::registerLayers);
         modEventBus.addListener(ClientModEvents::registerRenderers);
-        modEventBus.addListener(BlackHoleBlockEntityRenderer::registerShader);
+        modEventBus.addListener(BlackHoleRenderer::registerShader);
         modEventBus.addListener(VoidBlackHoleRenderer::registerShader);
+        modEventBus.addListener(VoidPenroseBlockRenderer::registerShader);
         modEventBus.addListener(ClientModEvents::registerFluidRenderTypes);
         modEventBus.addListener(ClientModEvents::registerItemProperties);
         modEventBus.addListener(ClientModEvents::registerRenderTypes);
@@ -99,6 +101,20 @@ public class PoopSkyClient {
         modEventBus.addListener(ClientModEvents::registerBlockRenderBuffers);
         modEventBus.addListener(ClientModEvents::registerGuiOverlays);
         modEventBus.addListener(ClientModEvents::registerClientExtensions);
+    }
+
+    private static final class PoConfigurationSection extends ConfigurationScreen.ConfigurationSectionScreen {
+        private PoConfigurationSection(Screen parent, ModConfig.Type type, ModConfig config, Component title) {
+            super(parent, type, config, title);
+        }
+
+        @Override
+        protected Element createSection(String key, UnmodifiableConfig subconfig, UnmodifiableConfig subsection) {
+            if (context.modConfig().getSpec() == ClientConfig.CLIENT_SPEC && ClientConfig.VOID_BLACK_HOLE_SECTION.equals(key)) {
+                return null;
+            }
+            return super.createSection(key, subconfig, subsection);
+        }
     }
 
     public static void registerGame(IEventBus modEventBus) {

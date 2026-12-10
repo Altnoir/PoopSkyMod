@@ -631,6 +631,7 @@
   "entity.poopsky.primo_chest_boat": "Bateau de stockage primordial",
   "entity.poopsky.gachapon": "Distributeur de capsules",
   "tooltip.poopsky.gachapon": "Créature",
+  "entity.poopsky.black_hole": "Trou noir",
 
   "key.category.poopsky": "POOPSKY",
   "key.poopsky.use_plug": "Invoquer la ventouse",

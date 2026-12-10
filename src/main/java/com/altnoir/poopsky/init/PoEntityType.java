@@ -185,6 +185,17 @@ public class PoEntityType {
             .lang("Gachapon")
             .register();
 
+    public static final EntityEntry<BlackHoleEntity> BLACK_HOLE = REGISTRATE
+            .entity("black_hole", BlackHoleEntity::new, MobCategory.MISC)
+            .properties(properties -> properties
+                    .sized(0.45F, 0.45F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .fireImmune())
+            .renderer(() -> BlackHoleEntityRenderer::new)
+            .lang("Black Hole")
+            .register();
+
     public static void register() {
     }
 }

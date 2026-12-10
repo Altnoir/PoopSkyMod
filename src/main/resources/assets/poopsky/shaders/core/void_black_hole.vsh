@@ -8,5 +8,5 @@ out vec3 skyDirection;
 
 void main() {
     gl_Position = vec4(Position, 1.0);
-    skyDirection = (InverseSkyMatrix * gl_Position).xyz;
+    skyDirection = (InverseSkyMatrix * vec4(Position.xy, 0.0, 1.0)).xyz;
 }

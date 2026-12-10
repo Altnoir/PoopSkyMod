@@ -8,15 +8,19 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record VoidBlackHolePayload(boolean active) implements CustomPacketPayload {
+public record VoidBlackHolePayload(boolean active, long activationTick, int radiusDegrees, boolean penrosePreview) implements CustomPacketPayload {
     public static final Type<VoidBlackHolePayload> TYPE = new Type<>(PoopSky.loc("void_black_hole"));
     public static final StreamCodec<FriendlyByteBuf, VoidBlackHolePayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, VoidBlackHolePayload::active,
+            ByteBufCodecs.VAR_LONG, VoidBlackHolePayload::activationTick,
+            ByteBufCodecs.VAR_INT, VoidBlackHolePayload::radiusDegrees,
+            ByteBufCodecs.BOOL, VoidBlackHolePayload::penrosePreview,
             VoidBlackHolePayload::new
     );
 
     public static void handle(VoidBlackHolePayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> VoidBlackHoleRenderer.setActive(payload.active()));
+        context.enqueueWork(() -> VoidBlackHoleRenderer.setState(
+                payload.active(), payload.activationTick(), payload.radiusDegrees(), payload.penrosePreview()));
     }
 
     @Override

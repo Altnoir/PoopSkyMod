@@ -4,15 +4,25 @@ import com.altnoir.poopsky.impl.network.VoidBlackHolePayload;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class VoidBlackHoleSavedData extends SavedData {
+    public static final int INITIAL_RADIUS_DEGREES = 15;
+    public static final int MAX_RADIUS_DEGREES = 64;
+
+    private static final boolean RADIUS_GROWTH_ENABLED = false;
     private static final String DATA_NAME = "poopsky_void_black_hole";
     private static final Factory<VoidBlackHoleSavedData> FACTORY =
             new Factory<>(VoidBlackHoleSavedData::new, VoidBlackHoleSavedData::load);
 
     private boolean active;
+    private long activationTick = -1L;
+    private int radiusDegrees = INITIAL_RADIUS_DEGREES;
+    private boolean penrosePreview;
 
     public static VoidBlackHoleSavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
@@ -21,6 +31,12 @@ public final class VoidBlackHoleSavedData extends SavedData {
     private static VoidBlackHoleSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         VoidBlackHoleSavedData data = new VoidBlackHoleSavedData();
         data.active = tag.getBoolean("active");
+        if (tag.contains("activation_tick")) {
+            data.activationTick = tag.getLong("activation_tick");
+        }
+        if (tag.contains("radius_degrees")) {
+            data.radiusDegrees = Mth.clamp(tag.getInt("radius_degrees"), INITIAL_RADIUS_DEGREES, MAX_RADIUS_DEGREES);
+        }
         return data;
     }
 
@@ -28,17 +44,54 @@ public final class VoidBlackHoleSavedData extends SavedData {
         return active;
     }
 
-    public void setActive(boolean active) {
+    public int getRadiusDegrees() {
+        return RADIUS_GROWTH_ENABLED ? radiusDegrees : INITIAL_RADIUS_DEGREES;
+    }
+
+    public VoidBlackHolePayload createPayload() {
+        return new VoidBlackHolePayload(active, activationTick, getRadiusDegrees(), penrosePreview);
+    }
+
+    public void setPenrosePreview(boolean preview) {
+        if (penrosePreview != preview) {
+            penrosePreview = preview;
+            // The visual test is session-only, so it cannot mark the actual structure as completed.
+            PacketDistributor.sendToAllPlayers(createPayload());
+        }
+    }
+
+    public void absorbBlackHole(MinecraftServer server) {
+        if (!active) {
+            setActive(server, true);
+        } else if (RADIUS_GROWTH_ENABLED && radiusDegrees < MAX_RADIUS_DEGREES) {
+            radiusDegrees++;
+            sync();
+        }
+    }
+
+    public void setActive(MinecraftServer server, boolean active) {
         if (this.active != active) {
             this.active = active;
-            setDirty();
-            PacketDistributor.sendToAllPlayers(new VoidBlackHolePayload(active));
+            activationTick = active ? server.overworld().getGameTime() : -1L;
+            sync();
+            if (active) {
+                for (var player : server.getPlayerList().getPlayers()) {
+                    player.playNotifySound(SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F);
+                }
+            }
         }
+    }
+
+    private void sync() {
+        setDirty();
+        PacketDistributor.sendToAllPlayers(createPayload());
     }
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("active", active);
+        tag.putLong("activation_tick", activationTick);
+        tag.putInt("radius_degrees", radiusDegrees);
         return tag;
     }
 }

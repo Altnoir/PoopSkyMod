@@ -1,10 +1,12 @@
 package com.altnoir.poopsky.init;
 
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
+import com.altnoir.poopsky.content.entity.p.BlackHoleEntity;
 import com.altnoir.poopsky.content.entity.p.PoopTntEntity;
 import com.altnoir.poopsky.content.item.p.JinKeLaItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
@@ -15,6 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public final class PoDispenserBehaviors {
@@ -26,6 +29,7 @@ public final class PoDispenserBehaviors {
         DispenserBlock.registerProjectileBehavior(PoItems.SEA_POOP_BALL);
         DispenserBlock.registerProjectileBehavior(PoItems.WITHER_POOP_BALL);
         DispenserBlock.registerProjectileBehavior(PoItems.GACHAPON);
+        DispenserBlock.registerBehavior(PoBlocks.BLACK_HOLE.asItem(), PoDispenserBehaviors::dispenseBlackHole);
         DispenserBlock.registerBehavior(PoBlocks.SHIT.asItem(), ArmorItem.DISPENSE_ITEM_BEHAVIOR);
         DispenserBlock.registerBehavior(PoBlocks.CHILI_SHIT.asItem(), ArmorItem.DISPENSE_ITEM_BEHAVIOR);
         DispenserBlock.registerBehavior(PoBlocks.GOLDEN_SHIT.asItem(), ArmorItem.DISPENSE_ITEM_BEHAVIOR);
@@ -112,6 +116,34 @@ public final class PoDispenserBehaviors {
                 stack.hurtAndBreak(1, level, null, player -> {
                 }));
         AbstractToiletBlock.dispenserToiletExplosion(Items.FIRE_CHARGE, (toilet, level, pos, stack) -> stack.shrink(1));
+    }
+
+    private static ItemStack dispenseBlackHole(BlockSource source, ItemStack stack) {
+        ServerLevel level = source.level();
+        Direction facing = source.state().getValue(DispenserBlock.FACING);
+        if (facing != Direction.DOWN) {
+            // Normal removal drops the full inventory, including the stack selected by the dispenser.
+            if (level.destroyBlock(source.pos(), false)) {
+                level.playSound(null, source.pos(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                return ItemStack.EMPTY;
+            }
+            return stack;
+        }
+
+        Position muzzle = DispenserBlock.getDispensePosition(source);
+        BlackHoleEntity blackHole = new BlackHoleEntity(PoEntityType.BLACK_HOLE.get(), level);
+        // Start the entire projectile below the dispenser so its first sweep only cuts the path beneath it.
+        double bottomY = source.pos().getY() - (double) blackHole.getBbHeight();
+        blackHole.setPos(muzzle.x(), bottomY, muzzle.z());
+        blackHole.shoot(0.0, -1.0, 0.0, 1.1F, 0.0F);
+        if (level.addFreshEntity(blackHole)) {
+            stack.shrink(1);
+            level.levelEvent(LevelEvent.SOUND_DISPENSER_PROJECTILE_LAUNCH, source.pos(), 0);
+            level.levelEvent(LevelEvent.PARTICLES_SHOOT_SMOKE, source.pos(), facing.get3DDataValue());
+        } else {
+            level.levelEvent(LevelEvent.SOUND_DISPENSER_FAIL, source.pos(), 0);
+        }
+        return stack;
     }
 
     private static BlockPos targetPos(BlockSource blockSource) {

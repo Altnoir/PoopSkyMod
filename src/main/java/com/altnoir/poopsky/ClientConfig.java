@@ -7,7 +7,11 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 @OnlyIn(Dist.CLIENT)
 public class ClientConfig {
+    static final String VOID_BLACK_HOLE_SECTION = "voidBlackHole";
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    private static final ModConfigSpec.EnumValue<VoidBlackHoleRenderMode> VOID_BLACK_HOLE_RENDER_MODE = BUILDER
+            .comment("Rendering for the Overworld void black hole. LEGACY (default) uses the original disk shader, MODERN uses volumetric gas.")
+            .defineEnum(VOID_BLACK_HOLE_SECTION + ".renderMode", VoidBlackHoleRenderMode.LEGACY);
     public static boolean introAnimation = true;
     public static boolean endAnimation = true;
     public static String introText = "poopsky";
@@ -32,6 +36,7 @@ public class ClientConfig {
             "Whether to play the Toilet End Poem before traveling through an End Toilet for the first time");
     private static final ModConfigSpec.ConfigValue<String> INTRO_TEXT = stringOption("introText", "poopsky");
     private static final ModConfigSpec.ConfigValue<String> INTRO_YEAR = stringOption("introYear", "2026");
+    private static volatile VoidBlackHoleRenderMode voidBlackHoleRenderMode = VoidBlackHoleRenderMode.LEGACY;
 
     public static final ModConfigSpec CLIENT_SPEC = BUILDER.build();
 
@@ -41,6 +46,16 @@ public class ClientConfig {
             endAnimation = END_ANIMATION.get();
             introText = INTRO_TEXT.get();
             introYear = INTRO_YEAR.get();
+            voidBlackHoleRenderMode = VOID_BLACK_HOLE_RENDER_MODE.get();
         }
+    }
+
+    public static boolean useLegacyVoidBlackHole() {
+        return voidBlackHoleRenderMode == VoidBlackHoleRenderMode.LEGACY;
+    }
+
+    private enum VoidBlackHoleRenderMode {
+        MODERN,
+        LEGACY
     }
 }

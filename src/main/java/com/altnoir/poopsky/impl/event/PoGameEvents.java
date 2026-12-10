@@ -21,7 +21,6 @@ import com.altnoir.poopsky.impl.command.PoCommands;
 import com.altnoir.poopsky.impl.network.PlayAnimationPayload;
 import com.altnoir.poopsky.impl.network.PoAnimation;
 import com.altnoir.poopsky.impl.network.UnpoopingTotemActivationPayload;
-import com.altnoir.poopsky.impl.network.VoidBlackHolePayload;
 import com.altnoir.poopsky.impl.util.PoopTntUtil;
 import com.altnoir.poopsky.impl.util.ToiletUtil;
 import com.altnoir.poopsky.impl.util.TotemEffectUtil;
@@ -336,7 +335,7 @@ public class PoGameEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         var server = Objects.requireNonNull(player.getServer());
-        PacketDistributor.sendToPlayer(player, new VoidBlackHolePayload(VoidBlackHoleSavedData.get(server).isActive()));
+        PacketDistributor.sendToPlayer(player, VoidBlackHoleSavedData.get(server).createPayload());
         ServerLevel overworld = server.overworld();
         if (!(overworld.getChunkSource().getGenerator() instanceof PoVoidChunkGenerator)) return;
 
