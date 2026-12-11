@@ -15,6 +15,7 @@ import com.altnoir.poopsky.content.item.p.SnailShellItem;
 import com.altnoir.poopsky.content.item.p.TimeBellItem;
 import com.altnoir.poopsky.content.villager.PVillagerBehaviors;
 import com.altnoir.poopsky.content.villager.PVillagerTrades;
+import com.altnoir.poopsky.impl.PenroseReceiverCleanup;
 import com.altnoir.poopsky.impl.PoAnimationSavedData;
 import com.altnoir.poopsky.impl.VoidBlackHoleSavedData;
 import com.altnoir.poopsky.impl.command.PoCommands;
@@ -46,6 +47,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -101,6 +103,7 @@ public class PoGameEvents {
         gameEventBus.addListener(PoGameEvents::onMobEffectApplicable);
         gameEventBus.addListener(PoGameEvents::onEntityTick);
         gameEventBus.addListener(PoGameEvents::onPigstyPigTick);
+        gameEventBus.addListener(PoGameEvents::onPenroseMaterialTick);
         gameEventBus.addListener(PoGameEvents::onFinalizeSpawn);
         gameEventBus.addListener(PoGameEvents::onLivingDeath);
         gameEventBus.addListener(PoGameEvents::onBonemeal);
@@ -111,6 +114,7 @@ public class PoGameEvents {
         gameEventBus.addListener(PoGameEvents::onPlayerRespawn);
         gameEventBus.addListener(PoGameEvents::onPlayerTick);
         gameEventBus.addListener(PoGameEvents::onServerTick);
+        gameEventBus.addListener(PenroseReceiverCleanup::cleanLoadedParts);
         gameEventBus.addListener(PoCommands::register);
     }
 
@@ -287,6 +291,18 @@ public class PoGameEvents {
 
     public static void onPigstyPigTick(EntityTickEvent.Post event) {
         if (event.getEntity() instanceof Pig pig) PigstyBlock.tickPig(pig);
+    }
+
+    public static void onPenroseMaterialTick(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ItemEntity item) || !item.isAlive()
+                || !(item.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
+                || item.getY() > level.getMinBuildHeight() - VoidBlackHoleSavedData.VOID_TRIGGER_DEPTH
+                || !item.getItem().is(PoItems.PENROSE_MATERIAL.get())) {
+            return;
+        }
+        if (VoidBlackHoleSavedData.get(level.getServer()).absorbPenroseMaterials(item.getItem().getCount())) {
+            item.discard();
+        }
     }
 
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {

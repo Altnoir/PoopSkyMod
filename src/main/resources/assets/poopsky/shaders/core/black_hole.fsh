@@ -14,7 +14,7 @@ flat in vec3 eyePosition;
 
 out vec4 fragColor;
 
-const float HORIZON_RADIUS = 0.33;
+const float HORIZON_RADIUS = 0.45;
 const float RIM_WIDTH = 0.05;
 
 void main() {

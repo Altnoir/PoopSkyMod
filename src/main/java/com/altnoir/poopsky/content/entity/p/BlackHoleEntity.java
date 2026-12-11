@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class BlackHoleEntity extends Projectile {
     private static final int NARROW_PATH_TICKS = 4;
-    private static final int VOID_TRIGGER_DEPTH = 32;
     private static final double TERMINAL_SPEED = 2.5;
     private int narrowTicksRemaining = NARROW_PATH_TICKS;
 
@@ -53,7 +52,7 @@ public class BlackHoleEntity extends Projectile {
                 narrowTicksRemaining--;
             }
 
-            if (nextY + getBbHeight() * 0.5 <= level.getMinBuildHeight() - VOID_TRIGGER_DEPTH) {
+            if (nextY + getBbHeight() * 0.5 <= level.getMinBuildHeight() - VoidBlackHoleSavedData.VOID_TRIGGER_DEPTH) {
                 if (level.dimension() == Level.OVERWORLD) {
                     VoidBlackHoleSavedData.get(level.getServer()).absorbBlackHole(level.getServer());
                 }

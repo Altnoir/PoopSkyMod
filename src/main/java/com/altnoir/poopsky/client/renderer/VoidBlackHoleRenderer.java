@@ -3,6 +3,7 @@ package com.altnoir.poopsky.client.renderer;
 import com.altnoir.poopsky.ClientConfig;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.compat.PoMods;
+import com.altnoir.poopsky.impl.PenroseProgress;
 import com.altnoir.poopsky.impl.VoidBlackHoleSavedData;
 import com.altnoir.poopsky.init.PoRenderTypes;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -38,7 +39,8 @@ public final class VoidBlackHoleRenderer {
     private static ShaderInstance shader;
     private static ShaderInstance legacyShader;
     private static boolean active;
-    private static boolean penrosePreview;
+    private static int penrosePreviewStage;
+    private static int penroseBuiltStage;
     private static long activationTick = -1L;
     private static float inverseRadiusScale = 1.0F;
 
@@ -68,26 +70,31 @@ public final class VoidBlackHoleRenderer {
         return legacyShader;
     }
 
-    public static void setState(boolean active, long activationTick, int radiusDegrees, boolean penrosePreview) {
+    public static void setState(boolean active, long activationTick, int radiusDegrees,
+                                int penrosePreviewStage, int penroseBuiltStage) {
         VoidBlackHoleRenderer.active = active;
         VoidBlackHoleRenderer.activationTick = activationTick;
-        VoidBlackHoleRenderer.penrosePreview = penrosePreview;
+        VoidBlackHoleRenderer.penrosePreviewStage = penrosePreviewStage;
+        VoidBlackHoleRenderer.penroseBuiltStage = penroseBuiltStage;
         int radius = Mth.clamp(radiusDegrees, VoidBlackHoleSavedData.INITIAL_RADIUS_DEGREES, VoidBlackHoleSavedData.MAX_RADIUS_DEGREES);
         inverseRadiusScale = (float) (INITIAL_RADIUS_TANGENT / Math.tan(Math.toRadians(radius)));
     }
 
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        setState(false, -1L, VoidBlackHoleSavedData.INITIAL_RADIUS_DEGREES, false);
+        setState(false, -1L, VoidBlackHoleSavedData.INITIAL_RADIUS_DEGREES, 0, 0);
     }
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        boolean preview = penrosePreview;
-        if ((!active && !preview) || event.getStage() != (preview ? PENROSE_STAGE : RENDER_STAGE)) {
+        boolean preview = penrosePreviewStage > 0;
+        int penroseStage = preview ? penrosePreviewStage : penroseBuiltStage;
+        boolean showStructure = penroseStage > 0;
+        if (!active || event.getStage() != (showStructure ? PENROSE_STAGE : RENDER_STAGE)) {
             return;
         }
-        boolean legacy = preview || ClientConfig.useLegacyVoidBlackHole();
+        boolean complete = penroseStage == PenroseProgress.MAX_STAGE;
+        boolean legacy = complete || ClientConfig.useLegacyVoidBlackHole();
         ShaderInstance activeShader = legacy ? legacyShader : shader;
-        if (activeShader == null || preview && !VoidPenroseBlockRenderer.isReady()) {
+        if (activeShader == null) {
             return;
         }
 
@@ -111,10 +118,10 @@ public final class VoidBlackHoleRenderer {
             return;
         }
 
-        // Saves activated before the opening animation was added already have a fully formed black hole.
+        // A built shell surrounds the fully grown horizon, including after a debug reactivation.
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         float openingProgress = 1.0F;
-        if (!preview && activationTick >= 0L) {
+        if (!showStructure && activationTick >= 0L) {
             float elapsed = minecraft.level.getGameTime() - activationTick + partialTick;
             openingProgress = Mth.clamp(elapsed / OPENING_DURATION_TICKS, 0.0F, 1.0F);
         }
@@ -124,9 +131,9 @@ public final class VoidBlackHoleRenderer {
         activeShader.safeGetUniform("InverseSkyMatrix").set(INVERSE_SKY_MATRIX);
         activeShader.safeGetUniform("OpeningProgress").set(openingProgress);
         activeShader.safeGetUniform("InverseRadiusScale").set(inverseRadiusScale);
-        activeShader.safeGetUniform("ShowAccretion").set(preview ? 0 : 1);
+        activeShader.safeGetUniform("ShowAccretion").set(showStructure ? 0 : 1);
 
-        RenderType type = preview ? PoRenderTypes.penroseSky() : PoRenderTypes.voidBlackHole(legacy);
+        RenderType type = showStructure ? PoRenderTypes.penroseSky(legacy) : PoRenderTypes.voidBlackHole(legacy);
         BufferBuilder buffer = Tesselator.getInstance().begin(type.mode(), type.format());
         // The far plane passes the depth test only where terrain left the sky visible.
         if (centerHeight <= -heightRange) {
@@ -136,9 +143,13 @@ public final class VoidBlackHoleRenderer {
         } else {
             addLowerSky(buffer, slopeX, slopeY, centerHeight);
         }
-        type.draw(buffer.buildOrThrow());
-        if (preview) {
-            VoidPenroseBlockRenderer.render(SKY_ROTATION, event.getProjectionMatrix(), minecraft.level.getGameTime(), partialTick);
+        var sky = buffer.build();
+        if (sky != null) {
+            type.draw(sky);
+        }
+        if (showStructure && VoidPenroseBlockRenderer.isReady()) {
+            VoidPenroseBlockRenderer.render(SKY_ROTATION, event.getProjectionMatrix(), minecraft.level.getGameTime(),
+                    partialTick, inverseRadiusScale, penroseStage);
         }
     }
 

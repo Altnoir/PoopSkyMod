@@ -1,4 +1,5 @@
 #moj_import <poopsky:black_hole_rim.glsl>
+#moj_import <poopsky:void_black_hole_geometry.glsl>
 
 uniform float GameTime;
 uniform float OpeningProgress;
@@ -8,11 +9,6 @@ uniform int ShowAccretion;
 in vec3 skyDirection;
 out vec4 fragColor;
 
-const float DISK_PROJECTION_SCALE = 1.28;
-// Convert angles from straight down to the tangent-plane coordinates used by the disk.
-const float HORIZON_RADIUS = DISK_PROJECTION_SCALE * tan(radians(15.0));
-const float RIM_OUTER_RADIUS = DISK_PROJECTION_SCALE * tan(radians(16.2));
-const float RIM_WIDTH = RIM_OUTER_RADIUS - HORIZON_RADIUS;
 const float DISK_RADIUS = DISK_PROJECTION_SCALE * tan(radians(32.0));
 const float LENS_RADIUS = DISK_PROJECTION_SCALE * tan(radians(35.0));
 const float OPENING_SECONDS = 7.5;
@@ -45,7 +41,10 @@ float formingDiskDensity(float progress, float band, float phase, float cloud) {
     // Material parcels acquire density over staggered intervals as they orbit the horizon.
     float wake = 0.5 + 0.5 * sin(3.0 * phase + 9.0 * band + 4.2 * cloud);
     float onset = 0.53 * band + mix(0.045, 0.19, band) * mix(cloud, wake, 0.50);
-    return smoothstep(onset, onset + 0.28, progress);
+    // The outer gas keeps building until the shared end of disk formation and inflow.
+    float outer = smoothstep(0.45, 0.82, band);
+    float filled = mix(onset + 0.28, 1.0, outer);
+    return smoothstep(onset + 0.18 * outer, filled, progress);
 }
 
 #moj_import <poopsky:void_black_hole_inflow.glsl>

@@ -1,10 +1,12 @@
 package com.altnoir.poopsky.impl.command;
 
+import com.altnoir.poopsky.impl.PenroseProgress;
 import com.altnoir.poopsky.impl.VoidBlackHoleSavedData;
 import com.altnoir.poopsky.impl.network.PlayAnimationPayload;
 import com.altnoir.poopsky.impl.network.PoAnimation;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -31,9 +33,9 @@ public final class PoCommands {
                                                 .executes(context -> setVoidBlackHole(
                                                         context.getSource(), BoolArgumentType.getBool(context, "enabled")))))
                                 .then(Commands.literal("penrose")
-                                        .then(Commands.argument("enabled", BoolArgumentType.bool())
-                                                .executes(context -> setPenrosePreview(
-                                                        context.getSource(), BoolArgumentType.getBool(context, "enabled"))))))
+                                        .then(Commands.argument("stage", IntegerArgumentType.integer(0, PenroseProgress.MAX_STAGE))
+                                                .executes(context -> setPenrosePreviewStage(
+                                                        context.getSource(), IntegerArgumentType.getInteger(context, "stage"))))))
         );
     }
 
@@ -57,10 +59,14 @@ public final class PoCommands {
         return active ? 1 : 0;
     }
 
-    private static int setPenrosePreview(CommandSourceStack source, boolean preview) {
-        VoidBlackHoleSavedData.get(source.getServer()).setPenrosePreview(preview);
-        source.sendSuccess(() -> Component.literal("Penrose preview ")
-                .append(preview ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF), false);
+    private static int setPenrosePreviewStage(CommandSourceStack source, int stage) {
+        var server = source.getServer();
+        var blackHole = VoidBlackHoleSavedData.get(server);
+        blackHole.setActive(server, true);
+        blackHole.setPenrosePreviewStage(stage);
+        source.sendSuccess(() -> Component.literal(stage == 0
+                ? "Penrose preview disabled"
+                : "Penrose preview " + stage + "/" + PenroseProgress.MAX_STAGE), false);
         return 1;
     }
 

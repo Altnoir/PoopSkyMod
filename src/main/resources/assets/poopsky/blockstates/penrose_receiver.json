@@ -1,0 +1,70 @@
+{
+  "variants": {
+    "part=wn_down": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=n_down": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=en_down": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=w_down": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=c_down": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=e_down": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=ws_down": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=s_down": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=es_down": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=wn_middle": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=en_middle": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=c_middle": {
+      "model": "poopsky:block/penrose_receiver"
+    },
+    "part=ws_middle": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=es_middle": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=wn_up": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=n_up": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=en_up": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=w_up": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=e_up": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=ws_up": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=s_up": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    },
+    "part=es_up": {
+      "model": "poopsky:block/penrose_receiver_shell"
+    }
+  }
+}

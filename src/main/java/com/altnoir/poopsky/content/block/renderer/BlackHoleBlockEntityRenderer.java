@@ -19,7 +19,7 @@ public class BlackHoleBlockEntityRenderer implements BlockEntityRenderer<BlackHo
 
     @Override
     public AABB getRenderBoundingBox(BlackHoleBlockEntity blockEntity) {
-        return new AABB(blockEntity.getBlockPos());
+        return new AABB(blockEntity.getBlockPos()).inflate(BlackHoleRenderer.PROXY_HALF_EXTENT - 0.5F);
     }
 
     @Override

@@ -13,6 +13,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class VoidBlackHoleSavedData extends SavedData {
     public static final int INITIAL_RADIUS_DEGREES = 15;
     public static final int MAX_RADIUS_DEGREES = 64;
+    public static final int VOID_TRIGGER_DEPTH = 32;
 
     private static final boolean RADIUS_GROWTH_ENABLED = false;
     private static final String DATA_NAME = "poopsky_void_black_hole";
@@ -22,7 +23,8 @@ public final class VoidBlackHoleSavedData extends SavedData {
     private boolean active;
     private long activationTick = -1L;
     private int radiusDegrees = INITIAL_RADIUS_DEGREES;
-    private boolean penrosePreview;
+    private int penroseMaterials;
+    private int penrosePreviewStage;
 
     public static VoidBlackHoleSavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
@@ -37,6 +39,7 @@ public final class VoidBlackHoleSavedData extends SavedData {
         if (tag.contains("radius_degrees")) {
             data.radiusDegrees = Mth.clamp(tag.getInt("radius_degrees"), INITIAL_RADIUS_DEGREES, MAX_RADIUS_DEGREES);
         }
+        data.penroseMaterials = Mth.clamp(tag.getInt("penrose_materials"), 0, PenroseProgress.MAX_MATERIALS);
         return data;
     }
 
@@ -49,15 +52,42 @@ public final class VoidBlackHoleSavedData extends SavedData {
     }
 
     public VoidBlackHolePayload createPayload() {
-        return new VoidBlackHolePayload(active, activationTick, getRadiusDegrees(), penrosePreview);
+        int builtStage = PenroseProgress.stageForMaterials(penroseMaterials);
+        return new VoidBlackHolePayload(active, activationTick, getRadiusDegrees(), penrosePreviewStage, builtStage);
     }
 
-    public void setPenrosePreview(boolean preview) {
-        if (penrosePreview != preview) {
-            penrosePreview = preview;
+    public int getDisplayedPenroseMaterials() {
+        return penrosePreviewStage > 0 ? PenroseProgress.materialsForStage(penrosePreviewStage) : penroseMaterials;
+    }
+
+    public int getPenrosePower() {
+        return active ? PenroseProgress.powerForMaterials(getDisplayedPenroseMaterials()) : 0;
+    }
+
+    public void setPenrosePreviewStage(int stage) {
+        stage = Mth.clamp(stage, 0, PenroseProgress.MAX_STAGE);
+        if (penrosePreviewStage != stage) {
+            penrosePreviewStage = stage;
             // The visual test is session-only, so it cannot mark the actual structure as completed.
             PacketDistributor.sendToAllPlayers(createPayload());
         }
+    }
+
+    public boolean absorbPenroseMaterials(int count) {
+        if (!active || count <= 0) {
+            return false;
+        }
+        int next = (int) Math.min(PenroseProgress.MAX_MATERIALS, penroseMaterials + (long) count);
+        if (next != penroseMaterials) {
+            int previousStage = PenroseProgress.stageForMaterials(penroseMaterials);
+            penroseMaterials = next;
+            setDirty();
+            // The sky needs updates only at a construction milestone. Open menus sync the exact count.
+            if (penrosePreviewStage == 0 && PenroseProgress.stageForMaterials(next) != previousStage) {
+                PacketDistributor.sendToAllPlayers(createPayload());
+            }
+        }
+        return true;
     }
 
     public void absorbBlackHole(MinecraftServer server) {
@@ -92,6 +122,7 @@ public final class VoidBlackHoleSavedData extends SavedData {
         tag.putBoolean("active", active);
         tag.putLong("activation_tick", activationTick);
         tag.putInt("radius_degrees", radiusDegrees);
+        tag.putInt("penrose_materials", penroseMaterials);
         return tag;
     }
 }

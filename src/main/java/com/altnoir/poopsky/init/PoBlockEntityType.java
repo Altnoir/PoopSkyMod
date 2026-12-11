@@ -53,6 +53,11 @@ public class PoBlockEntityType {
             .validBlock(PoBlocks.BLACK_HOLE)
             .register();
 
+    public static final BlockEntityEntry<PenroseReceiverBlockEntity> PENROSE_RECEIVER = REGISTRATE
+            .<PenroseReceiverBlockEntity>blockEntity("penrose_receiver", (type, pos, state) -> new PenroseReceiverBlockEntity(pos, state))
+            .validBlock(PoBlocks.PENROSE_RECEIVER)
+            .register();
+
     public static final BlockEntityEntry<MaggotsChunkLoaderBlockEntity> MAGGOTS_CHUNK_LOADER = REGISTRATE
             .<MaggotsChunkLoaderBlockEntity>blockEntity("maggots_chunk_loader", (type, pos, state) -> new MaggotsChunkLoaderBlockEntity(pos, state))
             .validBlock(PoBlocks.MAGGOTS_CHUNK_LOADER)

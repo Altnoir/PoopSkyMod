@@ -16,6 +16,9 @@ import java.io.UncheckedIOException;
 public final class BlackHoleRenderer {
     public static final ResourceLocation ICON = PoopSky.loc("textures/item/black_hole.png");
 
+    // Matches the local coordinates decoded in black_hole.vsh and leaves space for rim antialiasing.
+    public static final float PROXY_HALF_EXTENT = 0.5625F;
+
     // Inward winding renders the exit faces even when the camera is inside the proxy.
     private static final int[][] FACES = {
             {0, 1, 3, 2}, {4, 6, 7, 5},
@@ -51,7 +54,10 @@ public final class BlackHoleRenderer {
                 int x = corner & 1;
                 int y = (corner >> 1) & 1;
                 int z = (corner >> 2) & 1;
-                vertices.addVertex(pose, centerX + x - 0.5F, centerY + y - 0.5F, centerZ + z - 0.5F)
+                vertices.addVertex(pose,
+                                centerX + (2 * x - 1) * PROXY_HALF_EXTENT,
+                                centerY + (2 * y - 1) * PROXY_HALF_EXTENT,
+                                centerZ + (2 * z - 1) * PROXY_HALF_EXTENT)
                         .setColor(x * 255, y * 255, z * 255, 255);
             }
         }

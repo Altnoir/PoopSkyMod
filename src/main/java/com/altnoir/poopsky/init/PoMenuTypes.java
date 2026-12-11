@@ -1,10 +1,10 @@
 package com.altnoir.poopsky.init;
 
-import com.altnoir.poopsky.PoopSky;
-import com.altnoir.poopsky.client.inventory.*;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.builders.MenuBuilder;
 import com.altnoir.abysslib.reginth.util.entry.MenuEntry;
+import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.client.inventory.*;
 
 public final class PoMenuTypes {
     private static final Reginth REGISTRATE = PoopSky.registrate();
@@ -20,6 +20,9 @@ public final class PoMenuTypes {
 
     public static final MenuEntry<FlushToiletMenu> FLUSH_TOILET = REGISTRATE.menu("flush_toilet",
             (MenuBuilder.MenuFactory<FlushToiletMenu>) FlushToiletMenu::new, () -> FlushToiletScreen::new).register();
+
+    public static final MenuEntry<PenroseReceiverMenu> PENROSE_RECEIVER = REGISTRATE.menu("penrose_receiver",
+            (MenuBuilder.MenuFactory<PenroseReceiverMenu>) PenroseReceiverMenu::new, () -> PenroseReceiverScreen::new).register();
 
     private PoMenuTypes() {
     }

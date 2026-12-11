@@ -64,7 +64,9 @@ public final class PoRenderTypes {
     private static final RenderType LEGACY_VOID_BLACK_HOLE = createVoidBlackHole(
             "poopsky_void_black_hole_legacy", VoidBlackHoleRenderer::getLegacyShader, !PoMods.IRIS.isLoaded());
     private static final RenderType PENROSE_SKY = createVoidBlackHole(
-            "poopsky_penrose_sky", VoidBlackHoleRenderer::getLegacyShader, true);
+            "poopsky_penrose_sky", VoidBlackHoleRenderer::getShader, true);
+    private static final RenderType LEGACY_PENROSE_SKY = createVoidBlackHole(
+            "poopsky_penrose_sky_legacy", VoidBlackHoleRenderer::getLegacyShader, true);
     private static final RenderType VOID_PENROSE_BLOCK = RenderType.create(
             "poopsky_void_penrose_block",
             DefaultVertexFormat.NEW_ENTITY,
@@ -99,8 +101,8 @@ public final class PoRenderTypes {
         return legacy ? LEGACY_VOID_BLACK_HOLE : VOID_BLACK_HOLE;
     }
 
-    public static RenderType penroseSky() {
-        return PENROSE_SKY;
+    public static RenderType penroseSky(boolean legacy) {
+        return legacy ? LEGACY_PENROSE_SKY : PENROSE_SKY;
     }
 
     public static RenderType voidPenroseBlock() {

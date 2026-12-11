@@ -3,6 +3,7 @@ package com.altnoir.poopsky.impl.event;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.entity.MaggotsChunkLoaderBlockEntity;
+import com.altnoir.poopsky.content.block.entity.PenroseReceiverBlockEntity;
 import com.altnoir.poopsky.content.entity.p.*;
 import com.altnoir.poopsky.impl.DataGenerators;
 import com.altnoir.poopsky.impl.network.PoNetworking;
@@ -69,6 +70,11 @@ public class PoModEvents {
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                PoBlockEntityType.PENROSE_RECEIVER.get(),
+                PenroseReceiverBlockEntity::getEnergyOutput
+        );
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 PoBlockEntityType.FECES.get(),

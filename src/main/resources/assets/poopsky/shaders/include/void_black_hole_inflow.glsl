@@ -5,7 +5,6 @@ const float INFLOW_ARC_END = INFLOW_TANGENT_ANGLE + 0.55;
 const float INFLOW_MOUTH_START = INFLOW_SOURCE_ANGLE - 0.20;
 const float INFLOW_PROJECTION_LIMIT = 0.24;
 const float INFLOW_TRAVEL_SECONDS = HORIZON_START - STREAM_START;
-const float INFLOW_LAST_EMISSION = OPENING_SECONDS - INFLOW_TRAVEL_SECONDS;
 // A quarter turn changes the golden spiral's radius by the golden ratio.
 const float GOLDEN_INFLOW_RATE = 0.306348963;
 const float INFLOW_SOURCE_RADIUS = 5.60 * HORIZON_RADIUS;
@@ -67,6 +66,13 @@ vec3 sampleVoidInflow(float azimuth, float radius, float horizonRadius, float pi
 
     float travel = clamp((angle - INFLOW_SOURCE_ANGLE) / (INFLOW_ARC_END - INFLOW_SOURCE_ANGLE), 0.0, 1.0);
     float emittedAt = elapsed - INFLOW_TRAVEL_SECONDS * travel;
+    float secondsLeft = OPENING_SECONDS - elapsed;
+    float closing = max(0.0, 1.0 - secondsLeft / INFLOW_TRAVEL_SECONDS);
+    // Ease in the closing motion so the curved tails remain readable during disk growth.
+    float tailProgress = closing * closing;
+    float tailScale = 1.0 - tailProgress;
+    float tailDistance = max(0.0, secondsLeft - INFLOW_TRAVEL_SECONDS)
+                       + INFLOW_TRAVEL_SECONDS * (travel - tailProgress);
     float cross = across / sampleWidth;
     float detailWidth = min(0.23, pixelWidth / sampleWidth);
     float fan = max(outer, 0.65 * middle);
@@ -78,9 +84,10 @@ vec3 sampleVoidInflow(float azimuth, float radius, float horizonRadius, float pi
         float pulse = noise(vec2(7.7 * emittedAt, identity));
         float fray = noise(vec2(13.1 * emittedAt + 0.9 * cross, identity + 4.2));
         float launch = STREAM_START + 0.055 * hash(vec2(identity, 3.0));
-        float lastGas = INFLOW_LAST_EMISSION - 0.20 * hash(vec2(identity, 7.0));
-        float supply = smoothstep(launch, launch + 0.10, emittedAt)
-                     * (1.0 - smoothstep(lastGas - 0.075 - 0.12 * fray, lastGas, emittedAt));
+        // Keep the frayed ends as they retract, converging at the rim when the disk finishes.
+        float strandTail = tailDistance - tailScale * 0.20 * hash(vec2(identity, 7.0));
+        float feather = tailScale * (0.075 + 0.12 * fray);
+        float supply = smoothstep(launch, launch + 0.10, emittedAt) * smoothstep(0.0, feather, strandTail);
         float mouth = smoothstep(INFLOW_MOUTH_START, INFLOW_SOURCE_ANGLE + 0.09 * pulse, angle);
         float offset = (lane - 2.0) * mix(0.08, 0.34, fan) + (pulse - 0.5) * (0.06 + 0.13 * fan);
         float width = mix(0.57, 0.13 + 0.10 * fray, fan);

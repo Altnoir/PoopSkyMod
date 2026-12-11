@@ -5,8 +5,10 @@ import com.altnoir.poopsky.client.model.BakedModelEventHandler;
 import com.altnoir.poopsky.client.model.SnailShellArmorModel;
 import com.altnoir.poopsky.client.particle.*;
 import com.altnoir.poopsky.client.renderer.*;
+import com.altnoir.poopsky.client.sound.BlackHoleAmbientSound;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.abs.AbstractCompooperBlock;
+import com.altnoir.poopsky.content.block.entity.BlackHoleBlockEntity;
 import com.altnoir.poopsky.content.block.renderer.*;
 import com.altnoir.poopsky.content.entity.model.FlyModel;
 import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
@@ -118,6 +120,8 @@ public class PoopSkyClient {
     }
 
     public static void registerGame(IEventBus modEventBus) {
+        BlackHoleBlockEntity.setClientLoadListener(BlackHoleAmbientSound::track);
+        modEventBus.addListener(BlackHoleAmbientSound::onClientTick);
         modEventBus.addListener(ClientGameEvents::onScreenOpen);
         modEventBus.addListener(ClientGameEvents::onClientTick);
         modEventBus.addListener(PlungerMiningOverlay::onClientTick);

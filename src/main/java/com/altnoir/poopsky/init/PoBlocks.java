@@ -410,11 +410,21 @@ public class PoBlocks {
             props -> new BlackHoleBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(3.0F, 6.0F)
-                    .sound(SoundType.AMETHYST)
+                    .sound(BlackHoleBlock.SOUND_TYPE)
                     .noCollission()
                     .isRedstoneConductor((state, level, pos) -> false)
                     .isValidSpawn((state, level, pos, type) -> false)
                     .pushReaction(PushReaction.BLOCK)));
+    public static final BlockEntry<PenroseReceiverBlock> PENROSE_RECEIVER = registerBlockWithItem("penrose_receiver", DEFAULT_STACK_SIZE,
+            props -> new PenroseReceiverBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isValidSpawn((state, level, pos, type) -> false)
+                    .pushReaction(PushReaction.BLOCK)),
+            ReginthBlockLootTables::dropSelf, PenroseReceiverItem::new, BlockTab.BASIC_BLOCKS);
     public static final BlockEntry<PedestalBlock> PEDESTAL = registerBlock("pedestal",
             props -> new PedestalBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_GREEN)

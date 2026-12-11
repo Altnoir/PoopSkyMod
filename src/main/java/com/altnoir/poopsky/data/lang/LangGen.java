@@ -405,6 +405,26 @@ public final class LangGen {
         provider.add("container.poopsky.breeding_chest", "Breeding Box");
         provider.add("container.poopsky.flush_toilet", "Flush Toilet");
         provider.add("container.poopsky.portable_toilet", "Portable Toilet");
+        provider.add("gui.poopsky.penrose_receiver.progress", "Total progress");
+        provider.add("gui.poopsky.penrose_receiver.next_stage", "Until next stage");
+        provider.add("gui.poopsky.penrose_receiver.stage_progress", "Stage progress");
+        provider.add("gui.poopsky.penrose_receiver.materials_left", "Materials left");
+        provider.add("gui.poopsky.penrose_receiver.material_count", "%s pcs");
+        provider.add("gui.poopsky.penrose_receiver.built", "Built");
+        provider.add("gui.poopsky.penrose_receiver.pending", "Pending");
+        provider.add("gui.poopsky.penrose_receiver.complete", "Complete");
+        provider.add("gui.poopsky.penrose_receiver.black_hole_missing", "Black hole not found");
+        provider.add("gui.poopsky.penrose_receiver.part.frame", "Frame");
+        provider.add("gui.poopsky.penrose_receiver.part.bottom", "Bottom panel");
+        provider.add("gui.poopsky.penrose_receiver.part.east", "East panel");
+        provider.add("gui.poopsky.penrose_receiver.part.south", "South panel");
+        provider.add("gui.poopsky.penrose_receiver.part.west", "West panel");
+        provider.add("gui.poopsky.penrose_receiver.part.north", "North panel");
+        provider.add("gui.poopsky.penrose_receiver.part.top", "Top panel");
+        provider.add("gui.poopsky.penrose_receiver.part.ring", "Outer ring");
+        provider.add("gui.poopsky.penrose_receiver.generation", "Available generation");
+        provider.add("gui.poopsky.penrose_receiver.output", "Current consumption");
+        provider.add("message.poopsky.penrose_receiver.incomplete", "The Penrose Receiver is incomplete or some parts are unloaded.");
 
         // Painting
         provider.add("painting.poopsky.poop.title", "Poop");
