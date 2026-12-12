@@ -197,39 +197,6 @@ public class PoBlocks {
                     .randomTicks()
                     .isValidSpawn(ALWAYS_SPAWNABLE)
                     .instrument(NoteBlockInstrument.COW_BELL)));
-
-    public static final BlockEntry<Block> WHITE_TILE_BLOCK = coloredTile(DyeColor.WHITE).block();
-    public static final BlockEntry<Block> LIGHT_GRAY_TILE_BLOCK = coloredTile(DyeColor.LIGHT_GRAY).block();
-    public static final BlockEntry<Block> GRAY_TILE_BLOCK = coloredTile(DyeColor.GRAY).block();
-    public static final BlockEntry<Block> BLACK_TILE_BLOCK = coloredTile(DyeColor.BLACK).block();
-    public static final BlockEntry<Block> BROWN_TILE_BLOCK = coloredTile(DyeColor.BROWN).block();
-    public static final BlockEntry<Block> RED_TILE_BLOCK = coloredTile(DyeColor.RED).block();
-    public static final BlockEntry<Block> ORANGE_TILE_BLOCK = coloredTile(DyeColor.ORANGE).block();
-    public static final BlockEntry<Block> YELLOW_TILE_BLOCK = coloredTile(DyeColor.YELLOW).block();
-    public static final BlockEntry<Block> LIME_TILE_BLOCK = coloredTile(DyeColor.LIME).block();
-    public static final BlockEntry<Block> GREEN_TILE_BLOCK = coloredTile(DyeColor.GREEN).block();
-    public static final BlockEntry<Block> CYAN_TILE_BLOCK = coloredTile(DyeColor.CYAN).block();
-    public static final BlockEntry<Block> LIGHT_BLUE_TILE_BLOCK = coloredTile(DyeColor.LIGHT_BLUE).block();
-    public static final BlockEntry<Block> BLUE_TILE_BLOCK = coloredTile(DyeColor.BLUE).block();
-    public static final BlockEntry<Block> PURPLE_TILE_BLOCK = coloredTile(DyeColor.PURPLE).block();
-    public static final BlockEntry<Block> MAGENTA_TILE_BLOCK = coloredTile(DyeColor.MAGENTA).block();
-    public static final BlockEntry<Block> PINK_TILE_BLOCK = coloredTile(DyeColor.PINK).block();
-    public static final BlockFamily WHITE_TILE_BLOCK_FAMILY = coloredTile(DyeColor.WHITE).family();
-    public static final BlockFamily LIGHT_GRAY_TILE_BLOCK_FAMILY = coloredTile(DyeColor.LIGHT_GRAY).family();
-    public static final BlockFamily GRAY_TILE_BLOCK_FAMILY = coloredTile(DyeColor.GRAY).family();
-    public static final BlockFamily BLACK_TILE_BLOCK_FAMILY = coloredTile(DyeColor.BLACK).family();
-    public static final BlockFamily BROWN_TILE_BLOCK_FAMILY = coloredTile(DyeColor.BROWN).family();
-    public static final BlockFamily RED_TILE_BLOCK_FAMILY = coloredTile(DyeColor.RED).family();
-    public static final BlockFamily ORANGE_TILE_BLOCK_FAMILY = coloredTile(DyeColor.ORANGE).family();
-    public static final BlockFamily YELLOW_TILE_BLOCK_FAMILY = coloredTile(DyeColor.YELLOW).family();
-    public static final BlockFamily LIME_TILE_BLOCK_FAMILY = coloredTile(DyeColor.LIME).family();
-    public static final BlockFamily GREEN_TILE_BLOCK_FAMILY = coloredTile(DyeColor.GREEN).family();
-    public static final BlockFamily CYAN_TILE_BLOCK_FAMILY = coloredTile(DyeColor.CYAN).family();
-    public static final BlockFamily LIGHT_BLUE_TILE_BLOCK_FAMILY = coloredTile(DyeColor.LIGHT_BLUE).family();
-    public static final BlockFamily BLUE_TILE_BLOCK_FAMILY = coloredTile(DyeColor.BLUE).family();
-    public static final BlockFamily PURPLE_TILE_BLOCK_FAMILY = coloredTile(DyeColor.PURPLE).family();
-    public static final BlockFamily MAGENTA_TILE_BLOCK_FAMILY = coloredTile(DyeColor.MAGENTA).family();
-    public static final BlockFamily PINK_TILE_BLOCK_FAMILY = coloredTile(DyeColor.PINK).family();
     // 功能方块
     public static final BlockEntry<PoopSkyBlock> POOPSKY_BLOCK = registerBlockWithItem("poopsky_block", 88,
             props -> new PoopSkyBlock(BlockBehaviour.Properties.of()
@@ -574,6 +541,38 @@ public class PoBlocks {
                     .requiresCorrectToolForDrops()
                     .noOcclusion()));
     private static final Map<DyeColor, ColoredTile> COLORED_TILES = registerColoredTiles();
+    public static final BlockEntry<Block> WHITE_TILE_BLOCK = coloredTile(DyeColor.WHITE).block();
+    public static final BlockEntry<Block> LIGHT_GRAY_TILE_BLOCK = coloredTile(DyeColor.LIGHT_GRAY).block();
+    public static final BlockEntry<Block> GRAY_TILE_BLOCK = coloredTile(DyeColor.GRAY).block();
+    public static final BlockEntry<Block> BLACK_TILE_BLOCK = coloredTile(DyeColor.BLACK).block();
+    public static final BlockEntry<Block> BROWN_TILE_BLOCK = coloredTile(DyeColor.BROWN).block();
+    public static final BlockEntry<Block> RED_TILE_BLOCK = coloredTile(DyeColor.RED).block();
+    public static final BlockEntry<Block> ORANGE_TILE_BLOCK = coloredTile(DyeColor.ORANGE).block();
+    public static final BlockEntry<Block> YELLOW_TILE_BLOCK = coloredTile(DyeColor.YELLOW).block();
+    public static final BlockEntry<Block> LIME_TILE_BLOCK = coloredTile(DyeColor.LIME).block();
+    public static final BlockEntry<Block> GREEN_TILE_BLOCK = coloredTile(DyeColor.GREEN).block();
+    public static final BlockEntry<Block> CYAN_TILE_BLOCK = coloredTile(DyeColor.CYAN).block();
+    public static final BlockEntry<Block> LIGHT_BLUE_TILE_BLOCK = coloredTile(DyeColor.LIGHT_BLUE).block();
+    public static final BlockEntry<Block> BLUE_TILE_BLOCK = coloredTile(DyeColor.BLUE).block();
+    public static final BlockEntry<Block> PURPLE_TILE_BLOCK = coloredTile(DyeColor.PURPLE).block();
+    public static final BlockEntry<Block> MAGENTA_TILE_BLOCK = coloredTile(DyeColor.MAGENTA).block();
+    public static final BlockEntry<Block> PINK_TILE_BLOCK = coloredTile(DyeColor.PINK).block();
+    public static final BlockFamily WHITE_TILE_BLOCK_FAMILY = coloredTile(DyeColor.WHITE).family();
+    public static final BlockFamily LIGHT_GRAY_TILE_BLOCK_FAMILY = coloredTile(DyeColor.LIGHT_GRAY).family();
+    public static final BlockFamily GRAY_TILE_BLOCK_FAMILY = coloredTile(DyeColor.GRAY).family();
+    public static final BlockFamily BLACK_TILE_BLOCK_FAMILY = coloredTile(DyeColor.BLACK).family();
+    public static final BlockFamily BROWN_TILE_BLOCK_FAMILY = coloredTile(DyeColor.BROWN).family();
+    public static final BlockFamily RED_TILE_BLOCK_FAMILY = coloredTile(DyeColor.RED).family();
+    public static final BlockFamily ORANGE_TILE_BLOCK_FAMILY = coloredTile(DyeColor.ORANGE).family();
+    public static final BlockFamily YELLOW_TILE_BLOCK_FAMILY = coloredTile(DyeColor.YELLOW).family();
+    public static final BlockFamily LIME_TILE_BLOCK_FAMILY = coloredTile(DyeColor.LIME).family();
+    public static final BlockFamily GREEN_TILE_BLOCK_FAMILY = coloredTile(DyeColor.GREEN).family();
+    public static final BlockFamily CYAN_TILE_BLOCK_FAMILY = coloredTile(DyeColor.CYAN).family();
+    public static final BlockFamily LIGHT_BLUE_TILE_BLOCK_FAMILY = coloredTile(DyeColor.LIGHT_BLUE).family();
+    public static final BlockFamily BLUE_TILE_BLOCK_FAMILY = coloredTile(DyeColor.BLUE).family();
+    public static final BlockFamily PURPLE_TILE_BLOCK_FAMILY = coloredTile(DyeColor.PURPLE).family();
+    public static final BlockFamily MAGENTA_TILE_BLOCK_FAMILY = coloredTile(DyeColor.MAGENTA).family();
+    public static final BlockFamily PINK_TILE_BLOCK_FAMILY = coloredTile(DyeColor.PINK).family();
     // 厕所
     public static final BlockEntry<WoodToiletBlock> WOODEN_TOILET = registerBlockWithItem("wooden_toilet", POOP_STACK_SIZE,
             props -> new WoodToiletBlock(toiletProperties(MapColor.WOOD, WOODEN_STRENGTH, SoundType.WOOD, NoteBlockInstrument.BASS)
