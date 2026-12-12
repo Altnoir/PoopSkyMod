@@ -5,18 +5,21 @@ import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.util.entry.ItemEntry;
 import com.altnoir.abysslib.reginth.util.nullness.NonNullBiConsumer;
 import com.altnoir.abysslib.reginth.util.nullness.NonNullFunction;
-import com.altnoir.poopsky.PoItemGroups;
+import com.altnoir.abysslib.reginth.util.nullness.NonNullSupplier;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.ToiletComponent;
 import com.altnoir.poopsky.content.item.PArmorMaterials;
 import com.altnoir.poopsky.content.item.PFoods;
 import com.altnoir.poopsky.content.item.PToolTiers;
 import com.altnoir.poopsky.content.item.p.*;
+import com.altnoir.poopsky.init.PoCreativeItems.Placement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
@@ -33,10 +36,7 @@ import java.util.Map;
 public class PoItems {
     private static final Reginth REGISTRATE = PoopSky.registrate();
 
-    static {
-        REGISTRATE.defaultCreativeSection(PoItemGroups.TS_ITEMS);
-    }
-
+    // 便便与投掷物
     public static final ItemEntry<PoopItem> POOP = registerItem("poop",
             props -> new PoopItem(props.food(PFoods.POOP).stacksTo(88)));
     public static final ItemEntry<ChiliPoopItem> CHILI_POOP = registerItem("chili_poop",
@@ -57,20 +57,13 @@ public class PoItems {
     public static final ItemEntry<WitherPoopBallItem> WITHER_POOP_BALL = registerItem("wither_poop_ball",
             props -> new WitherPoopBallItem(props.stacksTo(88)));
 
+    // 食物
     public static final ItemEntry<SimpleFeedableItem> POOP_MOONCAKE = registerFood("poop_mooncake", PFoods.POOP_MOONCAKE);
     public static final ItemEntry<SimpleFeedableItem> CHILI_POOP_MOONCAKE = registerFood("chili_poop_mooncake", PFoods.CHILI_POOP_MOONCAKE);
     public static final ItemEntry<SimpleFeedableItem> GOLDEN_POOP_MOONCAKE = registerFood("golden_poop_mooncake", PFoods.GOLDEN_POOP_MOONCAKE);
     public static final ItemEntry<SimpleFeedableItem> POOPSICLE = registerFood("poopsicle", PFoods.POOPSICLE);
     public static final ItemEntry<SimpleFeedableItem> POOP_BREAD = registerFood("poop_bread", PFoods.POOP_BREAD);
     public static final ItemEntry<SimpleFeedableItem> POOP_DUMPLINGS = registerFood("poop_dumplings", PFoods.POOP_DUMPLINGS);
-    public static final ItemEntry<ScalePelletItem> SHRINKING_PELLET = REGISTRATE
-            .item("shrinking_pellet", props -> new ScalePelletItem(props.food(PFoods.SCALE_PELLET), -0.25))
-            .lang("Shrinking Poop Pellet")
-            .register();
-    public static final ItemEntry<ScalePelletItem> GROWING_PELLET = REGISTRATE
-            .item("growing_pellet", props -> new ScalePelletItem(props.food(PFoods.SCALE_PELLET), 0.25))
-            .lang("Growing Poop Pellet")
-            .register();
     public static final ItemEntry<SimpleFeedableItem> POOP_SOUP = registerFood("poop_soup", PFoods.POOP_SOUP);
     public static final ItemEntry<SimpleFeedableItem> POOP_VEGETABLE_STICKS = registerFood("poop_vegetable_sticks", PFoods.POOP_VEGETABLE_STICKS);
     public static final ItemEntry<SimpleFeedableItem> POOBURGER_MEAT = registerFood("pooburger_meat", PFoods.POOBURGER_MEAT);
@@ -79,22 +72,13 @@ public class PoItems {
     public static final ItemEntry<SimpleFeedableItem> POOP_PASTA = registerFood("poop_pasta", PFoods.POOP_PASTA);
     public static final ItemEntry<SimpleFeedableItem> POODDING = registerFood("poodding", PFoods.POODDING);
 
+    // 作物与虫类材料
     public static final ItemEntry<SimpleFeedableItem> BAKED_MAGGOTS = registerFood("baked_maggots", PFoods.BAKED_MAGGOTS);
-    public static final ItemEntry<FeedableBlockItem> MAGGOTS_SEEDS = registerItem("maggots_seeds",
-            props -> new FeedableBlockItem(PoBlocks.MAGGOTS.get(), new Item.Properties().food(PFoods.MAGGOTS_SEEDS).stacksTo(88)));
+    public static final ItemEntry<FeedableBlockItem> MAGGOTS_SEEDS = PoCreativeItems.place(
+            registerItem("maggots_seeds", props -> new FeedableBlockItem(
+                    PoBlocks.MAGGOTS.get(), new Item.Properties().food(PFoods.MAGGOTS_SEEDS).stacksTo(88))),
+            Placement.HIDDEN);
     public static final Map<DyeColor, ItemEntry<Item>> COLORED_MAGGOTS = registerColoredMaggots();
-
-    private static Map<DyeColor, ItemEntry<Item>> registerColoredMaggots() {
-        Map<DyeColor, ItemEntry<Item>> items = new EnumMap<>(DyeColor.class);
-        for (DyeColor color : DyeColor.values()) {
-            if (color != DyeColor.WHITE) {
-                items.put(color, REGISTRATE.item("maggots_seeds_" + color.getName(), Item::new)
-                        .lang(color.getName().replace('_', ' ') + " maggots")
-                        .register());
-            }
-        }
-        return Map.copyOf(items);
-    }
 
     public static final ItemEntry<FeedableBlockItem> ROUNDWORM = registerItem("roundworm",
             props -> new FeedableBlockItem(PoBlocks.ROUNDWORM_VINES.get(), new Item.Properties().food(PFoods.ROUNDWORM).stacksTo(88)));
@@ -102,6 +86,14 @@ public class PoItems {
             props -> new ChiliItem(PoBlocks.CHILI_VINES.get(), props.food(PFoods.DRAGON_BREATH_CHILI)));
     public static final ItemEntry<DragonFruitRItem> KING_OF_DRAGON_FRUIT = registerItem("king_of_dragon_fruit",
             props -> new DragonFruitRItem(props.food(PFoods.KING_OF_DRAGON_FRUIT)));
+    public static final ItemEntry<ScalePelletItem> SHRINKING_PELLET = REGISTRATE
+            .item("shrinking_pellet", props -> new ScalePelletItem(props.food(PFoods.SCALE_PELLET), -0.25))
+            .lang("Mini Mushroom")
+            .register();
+    public static final ItemEntry<ScalePelletItem> GROWING_PELLET = REGISTRATE
+            .item("growing_pellet", props -> new ScalePelletItem(props.food(PFoods.SCALE_PELLET), 0.25))
+            .lang("Giant Mushroom")
+            .register();
     public static final ItemEntry<Item> SLUG = registerItem("slug", Item::new);
     public static final ItemEntry<Item> POWER_SLUG = registerItem("power_slug", Item::new);
     public static final ItemEntry<SnailShellItem> SNAIL_SHELL = registerSnailShell("snail_shell", "yellow");
@@ -109,6 +101,7 @@ public class PoItems {
     public static final ItemEntry<SnailShellItem> BROWN_SNAIL_SHELL = registerSnailShell("brown_snail_shell", "brown");
     public static final ItemEntry<SnailShellItem> BLACK_SNAIL_SHELL = registerSnailShell("black_snail_shell", "black");
 
+    // 厕所工具
     public static final ItemEntry<ToiletPlugItem> TOILET_PLUG = registerItemNoModel("toilet_plug",
             props -> new ToiletPlugItem(props.attributes(ToiletPlugItem.createWeaponAttributes())
                     .stacksTo(1)));
@@ -120,6 +113,7 @@ public class PoItems {
     public static final ItemEntry<DragonFruitPlungerItem> DRAGON_FRUIT_PLUNGER = registerHandheldItem("dragon_fruit_plunger",
             props -> new DragonFruitPlungerItem(props.attributes(PickaxeItem.createAttributes(PToolTiers.MILOS, 1.0F, -2.8F))));
 
+    // 凶兆装备
     public static final ItemEntry<Item> OMINOUS_FILTHY_INGOT = registerItem("ominous_filthy_ingot", Item::new);
     public static final ItemEntry<MilosSwordItem> MILOS_SWORD = registerItemNoModel("milos_sword",
             prop -> new MilosSwordItem(PToolTiers.MILOS,
@@ -142,6 +136,7 @@ public class PoItems {
     public static final ItemEntry<SmithingTemplateItem> OMEN_UPGRADE_SMITHING_TEMPLATE = registerItem("omen_upgrade_smithing_template",
             props -> OmenSmithingTemplateItem.createOmenUpgradeTemplate());
 
+    // 道具
     public static final ItemEntry<FlyCatcherItem> FLY_CATCHER = registerItemNoModel("fly_catcher",
             props -> new FlyCatcherItem(props.stacksTo(1).durability(88)));
     public static final ItemEntry<Item> POOP_ON_A_STICK = registerItemNoModel("poop_on_a_stick",
@@ -155,10 +150,13 @@ public class PoItems {
             .register();
     public static final ItemEntry<TokenItem> TOKEN = registerItem("token",
             props -> new TokenItem(props.stacksTo(88)));
-    public static final ItemEntry<GachaponItem> GACHAPON = registerItem("gachapon",
-            props -> new GachaponItem(props.stacksTo(16)));
+    public static final ItemEntry<GachaponItem> GACHAPON = PoCreativeItems.place(
+            registerItem("gachapon", props -> new GachaponItem(props.stacksTo(16))),
+            Placement.GACHAPON_COLORS);
     public static final ItemEntry<TimeBellItem> TIME_BELL = registerItem("time_bell",
             props -> new TimeBellItem(props.stacksTo(1)));
+
+    // 矿物与工具
     public static final ItemEntry<Item> SPALL = registerItem("spall", Item::new);
     public static final ItemEntry<SwordItem> SPALL_SWORD = registerHandheldItem("spall_sword",
             prop -> new SwordItem(Tiers.STONE,
@@ -188,28 +186,23 @@ public class PoItems {
             ));
 
     public static final ItemEntry<BucketItem> URINE_BUCKET = PoFluids.URINE_BUCKET;
+
+    // 唱片与游戏盘
     public static final ItemEntry<Item> LAWRENCE_MUSIC_DISC = registerMusicDisc("music_disc_lawrence", PoSoundEvents.LAWRENCE_KEY);
     public static final ItemEntry<Item> LIGHT_DANCE_MUSIC_DISC = registerMusicDisc("music_disc_light_dance", PoSoundEvents.LIGHT_DANCE_KEY);
     public static final ItemEntry<Item> MOON_BOWL_MUSIC_DISC = registerMusicDisc("music_disc_moon_bowl", PoSoundEvents.MOON_BOWL_KEY);
     public static final ItemEntry<Item> THEME_MUSIC_DISC = registerMusicDisc("music_disc_theme", PoSoundEvents.THEME_KEY);
 
-    public static final ItemEntry<GameDiskItem> GAME_DISK_ROUNDWORM = REGISTRATE.item("game_disk_roundworm",
-                    props -> new GameDiskItem(props.rarity(Rarity.RARE), Component.translatable("gamedisks.roundworm").withStyle(ChatFormatting.YELLOW)))
-            .lang("Game Disk")
-            .register();
-    public static final ItemEntry<GameDiskItem> GAME_DISK_BLOCKTRIS = REGISTRATE.item("game_disk_blocktris",
-                    props -> new GameDiskItem(props.rarity(Rarity.RARE), Component.translatable("gamedisks.blocktris").withStyle(ChatFormatting.YELLOW)))
-            .lang("Game Disk")
-            .register();
-    public static final ItemEntry<GameDiskItem> GAME_DISK_TOUHOU = REGISTRATE.item("game_disk_touhou",
-                    props -> new GameDiskItem(props.rarity(Rarity.RARE), Component.translatable("gamedisks.touhou").withStyle(ChatFormatting.RED)))
-            .lang("Game Disk")
-            .register();
-    public static final ItemEntry<GameDiskItem> GAME_DISK_PONG = REGISTRATE.item("game_disk_pong",
-                    props -> new GameDiskItem(props.rarity(Rarity.RARE), Component.translatable("gamedisks.pong").withStyle(ChatFormatting.YELLOW)))
-            .lang("Game Disk")
-            .register();
+    public static final ItemEntry<GameDiskItem> GAME_DISK_ROUNDWORM =
+            registerGameDisk("game_disk_roundworm", "gamedisks.roundworm", ChatFormatting.YELLOW);
+    public static final ItemEntry<GameDiskItem> GAME_DISK_BLOCKTRIS =
+            registerGameDisk("game_disk_blocktris", "gamedisks.blocktris", ChatFormatting.YELLOW);
+    public static final ItemEntry<GameDiskItem> GAME_DISK_TOUHOU =
+            registerGameDisk("game_disk_touhou", "gamedisks.touhou", ChatFormatting.RED);
+    public static final ItemEntry<GameDiskItem> GAME_DISK_PONG =
+            registerGameDisk("game_disk_pong", "gamedisks.pong", ChatFormatting.YELLOW);
 
+    // 载具
     public static final ItemEntry<FlushToiletCartItem> FLUSH_TOILET_CART = registerItem("flush_toilet_cart",
             props -> new FlushToiletCartItem(PoEntityType.FLUSH_TOILET_CART, props.stacksTo(1)));
     public static final ItemEntry<FlushToiletCartItem> GOLDEN_FLUSH_TOILET_CART = registerItem("golden_flush_toilet_cart",
@@ -232,20 +225,21 @@ public class PoItems {
             .lang("Primo Boat with Chest")
             .register();
 
-    // 蛋
-    public static final ItemEntry<DeferredSpawnEggItem> POOLIME_SPAWN_EGG = registerItemNoModel("poolime_spawn_egg",
-            prop -> new DeferredSpawnEggItem(PoEntityType.POOLIME, 0x7D5F36, 0x5E4228, prop));
-    public static final ItemEntry<DeferredSpawnEggItem> FLY_SPAWN_EGG = registerItemNoModel("fly_spawn_egg",
-            prop -> new DeferredSpawnEggItem(PoEntityType.FLY, 0x3B4346, 0x900D2D, prop));
-    public static final ItemEntry<DeferredSpawnEggItem> POP_CHICKEN_SPAWN_EGG = registerItemNoModel("pop_chicken_spawn_egg",
-            prop -> new DeferredSpawnEggItem(PoEntityType.POP_CHICKEN, 0xA1A1A1, 0x8B5A2B, prop));
-    public static final ItemEntry<DeferredSpawnEggItem> SNAIL_SPAWN_EGG = registerItemNoModel("snail_spawn_egg",
-            prop -> new DeferredSpawnEggItem(PoEntityType.SNAIL, 0xF2E9D3, 0xA09D90, prop));
-    public static final ItemEntry<DeferredSpawnEggItem> DUNG_BEETLE_SPAWN_EGG = registerItemNoModel("dung_beetle_spawn_egg",
-            prop -> new DeferredSpawnEggItem(PoEntityType.DUNG_BEETLE, 0x1E1D1B, 0x6F5138, prop));
+    // 刷怪蛋与苍蝇
+    public static final ItemEntry<DeferredSpawnEggItem> POOLIME_SPAWN_EGG =
+            registerSpawnEgg("poolime_spawn_egg", PoEntityType.POOLIME, 0x7D5F36, 0x5E4228);
+    public static final ItemEntry<DeferredSpawnEggItem> FLY_SPAWN_EGG =
+            registerSpawnEgg("fly_spawn_egg", PoEntityType.FLY, 0x3B4346, 0x900D2D);
+    public static final ItemEntry<DeferredSpawnEggItem> POP_CHICKEN_SPAWN_EGG =
+            registerSpawnEgg("pop_chicken_spawn_egg", PoEntityType.POP_CHICKEN, 0xA1A1A1, 0x8B5A2B);
+    public static final ItemEntry<DeferredSpawnEggItem> SNAIL_SPAWN_EGG =
+            registerSpawnEgg("snail_spawn_egg", PoEntityType.SNAIL, 0xF2E9D3, 0xA09D90);
+    public static final ItemEntry<DeferredSpawnEggItem> DUNG_BEETLE_SPAWN_EGG =
+            registerSpawnEgg("dung_beetle_spawn_egg", PoEntityType.DUNG_BEETLE, 0x1E1D1B, 0x6F5138);
 
-    public static final ItemEntry<FlyItem> FLY = registerItemNoModel("fly",
-            props -> new FlyItem(props.stacksTo(88)));
+    public static final ItemEntry<FlyItem> FLY = PoCreativeItems.place(
+            registerItemNoModel("fly", props -> new FlyItem(props.stacksTo(88))),
+            Placement.HIDDEN);
 
     public static List<Item> getAllItems() {
         var registrateItems = REGISTRATE.getAll(Registries.ITEM).stream()
@@ -253,6 +247,34 @@ public class PoItems {
                 .toList();
 
         return new ArrayList<>(registrateItems);
+    }
+
+    private static Map<DyeColor, ItemEntry<Item>> registerColoredMaggots() {
+        Map<DyeColor, ItemEntry<Item>> items = new EnumMap<>(DyeColor.class);
+        for (DyeColor color : DyeColor.values()) {
+            if (color != DyeColor.WHITE) {
+                ItemEntry<Item> entry = REGISTRATE.item("maggots_seeds_" + color.getName(), Item::new)
+                        .lang(color.getName().replace('_', ' ') + " maggots")
+                        .register();
+                items.put(color, PoCreativeItems.place(entry, Placement.HIDDEN));
+            }
+        }
+        return Map.copyOf(items);
+    }
+
+    private static ItemEntry<DeferredSpawnEggItem> registerSpawnEgg(
+            String name, NonNullSupplier<? extends EntityType<? extends Mob>> entityType, int backgroundColor, int highlightColor
+    ) {
+        return PoCreativeItems.place(
+                registerItemNoModel(name, props -> new DeferredSpawnEggItem(entityType, backgroundColor, highlightColor, props)),
+                Placement.MOBS);
+    }
+
+    private static ItemEntry<GameDiskItem> registerGameDisk(String name, String titleKey, ChatFormatting color) {
+        return REGISTRATE.item(name,
+                        props -> new GameDiskItem(props.rarity(Rarity.RARE), Component.translatable(titleKey).withStyle(color)))
+                .lang("Game Disk")
+                .register();
     }
 
     private static ItemEntry<SnailShellItem> registerSnailShell(String name, String color) {

@@ -83,10 +83,12 @@ public class AltarRecipeCategory implements IRecipeCategory<RecipeHolder<AltarRe
                     .setBackground(slot, -1, -1)
                     .addIngredients(recipe.pedestals().get(i));
         }
-        builder.addSlot(RecipeIngredientRole.INPUT, FLUID_X, FLUID_Y)
-                .setBackground(slot, -1, -1)
-                .setFluidRenderer(Math.max(bucketVolume, recipe.fluid().getAmount()), false, 16, 16)
-                .addFluidStack(recipe.fluid().getFluid(), recipe.fluid().getAmount());
+        if (recipe.requiresFluid()) {
+            builder.addSlot(RecipeIngredientRole.INPUT, FLUID_X, FLUID_Y)
+                    .setBackground(slot, -1, -1)
+                    .setFluidRenderer(Math.max(bucketVolume, recipe.fluid().getAmount()), false, 16, 16)
+                    .addFluidStack(recipe.fluid().getFluid(), recipe.fluid().getAmount());
+        }
         if (!recipe.result().isEmpty()) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y)
                     .setBackground(slot, -1, -1)

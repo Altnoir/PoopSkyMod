@@ -1,40 +1,36 @@
 {
   "type": "poopsky:ominous_altar",
-  "fluid": {
-    "amount": 4000,
-    "id": "poopsky:urine"
-  },
   "input": {
-    "item": "poopsky:poop_dumplings"
+    "tag": "poopsky:primo_fungi"
   },
   "pedestals": [
     {
-      "item": "poopsky:baked_maggots"
+      "item": "minecraft:kelp"
     },
     {
-      "item": "poopsky:baked_maggots"
+      "item": "minecraft:kelp"
     },
     {
-      "item": "poopsky:baked_maggots"
+      "item": "minecraft:kelp"
     },
     {
-      "item": "poopsky:baked_maggots"
+      "item": "minecraft:kelp"
     },
     {
-      "item": "poopsky:baked_maggots"
+      "item": "minecraft:kelp"
     },
     {
-      "item": "poopsky:baked_maggots"
+      "item": "minecraft:kelp"
     },
     {
-      "item": "poopsky:baked_maggots"
+      "item": "minecraft:kelp"
     },
     {
-      "item": "minecraft:fermented_spider_eye"
+      "item": "minecraft:kelp"
     }
   ],
   "result": {
-    "count": 1,
+    "count": 8,
     "id": "poopsky:shrinking_pellet"
   }
 }

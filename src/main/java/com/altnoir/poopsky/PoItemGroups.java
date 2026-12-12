@@ -14,16 +14,19 @@ import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.FlyTypes;
 import com.altnoir.poopsky.init.PoBlocks;
+import com.altnoir.poopsky.init.PoCreativeItems;
 import com.altnoir.poopsky.init.PoItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.flag.FeatureFlagSet;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 
 import java.util.List;
 import java.util.Objects;
@@ -34,7 +37,6 @@ public class PoItemGroups {
     public static final String POOPSKY_TAB_KEY = "itemgroup.poopsky";
     public static final String POOPSKY_DECO_TAB_KEY = "itemgroup.poopsky_deco";
 
-    /** PoopSky 创造栏横幅配色（蓝系，两个标签页共用）。 */
     private static final BannerStyle BANNER = BannerStyle.colors(
             0xFF4A3728,  // 背景
             0xFF6B5440,  // 暗边框
@@ -83,16 +85,42 @@ public class PoItemGroups {
     ).register();
 
     private static void populateBasicSections(CreativeModeTab.ItemDisplayParameters parameters) {
-        for (Item item : PoItems.getAllItems()) {
-            addBasicItem(item);
+        for (var entry : REGISTRATE.getAll(Registries.ITEM)) {
+            Item item = entry.get();
+            if (item == Items.AIR) {
+                continue;
+            }
+            switch (PoCreativeItems.placement(entry.getId())) {
+                case BASIC_ITEMS -> TS_ITEMS.add(item);
+                case FUNCTIONAL_BLOCKS, FUNCTIONAL_AND_BUILDING_BLOCKS -> TS_BLOCKS.add(item);
+                case MOBS -> TS_MOBS.add(item);
+                case GACHAPON_COLORS -> addGachaponColors();
+                default -> {
+                }
+            }
         }
 
-        parameters.holders()
+        addMobGachapons(parameters.holders());
+        addFliesAndMaggots();
+        addPotions(parameters);
+    }
+
+    private static void addGachaponColors() {
+        for (String color : GachaponItem.COLORS) {
+            TS_ITEMS.add(() -> GachaponItem.withColor(color));
+        }
+    }
+
+    private static void addMobGachapons(HolderLookup.Provider registries) {
+        registries
                 .lookup(Registries.ENTITY_TYPE)
                 .flatMap(registry -> registry.get(PoTags.EntityTypes.GACHAPON_MOB))
                 .ifPresent(holders -> holders.forEach(holder -> TS_MOBS.add(() ->
                         GachaponItem.withColorAndMob(GachaponItem.PINK, Objects.requireNonNull(holder.getKey()).location().toString())
                 )));
+    }
+
+    private static void addFliesAndMaggots() {
         for (String id : FlyTypeManager.INSTANCE.getFlyTypes()) {
             if (isFlyVisible(id)) {
                 TS_FLIES.add(() -> FlyItem.withType(id));
@@ -105,55 +133,15 @@ public class PoItemGroups {
                 TS_FLIES.add(PoItems.COLORED_MAGGOTS.get(color).get());
             }
         }
-
-        parameters.holders()
-                .lookup(Registries.POTION)
-                .ifPresent(potions -> List.of(Items.TIPPED_ARROW, Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)
-                        .forEach(item -> addPotions(potions, item, parameters.enabledFeatures())));
-    }
-
-    private static void addBasicItem(Item item) {
-        if (item == Items.AIR || item instanceof FlyItem || item == PoItems.MAGGOTS_SEEDS.get()
-                || PoItems.COLORED_MAGGOTS.values().stream().anyMatch(entry -> entry.get() == item) || PoBlocks.isNoTabItem(item)) {
-            return;
-        }
-
-        switch (item) {
-            case DeferredSpawnEggItem ignored -> {
-                TS_MOBS.add(item);
-                return;
-            }
-            case GachaponItem ignored -> {
-                for (String color : GachaponItem.COLORS) {
-                    TS_ITEMS.add(() -> GachaponItem.withColor(color));
-                }
-                return;
-            }
-            case BlockItem ignored when PoBlocks.isBasicBlockItem(item) -> {
-                TS_BLOCKS.add(item);
-                return;
-            }
-            default -> {
-            }
-        }
-
-        if (!PoBlocks.isDecoMaterialItem(item) && !PoBlocks.isDecoTileItem(item)) {
-            TS_ITEMS.add(item);
-        }
     }
 
     private static void populateDecorativeSections() {
-        for (Item item : PoItems.getAllItems()) {
-            if (!(item instanceof BlockItem)) {
-                continue;
-            }
-
-            if (PoBlocks.isDecoMaterialItem(item)) {
-                TS_DECO_MATERIALS.add(item);
-            }
-
-            if (PoBlocks.isDecoTileItem(item)) {
-                TS_DECO_TILES.add(item);
+        for (var entry : REGISTRATE.getAll(Registries.ITEM)) {
+            switch (PoCreativeItems.placement(entry.getId())) {
+                case BUILDING_BLOCKS, FUNCTIONAL_AND_BUILDING_BLOCKS -> TS_DECO_MATERIALS.add(entry.get());
+                case TILES -> TS_DECO_TILES.add(entry.get());
+                default -> {
+                }
             }
         }
 
@@ -198,6 +186,13 @@ public class PoItemGroups {
             return PoMods.MEKANISM.isLoaded();
         }
         return true;
+    }
+
+    private static void addPotions(CreativeModeTab.ItemDisplayParameters parameters) {
+        parameters.holders()
+                .lookup(Registries.POTION)
+                .ifPresent(potions -> List.of(Items.TIPPED_ARROW, Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)
+                        .forEach(item -> addPotions(potions, item, parameters.enabledFeatures())));
     }
 
     private static void addPotions(HolderLookup<Potion> potions, Item item, FeatureFlagSet requiredFeatures) {

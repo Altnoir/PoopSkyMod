@@ -23,7 +23,7 @@
     {
       "type": "patchouli:text",
       "title": "A Fly-By-Night Airline",
-      "text": "Put a vanilla Saddle on an adult fly. At actual size 0.5 or smaller, right-click with an empty hand to mount.$(br2)Two $(l:poopsky:food/scale_pellets)Shrinking Pellets$() will do at standard size. The pilot must fit the cockpit."
+      "text": "Put a vanilla Saddle on an adult fly. At actual size 0.5 or smaller, right-click with an empty hand to mount.$(br2)Two $(l:poopsky:food/scale_pellets)Mini Mushrooms$() will do at standard size. The pilot must fit the cockpit."
     },
     {
       "type": "patchouli:crafting",

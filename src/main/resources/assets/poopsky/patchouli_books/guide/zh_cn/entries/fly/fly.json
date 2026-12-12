@@ -23,7 +23,7 @@
     {
       "type": "patchouli:text",
       "title": "苍蝇也能当座驾",
-      "text": "给成年苍蝇用原版鞍。实际体型 ≤ 0.5 时，空手右键即可骑乘。$(br2)标准体型吃两颗$(l:poopsky:food/scale_pellets)缩水屎丸$()就够。出门可以吹牛了，本人是飞行员，只是机舱得自己缩。"
+      "text": "给成年苍蝇用原版鞍。实际体型 ≤ 0.5 时，空手右键即可骑乘。$(br2)标准体型吃两个$(l:poopsky:food/scale_pellets)迷你菇$()就够。出门可以吹牛了，本人是飞行员，只是机舱得自己缩。"
     },
     {
       "type": "patchouli:crafting",

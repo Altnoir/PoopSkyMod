@@ -1045,17 +1045,14 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
     }
 
     private void buildAltarRecipes(RecipeOutput recipeOutput) {
-        AltarRecipeBuilder.altar(PoItems.POOP_DUMPLINGS, PoItems.SHRINKING_PELLET)
-                .pedestals(PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS,
-                        PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, Items.FERMENTED_SPIDER_EYE)
-                .fluid(PoFluids.URINE.get(), 4000)
-                .duration(200)
+        Ingredient primoFungus = Ingredient.of(PoTags.Items.PRIMO_FUNGI);
+        AltarRecipeBuilder.altar(primoFungus, PoItems.SHRINKING_PELLET, 8)
+                .pedestals(Items.KELP, Items.KELP, Items.KELP, Items.KELP,
+                        Items.KELP, Items.KELP, Items.KELP, Items.KELP)
                 .save(recipeOutput, PoItems.SHRINKING_PELLET.getId().getPath());
-        AltarRecipeBuilder.altar(PoItems.POOP_DUMPLINGS, PoItems.GROWING_PELLET)
-                .pedestals(PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS,
-                        PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, PoItems.BAKED_MAGGOTS, Items.MAGMA_CREAM)
-                .fluid(PoFluids.URINE.get(), 4000)
-                .duration(200)
+        AltarRecipeBuilder.altar(primoFungus, PoItems.GROWING_PELLET, 8)
+                .pedestals(Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART,
+                        Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART)
                 .save(recipeOutput, PoItems.GROWING_PELLET.getId().getPath());
         AltarRecipeBuilder.altar(Items.STICK, PoItems.TOILET_PLUG)
                 .pedestals(PoItems.FLY, Items.BREEZE_ROD, Items.BREEZE_ROD, PoItems.OMINOUS_FILTHY_INGOT,

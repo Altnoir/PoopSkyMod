@@ -1,5 +1,5 @@
 {
-  "name": "Size Pellets",
+  "name": "Mini and Giant Mushrooms",
   "icon": "poopsky:shrinking_pellet",
   "category": "poopsky:food",
   "read_by_default": false,
@@ -8,24 +8,22 @@
     {
       "type": "patchouli:spotlight",
       "item": "poopsky:shrinking_pellet",
-      "text": "Each pellet subtracts 0.25 from base size down to 0.0625. You can eat one even when full. At minimum size it stays in your hand.$(br2)To eat your way back to normal, turn the page.$(br2)Size 0.5 lets you $(l:poopsky:fly/fly)ride a fly$()."
+      "text": "Each Mini Mushroom subtracts 0.25 from base size, down to 0.0625. You can eat one even when full. At minimum size it stays in your hand.$(br2)To eat your way back to normal, turn the page.$(br2)Size 0.5 lets you $(l:poopsky:fly/fly)ride a fly$()."
     },
     {
       "type": "patchouli:spotlight",
       "item": "poopsky:growing_pellet",
-      "text": "Each pellet adds 0.25 to base size, up to 2. At minimum size the first brings you to 0.25. Four bring you back to 1.$(br2)You can eat one while full. At the size limit, you keep the pellet.$(br2)Size survives relogging and dimension changes. Respawning restores it to 1."
+      "text": "Each Giant Mushroom adds 0.25 to base size, up to 2. At minimum size the first brings you to 0.25. Four bring you back to 1.$(br2)You can eat one while full. At the size limit, it stays in your hand.$(br2)Size survives relogging and dimension changes. Respawning restores it to 1."
     },
     {
       "type": "patchouli:text",
-      "title": "Default Recipes",
-      "text": "Make both pellets at the $(l:poopsky:misc/ominous_altar)Ominous Altar$().$(li)Put one serving of Poop Dumplings in the center.$(li)Put one Baked Maggot on each of seven pedestals.$(li)On the last pedestal, use a Fermented Spider Eye to shrink or Magma Cream to grow.$(li)Use 4,000 mB of Urine. One jar takes ten seconds."
+      "title": "Altar Recipes",
+      "text": "Put one Primo Fungus or Glow Primo Fungus in the center of an $(l:poopsky:misc/ominous_altar)Ominous Altar$().$(li)Put one Kelp on each of the eight pedestals for 8 Mini Mushrooms.$(li)Put one Nether Wart on each pedestal for 8 Giant Mushrooms.$(br2)Both rituals take 10 seconds and use no liquid."
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:misc/ominous_altar",
-        "poopsky:food/maggot_snacks",
-        "poopsky:food/poop_feast",
         "poopsky:fly/fly"
       ]
     }

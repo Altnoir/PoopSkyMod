@@ -21,10 +21,14 @@ public record AltarRecipe(Ingredient input, List<Ingredient> pedestals, FluidSta
                           String description) implements Recipe<AltarRecipe.Input> {
     public AltarRecipe {
         pedestals = List.copyOf(pedestals);
-        if (pedestals.isEmpty() || pedestals.size() > 8 || fluid.isEmpty() || duration <= 0
+        if (pedestals.isEmpty() || pedestals.size() > 8 || duration <= 0
                 || (result.isEmpty() && command.isBlank())) {
             throw new IllegalArgumentException("Invalid altar recipe");
         }
+    }
+
+    public boolean requiresFluid() {
+        return !fluid.isEmpty();
     }
 
     @Override
@@ -94,7 +98,7 @@ public record AltarRecipe(Ingredient input, List<Ingredient> pedestals, FluidSta
         private static final MapCodec<AltarRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(AltarRecipe::input),
                 Ingredient.CODEC_NONEMPTY.listOf(1, 8).fieldOf("pedestals").forGetter(AltarRecipe::pedestals),
-                FluidStack.CODEC.fieldOf("fluid").forGetter(AltarRecipe::fluid),
+                FluidStack.CODEC.optionalFieldOf("fluid", FluidStack.EMPTY).forGetter(AltarRecipe::fluid),
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("duration", 200).forGetter(AltarRecipe::duration),
                 ItemStack.STRICT_CODEC.optionalFieldOf("result", ItemStack.EMPTY).forGetter(AltarRecipe::result),
                 Codec.STRING.optionalFieldOf("command", "").forGetter(AltarRecipe::command),

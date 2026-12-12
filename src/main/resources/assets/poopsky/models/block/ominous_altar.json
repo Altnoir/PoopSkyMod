@@ -4,7 +4,6 @@
 	"parent": "block/block",
 	"texture_size": [32, 32],
 	"textures": {
-		"2": "poopsky:block/placer_top",
 		"all": "poopsky:block/ominous_altar/all",
 		"particle": "poopsky:block/ominous_altar/particle"
 	},
@@ -35,24 +34,24 @@
 			"from": [2, 2, 2],
 			"to": [14, 9, 14],
 			"faces": {
-				"north": {"uv": [8, 0, 14, 3.5], "texture": "#all"},
-				"east": {"uv": [8, 0, 14, 3.5], "texture": "#all"},
-				"south": {"uv": [8, 0, 14, 3.5], "texture": "#all"},
-				"west": {"uv": [8, 0, 14, 3.5], "texture": "#all"},
-				"up": {"uv": [8, 3.5, 14, 9.5], "texture": "#all"},
-				"down": {"uv": [8, 3.5, 14, 9.5], "texture": "#all"}
+				"north": {"uv": [0, 10.5, 6, 14], "texture": "#all"},
+				"east": {"uv": [0, 10.5, 6, 14], "texture": "#all"},
+				"south": {"uv": [0, 10.5, 6, 14], "texture": "#all"},
+				"west": {"uv": [0, 10.5, 6, 14], "texture": "#all"},
+				"up": {"uv": [8, 0, 14, 6], "texture": "#all"},
+				"down": {"uv": [8, 0, 14, 6], "texture": "#all"}
 			}
 		},
 		{
 			"from": [0, 0, 0],
 			"to": [16, 2, 16],
 			"faces": {
-				"north": {"uv": [16, 2, 0, 0], "texture": "#2"},
-				"east": {"uv": [14, 0, 16, 16], "rotation": 90, "texture": "#2"},
-				"south": {"uv": [0, 14, 16, 16], "texture": "#2"},
-				"west": {"uv": [0, 0, 2, 16], "rotation": 270, "texture": "#2"},
-				"up": {"uv": [0, 0, 16, 16], "texture": "#2"},
-				"down": {"uv": [0, 16, 16, 0], "texture": "#2"}
+				"north": {"uv": [16, 7, 8, 8], "texture": "#all"},
+				"east": {"uv": [8, 7, 16, 8], "texture": "#all"},
+				"south": {"uv": [8, 7, 16, 8], "texture": "#all"},
+				"west": {"uv": [8, 7, 16, 8], "texture": "#all"},
+				"up": {"uv": [8, 8, 16, 16], "texture": "#all"},
+				"down": {"uv": [8, 16, 16, 8], "texture": "#all"}
 			}
 		}
 	]

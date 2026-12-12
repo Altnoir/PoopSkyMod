@@ -8,7 +8,7 @@
     {
       "type": "patchouli:text",
       "title": "A Table for the Gods",
-      "text": "$(li)Put the altar, pedestals, and jars on the same level.$(li)Put each cardinal pedestal three blocks out.$(li)Put each diagonal pedestal two blocks out along both axes.$(br2)Default recipes use all eight. Leave any unused pedestal empty for custom recipes."
+      "text": "$(li)Put the altar and pedestals on the same level.$(li)Put each cardinal pedestal three blocks out.$(li)Put each diagonal pedestal two blocks out along both axes.$(br2)Default recipes use all eight. Leave any unused pedestal empty for custom recipes."
     },
     {
       "type": "patchouli:multiblock",
@@ -32,7 +32,7 @@
         },
         "symmetrical": true
       },
-      "text": "Click the eye to preview the layout in the world. Put jars anywhere in the same-level 7×7 area."
+      "text": "Click the eye to preview the layout in the world. If the recipe calls for liquid, place jars anywhere in the same-level 7×7 area."
     },
     {
       "type": "patchouli:crafting",
@@ -41,7 +41,7 @@
     {
       "type": "patchouli:text",
       "title": "No Divine Refunds",
-      "text": "Set the table, fill the jars, and the gods dig in. More jars speed up the ritual at the same total cost. Right-click empty-handed to collect.$(br2)Removing an active jar or an ingredient stops the ritual. The gods keep what they drank.$(br2)$(l:poopsky:misc/toilet_plug)Make your first Toilet Plug$()"
+      "text": "Set the table and the gods dig in. If a recipe calls for liquid, more jars speed up the ritual at the same total cost. Right-click empty-handed to collect.$(br2)Removing an active jar or an ingredient stops the ritual. The gods keep what they drank.$(br2)$(l:poopsky:misc/toilet_plug)Make your first Toilet Plug$()"
     },
     {
       "type": "patchouli:relations",
