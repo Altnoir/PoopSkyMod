@@ -43,11 +43,15 @@ public final class AltarRecipeBuilder implements RecipeBuilder {
     }
 
     public static AltarRecipeBuilder altar(ItemLike input, ItemLike result) {
-        return new AltarRecipeBuilder(Ingredient.of(input), new ItemStack(result));
+        return altar(Ingredient.of(input), result);
     }
 
     public static AltarRecipeBuilder altar(Ingredient input, ItemLike result) {
-        return new AltarRecipeBuilder(input, new ItemStack(result));
+        return altar(input, result, 1);
+    }
+
+    public static AltarRecipeBuilder altar(Ingredient input, ItemLike result, int count) {
+        return new AltarRecipeBuilder(input, new ItemStack(result, count));
     }
 
     public static AltarRecipeBuilder altar(ItemLike input) {
@@ -128,9 +132,6 @@ public final class AltarRecipeBuilder implements RecipeBuilder {
     private void ensureValid(ResourceLocation id) {
         if (pedestals.isEmpty() || pedestals.size() > 8) {
             throw new IllegalStateException("Altar recipe must have 1 to 8 pedestals: " + id);
-        }
-        if (fluid.isEmpty()) {
-            throw new IllegalStateException("Altar recipe has no fluid: " + id);
         }
         if (duration <= 0) {
             throw new IllegalStateException("Altar recipe duration must be positive: " + id);

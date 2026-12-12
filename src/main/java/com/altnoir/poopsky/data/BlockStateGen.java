@@ -48,6 +48,7 @@ public class BlockStateGen extends ReginthBlockstateProvider {
         poolimeMaggotsBlock();
         registerPoopCake();
         blockWithTranslucentRenderType(PoBlocks.POOLIME_BLOCK.get());
+        cubeBottomTop(PoBlocks.FILTHY_SEEDBED.get());
         PoBlocks.SIMPLE_MODEL_FAMILIES.forEach(this::blockFamily);
         blockWithItem(PoBlocks.CRACKED_POOP_BRICKS.get());
         blockWithItem(PoBlocks.POOP_SAND.get());

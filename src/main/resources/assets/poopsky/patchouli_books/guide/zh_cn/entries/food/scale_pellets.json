@@ -1,5 +1,5 @@
 {
-  "name": "缩水与膨胀屎丸",
+  "name": "迷你菇与巨大菇",
   "icon": "poopsky:shrinking_pellet",
   "category": "poopsky:food",
   "read_by_default": false,
@@ -8,24 +8,22 @@
     {
       "type": "patchouli:spotlight",
       "item": "poopsky:shrinking_pellet",
-      "text": "每颗让基础体型减 0.25，最低 0.0625。吃饱也能塞一颗。已经缩到头时，丸子留在手里。$(br2)想把自己吃回来？翻页。$(br2)体型降到 0.5 就能$(l:poopsky:fly/fly)骑苍蝇$()。"
+      "text": "每个迷你菇让基础体型减 0.25，最低 0.0625。吃饱也能吃，到达下限后会留在手里。$(br2)想把自己吃回来？翻页。$(br2)体型降到 0.5 就能$(l:poopsky:fly/fly)骑苍蝇$()。"
     },
     {
       "type": "patchouli:spotlight",
       "item": "poopsky:growing_pellet",
-      "text": "每颗让基础体型加 0.25，最高 2。最小体型吃第一颗回到 0.25，吃四颗正好回到 1。$(br2)吃饱也能吃。已到上限时，丸子留在手里。$(br2)重登、换维度保留体型，死亡重生回到 1。"
+      "text": "每个巨大菇让基础体型加 0.25，最高 2。从最小体型吃第一个回到 0.25，吃四个正好回到 1。$(br2)吃饱也能吃，到达上限后会留在手里。$(br2)重登、换维度保留体型，死亡重生回到 1。"
     },
     {
       "type": "patchouli:text",
-      "title": "默认配方 · 八台一粽",
-      "text": "两种都在$(l:poopsky:misc/ominous_altar)噩兆祭坛$()做。$(li)中央放 1 个粪便粽。$(li)七张台各放 1 个烤蛆。$(li)最后一台放发酵蛛眼出缩水丸，放岩浆膏出膨胀丸。$(li)粪水 4000 mB，单罐 10 秒。"
+      "title": "祭坛配方",
+      "text": "在$(l:poopsky:misc/ominous_altar)噩兆祭坛$()中央放 1 个太初菌或发光太初菌。$(li)八个置物台各放 1 个海带，得到 8 个迷你菇。$(li)八个置物台各放 1 个下界疣，得到 8 个巨大菇。$(br2)两种仪式都耗时 10 秒，无需液体。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:misc/ominous_altar",
-        "poopsky:food/maggot_snacks",
-        "poopsky:food/poop_feast",
         "poopsky:fly/fly"
       ]
     }

@@ -63,6 +63,7 @@ public class PoTags {
         TagKey<Item> CAN_COMPOSTABLE = create("can_compooper");
         TagKey<Item> GINKGO_LOGS = create("ginkgo_logs");
         TagKey<Item> PRIMO_STEMS = create("primo_stems");
+        TagKey<Item> PRIMO_FUNGI = create("primo_fungi");
         TagKey<Item> TILE_BLOCKS = create("tile_blocks");
         TagKey<Item> TILE_STAIRS = create("tile_stairs");
         TagKey<Item> TILE_SLABS = create("tile_slabs");

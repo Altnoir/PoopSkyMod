@@ -50,6 +50,7 @@ public final class ItemTagGen {
         copy(PoTags.Blocks.FLUSH_TOILET_BLOCKS, PoTags.Items.FLUSH_TOILET_BLOCKS);
         copy(PoTags.Blocks.GINKGO_LOGS, PoTags.Items.GINKGO_LOGS);
         copy(PoTags.Blocks.PRIMO_STEMS, PoTags.Items.PRIMO_STEMS);
+        tag(PoTags.Items.PRIMO_FUNGI).add(PoBlocks.PRIMO_FUNGUS.asItem(), PoBlocks.GLOW_PRIMO_FUNGUS.asItem());
 
         var tileBlocks = tag(PoTags.Items.TILE_BLOCKS);
         var tileStairs = tag(PoTags.Items.TILE_STAIRS);

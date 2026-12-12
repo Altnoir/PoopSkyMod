@@ -116,6 +116,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
     private long startInputVersion;
     private long rateRemainder;
     private int consumed;
+    private int elapsedTicks;
     private @Nullable CompoundTag pendingRitual;
     private float clientProgress;
     private float clientProgressStep;
@@ -207,6 +208,37 @@ public class OminousAltarBlockEntity extends BlockEntity {
         }
     }
 
+    private static boolean isSavedProgressValid(CompoundTag saved, ListTag sources, AltarRecipe recipe) {
+        int consumed = saved.getInt("consumed");
+        if (recipe.requiresFluid()) {
+            return !saved.contains("elapsed_ticks") && consumed >= 0 && consumed < recipe.fluid().getAmount();
+        }
+        int elapsedTicks = saved.getInt("elapsed_ticks");
+        return saved.contains("elapsed_ticks", Tag.TAG_INT) && elapsedTicks >= 0 && elapsedTicks < recipe.duration()
+                && consumed == 0 && sources.isEmpty();
+    }
+
+    private void scanJars() {
+        if (scanCooldown > 0) {
+            scanCooldown--;
+            return;
+        }
+        for (int n = 0; n < SCAN_BUDGET && scanIndex < 49; n++, scanIndex++) {
+            BlockPos pos = worldPosition.offset(scanIndex / 7 - 3, 0, scanIndex % 7 - 3);
+            if (!level.hasChunkAt(pos)) {
+                jars.remove(pos);
+            } else if (level.getBlockEntity(pos) instanceof GlassJarBlockEntity jar) {
+                jars.put(pos.immutable(), jar);
+            } else {
+                jars.remove(pos);
+            }
+        }
+        if (scanIndex == 49) {
+            scanIndex = 0;
+            scanCooldown = SCAN_INTERVAL;
+        }
+    }
+
     private void tickServer() {
         if (pendingRitual != null && !restoreRitual()) return;
         scanJars();
@@ -232,15 +264,15 @@ public class OminousAltarBlockEntity extends BlockEntity {
                 .sorted(Comparator.comparing(holder -> holder.id().toString()))
                 .findFirst().orElse(null);
         if (match == null || !canOutput(match.value().result())) return;
-        long total = matchingJars(match.value().fluid()).stream()
-                .mapToLong(jar -> jar.getTank().getFluidAmount()).sum();
+        List<GlassJarBlockEntity> sources = matchingJars(match.value().fluid());
+        long total = sources.stream().mapToLong(jar -> jar.getTank().getFluidAmount()).sum();
         if (total < match.value().fluid().getAmount()) return;
         active = match;
         snapshot = currentStacks();
         participants.clear();
         participantVersions.clear();
         supplying.clear();
-        for (GlassJarBlockEntity jar : matchingJars(match.value().fluid())) {
+        for (GlassJarBlockEntity jar : sources) {
             supplying.put(jar.getBlockPos().immutable(), jar);
         }
         startInputVersion = inputVersion;
@@ -255,32 +287,13 @@ public class OminousAltarBlockEntity extends BlockEntity {
         }
         consumed = 0;
         rateRemainder = 0;
+        elapsedTicks = 0;
         setChanged();
         BlockEntityUtil.syncToClient(this, Block.UPDATE_CLIENTS);
     }
 
-    private void scanJars() {
-        if (scanCooldown > 0) {
-            scanCooldown--;
-            return;
-        }
-        for (int n = 0; n < SCAN_BUDGET && scanIndex < 49; n++, scanIndex++) {
-            BlockPos pos = worldPosition.offset(scanIndex / 7 - 3, 0, scanIndex % 7 - 3);
-            if (!level.hasChunkAt(pos)) {
-                jars.remove(pos);
-            } else if (level.getBlockEntity(pos) instanceof GlassJarBlockEntity jar) {
-                jars.put(pos.immutable(), jar);
-            } else {
-                jars.remove(pos);
-            }
-        }
-        if (scanIndex == 49) {
-            scanIndex = 0;
-            scanCooldown = SCAN_INTERVAL;
-        }
-    }
-
     private List<GlassJarBlockEntity> matchingJars(FluidStack required) {
+        if (required.isEmpty()) return List.of();
         return jars.entrySet().stream()
                 .filter(entry -> level.hasChunkAt(entry.getKey()) && level.getBlockEntity(entry.getKey()) == entry.getValue())
                 .map(Map.Entry::getValue)
@@ -292,28 +305,19 @@ public class OminousAltarBlockEntity extends BlockEntity {
 
     private void advance() {
         AltarRecipe recipe = active.value();
-        List<GlassJarBlockEntity> available = matchingJars(recipe.fluid());
-        if (available.isEmpty()) {
-            cancel();
-            return;
-        }
-        rateRemainder += (long) available.size() * recipe.fluid().getAmount();
-        int budget = (int) Math.min(recipe.fluid().getAmount() - consumed, rateRemainder / recipe.duration());
-        rateRemainder %= recipe.duration();
-        supplying.clear();
-        for (GlassJarBlockEntity jar : available) supplying.put(jar.getBlockPos().immutable(), jar);
-        for (int i = 0; i < available.size(); i++) {
-            GlassJarBlockEntity jar = available.get(i);
-            if (budget <= 0) break;
-            int amount = Math.min(budget, Math.max(1, (int) Math.ceil((double) budget / (available.size() - i))));
-            FluidStack drained = jar.getTank().drain(recipe.fluid().copyWithAmount(amount), IFluidHandler.FluidAction.EXECUTE);
-            if (!drained.isEmpty()) {
-                consumed += drained.getAmount();
-                budget -= drained.getAmount();
+        boolean finished;
+        if (recipe.requiresFluid()) {
+            List<GlassJarBlockEntity> available = matchingJars(recipe.fluid());
+            if (available.isEmpty()) {
+                cancel();
+                return;
             }
+            drainFluid(recipe, available);
+            finished = consumed >= recipe.fluid().getAmount();
+        } else {
+            finished = ++elapsedTicks >= recipe.duration();
         }
-        supplying.entrySet().removeIf(entry -> entry.getValue().getTank().isEmpty());
-        if (consumed >= recipe.fluid().getAmount()) {
+        if (finished) {
             complete(recipe);
         } else {
             setChanged();
@@ -382,6 +386,25 @@ public class OminousAltarBlockEntity extends BlockEntity {
         return current.size() == snapshot.size() && ItemStack.listMatches(current, snapshot);
     }
 
+    private void drainFluid(AltarRecipe recipe, List<GlassJarBlockEntity> available) {
+        rateRemainder += (long) available.size() * recipe.fluid().getAmount();
+        int budget = (int) Math.min(recipe.fluid().getAmount() - consumed, rateRemainder / recipe.duration());
+        rateRemainder %= recipe.duration();
+        supplying.clear();
+        for (GlassJarBlockEntity jar : available) supplying.put(jar.getBlockPos().immutable(), jar);
+        for (int i = 0; i < available.size(); i++) {
+            GlassJarBlockEntity jar = available.get(i);
+            if (budget <= 0) break;
+            int amount = Math.min(budget, Math.max(1, (int) Math.ceil((double) budget / (available.size() - i))));
+            FluidStack drained = jar.getTank().drain(recipe.fluid().copyWithAmount(amount), IFluidHandler.FluidAction.EXECUTE);
+            if (!drained.isEmpty()) {
+                consumed += drained.getAmount();
+                budget -= drained.getAmount();
+            }
+        }
+        supplying.entrySet().removeIf(entry -> entry.getValue().getTank().isEmpty());
+    }
+
     private void cancel() {
         active = null;
         pendingRitual = null;
@@ -391,46 +414,9 @@ public class OminousAltarBlockEntity extends BlockEntity {
         participantVersions.clear();
         consumed = 0;
         rateRemainder = 0;
+        elapsedTicks = 0;
         setChanged();
         BlockEntityUtil.syncToClient(this, Block.UPDATE_CLIENTS);
-    }
-
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put("inventory", inventory.serializeNBT(registries));
-        if (pendingRitual != null) {
-            tag.put("ritual", pendingRitual.copy());
-        } else if (active != null) {
-            CompoundTag ritual = new CompoundTag();
-            ritual.putString("recipe", active.id().toString());
-            ritual.putInt("consumed", consumed);
-            ritual.putLong("remainder", rateRemainder);
-            ritual.putBoolean("invalidated", inputVersion != startInputVersion
-                    || participants.entrySet().stream().anyMatch(entry ->
-                    entry.getValue().getContentsVersion() != participantVersions.get(entry.getKey())));
-            ListTag items = new ListTag();
-            for (ItemStack stack : snapshot) items.add(stack.saveOptional(registries));
-            ritual.put("items", items);
-            ListTag pedestals = new ListTag();
-            for (var entry : participants.entrySet()) {
-                CompoundTag item = new CompoundTag();
-                item.putLong("pos", entry.getKey().asLong());
-                item.putUUID("id", entry.getValue().getIdentity());
-                item.putLong("version", participantVersions.get(entry.getKey()));
-                pedestals.add(item);
-            }
-            ritual.put("pedestals", pedestals);
-            ListTag sources = new ListTag();
-            for (var entry : supplying.entrySet()) {
-                CompoundTag item = new CompoundTag();
-                item.putLong("pos", entry.getKey().asLong());
-                item.putUUID("id", entry.getValue().getIdentity());
-                sources.add(item);
-            }
-            ritual.put("sources", sources);
-            tag.put("ritual", ritual);
-        }
     }
 
     @Override
@@ -463,21 +449,64 @@ public class OminousAltarBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = saveWithoutMetadata(registries);
-        if (active != null) {
-            double fractionalConsumption = (double) rateRemainder / active.value().duration();
-            tag.putFloat("ritual_progress", Math.max(0.001F,
-                    (float) ((consumed + fractionalConsumption) / active.value().fluid().getAmount())));
-            tag.putLongArray("ritual_jars", supplying.keySet().stream().mapToLong(BlockPos::asLong).toArray());
-            tag.putLongArray("ritual_pedestals", participants.keySet().stream().mapToLong(BlockPos::asLong).toArray());
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("inventory", inventory.serializeNBT(registries));
+        if (pendingRitual != null) {
+            tag.put("ritual", pendingRitual.copy());
+        } else if (active != null) {
+            CompoundTag ritual = new CompoundTag();
+            ritual.putString("recipe", active.id().toString());
+            ritual.putInt("consumed", consumed);
+            ritual.putLong("remainder", rateRemainder);
+            if (!active.value().requiresFluid()) {
+                ritual.putInt("elapsed_ticks", elapsedTicks);
+            }
+            ritual.putBoolean("invalidated", inputVersion != startInputVersion
+                    || participants.entrySet().stream().anyMatch(entry ->
+                    entry.getValue().getContentsVersion() != participantVersions.get(entry.getKey())));
+            ListTag items = new ListTag();
+            for (ItemStack stack : snapshot) items.add(stack.saveOptional(registries));
+            ritual.put("items", items);
+            ListTag pedestals = new ListTag();
+            for (var entry : participants.entrySet()) {
+                CompoundTag item = new CompoundTag();
+                item.putLong("pos", entry.getKey().asLong());
+                item.putUUID("id", entry.getValue().getIdentity());
+                item.putLong("version", participantVersions.get(entry.getKey()));
+                pedestals.add(item);
+            }
+            ritual.put("pedestals", pedestals);
+            ListTag sources = new ListTag();
+            for (var entry : supplying.entrySet()) {
+                CompoundTag item = new CompoundTag();
+                item.putLong("pos", entry.getKey().asLong());
+                item.putUUID("id", entry.getValue().getIdentity());
+                sources.add(item);
+            }
+            ritual.put("sources", sources);
+            tag.put("ritual", ritual);
         }
-        return tag;
     }
 
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = saveWithoutMetadata(registries);
+        if (active != null) {
+            AltarRecipe recipe = active.value();
+            float progress = recipe.requiresFluid()
+                    ? (float) ((consumed + (double) rateRemainder / recipe.duration()) / recipe.fluid().getAmount())
+                    : (float) elapsedTicks / recipe.duration();
+            tag.putFloat("ritual_progress", Math.max(0.001F, progress));
+            tag.putLongArray("ritual_jars", supplying.keySet().stream().mapToLong(BlockPos::asLong).toArray());
+            tag.putLongArray("ritual_pedestals", participants.keySet().stream().mapToLong(BlockPos::asLong).toArray());
+        }
+        return tag;
     }
 
     @SuppressWarnings("unchecked")
@@ -497,7 +526,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
         ResourceLocation id = ResourceLocation.tryParse(saved.getString("recipe"));
         RecipeHolder<?> holder = id == null ? null : level.getRecipeManager().byKey(id).orElse(null);
         if (saved.getBoolean("invalidated") || holder == null || !(holder.value() instanceof AltarRecipe recipe)
-                || saved.getInt("consumed") < 0 || saved.getInt("consumed") >= recipe.fluid().getAmount()) {
+                || !isSavedProgressValid(saved, sources, recipe)) {
             cancel();
             return true;
         }
@@ -543,6 +572,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
         startInputVersion = inputVersion;
         consumed = saved.getInt("consumed");
         rateRemainder = Math.max(0, saved.getLong("remainder"));
+        elapsedTicks = saved.getInt("elapsed_ticks");
         pendingRitual = null;
         BlockEntityUtil.syncToClient(this, Block.UPDATE_CLIENTS);
         return true;

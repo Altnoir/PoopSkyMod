@@ -289,10 +289,11 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
 
         RecipeKey<Ingredient> altarInput = IngredientComponent.INGREDIENT.inputKey("input");
         RecipeKey<List<Ingredient>> altarPedestals = IngredientComponent.INGREDIENT.instance().asList().inputKey("pedestals");
-        RecipeKey<FluidStack> altarFluid = FluidStackComponent.FLUID_STACK.inputKey("fluid");
+        RecipeKey<FluidStack> altarFluid = FluidStackComponent.FLUID_STACK.inputKey("fluid").defaultOptional();
         RecipeKey<ItemStack> altarResult = ItemStackComponent.ITEM_STACK.outputKey("result");
         RecipeKey<Integer> altarDuration = NumberComponent.NON_NEGATIVE_INT.otherKey("duration").optional(200);
-        poopsky.register("ominous_altar", new RecipeSchema(altarInput, altarPedestals, altarFluid, altarResult, altarDuration)
+        poopsky.register("ominous_altar", new RecipeSchema(altarInput, altarPedestals, altarResult, altarFluid, altarDuration)
+                .constructor(altarInput, altarPedestals, altarResult)
                 .constructor(altarInput, altarPedestals, altarFluid, altarResult)
                 .constructor(altarInput, altarPedestals, altarFluid, altarResult, altarDuration));
     }
