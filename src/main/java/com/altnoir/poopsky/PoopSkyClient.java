@@ -89,6 +89,7 @@ public class PoopSkyClient {
         modEventBus.addListener(PoBedrockModelResources::onRegisterV2BedrockResources);
         modEventBus.addListener(ClientModEvents::modLoad);
         modEventBus.addListener(ClientModEvents::registerLayers);
+        modEventBus.addListener(ChamberProjection::setup);
         modEventBus.addListener(ClientModEvents::registerRenderers);
         modEventBus.addListener(BlackHoleRenderer::registerShader);
         modEventBus.addListener(VoidBlackHoleRenderer::registerShader);
@@ -131,6 +132,14 @@ public class PoopSkyClient {
         modEventBus.addListener(ClientGameEvents::onRenderFog);
         modEventBus.addListener(ClientGameEvents::onPlayerHeartType);
         modEventBus.addListener(ClientGameEvents::onRenderPlayer);
+        modEventBus.addListener(TransferCamera::tick);
+        modEventBus.addListener(TransferCamera::hud);
+        modEventBus.addListener(TransferCamera::hand);
+        modEventBus.addListener(TransferCamera::move);
+        modEventBus.addListener(TransferCamera::interact);
+        modEventBus.addListener(ChamberProjection::renderPortraits);
+        modEventBus.addListener(ChamberProjection::tick);
+        modEventBus.addListener(ChamberProjection::renderDeath);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onRenderFrame);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onClientTick);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onLoggingOut);
@@ -163,6 +172,7 @@ public class PoopSkyClient {
             event.registerBlockEntityRenderer(PoBlockEntityType.GLASS_JAR.get(), GlassJarBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.PEDESTAL.get(), PedestalBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.OMINOUS_ALTAR.get(), OminousAltarBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(PoBlockEntityType.REGENERATION_CHAMBER.get(), RegenerationChamberRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.BLACK_HOLE.get(), BlackHoleBlockEntityRenderer::new);
         }
 

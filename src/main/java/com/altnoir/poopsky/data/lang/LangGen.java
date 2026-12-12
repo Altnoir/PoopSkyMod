@@ -24,6 +24,17 @@ public final class LangGen {
 
     private static void generateEnUs(ReginthLangProvider provider) {
         LangGen.provider = provider;
+        provider.add("tooltip.poopsky.clay_figure.bound", "Bound to: %s");
+        provider.add("container.poopsky.clone", "%s's body");
+        provider.add("message.poopsky.chamber.empty", "No bodies available.");
+        provider.add("message.poopsky.chamber.unavailable", "Check the target body and the space outside its chamber.");
+        provider.add("message.poopsky.chamber.insert", "Right-click with a Clay Figure to insert it.");
+        provider.add("message.poopsky.chamber.cancel", "Clay Figure returned. Charge lost.");
+        provider.add("message.poopsky.chamber.status", "%s · Charge %s/%s FE · %s%%");
+        provider.add("message.poopsky.chamber.return", "Consciousness transferred. Clones remaining: %s");
+        provider.add("poopsky.configuration.regenerationChamberEnergy", "Energy per clone (FE)");
+        provider.add("poopsky.configuration.regenerationChamberAllowHardcore", "Allow clones in Hardcore");
+        provider.add("poopsky.configuration.regenerationChamberCrossDimension", "Allow cross-dimensional recovery");
         addAdvancements();
         addToiletTypes();
         addFlyTypes();
@@ -525,6 +536,7 @@ public final class LangGen {
     }
 
     private static void addConfigs() {
+        provider.add("config.jade.plugin_poopsky.penrose_receiver", "Penrose Receiver");
         provider.add("config.jade.plugin_poopsky.igneous_extruder_output", "Extruder Output");
         addConfig("title", "%s Options");
         addConfig("world", "World");

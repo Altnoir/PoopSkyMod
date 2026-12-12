@@ -322,6 +322,7 @@ public final class BlockTagGen {
                 PoBlocks.BREEDING_CHEST.get(),
                 PoBlocks.OVERCLOCK_UNIT.get(),
                 PoBlocks.MAGGOTS_CHUNK_LOADER.get(),
+                PoBlocks.REGENERATION_CHAMBER.get(),
                 PoBlocks.BROWN_ARCADE.get(),
                 PoBlocks.RED_ARCADE.get(),
                 PoBlocks.BLUE_ARCADE.get(),

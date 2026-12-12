@@ -1,0 +1,36 @@
+{
+  "type": "poopsky:ominous_altar",
+  "input": {
+    "item": "minecraft:clay"
+  },
+  "pedestals": [
+    {
+      "item": "poopsky:poop"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "poopsky:poop"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "poopsky:poop"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "poopsky:poop"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "poopsky:clay_figure"
+  }
+}

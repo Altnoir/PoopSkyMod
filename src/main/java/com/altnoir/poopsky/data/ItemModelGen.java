@@ -45,6 +45,7 @@ public class ItemModelGen extends ReginthItemModelProvider {
 
     @Override
     protected void registerModels() {
+        clayFigure();
         flyItem();
         gachaponItem();
         toiletPlugItem();
@@ -117,6 +118,34 @@ public class ItemModelGen extends ReginthItemModelProvider {
     private void poopOnAStickItem() {
         this.withExistingParent(name(PoItems.POOP_ON_A_STICK), mcLoc("item/handheld_rod"))
                 .texture("layer0", itemTexture(PoItems.POOP_ON_A_STICK));
+    }
+
+    private void clayFigure() {
+        ItemModelBuilder model = withExistingParent(name(PoItems.CLAY_FIGURE), mcLoc("block/block"))
+                .texture("particle", mcLoc("block/terracotta"))
+                .texture("clay", mcLoc("block/terracotta"))
+                .texture("eyes", mcLoc("block/brown_terracotta"))
+                .texture("heart", mcLoc("block/red_terracotta"));
+        model.transforms().transform(ItemDisplayContext.GUI)
+                .rotation(12, 205, 0).scale(0.93F).end().end();
+        figurePart(model, "clay", 5, 10, 5, 11, 16, 11);
+        figurePart(model, "clay", 5, 4, 6, 11, 10, 10);
+        for (int x : new int[]{3, 11}) {
+            figurePart(model, "clay", x, 5, 6, x + 2, 10, 10);
+        }
+        for (int x : new int[]{5, 9}) {
+            figurePart(model, "clay", x, 0, 5, x + 2, 4, 10);
+        }
+        for (int x : new int[]{6, 9}) {
+            figurePart(model, "eyes", x, 12, 4.9F, x + 1, 13, 5);
+        }
+        figurePart(model, "heart", 7, 7, 5.8F, 9, 9, 6);
+    }
+
+    private void figurePart(ItemModelBuilder model, String texture, float x, float y, float z, float u, float v, float w) {
+        model.element().from(x, y, z).to(u, v, w)
+                .allFaces((direction, face) -> face.texture("#" + texture))
+                .end();
     }
 
     private void flyItem() {

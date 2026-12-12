@@ -18,6 +18,9 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 
 public final class PenroseReceiverBlockEntity extends BlockEntity implements IEnergyStorage {
@@ -28,7 +31,8 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements IEn
     private long outputTick = Long.MIN_VALUE;
     private long sentThisTick;
     private long sentLastTick;
-    private BlockCapabilityCache<IEnergyStorage, Direction> target;
+    private final List<BlockCapabilityCache<IEnergyStorage, Direction>> outputs = new ArrayList<>();
+    private int nextOutput;
 
     public PenroseReceiverBlockEntity(BlockPos pos, BlockState state) {
         super(PoBlockEntityType.PENROSE_RECEIVER.get(), pos, state);
@@ -152,30 +156,41 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements IEn
         return limit == Integer.MAX_VALUE ? limit : (int) Math.max(0, limit - sentThisTick);
     }
 
-    private void pushEnergy(ServerLevel level) {
+    private void collectOutputs(ServerLevel server) {
+        BlockPos base = getBase();
+        var members = new HashSet<BlockPos>();
+        for (PenroseReceiverPart member : PenroseReceiverPart.PARTS) members.add(member.at(base));
+        for (PenroseReceiverPart member : PenroseReceiverPart.PARTS) {
+            BlockPos pos = member.at(base);
+            for (Direction side : Direction.values()) {
+                BlockPos neighbor = pos.relative(side);
+                if (!members.contains(neighbor)) {
+                    outputs.add(BlockCapabilityCache.create(Capabilities.EnergyStorage.BLOCK, server,
+                            neighbor, side.getOpposite(), () -> !isRemoved(), () -> {}));
+                }
+            }
+        }
+    }
+
+    private void pushEnergy(ServerLevel server) {
         int offer = available();
-        if (offer == 0) {
-            return;
-        }
-        if (target == null) {
-            target = BlockCapabilityCache.create(Capabilities.EnergyStorage.BLOCK, level,
-                    worldPosition.below(2), Direction.UP, () -> !isRemoved(), () -> {});
-        }
-        IEnergyStorage input = target.getCapability();
-        if (input != null && input.canReceive()) {
+        if (offer == 0) return;
+        if (outputs.isEmpty()) collectOutputs(server);
+        // Resume after the port that exhausted the budget so a hungry neighbour cannot starve the others.
+        for (int i = 0; i < outputs.size() && offer > 0; i++) {
+            var port = outputs.get(nextOutput);
+            nextOutput = (nextOutput + 1) % outputs.size();
+            IEnergyStorage input = port.getCapability();
+            if (input == null || !input.canReceive()) continue;
             int sent = 0;
-            // Reserve the offer while calling the neighbor in case it also pulls from the port.
             sentThisTick += offer;
             try {
                 sent = Mth.clamp(input.receiveEnergy(offer, false), 0, offer);
             } finally {
                 sentThisTick += (long) sent - offer;
             }
+            offer = available();
         }
-    }
-
-    public @Nullable IEnergyStorage getEnergyOutput(@Nullable Direction side) {
-        return side == Direction.DOWN && part() == PenroseReceiverPart.C_DOWN ? this : null;
     }
 
     @Override

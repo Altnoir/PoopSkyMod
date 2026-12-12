@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,half=lower": {
+      "model": "poopsky:block/regeneration_chamber_lower",
+      "y": 90
+    },
+    "facing=east,half=upper": {
+      "model": "poopsky:block/regeneration_chamber_upper",
+      "y": 90
+    },
+    "facing=north,half=lower": {
+      "model": "poopsky:block/regeneration_chamber_lower"
+    },
+    "facing=north,half=upper": {
+      "model": "poopsky:block/regeneration_chamber_upper"
+    },
+    "facing=south,half=lower": {
+      "model": "poopsky:block/regeneration_chamber_lower",
+      "y": 180
+    },
+    "facing=south,half=upper": {
+      "model": "poopsky:block/regeneration_chamber_upper",
+      "y": 180
+    },
+    "facing=west,half=lower": {
+      "model": "poopsky:block/regeneration_chamber_lower",
+      "y": 270
+    },
+    "facing=west,half=upper": {
+      "model": "poopsky:block/regeneration_chamber_upper",
+      "y": 270
+    }
+  }
+}

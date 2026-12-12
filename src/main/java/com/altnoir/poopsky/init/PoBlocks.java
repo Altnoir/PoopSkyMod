@@ -350,6 +350,15 @@ public class PoBlocks {
                     .strength(3.5F, 6.0F)
                     .sound(SoundType.NETHERITE_BLOCK)
                     .requiresCorrectToolForDrops().noOcclusion()));
+    public static final BlockEntry<RegenerationChamberBlock> REGENERATION_CHAMBER = registerBlock("regeneration_chamber",
+            props -> new RegenerationChamberBlock(BlockBehaviour.Properties.of()
+                    .dynamicShape()
+                    .strength(3.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)),
+            (loot, block) -> loot.add(block, loot.createDoorTable(block)));
+
     public static final BlockEntry<BlackHoleBlock> BLACK_HOLE = registerBlock("black_hole",
             props -> new BlackHoleBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
