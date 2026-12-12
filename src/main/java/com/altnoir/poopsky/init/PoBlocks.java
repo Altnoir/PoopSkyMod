@@ -56,7 +56,6 @@ public class PoBlocks {
 
     private static final BlockBehaviour.StateArgumentPredicate<EntityType<?>> ALWAYS_SPAWNABLE = Blocks::always;
 
-    // 排泄物与蛋糕
     public static final BlockEntry<ShitBlock> SHIT = registerShitBlock("shit", () -> PoBlocks.FECES.get());
     public static final BlockEntry<ShitBlock> CHILI_SHIT = registerShitBlock("chili_shit", () -> PoBlocks.CHILI_FECES.get());
     public static final BlockEntry<ShitBlock> GOLDEN_SHIT = registerShitBlock("golden_shit", () -> PoBlocks.GOLDEN_FECES.get());
@@ -71,7 +70,6 @@ public class PoBlocks {
 
     private static final Map<Block, BlockEntry<PoopCandleCakeBlock>> POOP_CANDLE_CAKES = registerPoopCandleCakes();
 
-    // 便便方块与建筑变体
     public static final BlockEntry<PoopBlock> POOP_BLOCK = registerPoopBlock("poop_block",
             props -> new PoopBlock(poopProperties()
                     .randomTicks()
@@ -194,12 +192,15 @@ public class PoBlocks {
             props -> new Block(hardenedProperties(MapColor.GOLD, SoundType.TUFF)
                     .instrument(NoteBlockInstrument.COW_BELL)));
     public static final BlockFamily GOLDEN_POOP_FAMILY = registerBlockFamily("golden_poop", GOLDEN_POOP_BLOCK, POOP_STACK_SIZE, Placement.BUILDING_BLOCKS);
-    // 原始便便方块与菌床
     public static final BlockEntry<Block> RAW_POOP_BLOCK = registerBlock("raw_poop_block", 88,
             props -> new Block(simpleProperties(MapColor.COLOR_BROWN, 0.65F, SoundType.MUD)
                     .randomTicks()
                     .isValidSpawn(ALWAYS_SPAWNABLE)
                     .instrument(NoteBlockInstrument.COW_BELL)));
+
+    public static final BlockEntry<FlamVerticalSlabBlock> GINKGO_VERTICAL_SLAB = registerDecoMaterialBlock("ginkgo_vertical_slab", 64,
+            props -> new FlamVerticalSlabBlock(BlockBehaviour.Properties.ofFullCopy(GINKGO_PLANKS.get())),
+            PoBlockLoot::createVerticalSlabDrops);
     public static final BlockEntry<Block> WHITE_TILE_BLOCK = coloredTile(DyeColor.WHITE).block();
     public static final BlockEntry<Block> LIGHT_GRAY_TILE_BLOCK = coloredTile(DyeColor.LIGHT_GRAY).block();
     public static final BlockEntry<Block> GRAY_TILE_BLOCK = coloredTile(DyeColor.GRAY).block();
@@ -415,9 +416,6 @@ public class PoBlocks {
     public static final BlockEntry<PoopLogBlock> STRIPPED_POOP_WOOD = registerDecoMaterialBlock("stripped_poop_wood", 88,
             props -> new PoopLogBlock(logProperties(MapColor.COLOR_BROWN, SoundType.STEM).randomTicks()),
             (loot, block) -> loot.add(block, PoBlockLoot.createSpallOreDrops(loot, block)));
-    public static final BlockEntry<FlamVerticalSlabBlock> GINKGO_VERTICAL_SLAB = registerDecoMaterialBlock("ginkgo_vertical_slab", 64,
-            props -> new FlamVerticalSlabBlock(BlockBehaviour.Properties.ofFullCopy(GINKGO_PLANKS.get())),
-            PoBlockLoot::createVerticalSlabDrops);
     public static final BlockEntry<PoopEmptyLogBlock> STRIPPED_POOP_EMPTY_LOG = registerPoopBlock("stripped_poop_empty_log",
             props -> new PoopEmptyLogBlock(logProperties(MapColor.COLOR_BROWN, SoundType.BAMBOO_WOOD).noOcclusion()));
 
@@ -473,13 +471,6 @@ public class PoBlocks {
     public static final BlockEntry<SlabBlock> PRIMO_SLAB = registerDecoMaterialBlock("primo_slab", 64,
             props -> new SlabBlock(BlockBehaviour.Properties.ofFullCopy(PRIMO_PLANKS.get())),
             (loot, block) -> loot.add(block, loot.createSlabItemTable(block)));
-    // 树叶与植物
-    public static final BlockEntry<ParticleLeavesBlock> POOP_LEAVES = registerBlock("poop_leaves", 88,
-            props -> new ParticleLeavesBlock(0x5E4228, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES)
-                    .mapColor(MapColor.COLOR_BROWN)
-                    .sound(SoundType.SCULK_SENSOR)),
-            (loot, block) -> loot.add(block, PoBlockLoot.createLeavesDrops(loot, block, PoItems.POOP.get())));
-
     public static final BlockEntry<FenceBlock> PRIMO_FENCE = registerDecoMaterialBlock("primo_fence", 64,
             props -> new FenceBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_FENCE).mapColor(MapColor.COLOR_ORANGE)));
     public static final BlockEntry<FenceGateBlock> PRIMO_FENCE_GATE = registerDecoMaterialBlock("primo_fence_gate", 64,
@@ -493,6 +484,14 @@ public class PoBlocks {
             props -> new PressurePlateBlock(BlockSetType.CRIMSON, BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_PRESSURE_PLATE)));
     public static final BlockEntry<ButtonBlock> PRIMO_BUTTON = registerDecoMaterialBlock("primo_button", 64,
             props -> new ButtonBlock(BlockSetType.CRIMSON, 30, BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_BUTTON)));
+    public static final BlockEntry<ArcadeBlock> RED_ARCADE = registerArcadeBlock("red_arcade", DyeColor.RED);
+
+    // 树叶与植物
+    public static final BlockEntry<ParticleLeavesBlock> POOP_LEAVES = registerBlock("poop_leaves", 88,
+            props -> new ParticleLeavesBlock(0x5E4228, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES)
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .sound(SoundType.SCULK_SENSOR)),
+            (loot, block) -> loot.add(block, PoBlockLoot.createLeavesDrops(loot, block, PoItems.POOP.get())));
     public static final BlockEntry<ParticleLeavesBlock> POOP_LEAVES_IRON = registerBlock("poop_leaves_iron", 88,
             props -> new ParticleLeavesBlock(0xFFFFFF, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES)
                     .mapColor(MapColor.TERRACOTTA_WHITE)
@@ -565,13 +564,6 @@ public class PoBlocks {
             PoBlockLoot::dropPottedContents);
     // 街机与扭蛋机
     public static final BlockEntry<ArcadeBlock> BROWN_ARCADE = registerArcadeBlock("brown_arcade", DyeColor.BROWN);
-    // 厕所
-    public static final BlockEntry<WoodToiletBlock> WOODEN_TOILET = registerBlockWithItem("wooden_toilet", POOP_STACK_SIZE,
-            props -> new WoodToiletBlock(toiletProperties(MapColor.WOOD, WOODEN_STRENGTH, SoundType.WOOD, NoteBlockInstrument.BASS)
-                    .randomTicks()
-                    .ignitedByLava()),
-            PoBlockLoot::createToiletDrops, ToiletBlockItem::new);
-    public static final BlockEntry<ArcadeBlock> RED_ARCADE = registerArcadeBlock("red_arcade", DyeColor.RED);
     public static final BlockEntry<ArcadeBlock> BLUE_ARCADE = registerArcadeBlock("blue_arcade", DyeColor.BLUE);
     public static final BlockEntry<GachaBlock> GACHA_MACHINE = registerBlock("gacha_machine", 64,
             props -> new GachaBlock(BlockBehaviour.Properties.of()
@@ -580,6 +572,13 @@ public class PoBlocks {
                     .sound(SoundType.NETHERITE_BLOCK)
                     .requiresCorrectToolForDrops()
                     .noOcclusion()));
+    private static final Map<DyeColor, ColoredTile> COLORED_TILES = registerColoredTiles();
+    // 厕所
+    public static final BlockEntry<WoodToiletBlock> WOODEN_TOILET = registerBlockWithItem("wooden_toilet", POOP_STACK_SIZE,
+            props -> new WoodToiletBlock(toiletProperties(MapColor.WOOD, WOODEN_STRENGTH, SoundType.WOOD, NoteBlockInstrument.BASS)
+                    .randomTicks()
+                    .ignitedByLava()),
+            PoBlockLoot::createToiletDrops, ToiletBlockItem::new);
     public static final BlockEntry<HardToiletBlock> HARD_TOILET = registerBlockWithItem("hard_toilet", POOP_STACK_SIZE,
             props -> new HardToiletBlock(toiletProperties(MapColor.STONE, HARD_STRENGTH, SoundType.STONE, NoteBlockInstrument.BASEDRUM)
                     .lightLevel(lavaLightLevel())
@@ -633,8 +632,6 @@ public class PoBlocks {
                             .lightLevel(ChiliVines.emission(1))
                             .noCollission()),
             (loot, block) -> loot.add(block, PoBlockLoot.createChiliVinesDrop(block)));
-    // 彩色瓷砖
-    private static final Map<DyeColor, ColoredTile> COLORED_TILES = registerColoredTiles();
 
 
     public record BlockFamily(
