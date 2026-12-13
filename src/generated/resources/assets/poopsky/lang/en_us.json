@@ -824,6 +824,7 @@
   "subtitle.poopsky.block.ominous_altar.remove": "Item taken from Ominous Altar",
   "subtitle.poopsky.block.pedestal.insert": "Item placed on Pedestal",
   "subtitle.poopsky.block.pedestal.remove": "Item taken from Pedestal",
+  "subtitle.poopsky.block.pigsty.capture": "Pig captured",
   "subtitle.poopsky.block.poop_block.slide": "Poop block slides",
   "subtitle.poopsky.block.poop_cake.add_candle": "Poop Cake squishes",
   "subtitle.poopsky.block.portable_toilet.close": "Portable Toilet closes",

@@ -163,7 +163,7 @@ def generateLang = tasks.register('generateLang') {
         def officialContent = sourceContent
         officialReplacements.each { src, repl ->
             officialContent = officialContent.replace(src, repl)
-        }
+                }
         Files.writeString(officialPath, officialContent, StandardCharsets.UTF_8)
 
         // 社区版
@@ -209,10 +209,15 @@ dependencies {
     implementation("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
-    implementation("com.altnoir:abysslib-${minecraft_version}:${abysslib_version}")
+    jarJar(implementation("com.altnoir:abysslib-${minecraft_version}")) {
+        version {
+            strictly abysslib_version_range
+            prefer abysslib_version
+        }
+    }
     compileOnly("com.tterrag.registrate:Registrate:${registrate_version}")
     runtimeOnly("com.tterrag.registrate:Registrate:${registrate_version}")
-    // Simple Bedrock Model。
+    // Simple Bedrock Model
     implementation jarJar("com.github.mcmodderanchor:simplebedrockmodel:$sbm_version-neoforge-mc1.21.1") {
         version {
             prefer "$sbm_version"

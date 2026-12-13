@@ -46,7 +46,7 @@ public class PigstyBlockItem extends BlockItem {
                 ItemStackUtil.giveOrDrop(player, captured);
             }
             player.level().playSound(null, pig.getX(), pig.getY(), pig.getZ(),
-                    PoSoundEvents.ENTITY_FLY_CAPTURE.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+                    PoSoundEvents.BLOCK_PIGSTY_CAPTURE.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
             if (player.level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.POOF, pig.getX(), pig.getY(0.5), pig.getZ(),
                         20, 0.3, 0.3, 0.3, 0.02);

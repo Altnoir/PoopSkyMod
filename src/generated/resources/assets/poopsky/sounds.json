@@ -332,6 +332,15 @@
     ],
     "subtitle": "subtitle.poopsky.block.pedestal.remove"
   },
+  "block.pigsty.capture": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.beehive.exit"
+      }
+    ],
+    "subtitle": "subtitle.poopsky.block.pigsty.capture"
+  },
   "block.poop_block.slide": {
     "sounds": [
       {

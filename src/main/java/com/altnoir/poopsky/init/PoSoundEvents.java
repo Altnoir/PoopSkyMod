@@ -26,6 +26,7 @@ public class PoSoundEvents {
 
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_POOP_BLOCK_SLIDE = registerSoundEvent("block.poop_block.slide");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_SALTPETER_CHIME = registerSoundEvent("block.saltpeter.chime");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_PIGSTY_CAPTURE = registerSoundEvent("block.pigsty.capture");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_COMPOOPER_MAGGOTS = registerSoundEvent("block.compooper.maggots");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_COMPOOPER_EMPTY = registerSoundEvent("block.compooper.empty");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_COMPOOPER_FILL = registerSoundEvent("block.compooper.fill");

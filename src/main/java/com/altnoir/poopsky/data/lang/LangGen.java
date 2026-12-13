@@ -257,6 +257,7 @@ public final class LangGen {
         addSubtitle("dung_beetle.hurt", "Dung Beetle hurts");
         addSubtitle("dung_beetle.death", "Dung Beetle dies");
         addSubtitle("fly.capture", "Fly captured");
+        addSubtitle("block.pigsty.capture", "Pig captured");
         addSubtitle("pop.primed", "POP fizzes");
         addSubtitle("item.toilet_linker.boop", "Toilet Plug Wand links");
         addSubtitle("item.toilet_linker.success", "Toilet Plug Wand binds");

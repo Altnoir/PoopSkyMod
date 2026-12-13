@@ -56,6 +56,10 @@ public class SoundGen extends SoundDefinitionsProvider {
                         sound(mcloc("block.amethyst_block.chime"), SoundDefinition.SoundType.EVENT)
                 ));
 
+        add(PoSoundEvents.BLOCK_PIGSTY_CAPTURE, definition()
+                .subtitle("subtitle.poopsky.block.pigsty.capture")
+                .with(sound(mcloc("block.beehive.exit"), SoundDefinition.SoundType.EVENT)));
+
         add(PoSoundEvents.BLOCK_COMPOOPER_MAGGOTS, definition()
                 .subtitle("subtitle.poopsky.compooper.maggots")
                 .with(
