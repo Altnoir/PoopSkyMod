@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import java.util.UUID;
@@ -17,8 +18,15 @@ public class GlassJarBlockEntity extends BlockEntity {
     public static final int CAPACITY = 4000;
     private final FluidTank tank = new FluidTank(CAPACITY) {
         @Override
+        public void setFluid(FluidStack stack) {
+            super.setFluid(stack);
+            onContentsChanged();
+        }
+
+        @Override
         protected void onContentsChanged() {
             setChanged();
+            updateLight();
             BlockEntityUtil.syncToClient(GlassJarBlockEntity.this, Block.UPDATE_CLIENTS);
         }
     };
@@ -37,6 +45,21 @@ public class GlassJarBlockEntity extends BlockEntity {
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        updateLight();
+    }
+
+    private void updateLight() {
+        if (level == null || isRemoved()) return;
+        var lightManager = level.getAuxLightManager(worldPosition);
+        if (lightManager != null) {
+            FluidStack fluid = tank.getFluid();
+            lightManager.setLightAt(worldPosition, fluid.isEmpty() ? 0 : fluid.getFluidType().getLightLevel(fluid));
+        }
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("tank", tank.writeToNBT(registries, new CompoundTag()));
@@ -48,6 +71,7 @@ public class GlassJarBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         tank.readFromNBT(registries, tag.getCompound("tank"));
         if (tag.hasUUID("identity")) identity = tag.getUUID("identity");
+        updateLight();
     }
 
     @Override

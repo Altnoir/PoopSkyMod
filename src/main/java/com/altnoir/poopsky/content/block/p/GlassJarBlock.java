@@ -54,6 +54,17 @@ public class GlassJarBlock extends AbstractWaterloggedEntityBlock {
     }
 
     @Override
+    public boolean hasDynamicLightEmission(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
+        var lightManager = level.getAuxLightManager(pos);
+        return lightManager == null ? super.getLightEmission(state, level, pos) : lightManager.getLightAt(pos);
+    }
+
+    @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new GlassJarBlockEntity(pos, state);
     }
