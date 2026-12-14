@@ -209,20 +209,13 @@ dependencies {
     implementation("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
-    jarJar(implementation("com.altnoir:abysslib-${minecraft_version}")) {
-        version {
-            strictly abysslib_version_range
-            prefer abysslib_version
-        }
-    }
+    // AbyssLib 是需要单独下载安装的必需前置，不随模组打包。
+    implementation("com.altnoir:abysslib-${minecraft_version}:${abysslib_version}")
+    // Create slim 不含 Registrate，JEI 联动编译和开发环境加载 Create 都需要它。
     compileOnly("com.tterrag.registrate:Registrate:${registrate_version}")
     runtimeOnly("com.tterrag.registrate:Registrate:${registrate_version}")
-    // Simple Bedrock Model
-    implementation jarJar("com.github.mcmodderanchor:simplebedrockmodel:$sbm_version-neoforge-mc1.21.1") {
-        version {
-            prefer "$sbm_version"
-        }
-    }
+    // Simple Bedrock Model。
+    implementation jarJar("com.github.mcmodderanchor:simplebedrockmodel:${sbm_version}-neoforge-mc${minecraft_version}")
     compileOnly("com.maydaymemory:mae:$mae_version") {
         exclude group: 'com.google.code.gson', module: 'gson'
         exclude group: 'com.google.code.findbugs', module: 'jsr305'
