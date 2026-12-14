@@ -42,8 +42,6 @@ public final class VoidPenroseBlockRenderer {
     private static ShaderInstance vortexShader;
     private static TreeBedrockModel model;
     private static TreeModelInstance instance;
-    private static BoneState innerRing;
-    private static BoneState outerRing;
     private static int renderedStage = -1;
 
     static int membraneNumber(int index) {
@@ -89,24 +87,35 @@ public final class VoidPenroseBlockRenderer {
                 directions[i] = membranes[i] == null ? null
                         : membranes[i].definition().bindRotation().transform(new Vector3f(0, 0, -1));
             }
-            innerRing = instance == null ? null : instance.getBone("ring_inner");
-            outerRing = instance == null ? null : instance.getBone("ring_outer");
         }
         return shader != null && instance != null;
+    }
+
+    static float frameAngle(long gameTime, float partialTick) {
+        return rotationAngle(gameTime, partialTick, FRAME_Y_TICKS);
+    }
+
+    // Each view owns its model. Derive both poses from level time even if one view was culled.
+    static void animateRings(TreeModelInstance ring, int stage, long gameTime, float partialTick) {
+        BoneState outerRing = ring.getBone("ring_outer");
+        if (outerRing == null) return;
+        outerRing.visible = stage == PenroseProgress.MAX_STAGE;
+        if (!outerRing.visible) return;
+
+        outerRing.rotation.set(outerRing.definition().bindRotation())
+                .rotateX(rotationAngle(gameTime, partialTick, OUTER_X_TICKS));
+        // ring_inner inherits the outer ring's X tilt before rotating about its local Z axis.
+        BoneState innerRing = ring.getBone("ring_inner");
+        if (innerRing != null) {
+            innerRing.rotation.set(innerRing.definition().bindRotation())
+                    .rotateZ(rotationAngle(gameTime, partialTick, INNER_Z_TICKS));
+        }
     }
 
     static void render(Matrix4f skyRotation, Matrix4f projection, Vector3f coreDirection, long gameTime, float partialTick,
                        float inverseRadiusScale, int stage, float diskEdge) {
         updateStage(stage);
-        // ring_inner is a child of ring_outer, so its Z axis follows the outer ring's X rotation.
-        if (outerRing != null && outerRing.visible) {
-            outerRing.rotation.set(outerRing.definition().bindRotation())
-                    .rotateX(rotationAngle(gameTime, partialTick, OUTER_X_TICKS));
-            if (innerRing != null) {
-                innerRing.rotation.set(innerRing.definition().bindRotation())
-                        .rotateZ(rotationAngle(gameTime, partialTick, INNER_Z_TICKS));
-            }
-        }
+        animateRings(instance, stage, gameTime, partialTick);
 
         shader.safeGetUniform("SkyProjection").set(projection);
         shader.safeGetUniform("InverseRadiusScale").set(inverseRadiusScale);
@@ -119,7 +128,7 @@ public final class VoidPenroseBlockRenderer {
         POSE.mulPose(skyRotation);
         POSE.translate(coreDirection.x(), coreDirection.y(), coreDirection.z());
         // The frame stays parallel to world XZ. Only the outer bones tilt.
-        POSE.mulPose(Axis.YP.rotation(rotationAngle(gameTime, partialTick, FRAME_Y_TICKS)));
+        POSE.mulPose(Axis.YP.rotation(frameAngle(gameTime, partialTick)));
         float scale = SKY_SCALE / inverseRadiusScale;
         POSE.pushPose();
         POSE.scale(scale, scale, scale);
@@ -182,9 +191,6 @@ public final class VoidPenroseBlockRenderer {
                 continue;
             }
             membrane.visible = stage >= i + 2;
-        }
-        if (outerRing != null) {
-            outerRing.visible = stage == PenroseProgress.MAX_STAGE;
         }
         renderedStage = stage;
     }

@@ -105,9 +105,12 @@ public final class VoidBlackHoleRenderer {
         }
     }
 
+    static int penroseStage() {
+        return penrosePreviewStage > 0 ? penrosePreviewStage : penroseBuiltStage;
+    }
+
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        boolean preview = penrosePreviewStage > 0;
-        int penroseStage = preview ? penrosePreviewStage : penroseBuiltStage;
+        int penroseStage = penroseStage();
         boolean showStructure = penroseStage > 0;
         if (!active || shader == null || event.getStage() != (showStructure ? PENROSE_STAGE : RENDER_STAGE)) {
             return;

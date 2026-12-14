@@ -130,15 +130,14 @@ public final class PenroseReceiverRenderer implements BlockEntityRenderer<Penros
                     : "message.poopsky.penrose_receiver.incomplete");
             text(pose, buffers, message, 100, 95, 180, 0.5F);
         } else {
-            int stage = PenroseProgress.stageForMaterials(data.materials());
-            float time = (block.getLevel().getGameTime() % 2400 + partial) * Mth.TWO_PI / 2400;
-            renderRing(pose, buffers, stage, time);
+            int stage = VoidBlackHoleRenderer.penroseStage();
+            renderRing(pose, buffers, stage, block.getLevel().getGameTime(), partial);
             readings(pose, buffers, data, stage);
         }
         pose.popPose();
     }
 
-    private void renderRing(PoseStack pose, MultiBufferSource buffers, int stage, float time) {
+    private void renderRing(PoseStack pose, MultiBufferSource buffers, int stage, long gameTime, float partialTick) {
         var resources = BedrockModelResources.getInstance();
         var loaded = resources == null ? null : resources.getTreeModel(PoBedrockModelResources.PENROSE_RING);
         if (loaded == null) return;
@@ -152,14 +151,15 @@ public final class PenroseReceiverRenderer implements BlockEntityRenderer<Penros
             var part = ring.getBone("membrane_" + VoidPenroseBlockRenderer.membraneNumber(i));
             if (part != null) part.visible = stage >= i + 2;
         }
-        var hoops = ring.getBone("ring_outer");
-        if (hoops != null) hoops.visible = done;
+        VoidPenroseBlockRenderer.animateRings(ring, stage, gameTime, partialTick);
+        float time = VoidPenroseBlockRenderer.frameAngle(gameTime, partialTick);
         // Keep the next bay on the far right of the preview so the leader never crosses the readings.
         int next = stage > 0 && !outer ? VoidPenroseBlockRenderer.membraneNumber(stage - 1) : 1;
         float angle = (next - 1) * Mth.PI / 4;
         float yaw = done ? time : angle - 0.84F + 0.28F * Mth.sin(3 * time);
-        float size = outer ? 3.3F : 5.12F;
-        Matrix4f projection = new Matrix4f().translation(100, 94, 0)
+        // The tilted hoops can span their full diameter vertically. Keep them clear of both text rows.
+        float size = done ? 3.1F : outer ? 3.3F : 5.12F;
+        Matrix4f projection = new Matrix4f().translation(100, done ? 100 : 94, 0)
                 .scale(size, -size, 0.065F * size).rotateX(0.54F).rotateY(yaw);
         pose.pushPose();
         pose.mulPose(new Matrix4f(projection).scale(16).translate(0, -0.5F, 0));
@@ -200,7 +200,9 @@ public final class PenroseReceiverRenderer implements BlockEntityRenderer<Penros
     }
 
     private void readings(PoseStack pose, MultiBufferSource buffers, PenroseReceiverBlockEntity.Display data, int stage) {
-        int installed = data.materials();
+        // Milestones reach the sky before the receiver's next five-tick meter sample.
+        int installed = PenroseProgress.stageForMaterials(data.materials()) == stage
+                ? data.materials() : PenroseProgress.materialsForStage(stage);
         text(pose, buffers, label("progress", percent(installed, PenroseProgress.MAX_MATERIALS), GOLD), 6, 6, 88, 0);
         Component next = switch (stage) {
             case 0 -> Component.translatable(KEY + "part.frame");
