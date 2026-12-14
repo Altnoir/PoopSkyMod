@@ -171,10 +171,7 @@ public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemS
         // 产卵逻辑
         if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && --this.eggTime <= 0) {
             this.playSound(PoSoundEvents.ENTITY_FLY_EGG.get(), 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-            DyeColor color = this.getColor();
-            this.spawnAtLocation(color == DyeColor.WHITE
-                    ? PoItems.MAGGOTS_SEEDS.get()
-                    : PoItems.COLORED_MAGGOTS.get(color).get());
+            this.spawnAtLocation(PoItems.MAGGOTS_SEEDS.get());
             this.gameEvent(GameEvent.ENTITY_PLACE);
             this.eggTime = this.random.nextInt(6000) + 6000;
         }
