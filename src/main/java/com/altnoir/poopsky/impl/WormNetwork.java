@@ -1,7 +1,7 @@
 package com.altnoir.poopsky.impl;
 
-import com.altnoir.poopsky.content.block.entity.RoundwormConnectorEntity;
-import com.altnoir.poopsky.content.block.p.RoundwormConnectorBlock;
+import com.altnoir.poopsky.content.block.entity.AnusBlockEntity;
+import com.altnoir.poopsky.content.block.p.AnusBlock;
 import com.altnoir.poopsky.init.PoItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,7 +21,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import java.util.*;
 
 public final class WormNetwork extends SavedData {
-    public static final int RANGE = 32;
+    public static final int RANGE = 24;
     public static final int LIMIT = 16;
     public static final int ITEM_INTERVAL = 20;
     public static final double CARRIER_SPEED = 2.0 / 20;
@@ -83,8 +83,8 @@ public final class WormNetwork extends SavedData {
 
     public record Port(BlockPos pos, Direction face) {
         public static Port at(Level level, BlockPos pos) {
-            if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof RoundwormConnectorEntity)) return null;
-            return new Port(pos, level.getBlockState(pos).getValue(RoundwormConnectorBlock.FACING));
+            if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof AnusBlockEntity)) return null;
+            return new Port(pos, level.getBlockState(pos).getValue(AnusBlock.FACING));
         }
 
         public BlockPos machine() {
@@ -102,7 +102,7 @@ public final class WormNetwork extends SavedData {
         public final boolean refund;
         public final List<String> filters = new ArrayList<>();
         public Port from, to;
-        public boolean paused, deny;
+        public boolean deny;
         public long pulse;
         public Item cargo = Items.AIR;
         public List<Dispatch> dispatches = List.of();
@@ -124,7 +124,6 @@ public final class WormNetwork extends SavedData {
                     new Port(BlockPos.of(t.getLong("A")), Direction.from3DDataValue(t.getInt("FaceA"))),
                     new Port(BlockPos.of(t.getLong("B")), Direction.from3DDataValue(t.getInt("FaceB"))),
                     t.getInt("Kind"), t.getBoolean("Refund"));
-            link.paused = t.getBoolean("Paused");
             link.deny = t.getBoolean("Deny");
             if (!t.getString("Filter").isEmpty()) Collections.addAll(link.filters, t.getString("Filter").split(","));
             return link;
@@ -155,7 +154,6 @@ public final class WormNetwork extends SavedData {
             t.putInt("FaceB", to.face.ordinal());
             t.putInt("Kind", kind);
             t.putBoolean("Refund", refund);
-            t.putBoolean("Paused", paused);
             t.putBoolean("Deny", deny);
             t.putString("Filter", String.join(",", filters));
             return t;

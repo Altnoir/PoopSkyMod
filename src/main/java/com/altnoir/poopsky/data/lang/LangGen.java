@@ -26,14 +26,11 @@ public final class LangGen {
         LangGen.provider = provider;
         provider.add("gui.poopsky.worm.hint", "Right-click the output port, then sneak-right-click the input port");
         provider.add("gui.poopsky.worm.start", "Start %s · Sneak right-click to link, aim at air to cancel");
-        provider.add("gui.poopsky.worm.invalid", "Check ports, duplicate links and range (32 blocks max.)");
+        provider.add("gui.poopsky.worm.invalid", "Check ports, duplicate links and range (%s blocks max.)");
         provider.add("gui.poopsky.worm.allow", "Allow list");
         provider.add("gui.poopsky.worm.deny", "Deny list");
         provider.add("gui.poopsky.worm.reverse", "Reverse");
-        provider.add("gui.poopsky.worm.pause", "Pause");
-        provider.add("gui.poopsky.worm.resume", "Resume");
         provider.add("gui.poopsky.worm.clear", "Clear filters");
-        provider.add("gui.poopsky.worm.remove", "Shift-click to disconnect");
         provider.add("tooltip.poopsky.clay_figure.bound", "Bound to: %s");
         provider.add("container.poopsky.clone", "%s's body");
         provider.add("message.poopsky.chamber.empty", "No bodies available.");
@@ -426,20 +423,15 @@ public final class LangGen {
         provider.add("container.poopsky.breeding_chest", "Breeding Box");
         provider.add("container.poopsky.flush_toilet", "Flush Toilet");
         provider.add("container.poopsky.portable_toilet", "Portable Toilet");
-        provider.add("gui.poopsky.penrose_receiver.progress", "Total progress");
-        provider.add("gui.poopsky.penrose_receiver.next_stage", "Until next stage");
-        provider.add("gui.poopsky.penrose_receiver.stage_progress", "Stage progress");
-        provider.add("gui.poopsky.penrose_receiver.materials_left", "Materials left");
-        provider.add("gui.poopsky.penrose_receiver.material_count", "%s pcs");
-        provider.add("gui.poopsky.penrose_receiver.built", "Built");
-        provider.add("gui.poopsky.penrose_receiver.pending", "Pending");
+        provider.add("gui.poopsky.penrose_receiver.progress", "Total");
+        provider.add("gui.poopsky.penrose_receiver.stage_progress", "Stage");
         provider.add("gui.poopsky.penrose_receiver.complete", "Complete");
         provider.add("gui.poopsky.penrose_receiver.black_hole_missing", "Black hole not found");
         provider.add("gui.poopsky.penrose_receiver.part.frame", "Frame");
         provider.add("gui.poopsky.penrose_receiver.part.membrane", "Structural membrane %s/%s");
         provider.add("gui.poopsky.penrose_receiver.part.ring", "Twin outer rings");
-        provider.add("gui.poopsky.penrose_receiver.generation", "Available generation");
-        provider.add("gui.poopsky.penrose_receiver.output", "Current consumption");
+        provider.add("gui.poopsky.penrose_receiver.generation", "Generation");
+        provider.add("gui.poopsky.penrose_receiver.output", "Usage");
         provider.add("message.poopsky.penrose_receiver.incomplete", "The Penrose Receiver is incomplete or some parts are unloaded.");
 
         // Painting

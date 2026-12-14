@@ -315,14 +315,14 @@ public class PoBlocks {
                     .strength(3.5F, 6.0F)
                     .sound(SoundType.NETHERITE_BLOCK)
                     .requiresCorrectToolForDrops().noOcclusion()));
-    public static final BlockEntry<RoundwormConnectorBlock> ROUNDWORM_CONNECTOR = registerBlockWithItem(
-            block("roundworm_connector", props -> new RoundwormConnectorBlock(BlockBehaviour.Properties.of()
+    public static final BlockEntry<AnusBlock> ANUS = registerBlockWithItem(
+            block("anus", props -> new AnusBlock(BlockBehaviour.Properties.of()
                     .strength(0.4F)
                     .sound(SoundType.SLIME_BLOCK)
                     .noCollission()
                     .noOcclusion()
                     .pushReaction(PushReaction.BLOCK)), ReginthBlockLootTables::dropSelf)
-                    .lang("Universal Port"),
+                    .lang("anus"),
             DEFAULT_STACK_SIZE, BlockItem::new, Placement.FUNCTIONAL_BLOCKS);
 
     public static final BlockEntry<RegenerationChamberBlock> REGENERATION_CHAMBER = registerBlock("regeneration_chamber",
@@ -916,6 +916,11 @@ public class PoBlocks {
     }
 
     public static void register() {
+        var oldPort = PoopSky.loc("roundworm_connector");
+        BuiltInRegistries.BLOCK.addAlias(oldPort, ANUS.getId());
+        BuiltInRegistries.ITEM.addAlias(oldPort, ANUS.getId());
+        BuiltInRegistries.BLOCK_ENTITY_TYPE.addAlias(oldPort, ANUS.getId());
+
         BuiltInRegistries.BLOCK.addAlias(
                 PoopSky.loc("tile_block"),
                 PoopSky.loc("cyan_tile_block")

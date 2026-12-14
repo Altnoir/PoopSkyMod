@@ -26,16 +26,18 @@ final class MaggotTrail {
     private static final MaggotModelRenderer MODEL = new MaggotModelRenderer();
     private static final ResourceLocation SPARK = PoopSky.loc("maggot_spark");
 
-    static void draw(MultiBufferSource buffers, PoseStack pose, Link link, Vec3[] path, double time, int preview) {
+    static void draw(MultiBufferSource buffers, PoseStack pose, Link link, Vec3[] path, double time, int preview,
+                     WormRenderer.View view) {
         Minecraft mc = Minecraft.getInstance();
-        Quaternionf camera = mc.gameRenderer.getMainCamera().rotation();
-        boolean highlight = preview != 0 || mc.player != null && mc.player.isHolding(PoItems.ITEM_ROUNDWORM.get());
+        Quaternionf camera = view == null ? mc.gameRenderer.getMainCamera().rotation() : view.camera();
+        boolean highlight = view != null || preview != 0 || mc.player != null && mc.player.isHolding(PoItems.ITEM_ROUNDWORM.get());
         double[] distances = new double[path.length];
         for (int i = 1; i < path.length; i++) {
             distances[i] = distances[i - 1] + path[i].distanceTo(path[i - 1]);
         }
         double length = distances[path.length - 1];
-        int count = Math.max(3, (int) (length * 2.8));
+        float size = view == null ? 1 : view.magnification();
+        int count = Math.max(3, (int) (length * 2.8 / size));
         double seed = (link.id.hashCode() & 255) / 256.0;
         var spark = mc.getGuiSprites().getSprite(SPARK);
         VertexConsumer out = spark.wrap(buffers.getBuffer(RenderType.entityTranslucent(spark.atlasLocation())));
@@ -45,7 +47,16 @@ final class MaggotTrail {
             int alpha = (int) ((highlight ? 140 : 45) + shimmer * (highlight ? 110 : 96));
             int tint = preview == 0 ? 0xFFE3A5 : preview & 0xFFFFFF;
             float radius = (float) ((highlight ? 0.052 : 0.027) + 0.032 * shimmer);
-            spark(out, pose, camera, sample(path, distances, d), radius, alpha << 24 | tint);
+            spark(out, pose, camera, sample(path, distances, d), radius * size, alpha << 24 | tint);
+        }
+        if (view != null) {
+            double d = (time / 48 % 1) * length;
+            Vec3 tangent = sample(path, distances, Math.min(length, d + 0.12))
+                    .subtract(sample(path, distances, Math.max(0, d - 0.12)));
+            float fade = (float) Math.min(1, Math.min(d, length - d) / (0.4 * size));
+            if (fade > 0.05F) drawCarrier(buffers, pose, camera, sample(path, distances, d), tangent,
+                    ItemStack.EMPTY, 1.65F * size * fade, (float) (time % 1000));
+            return;
         }
         for (var batch : link.dispatches) {
             double travelled = (time - batch.tick()) * WormNetwork.CARRIER_SPEED;
@@ -88,12 +99,14 @@ final class MaggotTrail {
         pose.scale(size, size, size);
         pose.translate(0, -2 / 16.0, -1 / 16.0);
         MODEL.render(pose, buffers, DyeColor.WHITE, age, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        pose.translate(0, 6.5 / 16.0, 1 / 16.0);
-        pose.mulPose(orientation.conjugate());
-        pose.mulPose(camera);
-        pose.scale(0.38F, 0.38F, 0.38F);
-        mc.getItemRenderer().renderStatic(cargo, ItemDisplayContext.GUI, LightTexture.FULL_BRIGHT,
-                OverlayTexture.NO_OVERLAY, pose, buffers, mc.level, 0);
+        if (!cargo.isEmpty()) {
+            pose.translate(0, 6.5 / 16.0, 1 / 16.0);
+            pose.mulPose(orientation.conjugate());
+            pose.mulPose(camera);
+            pose.scale(0.38F, 0.38F, 0.38F);
+            mc.getItemRenderer().renderStatic(cargo, ItemDisplayContext.GUI, LightTexture.FULL_BRIGHT,
+                    OverlayTexture.NO_OVERLAY, pose, buffers, mc.level, 0);
+        }
         pose.popPose();
     }
 

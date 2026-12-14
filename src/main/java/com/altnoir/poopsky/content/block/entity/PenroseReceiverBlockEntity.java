@@ -8,9 +8,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
@@ -19,7 +21,6 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,15 +34,35 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements IEn
     private long sentLastTick;
     private final List<BlockCapabilityCache<IEnergyStorage, Direction>> outputs = new ArrayList<>();
     private int nextOutput;
+    // Older machines have five open cells. Never claim blocks players placed there.
+    private boolean openFrame;
+    private Display display = new Display(false, false, 0, 0);
+
+    public static void tick(Level level, BlockPos pos, BlockState state, PenroseReceiverBlockEntity receiver) {
+        if (!(level instanceof ServerLevel server)) return;
+        boolean operational = receiver.isOperational();
+        if (operational) receiver.pushEnergy(server);
+        if (Math.floorMod(server.getGameTime() + pos.asLong(), 5) == 0) {
+            receiver.syncDisplay(server, operational);
+        }
+    }
 
     public PenroseReceiverBlockEntity(BlockPos pos, BlockState state) {
         super(PoBlockEntityType.PENROSE_RECEIVER.get(), pos, state);
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, PenroseReceiverBlockEntity receiver) {
-        if (level instanceof ServerLevel server && receiver.isOperational()) {
-            receiver.pushEnergy(server);
+    private boolean checkStructure(ServerLevel level) {
+        BlockPos base = getBase();
+        for (PenroseReceiverPart part : PenroseReceiverPart.PARTS) {
+            if (openFrame && part.wasOpening()) continue;
+            BlockPos pos = part.at(base);
+            if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof PenroseReceiverBlockEntity member)
+                    || member.part() != part || !structure.equals(member.structure)
+                    || member.facing() != facing()) {
+                return false;
+            }
         }
+        return true;
     }
 
     public void link(UUID structure) {
@@ -104,21 +125,8 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements IEn
         return complete;
     }
 
-    private boolean checkStructure(ServerLevel level) {
-        BlockPos base = getBase();
-        for (PenroseReceiverPart part : PenroseReceiverPart.PARTS) {
-            BlockPos pos = part.at(base);
-            if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof PenroseReceiverBlockEntity member)
-                    || member.part() != part || !structure.equals(member.structure)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public int getDisplayedPenroseMaterials() {
-        return level instanceof ServerLevel server
-                ? VoidBlackHoleSavedData.get(server.getServer()).getDisplayedPenroseMaterials() : 0;
+    public Direction facing() {
+        return getBlockState().getValue(PenroseReceiverBlock.FACING);
     }
 
     public boolean hasActiveBlackHole() {
@@ -156,20 +164,25 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements IEn
         return limit == Integer.MAX_VALUE ? limit : (int) Math.max(0, limit - sentThisTick);
     }
 
+    public boolean canOutput(@Nullable Direction side) {
+        return side != null && side != facing() && part().isOutsideFace(side);
+    }
+
     private void collectOutputs(ServerLevel server) {
         BlockPos base = getBase();
-        var members = new HashSet<BlockPos>();
-        for (PenroseReceiverPart member : PenroseReceiverPart.PARTS) members.add(member.at(base));
         for (PenroseReceiverPart member : PenroseReceiverPart.PARTS) {
+            if (openFrame && member.wasOpening()) continue;
             BlockPos pos = member.at(base);
             for (Direction side : Direction.values()) {
-                BlockPos neighbor = pos.relative(side);
-                if (!members.contains(neighbor)) {
-                    outputs.add(BlockCapabilityCache.create(Capabilities.EnergyStorage.BLOCK, server,
-                            neighbor, side.getOpposite(), () -> !isRemoved(), () -> {}));
-                }
+                if (side == facing() || !member.isOutsideFace(side)) continue;
+                outputs.add(BlockCapabilityCache.create(Capabilities.EnergyStorage.BLOCK, server,
+                        pos.relative(side), side.getOpposite(), () -> !isRemoved(), () -> {}));
             }
         }
+    }
+
+    public Display display() {
+        return display;
     }
 
     private void pushEnergy(ServerLevel server) {
@@ -233,18 +246,53 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements IEn
         return false;
     }
 
+    private void syncDisplay(ServerLevel server, boolean operational) {
+        VoidBlackHoleSavedData data = VoidBlackHoleSavedData.get(server.getServer());
+        Display next = new Display(operational, data.isActive(), data.getDisplayedPenroseMaterials(), getPreviousOutput());
+        if (!next.equals(display)) {
+            display = next;
+            server.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        if (part() == PenroseReceiverPart.C_MIDDLE) {
+            tag.putBoolean("Complete", display.complete());
+            tag.putBoolean("Active", display.active());
+            tag.putInt("Materials", display.materials());
+            tag.putLong("Output", display.output());
+        }
+        return tag;
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (structure != null) {
             tag.putUUID("structure", structure);
+            if (part() == PenroseReceiverPart.C_MIDDLE) tag.putBoolean("ClosedFrame", !openFrame);
         }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        if (tag.contains("Materials")) {
+            display = new Display(tag.getBoolean("Complete"), tag.getBoolean("Active"),
+                    tag.getInt("Materials"), tag.getLong("Output"));
+            return;
+        }
+        openFrame = part() == PenroseReceiverPart.C_MIDDLE && tag.hasUUID("structure") && !tag.getBoolean("ClosedFrame");
         structure = tag.hasUUID("structure") ? tag.getUUID("structure") : null;
         checkedTick = Long.MIN_VALUE;
     }
+
+    public record Display(boolean complete, boolean active, int materials, long output) {}
 }

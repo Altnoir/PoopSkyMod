@@ -80,7 +80,7 @@ public class PoModEvents {
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 PoBlockEntityType.PENROSE_RECEIVER.get(),
-                (receiver, side) -> receiver
+                (receiver, side) -> receiver.canOutput(side) ? receiver : null
         );
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,

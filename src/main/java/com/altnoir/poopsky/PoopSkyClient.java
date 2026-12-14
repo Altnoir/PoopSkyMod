@@ -160,7 +160,8 @@ public class PoopSkyClient {
             event.registerBlockEntityRenderer(PoBlockEntityType.GLASS_JAR.get(), GlassJarBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.PEDESTAL.get(), PedestalBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.OMINOUS_ALTAR.get(), OminousAltarBlockEntityRenderer::new);
-            event.registerBlockEntityRenderer(PoBlockEntityType.ROUNDWORM_CONNECTOR.get(), WormRenderer::new);
+            event.registerBlockEntityRenderer(PoBlockEntityType.PENROSE_RECEIVER.get(), PenroseReceiverRenderer::new);
+            event.registerBlockEntityRenderer(PoBlockEntityType.ANUS.get(), WormRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.REGENERATION_CHAMBER.get(), RegenerationChamberRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.BLACK_HOLE.get(), BlackHoleBlockEntityRenderer::new);
         }

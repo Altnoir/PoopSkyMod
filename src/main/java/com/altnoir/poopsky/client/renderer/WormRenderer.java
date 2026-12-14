@@ -1,7 +1,7 @@
 package com.altnoir.poopsky.client.renderer;
 
-import com.altnoir.poopsky.content.block.entity.RoundwormConnectorEntity;
-import com.altnoir.poopsky.content.block.p.RoundwormConnectorBlock;
+import com.altnoir.poopsky.content.block.entity.AnusBlockEntity;
+import com.altnoir.poopsky.content.block.p.AnusBlock;
 import com.altnoir.poopsky.content.block.renderer.GlassJarBlockEntityRenderer;
 import com.altnoir.poopsky.content.item.p.RoundwormPipeItem;
 import com.altnoir.poopsky.impl.WormNetwork;
@@ -26,14 +26,16 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
-public final class WormRenderer implements BlockEntityRenderer<RoundwormConnectorEntity> {
+public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> {
     private static final double FLUID_RADIUS = 0.079;
     private static final int RESTING = 0xFFFFDFBA;
     private static final double TICKS_PER_BLOCK = 5;
     private static final Vec3 UP = new Vec3(0, 1, 0);
     private static final Vec3 EAST = new Vec3(1, 0, 0);
-    private static final double FACE_OFFSET = 0.5 - RoundwormConnectorBlock.DEPTH / 16.0;
+    private static final double FACE_OFFSET = 0.5 - AnusBlock.DEPTH / 16.0;
 
     public WormRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -70,9 +72,9 @@ public final class WormRenderer implements BlockEntityRenderer<RoundwormConnecto
             if (b != null && !a.pos().equals(b.pos())) {
                 boolean valid = a.pos().distSqr(b.pos()) <= WormNetwork.RANGE * WormNetwork.RANGE
                         && !a.machine().equals(b.machine())
-                        && mc.level.getBlockEntity(b.pos()) instanceof RoundwormConnectorEntity target
+                        && mc.level.getBlockEntity(b.pos()) instanceof AnusBlockEntity target
                         && target.view.size() < WormNetwork.LIMIT;
-                if (mc.level.getBlockEntity(a.pos()) instanceof RoundwormConnectorEntity source) {
+                if (mc.level.getBlockEntity(a.pos()) instanceof AnusBlockEntity source) {
                     valid &= source.view.size() < WormNetwork.LIMIT;
                     for (Link link : source.view) {
                         if (link.kind == item.kind() && link.other(a.pos()).equals(b)) {
@@ -95,7 +97,7 @@ public final class WormRenderer implements BlockEntityRenderer<RoundwormConnecto
         Vec3 center = new Vec3(0.5, 0.5, 0.5).subtract(normal.scale(FACE_OFFSET));
         var level = Minecraft.getInstance().level;
         if (level == null || !level.hasChunkAt(port.pos())
-                || !(level.getBlockEntity(port.pos()) instanceof RoundwormConnectorEntity connector)) return center;
+                || !(level.getBlockEntity(port.pos()) instanceof AnusBlockEntity connector)) return center;
         int rank = 0, count = 1;
         for (Link link : connector.view) {
             int order = Integer.compare(current.kind, link.kind);
@@ -117,6 +119,11 @@ public final class WormRenderer implements BlockEntityRenderer<RoundwormConnecto
     }
 
     private static void tube(MultiBufferSource buffers, PoseStack pose, Link link, double time, int preview) {
+        tube(buffers, pose, link, time, preview, null);
+    }
+
+    // Return the rendered centerline in source-port coordinates for picking in the mini viewport.
+    static Vec3[] tube(MultiBufferSource buffers, PoseStack pose, Link link, double time, int preview, View view) {
         Vec3 n = Vec3.atLowerCornerOf(link.from.face().getNormal());
         Vec3 m = Vec3.atLowerCornerOf(link.to.face().getNormal());
         Vec3 a = socket(link.from, link, n);
@@ -129,14 +136,17 @@ public final class WormRenderer implements BlockEntityRenderer<RoundwormConnecto
         double age = time - link.pulse;
         boolean energy = link.kind == 2;
         boolean fluid = link.kind == 1;
-        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        double distance = Math.max(0, camera.distanceTo(link.from.pos().getCenter()) - length);
+        Vec3 camera = view == null ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()
+                .subtract(Vec3.atLowerCornerOf(link.from.pos()))
+                : new Vec3(view.camera().transform(new Vector3f(0, 0, 10000)));
+        double distance = view == null ? Math.max(0, camera.distanceTo(new Vec3(0.5, 0.5, 0.5)) - length) : 0;
         int steps = 12 + (int) (length * (distance < 24 ? 6 : 3));
         // Continuous oscillations with independent phases avoid frame-to-frame random jitter.
         double seed = (link.id.hashCode() & 65535) / 65536.0;
         double clock = time * (0.037 + seed * 0.021) + seed * 73;
         double sway = Math.min(1, length * 0.35);
-        double thickness = energy ? FLUID_RADIUS * 1.5 : FLUID_RADIUS;
+        double radius = FLUID_RADIUS * (view == null ? 1 : view.magnification());
+        double thickness = energy ? radius * 1.5 : radius;
         double arcLength = 0;
         int baseColor = preview != 0 ? preview : 0xFFFFFFFF;
         Vec3[] path = new Vec3[steps + 1];
@@ -163,6 +173,13 @@ public final class WormRenderer implements BlockEntityRenderer<RoundwormConnecto
                     .add(0, -Math.min(length * 0.22, 5) * t * u, 0);
             path[i] = point;
             if (link.kind == 0) continue;
+            if (view != null) {
+                // The GUI shows direction even when the source is idle or out of client tracking range.
+                double pulse = Math.pow(0.5 + 0.5 * Math.cos(12 * t - time * 0.24), 5);
+                widths[i] = thickness * (1 + 0.27 * pulse);
+                colors[i] = energy ? FastColor.ARGB32.lerp((float) pulse, 0xFF992D48, 0xFFFFE599) : RESTING;
+                continue;
+            }
             colors[i] = baseColor;
             if (energy) {
                 if (i > 0) arcLength += point.distanceTo(path[i - 1]);
@@ -179,13 +196,21 @@ public final class WormRenderer implements BlockEntityRenderer<RoundwormConnecto
             }
         }
         if (link.kind == 0) {
-            MaggotTrail.draw(buffers, pose, link, path, time, preview);
-            return;
+            MaggotTrail.draw(buffers, pose, link, path, time, preview, view);
+            return path;
         }
-        if (fluid && preview == 0) tintFlow(link, path, colors, time);
-        WormRibbon ribbon = new WormRibbon(steps, FLUID_RADIUS * 2 / 8);
-        ribbon.build(path, widths, colors, camera.subtract(Vec3.atLowerCornerOf(link.from.pos())));
+        if (fluid && preview == 0 && view == null) tintFlow(link, path, colors, time);
+        WormRibbon ribbon = new WormRibbon(steps, radius * 2 / 8);
+        ribbon.build(path, widths, colors, camera);
         ribbon.draw(buffers, pose.last().pose(), link.kind);
+        return path;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(AnusBlockEntity port) {
+        AABB bounds = new AABB(port.getBlockPos());
+        for (var link : port.view) bounds = bounds.minmax(new AABB(link.other(port.getBlockPos()).pos()));
+        return bounds.inflate(3);
     }
 
     private static void tintFlow(Link link, Vec3[] path, int[] colors, double time) {
@@ -219,10 +244,13 @@ public final class WormRenderer implements BlockEntityRenderer<RoundwormConnecto
     }
 
     @Override
-    public AABB getRenderBoundingBox(RoundwormConnectorEntity port) {
-        AABB bounds = new AABB(port.getBlockPos());
-        for (var link : port.view) bounds = bounds.minmax(new AABB(link.other(port.getBlockPos()).pos()));
-        return bounds.inflate(3);
+    public void render(AnusBlockEntity port, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        double time = port.getLevel().getGameTime() + partial;
+        for (var link : port.view) {
+            if (link.from.pos().equals(port.getBlockPos())) {
+                tube(buffers, pose, link, time, 0);
+            }
+        }
     }
 
     @Override
@@ -230,13 +258,9 @@ public final class WormRenderer implements BlockEntityRenderer<RoundwormConnecto
         return 64 + WormNetwork.RANGE;
     }
 
-    @Override
-    public void render(RoundwormConnectorEntity port, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        double time = port.getLevel().getGameTime() + partial;
-        for (var link : port.view) {
-            if (link.from.pos().equals(port.getBlockPos())) {
-                tube(buffers, pose, link, time, 0);
-            }
+    record View(Quaternionf camera, float pixelsPerBlock) {
+        float magnification() {
+            return Mth.clamp(19 / pixelsPerBlock, 1, 4);
         }
     }
 }

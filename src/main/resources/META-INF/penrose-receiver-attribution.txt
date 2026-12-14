@@ -1,9 +1,3 @@
-Penrose receiver placeholder artwork and layout adapted from Memento In Abyss 26.1.2.
-Source: Memento In Abyss, Return Chest (return_chest), MIA Development Team.
-Changes: texture namespace and block-state mapping, and baking right-angle model rotations for Minecraft 1.21.1.
-The artwork is licensed under CC BY-NC-SA 4.0.
-https://creativecommons.org/licenses/by-nc-sa/4.0/
-
 Layout and placement code adapted from Memento In Abyss.
 
 MIT License

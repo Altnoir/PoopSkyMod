@@ -41,6 +41,7 @@ public final class VoidBlackHoleRenderer {
     private static final Matrix4f INVERSE_SKY_MATRIX = new Matrix4f();
 
     private static ShaderInstance shader;
+    private static ShaderInstance receiverSkyShader;
     private static final float DRAIN_TICKS = 50.0F;
     private static boolean active;
     private static int penrosePreviewStage;
@@ -61,13 +62,21 @@ public final class VoidBlackHoleRenderer {
                     new ShaderInstance(event.getResourceProvider(), PoopSky.loc("void_black_hole"), PoRenderTypes.voidBlackHole().format()),
                     instance -> shader = instance
             );
+            event.registerShader(
+                    new ShaderInstance(event.getResourceProvider(), PoopSky.loc("penrose_receiver_sky"), PoRenderTypes.receiverSky().format()),
+                    instance -> receiverSkyShader = instance
+            );
         } catch (IOException exception) {
-            throw new UncheckedIOException("Failed to load the void black hole shader", exception);
+            throw new UncheckedIOException("Failed to load the void sky shaders", exception);
         }
     }
 
     public static ShaderInstance getShader() {
         return shader;
+    }
+
+    public static ShaderInstance getReceiverSkyShader() {
+        return receiverSkyShader;
     }
 
     public static void setState(boolean active, long activationTick, int radiusDegrees,

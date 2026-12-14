@@ -1,7 +1,7 @@
 package com.altnoir.poopsky.content.block.p;
 
 import com.altnoir.poopsky.client.WormScreen;
-import com.altnoir.poopsky.content.block.entity.RoundwormConnectorEntity;
+import com.altnoir.poopsky.content.block.entity.AnusBlockEntity;
 import com.altnoir.poopsky.impl.WormNetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -27,11 +27,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
-public final class RoundwormConnectorBlock extends Block implements EntityBlock {
+public final class AnusBlock extends Block implements EntityBlock {
     public static final int DEPTH = 2;
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
-    public RoundwormConnectorBlock(Properties props) {
+    public AnusBlock(Properties props) {
         super(props);
     }
 
@@ -67,19 +67,19 @@ public final class RoundwormConnectorBlock extends Block implements EntityBlock 
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new RoundwormConnectorEntity(pos, state);
+        return new AnusBlockEntity(pos, state);
     }
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level instanceof ServerLevel server ? (world, pos, block, be) -> {
-            if (be instanceof RoundwormConnectorEntity connector) connector.tick(server);
+            if (be instanceof AnusBlockEntity connector) connector.tick(server);
         } : null;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.isClientSide && level.getBlockEntity(pos) instanceof RoundwormConnectorEntity connector) {
+        if (level.isClientSide && level.getBlockEntity(pos) instanceof AnusBlockEntity connector) {
             if (connector.view.isEmpty()) {
                 player.displayClientMessage(Component.translatable("gui.poopsky.worm.hint"), true);
             } else {

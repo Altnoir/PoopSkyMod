@@ -46,6 +46,10 @@ public final class VoidPenroseBlockRenderer {
     private static BoneState outerRing;
     private static int renderedStage = -1;
 
+    static int membraneNumber(int index) {
+        return MEMBRANE_ORDER[index];
+    }
+
     private VoidPenroseBlockRenderer() {
     }
 
@@ -80,7 +84,7 @@ public final class VoidPenroseBlockRenderer {
             instance = loaded == null ? null : loaded.createInstance();
             renderedStage = -1;
             for (int i = 0; i < membranes.length; i++) {
-                membranes[i] = instance == null ? null : instance.getBone("membrane_" + MEMBRANE_ORDER[i]);
+                membranes[i] = instance == null ? null : instance.getBone("membrane_" + membraneNumber(i));
                 // Use the imported bone rotation so the stream follows Bedrock's handedness.
                 directions[i] = membranes[i] == null ? null
                         : membranes[i].definition().bindRotation().transform(new Vector3f(0, 0, -1));

@@ -1,10 +1,8 @@
 package com.altnoir.poopsky.content.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 import java.util.Locale;
@@ -31,14 +29,14 @@ public enum PenroseReceiverPart implements StringRepresentable {
     E_UP(1, 2, 0),
     WS_UP(-1, 2, 1),
     S_UP(0, 2, 1),
-    ES_UP(1, 2, 1);
+    ES_UP(1, 2, 1),
+    N_MIDDLE(0, 1, -1),
+    S_MIDDLE(0, 1, 1),
+    W_MIDDLE(-1, 1, 0),
+    E_MIDDLE(1, 1, 0),
+    C_UP(0, 2, 0);
 
     public static final List<PenroseReceiverPart> PARTS = List.of(values());
-    private static final VoxelShape CORE = Block.box(1, 1, 1, 15, 15, 15);
-    private static final VoxelShape COLUMN = Block.box(2, 0, 2, 14, 16, 14);
-    private static final VoxelShape BEAM_X = Block.box(0, 2, 2, 16, 14, 14);
-    private static final VoxelShape BEAM_Z = Block.box(2, 2, 0, 14, 14, 16);
-    private static final VoxelShape PORT = Block.box(6, 0, 6, 10, 2, 10);
 
     private final BlockPos offset;
     private final String serializedName;
@@ -48,7 +46,7 @@ public enum PenroseReceiverPart implements StringRepresentable {
         serializedName = name().toLowerCase(Locale.ROOT);
     }
 
-    public static boolean isOpening(BlockPos offset) {
+    public boolean wasOpening() {
         int radius = Math.abs(offset.getX()) + Math.abs(offset.getZ());
         return offset.getY() == 1 && radius == 1 || offset.getY() == 2 && radius == 0;
     }
@@ -61,17 +59,9 @@ public enum PenroseReceiverPart implements StringRepresentable {
         return pos.subtract(offset);
     }
 
-    public VoxelShape collisionShape() {
-        if (this == C_DOWN) return Shapes.empty();
-        if (this == C_MIDDLE) return CORE;
-        if (offset.getY() == 1) return COLUMN;
-        if (offset.getX() == 0) return BEAM_X;
-        if (offset.getZ() == 0) return BEAM_Z;
-        return Shapes.block();
-    }
-
-    public VoxelShape outlineShape() {
-        return this == C_DOWN ? PORT : collisionShape();
+    public boolean isOutsideFace(Direction side) {
+        return offset.getX() * side.getStepX() + (offset.getY() - 1) * side.getStepY()
+                + offset.getZ() * side.getStepZ() == 1;
     }
 
     @Override

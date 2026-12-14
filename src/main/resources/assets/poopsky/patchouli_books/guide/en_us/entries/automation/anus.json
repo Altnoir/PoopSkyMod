@@ -1,14 +1,14 @@
 {
-  "name": "Universal Ports and Pipes",
-  "icon": "poopsky:roundworm_connector",
+  "name": "anus and Pipes",
+  "icon": "poopsky:anus",
   "category": "poopsky:automation",
   "read_by_default": false,
   "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:crafting",
-      "recipe": "poopsky:roundworm_connector",
-      "text": "Attach a port to each machine. Sneak to place one on a chest. Keep the ports within 32 blocks."
+      "recipe": "poopsky:anus",
+      "text": "Attach an anus to each machine. Sneak to place one on a chest. Keep the ports within 24 blocks."
     },
     {
       "type": "patchouli:text",
@@ -33,7 +33,7 @@
     {
       "type": "patchouli:text",
       "title": "Managing links",
-      "text": "Right-click a port with an empty hand. Page through links to reverse or pause one. Shift-click × to remove it.$(br2)For item and fluid filters, click an item or filled container in your inventory. Switch between allow and deny lists as needed."
+      "text": "Right-click a port with an empty hand. Drag to rotate and scroll to zoom. Click a machine or turn the page to select a link. Click the pipe to reverse flow.$(br2)Both ends share one filter list. Click an item or filled container to add a filter. Click a filter to remove it."
     }
   ]
 }

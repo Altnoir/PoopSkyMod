@@ -61,7 +61,7 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
     @Override
     protected void buildRecipes(@NotNull RecipeOutput recipeOutput) {
         this.registries = this.registriesFuture.join();
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoBlocks.ROUNDWORM_CONNECTOR.get(), 2)
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoBlocks.ANUS.get(), 2)
                 .requires(PoItems.ROUNDWORM.get())
                 .requires(Items.IRON_INGOT)
                 .unlockedBy("has_roundworm", has(PoItems.ROUNDWORM.get()))

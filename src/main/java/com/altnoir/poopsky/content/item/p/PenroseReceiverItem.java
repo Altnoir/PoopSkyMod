@@ -72,9 +72,7 @@ public final class PenroseReceiverItem extends BlockItem {
                 return false;
             }
             BlockState existing = level.getBlockState(pos);
-            if (PenroseReceiverPart.isOpening(pos.subtract(base))) {
-                if (!existing.isAir()) return false;
-            } else if (existing.hasBlockEntity() || !existing.getFluidState().isEmpty()
+            if (existing.hasBlockEntity() || !existing.getFluidState().isEmpty()
                     || !BlockPlaceContext.at(context, pos, context.getClickedFace()).replacingClickedOnBlock()) {
                 return false;
             }

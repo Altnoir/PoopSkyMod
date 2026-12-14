@@ -1,6 +1,6 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import com.altnoir.poopsky.content.block.p.RoundwormConnectorBlock;
+import com.altnoir.poopsky.content.block.p.AnusBlock;
 import com.altnoir.poopsky.impl.WormNetwork;
 import com.altnoir.poopsky.impl.WormNetwork.Dispatch;
 import com.altnoir.poopsky.impl.WormNetwork.Flow;
@@ -32,12 +32,12 @@ import java.util.List;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
 import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
 
-public final class RoundwormConnectorEntity extends BlockEntity {
+public final class AnusBlockEntity extends BlockEntity {
     public final List<Link> view = new ArrayList<>();
     private int cursor;
 
-    public RoundwormConnectorEntity(BlockPos pos, BlockState state) {
-        super(PoBlockEntityType.ROUNDWORM_CONNECTOR.get(), pos, state);
+    public AnusBlockEntity(BlockPos pos, BlockState state) {
+        super(PoBlockEntityType.ANUS.get(), pos, state);
     }
 
     private static ItemStack items(ServerLevel level, Link link) {
@@ -101,7 +101,7 @@ public final class RoundwormConnectorEntity extends BlockEntity {
     public void tick(ServerLevel server) {
         var data = WormNetwork.get(server);
         var links = data.links(worldPosition);
-        var support = worldPosition.relative(getBlockState().getValue(RoundwormConnectorBlock.FACING).getOpposite());
+        var support = worldPosition.relative(getBlockState().getValue(AnusBlock.FACING).getOpposite());
         if (!getBlockState().canSurvive(server, worldPosition)) {
             server.destroyBlock(worldPosition, true);
             return;
@@ -113,7 +113,7 @@ public final class RoundwormConnectorEntity extends BlockEntity {
         for (int i = 0; i < count && links.size() == count; i++) {
             Link link = links.get((cursor + i) % count);
             if (!link.from.pos().equals(worldPosition)) continue;
-            if (link.paused || !server.hasChunkAt(support) || !server.hasChunkAt(link.to.pos())
+            if (!server.hasChunkAt(support) || !server.hasChunkAt(link.to.pos())
                     || !server.hasChunkAt(link.to.machine())) {
                 if (!link.displayFluid.isEmpty()) syncFluid(server, link, FluidStack.EMPTY);
                 continue;

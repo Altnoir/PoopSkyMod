@@ -61,6 +61,19 @@ public final class PoRenderTypes {
 
     private static final RenderType VOID_BLACK_HOLE = createVoidBlackHole("poopsky_void_black_hole", !PoMods.IRIS.isLoaded());
     private static final RenderType PENROSE_SKY = createVoidBlackHole("poopsky_penrose_sky", true);
+    private static final RenderType RECEIVER_SKY = RenderType.create(
+            "poopsky_penrose_receiver_sky",
+            DefaultVertexFormat.POSITION_TEX,
+            VertexFormat.Mode.QUADS,
+            256,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new RenderStateShard.ShaderStateShard(VoidBlackHoleRenderer::getReceiverSkyShader))
+                    .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                    .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
+                    .createCompositeState(false)
+    );
     private static final RenderType VOID_PENROSE_BLOCK = RenderType.create(
             "poopsky_void_penrose_block",
             DefaultVertexFormat.NEW_ENTITY,
@@ -139,6 +152,10 @@ public final class PoRenderTypes {
 
     public static RenderType penroseSky() {
         return PENROSE_SKY;
+    }
+
+    public static RenderType receiverSky() {
+        return RECEIVER_SKY;
     }
 
     public static RenderType voidPenroseBlock() {

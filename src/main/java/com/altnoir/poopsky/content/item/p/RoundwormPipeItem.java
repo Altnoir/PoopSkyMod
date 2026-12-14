@@ -87,7 +87,7 @@ public final class RoundwormPipeItem extends Item {
             if (tag.getString("Dim").equals(level.dimension().location().toString())
                     && connect(level, player, start, end, stack)) return InteractionResult.CONSUME;
         }
-        player.displayClientMessage(Component.translatable("gui.poopsky.worm.invalid"), true);
+        player.displayClientMessage(Component.translatable("gui.poopsky.worm.invalid", WormNetwork.RANGE), true);
         return InteractionResult.FAIL;
     }
 

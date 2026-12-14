@@ -18,7 +18,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.UUID;
 
 public record WormActionPayload(BlockPos pos, UUID id, int action) implements CustomPacketPayload {
-    public static final int REVERSE = -1, PAUSE = -2, MODE = -3, REMOVE = -4, CLEAR = -5;
+    public static final int REVERSE = -1, MODE = -3, CLEAR = -5;
     public static final Type<WormActionPayload> TYPE = new Type<>(PoopSky.loc("worm_action"));
     public static final StreamCodec<RegistryFriendlyByteBuf, WormActionPayload> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, WormActionPayload::pos,
@@ -42,10 +42,6 @@ public record WormActionPayload(BlockPos pos, UUID id, int action) implements Cu
         for (var link : network.links(pos)) {
             if (!link.id.equals(id) || !level.mayInteract(player, link.other(pos).pos())) continue;
             switch (action) {
-                case REMOVE -> {
-                    network.remove(level, link, pos);
-                    return;
-                }
                 case REVERSE -> {
                     var port = link.from;
                     link.from = link.to;
@@ -53,13 +49,6 @@ public record WormActionPayload(BlockPos pos, UUID id, int action) implements Cu
                     link.pulse = 0;
                     link.cargo = Items.AIR;
                     link.displayFluid = FluidStack.EMPTY;
-                }
-                case PAUSE -> {
-                    link.paused = !link.paused;
-                    if (link.paused && !link.displayFluid.isEmpty()) {
-                        link.displayFluid = FluidStack.EMPTY;
-                        link.pulse = level.getGameTime();
-                    }
                 }
                 case MODE -> link.deny = !link.deny;
                 case CLEAR -> link.filters.clear();

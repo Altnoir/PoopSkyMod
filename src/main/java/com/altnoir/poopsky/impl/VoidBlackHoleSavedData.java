@@ -82,7 +82,7 @@ public final class VoidBlackHoleSavedData extends SavedData {
             int previousStage = PenroseProgress.stageForMaterials(penroseMaterials);
             penroseMaterials = next;
             setDirty();
-            // The sky needs updates only at a construction milestone. Open menus sync the exact count.
+            // The sky needs updates only at a construction milestone. Receivers sync exact counts separately.
             if (penrosePreviewStage == 0 && PenroseProgress.stageForMaterials(next) != previousStage) {
                 PacketDistributor.sendToAllPlayers(createPayload());
             }
