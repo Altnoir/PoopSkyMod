@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/glass_bottle",
+    "layer1": "poopsky:item/roundworm"
+  }
+}

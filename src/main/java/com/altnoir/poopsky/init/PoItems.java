@@ -155,6 +155,19 @@ public class PoItems {
             Placement.GACHAPON_COLORS);
     public static final ItemEntry<TimeBellItem> TIME_BELL = registerItem("time_bell",
             props -> new TimeBellItem(props.stacksTo(1)));
+    public static final ItemEntry<RoundwormPipeItem> ITEM_ROUNDWORM = REGISTRATE
+            .item("item_roundworm", props -> new RoundwormPipeItem(props, 0))
+            .lang("Carrier Maggot")
+            .register();
+    public static final ItemEntry<RoundwormPipeItem> FLUID_ROUNDWORM = REGISTRATE
+            .item("fluid_roundworm", props -> new RoundwormPipeItem(props, 1))
+            .lang("Roundworm Pipe")
+            .model((ctx, prov) -> {})
+            .register();
+    public static final ItemEntry<RoundwormPipeItem> ENERGY_ROUNDWORM = REGISTRATE
+            .item("energy_roundworm", props -> new RoundwormPipeItem(props, 2))
+            .lang("Large Intestine Pipe")
+            .register();
     public static final ItemEntry<ClayFigureItem> CLAY_FIGURE = registerItemNoModel("clay_figure", ClayFigureItem::new);
     public static final ItemEntry<Item> PENROSE_MATERIAL = REGISTRATE.item("penrose_material", Item::new)
             .lang("Penrose Structure")

@@ -33,6 +33,11 @@ public final class PoComponents {
                     .networkSynchronized(ByteBufCodecs.STRING_UTF8)
             );
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> WORM_START =
+            COMPONENTS.registerComponentType("worm_start", builder -> builder
+                    .persistent(CustomData.CODEC)
+                    .networkSynchronized(ByteBufCodecs.COMPOUND_TAG.map(CustomData::of, CustomData::copyTag)));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> PIGSTY_PIG =
             COMPONENTS.registerComponentType("pigsty_pig", builder -> builder
                     .persistent(CustomData.CODEC)

@@ -100,13 +100,8 @@ vec3 sampleVoidInflow(float azimuth, float radius, float horizonRadius, float pi
     }
 
     vec3 whiteGold = vec3(1.0, 0.94, 0.76);
-#ifdef VOID_BLACK_HOLE_LEGACY
-    vec3 warmGas = vec3(1.0, 0.49, 0.12);
-    vec3 redMist = vec3(0.62, 0.073, 0.037);
-#else
     vec3 warmGas = vec3(1.0, 0.72, 0.28);
     vec3 redMist = vec3(0.54, 0.085, 0.046);
-#endif
     vec3 bodyColor = mix(whiteGold, warmGas, middle);
     bodyColor = mix(bodyColor, redMist, 0.82 * outer);
     vec3 mistColor = mix(bodyColor, redMist, outer);

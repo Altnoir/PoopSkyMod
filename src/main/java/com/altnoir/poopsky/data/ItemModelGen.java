@@ -45,6 +45,9 @@ public class ItemModelGen extends ReginthItemModelProvider {
 
     @Override
     protected void registerModels() {
+        withExistingParent("fluid_roundworm", mcLoc("item/generated"))
+                .texture("layer0", mcLoc("item/glass_bottle"))
+                .texture("layer1", modLoc("item/roundworm"));
         clayFigure();
         flyItem();
         gachaponItem();

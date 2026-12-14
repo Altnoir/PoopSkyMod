@@ -8,14 +8,20 @@ uniform mat4 ProjMat;
 uniform float FogStart;
 uniform float FogEnd;
 uniform vec4 FogColor;
+uniform sampler2D OpaqueDepth;
+uniform int BehindTranslucent;
+uniform float LensRadius;
 
 in vec3 surfacePosition;
 flat in vec3 eyePosition;
+flat in float opening;
 
 out vec4 fragColor;
 
 const float HORIZON_RADIUS = 0.45;
 const float RIM_WIDTH = 0.05;
+
+#moj_import <poopsky:black_hole_field.glsl>
 
 void main() {
     vec3 direction = normalize(surfacePosition - eyePosition);
@@ -44,4 +50,19 @@ void main() {
     vec4 clip = ProjMat * view;
     gl_FragDepth = clamp(0.5 * (clip.z / clip.w) + 0.5, 0.0, 1.0);
     fragColor = linear_fog(vec4(rim.rgb * (rim.a / opacity), opacity), hitDistance, FogStart, FogEnd, FogColor);
+    if (BehindTranslucent != 0) {
+        // GREATER selects pixels covered by the pack's final depth. Reject solid occluders.
+        float opaque = texelFetch(OpaqueDepth, ivec2(gl_FragCoord.xy), 0).r;
+        if (gl_FragDepth >= opaque) discard;
+        fragColor.a *= 0.53;
+    } else if (opening > 0.0) {
+        float depth = texelFetch(OpaqueDepth, ivec2(gl_FragCoord.xy), 0).r;
+        if (depth < gl_FragDepth) {
+            vec3 center = (ModelViewMat * vec4(-eyePosition, 1.0)).xyz;
+            float influence = fieldInfluence(center, normalize(view.xyz), depth) * fieldVisibility(eyeDistance);
+            if (influence <= 0.0) discard;
+            fragColor.a *= opening * influence;
+            gl_FragDepth = depth;
+        }
+    }
 }

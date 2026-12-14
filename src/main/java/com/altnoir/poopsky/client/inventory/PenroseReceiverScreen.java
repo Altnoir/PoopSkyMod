@@ -20,7 +20,7 @@ public final class PenroseReceiverScreen extends AbstractContainerScreen<Penrose
     private static final int BACKGROUND_HEIGHT = 156;
     private static final int BLUEPRINT_WIDTH = 124;
     private static final int BLUEPRINT_HEIGHT = 74;
-    private static final int BLUEPRINT_COLUMNS = 3;
+    private static final int BLUEPRINT_COLUMNS = 4;
     private static final int BLUEPRINT_ROWS = 3;
     private static final int TEXT_COLOR = 0xFF323232;
     private static final int LABEL_COLOR = 0xFF55534F;
@@ -31,15 +31,13 @@ public final class PenroseReceiverScreen extends AbstractContainerScreen<Penrose
     private static final int PANEL_RIGHT = 270;
     private static final String KEY_PREFIX = "gui.poopsky.penrose_receiver.";
 
-    // The atlas and the part labels follow the construction order in VoidPenroseBlockRenderer.
-    private static final String[] NEXT_PARTS = {"frame", "bottom", "east", "south", "west", "north", "top", "ring"};
-
     private final NumberFormat integerFormat = NumberFormat.getIntegerInstance(Locale.ROOT);
     private int lastMaterials = -1;
     private int stage;
     private String totalPercentage;
     private String stagePercentage;
     private String stageMaterials;
+    private Component nextPart;
     private Component stageTarget;
     private Component materialsLeft;
 
@@ -99,7 +97,7 @@ public final class PenroseReceiverScreen extends AbstractContainerScreen<Penrose
             graphics.fill(71, 112, 74, 115, 0xFFD6A760);
             drawFitted(graphics, label("pending"), 77, 109, 57, 1.0F, BLUEPRINT_GOLD);
             drawFitted(graphics, label("next_stage"), DETAILS_LEFT, 33, 121, 1.0F, LABEL_COLOR);
-            drawFitted(graphics, label("part." + NEXT_PARTS[stage]), DETAILS_LEFT, 47, 121, 1.0F, GOLD_TEXT);
+            drawFitted(graphics, nextPart, DETAILS_LEFT, 47, 121, 1.0F, GOLD_TEXT);
 
             renderStageCount(graphics);
             renderRow(graphics, "stage_progress", Component.literal(stagePercentage), DETAILS_LEFT, PANEL_RIGHT, 98, GOLD_TEXT);
@@ -132,6 +130,11 @@ public final class PenroseReceiverScreen extends AbstractContainerScreen<Penrose
         totalPercentage = percentage(materials, PenroseProgress.MAX_MATERIALS, 7, RoundingMode.HALF_UP);
 
         if (stage < PenroseProgress.MAX_STAGE) {
+            nextPart = switch (stage) {
+                case 0 -> label("part.frame");
+                case PenroseProgress.MAX_STAGE - 1 -> label("part.ring");
+                default -> Component.translatable(KEY_PREFIX + "part.membrane", stage, PenroseProgress.MEMBRANES);
+            };
             int stageStart = PenroseProgress.materialsForStage(stage);
             int stageEnd = PenroseProgress.materialsForStage(stage + 1);
             int installed = materials - stageStart;

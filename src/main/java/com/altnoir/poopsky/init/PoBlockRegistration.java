@@ -126,7 +126,14 @@ final class PoBlockRegistration {
             NonNullBiFunction<Block, Item.Properties, ? extends BlockItem> itemFactory,
             Placement placement
     ) {
-        BlockEntry<T> entry = block(name, factory, loot)
+        return registerBlockWithItem(block(name, factory, loot), stackSize, itemFactory, placement);
+    }
+
+    static <T extends Block> BlockEntry<T> registerBlockWithItem(
+            BlockBuilder<T, Reginth> builder, int stackSize,
+            NonNullBiFunction<Block, Item.Properties, ? extends BlockItem> itemFactory, Placement placement
+    ) {
+        BlockEntry<T> entry = builder
                 .item((registeredBlock, properties) -> itemFactory.apply(registeredBlock, properties.stacksTo(stackSize)))
                 .model(NonNullBiConsumer.noop())
                 .build()
@@ -135,7 +142,7 @@ final class PoBlockRegistration {
         return entry;
     }
 
-    private static <T extends Block> BlockBuilder<T, Reginth> block(
+    static <T extends Block> BlockBuilder<T, Reginth> block(
             String name, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<ReginthBlockLootTables, T> loot
     ) {
         return REGISTRATE.block(name, factory)

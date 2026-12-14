@@ -39,6 +39,21 @@ public class BlockStateGen extends ReginthBlockstateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+        var port = models().withExistingParent("roundworm_connector", mcLoc("block/block"))
+                .texture("skin", modLoc("block/roundworm_connector"))
+                .texture(PARTICLE, "#skin")
+                .element().from(4, 0, 4).to(12, RoundwormConnectorBlock.DEPTH, 12)
+                .allFaces((direction, face) -> face.texture("#skin"))
+                .end();
+        directionalBlock(PoBlocks.ROUNDWORM_CONNECTOR.get(), port);
+        itemModels().withExistingParent(getItemPath(PoBlocks.ROUNDWORM_CONNECTOR.get()), port.getLocation())
+                .transforms()
+                .transform(ItemDisplayContext.GUI)
+                .rotation(50, 225, 0)
+                .translation(0, 5, 0)
+                .scale(1.25F)
+                .end()
+                .end();
         poopBlock();
         poopWoodSet();
         poopDecoSet();

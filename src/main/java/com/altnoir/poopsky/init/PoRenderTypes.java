@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.init;
 
 import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.client.renderer.BlackHoleLens;
 import com.altnoir.poopsky.client.renderer.BlackHoleRenderer;
 import com.altnoir.poopsky.client.renderer.VoidBlackHoleRenderer;
 import com.altnoir.poopsky.client.renderer.VoidPenroseBlockRenderer;
@@ -9,10 +10,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
-
-import java.util.function.Supplier;
 
 public final class PoRenderTypes {
     private static final RenderType CHUNK_LOADER_GLOW = RenderType.create(
@@ -44,29 +42,25 @@ public final class PoRenderTypes {
                     .createCompositeState(false)
     );
 
-    private static final RenderType BLACK_HOLE = RenderType.create(
-            "poopsky_black_hole",
+    private static final RenderType BLACK_HOLE = createBlackHole("poopsky_black_hole", false);
+    private static final RenderType FILTERED_BLACK_HOLE = createBlackHole("poopsky_filtered_black_hole", true);
+
+    private static final RenderType BLACK_HOLE_LENS = RenderType.create(
+            "poopsky_black_hole_lens",
             DefaultVertexFormat.POSITION_COLOR,
             VertexFormat.Mode.QUADS,
             1536,
             false,
-            true,
+            false,
             RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(BlackHoleRenderer::getShader))
+                    .setShaderState(new RenderStateShard.ShaderStateShard(BlackHoleLens::getShader))
                     .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
-                    .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .createCompositeState(false)
     );
 
-    private static final RenderType VOID_BLACK_HOLE = createVoidBlackHole(
-            "poopsky_void_black_hole", VoidBlackHoleRenderer::getShader, !PoMods.IRIS.isLoaded());
-    private static final RenderType LEGACY_VOID_BLACK_HOLE = createVoidBlackHole(
-            "poopsky_void_black_hole_legacy", VoidBlackHoleRenderer::getLegacyShader, !PoMods.IRIS.isLoaded());
-    private static final RenderType PENROSE_SKY = createVoidBlackHole(
-            "poopsky_penrose_sky", VoidBlackHoleRenderer::getShader, true);
-    private static final RenderType LEGACY_PENROSE_SKY = createVoidBlackHole(
-            "poopsky_penrose_sky_legacy", VoidBlackHoleRenderer::getLegacyShader, true);
+    private static final RenderType VOID_BLACK_HOLE = createVoidBlackHole("poopsky_void_black_hole", !PoMods.IRIS.isLoaded());
+    private static final RenderType PENROSE_SKY = createVoidBlackHole("poopsky_penrose_sky", true);
     private static final RenderType VOID_PENROSE_BLOCK = RenderType.create(
             "poopsky_void_penrose_block",
             DefaultVertexFormat.NEW_ENTITY,
@@ -76,9 +70,26 @@ public final class PoRenderTypes {
             false,
             RenderType.CompositeState.builder()
                     .setShaderState(new RenderStateShard.ShaderStateShard(VoidPenroseBlockRenderer::getShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(PoopSky.loc("textures/models/penrose_block.png"), false, false))
+                    .setTextureState(new RenderStateShard.TextureStateShard(PoopSky.loc("textures/models/penrose_ring.png"), false, false))
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
                     .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
                     .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
+                    .createCompositeState(false)
+    );
+
+    private static final RenderType PENROSE_VORTEX = RenderType.create(
+            "poopsky_penrose_vortex",
+            DefaultVertexFormat.POSITION_TEX,
+            VertexFormat.Mode.QUADS,
+            131072,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new RenderStateShard.ShaderStateShard(VoidPenroseBlockRenderer::getVortexShader))
+                    .setCullState(RenderStateShard.NO_CULL)
+                    .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                    .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
                     .createCompositeState(false)
     );
 
@@ -97,19 +108,48 @@ public final class PoRenderTypes {
         return BLACK_HOLE;
     }
 
-    public static RenderType voidBlackHole(boolean legacy) {
-        return legacy ? LEGACY_VOID_BLACK_HOLE : VOID_BLACK_HOLE;
+    public static RenderType filteredBlackHole() {
+        return FILTERED_BLACK_HOLE;
     }
 
-    public static RenderType penroseSky(boolean legacy) {
-        return legacy ? LEGACY_PENROSE_SKY : PENROSE_SKY;
+    private static RenderType createBlackHole(String name, boolean behindTranslucent) {
+        return RenderType.create(
+                name,
+                DefaultVertexFormat.POSITION_COLOR,
+                VertexFormat.Mode.QUADS,
+                1536,
+                false,
+                !behindTranslucent,
+                RenderType.CompositeState.builder()
+                        .setShaderState(new RenderStateShard.ShaderStateShard(BlackHoleRenderer::getShader))
+                        .setDepthTestState(behindTranslucent ? RenderStateShard.GREATER_DEPTH_TEST : RenderStateShard.LEQUAL_DEPTH_TEST)
+                        .setWriteMaskState(behindTranslucent ? RenderStateShard.COLOR_WRITE : RenderStateShard.COLOR_DEPTH_WRITE)
+                        .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                        .createCompositeState(false)
+        );
+    }
+
+    public static RenderType blackHoleLens() {
+        return BLACK_HOLE_LENS;
+    }
+
+    public static RenderType voidBlackHole() {
+        return VOID_BLACK_HOLE;
+    }
+
+    public static RenderType penroseSky() {
+        return PENROSE_SKY;
     }
 
     public static RenderType voidPenroseBlock() {
         return VOID_PENROSE_BLOCK;
     }
 
-    private static RenderType createVoidBlackHole(String name, Supplier<ShaderInstance> shader, boolean testDepth) {
+    public static RenderType penroseVortex() {
+        return PENROSE_VORTEX;
+    }
+
+    private static RenderType createVoidBlackHole(String name, boolean testDepth) {
         return RenderType.create(
                 name,
                 DefaultVertexFormat.POSITION,
@@ -118,7 +158,7 @@ public final class PoRenderTypes {
                 false,
                 false,
                 RenderType.CompositeState.builder()
-                        .setShaderState(new RenderStateShard.ShaderStateShard(shader))
+                        .setShaderState(new RenderStateShard.ShaderStateShard(VoidBlackHoleRenderer::getShader))
                         .setDepthTestState(testDepth ? RenderStateShard.LEQUAL_DEPTH_TEST : RenderStateShard.NO_DEPTH_TEST)
                         .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                         .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)

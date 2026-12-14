@@ -1,0 +1,39 @@
+{
+  "name": "Universal Ports and Pipes",
+  "icon": "poopsky:roundworm_connector",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:roundworm_connector",
+      "text": "Attach a port to each machine. Sneak to place one on a chest. Keep the ports within 32 blocks."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Making a connection",
+      "text": "Hold a pipe. Right-click the output port, then sneak-right-click the input port. Each link costs one pipe.$(br2)Keep linking to more destinations or sneak-right-click the air to clear the start. A port supports 16 links across all three types."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:item_roundworm",
+      "text": "Each link moves up to one slot per second. Excess stays in that slot. Maggots travel two blocks per second."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:fluid_roundworm",
+      "text": "The roundworm takes on the fluid’s color. When flow stops, the color recedes from the output."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:energy_roundworm",
+      "text": "The large intestine carries energy. Red pulses arrive more often under heavy loads."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Managing links",
+      "text": "Right-click a port with an empty hand. Page through links to reverse or pause one. Shift-click × to remove it.$(br2)For item and fluid filters, click an item or filled container in your inventory. Switch between allow and deny lists as needed."
+    }
+  ]
+}

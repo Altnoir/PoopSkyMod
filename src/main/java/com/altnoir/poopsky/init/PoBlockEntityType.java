@@ -48,6 +48,11 @@ public class PoBlockEntityType {
             .validBlock(PoBlocks.OMINOUS_ALTAR)
             .register();
 
+    public static final BlockEntityEntry<RoundwormConnectorEntity> ROUNDWORM_CONNECTOR = REGISTRATE
+            .<RoundwormConnectorEntity>blockEntity("roundworm_connector", (type, pos, state) -> new RoundwormConnectorEntity(pos, state))
+            .validBlock(PoBlocks.ROUNDWORM_CONNECTOR)
+            .register();
+
     public static final BlockEntityEntry<RegenerationChamberBlockEntity> REGENERATION_CHAMBER = REGISTRATE
             .<RegenerationChamberBlockEntity>blockEntity("regeneration_chamber", (type, pos, state) -> new RegenerationChamberBlockEntity(pos, state))
             .validBlock(PoBlocks.REGENERATION_CHAMBER)

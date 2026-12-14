@@ -68,7 +68,7 @@ public class GlassJarBlockEntityRenderer implements BlockEntityRenderer<GlassJar
                 uMin, vBottom, uMin, vTop, uMax, vTop, uMax, vBottom, 1, 0, 0);
     }
 
-    static int getFluidColor(FluidStack fluid) {
+    public static int getFluidColor(FluidStack fluid) {
         var extension = IClientFluidTypeExtensions.of(fluid.getFluid());
         int tint = extension.getTintColor(fluid);
         var sprite = getFluidSprite(fluid, extension);

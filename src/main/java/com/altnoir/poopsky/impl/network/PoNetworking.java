@@ -10,6 +10,11 @@ public class PoNetworking {
 
     public static void registerNetworking(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(PoopSky.MOD_ID).versioned(VERSION);
+        registrar.playToServer(
+                WormActionPayload.TYPE,
+                WormActionPayload.STREAM_CODEC,
+                WormActionPayload::handle
+        );
         registrar.playToClient(
                 TransferViewPayload.TYPE,
                 TransferViewPayload.STREAM_CODEC,

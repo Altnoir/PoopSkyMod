@@ -46,18 +46,20 @@ public final class BlackHoleRenderer {
     }
 
     public static void render(PoseStack poseStack, MultiBufferSource buffers, float centerX, float centerY, float centerZ) {
-        VertexConsumer vertices = buffers.getBuffer(PoRenderTypes.blackHole());
-        PoseStack.Pose pose = poseStack.last();
+        if (BlackHoleLens.queue(poseStack, centerX, centerY, centerZ)) return;
+        emitProxy(buffers.getBuffer(PoRenderTypes.blackHole()), poseStack.last(), centerX, centerY, centerZ, PROXY_HALF_EXTENT);
+    }
+
+    static void emitProxy(VertexConsumer vertices, PoseStack.Pose pose, float centerX, float centerY, float centerZ, float extent) {
         // Per-vertex local coordinates let differently positioned holes share one draw.
         for (int[] face : FACES) {
             for (int corner : face) {
                 int x = corner & 1;
                 int y = (corner >> 1) & 1;
                 int z = (corner >> 2) & 1;
-                vertices.addVertex(pose,
-                                centerX + (2 * x - 1) * PROXY_HALF_EXTENT,
-                                centerY + (2 * y - 1) * PROXY_HALF_EXTENT,
-                                centerZ + (2 * z - 1) * PROXY_HALF_EXTENT)
+                vertices.addVertex(pose, centerX + (2 * x - 1) * extent,
+                                centerY + (2 * y - 1) * extent,
+                                centerZ + (2 * z - 1) * extent)
                         .setColor(x * 255, y * 255, z * 255, 255);
             }
         }

@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.block.renderer;
 
+import com.altnoir.poopsky.client.renderer.BlackHoleLens;
 import com.altnoir.poopsky.client.renderer.BlackHoleRenderer;
 import com.altnoir.poopsky.content.block.entity.BlackHoleBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -19,7 +20,7 @@ public class BlackHoleBlockEntityRenderer implements BlockEntityRenderer<BlackHo
 
     @Override
     public AABB getRenderBoundingBox(BlackHoleBlockEntity blockEntity) {
-        return new AABB(blockEntity.getBlockPos()).inflate(BlackHoleRenderer.PROXY_HALF_EXTENT - 0.5F);
+        return new AABB(blockEntity.getBlockPos()).inflate(BlackHoleLens.RADIUS - 0.5F);
     }
 
     @Override

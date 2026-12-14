@@ -17,6 +17,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
@@ -314,6 +315,16 @@ public class PoBlocks {
                     .strength(3.5F, 6.0F)
                     .sound(SoundType.NETHERITE_BLOCK)
                     .requiresCorrectToolForDrops().noOcclusion()));
+    public static final BlockEntry<RoundwormConnectorBlock> ROUNDWORM_CONNECTOR = registerBlockWithItem(
+            block("roundworm_connector", props -> new RoundwormConnectorBlock(BlockBehaviour.Properties.of()
+                    .strength(0.4F)
+                    .sound(SoundType.SLIME_BLOCK)
+                    .noCollission()
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)), ReginthBlockLootTables::dropSelf)
+                    .lang("Universal Port"),
+            DEFAULT_STACK_SIZE, BlockItem::new, Placement.FUNCTIONAL_BLOCKS);
+
     public static final BlockEntry<RegenerationChamberBlock> REGENERATION_CHAMBER = registerBlock("regeneration_chamber",
             props -> new RegenerationChamberBlock(BlockBehaviour.Properties.of()
                     .dynamicShape()

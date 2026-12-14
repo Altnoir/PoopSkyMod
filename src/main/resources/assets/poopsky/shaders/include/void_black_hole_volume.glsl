@@ -1,140 +1,93 @@
-const float VOID_GAS_HALF_HEIGHT = 0.155;
-const float VOID_GAS_INNER_RADIUS = HORIZON_RADIUS - 0.048;
-
-struct VoidGasRay {
-    float planeRadius;
-    float radialSlope;
-    float pathScale;
-    float azimuth;
-    float diskProgress;
-    float densityScale;
-    float detail;
-    float formationSpin;
-    float filamentWarp;
-    float cloudBank;
-};
-
-float voidGasHash(float p) {
-    p = fract(p * 0.1031);
-    return fract((p * (p + 33.33)) * (p + p));
+// Differential rotation with a bounded time coordinate. The two advected
+// fields overlap at their resets so there is no seam at midnight.
+float plasma(vec2 orbit, float r, float phase, float detail) {
+    float drift = phase * 4.6 / (r * sqrt(r));
+    float spiral = 2.1 * log(r) - drift;
+    vec2 winding = mat2(cos(spiral), sin(spiral), -sin(spiral), cos(spiral)) * orbit;
+    vec2 flow = winding * (3.8 + 0.9 * r) + vec2(4.0, 1.0) * r;
+    float eddy = noise(flow) - 0.5;
+    float fold = noise(flow * 2.2 + eddy) - 0.5;
+    // Break up long, regular waves with smaller pockets advected with the gas.
+    vec2 cells = winding * 21.0 + vec2(13.1, -6.2) * r + 2.4 * fold;
+    float curl = noise(cells) - 0.5;
+    float froth = noise(cells * 2.28 + 1.2 * curl) - 0.5;
+    float warp = r * (0.061 * eddy + 0.031 * fold + 0.014 * curl + 0.006 * froth);
+    vec2 trail = winding * 7.5 + vec2(19.0, 7.0) * (r + warp);
+    float cloud = noise(trail);
+    vec2 wisps = 2.1 * trail + vec2(0.91, -0.48) * cloud + 0.83 * fold;
+    float strand = noise(wisps) - 0.5;
+    // Narrow ridges of light inside the wide, turbulent density bands.
+    float ridge = exp2(-abs(strand) * 6.2);
+    float thread = noise(2.3 * wisps + 0.55 * strand);
+    float filaments = mix(0.44, ridge * (0.24 + thread) + 0.38 * thread, detail);
+    return 0.15 + 0.37 * eddy + 0.25 * fold + 0.18 * curl + 0.115 * froth
+         + 0.33 * cloud + 0.30 * filaments;
 }
 
-float voidGasNoise(vec3 p) {
-    vec3 fraction = fract(p);
-    vec3 weight = fraction * fraction * (3.0 - 2.0 * fraction);
-    float cell = dot(floor(p), vec3(1.0, 57.0, 113.0));
-    vec4 lows = vec4(voidGasHash(cell), voidGasHash(cell + 57.0), voidGasHash(cell + 113.0), voidGasHash(cell + 170.0));
-    vec4 highs = vec4(voidGasHash(cell + 1.0), voidGasHash(cell + 58.0), voidGasHash(cell + 114.0), voidGasHash(cell + 171.0));
-    vec4 x = mix(lows, highs, weight.x);
-    return mix(mix(x.x, x.y, weight.y), mix(x.z, x.w, weight.y), weight.z);
+// One sample integrates the optical density of a thin gas layer. Coordinates
+// are in shadow radii, in the fixed world XZ plane of the disk.
+vec4 gasLayer(vec2 point, float footprint, float thickness, float spin, float progress) {
+    float r = length(point);
+    float outer = DiskEdge > 0.0 ? DiskEdge : 3.24;
+    if (r < 1.06 || r > outer) {
+        return vec4(0.0, 0.0, 0.0, 1.0);
+    }
+    float band = clamp((r - 1.11) / (3.24 - 1.11), 0.0, 1.0);
+    vec2 orbit = point / r;
+    float angle = atan(orbit.y, orbit.x);
+    float cycle = GameTime * 32.0;
+    float phase = fract(cycle);
+    float detail = 1.0 - smoothstep(0.002, 0.015, footprint);
+    float turn = spin * (1.0 - 0.32 * band);
+    vec2 uv = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * orbit;
+    float gas = mix(plasma(uv, r, phase, detail), plasma(uv, r, fract(phase + 0.5), detail),
+                    abs(2.0 * phase - 1.0));
+    float envelope = smoothstep(1.065, 1.16, r) * (1.0 - smoothstep(0.42, 1.0, band));
+    float formed = formingDiskDensity(progress, band, angle + turn + 3.4 * log(r), gas);
+    float capture = remainingGas(r);
+    float mass = envelope * formed * capture;
+    float filament = smoothstep(0.18, 0.85, gas);
+    float depth = thickness * mass * (0.35 + 2.2 * filament);
+    float transmission = exp(-depth);
+
+    // The approaching side is hotter; the asymmetry vanishes when viewed from above.
+    float doppler = dot(orbit, vec2(CoreDirection.z, -CoreDirection.x));
+    float power = exp2(-3.64 * band + 1.12 * doppler + 5.85 * (gas - 0.45));
+    float heat = clamp(0.77 - 1.39 * band + 0.8 * (gas - 0.5) + 0.18 * doppler, 0.0, 1.0);
+    vec3 emission = mix(vec3(0.85, 0.255, 0.067), vec3(1.0, 0.52, 0.19), smoothstep(0.0, 0.44, heat));
+    emission = mix(emission, vec3(1.0, 0.92, 0.73), smoothstep(0.34, 0.95, heat));
+    vec3 glow = vec3(0.27, 0.117, 0.033) * exp2(-3.0 * band) * mass * min(thickness, 1.0);
+    return vec4(emission * power * (1.0 - transmission) + glow, transmission);
 }
 
-// RGB stores emitted radiance and alpha stores extinction per unit length.
-vec4 voidGasMaterial(VoidGasRay ray, float radius, float height, bool detailed) {
-    float band = clamp((radius - HORIZON_RADIUS) / (DISK_RADIUS - HORIZON_RADIUS), 0.0, 1.0);
-    float envelope = (1.0 - smoothstep(DISK_RADIUS - 0.030, DISK_RADIUS, radius))
-                   * smoothstep(VOID_GAS_INNER_RADIUS, HORIZON_RADIUS - 0.010, radius)
-                   * (1.0 - smoothstep(0.56, 1.0, band))
-                   * (1.0 - smoothstep(0.105, VOID_GAS_HALF_HEIGHT, abs(height)));
-    if (envelope <= 0.0001) {
-        return vec4(0.0);
+vec4 sampleVoidGas(vec3 origin, vec2 plane, float pixel, float spin, float progress) {
+    float impact = length(origin);
+    // Bend the far image around the shadow. At grazing incidence the far
+    // disk collapses into a bright arch instead of crossing the shadow.
+    float planeRadius = length(plane);
+    float inclination = length(CoreDirection.xz);
+    float farSide = smoothstep(0.0, 0.15, origin.y);
+    float compression = min(planeRadius / max(impact, 0.001), 7.0);
+    float bend = 1.12 * farSide * (compression - 1.0);
+    // Widen the projected foreground slightly to resolve its thickness at grazing angles.
+    float nearSide = smoothstep(0.0, 0.38, -origin.y);
+    float r = planeRadius - bend - 0.13 * nearSide * (compression - 1.0);
+    if (r < 0.94 || r > 3.44 || (origin.y > 0.0 && impact < 1.0)) {
+        return vec4(0.0, 0.0, 0.0, 1.0);
     }
-
-    // Periodic phases keep the orbital motion continuous when the game's time uniform wraps.
-    float azimuth = ray.azimuth + ray.formationSpin * (1.0 - 0.32 * band);
-    float spiral = azimuth + 2.65 * log(radius / HORIZON_RADIUS)
-                 - TAU * fract(GameTime * 40.0);
-    float cloudAngle = spiral + 3.2 * height;
-    vec2 orbit = vec2(cos(cloudAngle), sin(cloudAngle));
-    float cloud = voidGasNoise(vec3(orbit * 3.7 + vec2(9.0, -5.0) * radius, 22.0 * height + 4.0 * radius));
-    float formed = formingDiskDensity(ray.diskProgress, band, spiral, cloud);
-    if (formed <= 0.0001) {
-        return vec4(0.0);
+    vec2 point = plane * (r / max(planeRadius, 0.001));
+    float footprint = pixel * sqrt(compression);
+    // Integrate a thicker photosphere at oblique angles. Two overlapping
+    // layers keep the depth parallax without a long per-pixel ray march.
+    vec2 slope = CoreDirection.xz / max(-CoreDirection.y, 0.14);
+    vec2 height = slope * (0.023 + 0.012 * (r - 1.0)) / (1.0 + farSide * compression);
+    float path = min(2.2, 1.0 / -CoreDirection.y);
+    vec4 gas = gasLayer(point, footprint, path * 1.1, spin, progress);
+    if (inclination > 0.07) {
+        vec4 front = gasLayer(point - height, footprint, path * 0.49 * smoothstep(0.07, 0.5, inclination), spin, progress);
+        gas = vec4(front.rgb + front.a * gas.rgb, front.a * gas.a);
     }
-    float folds = 0.5 + 0.5 * sin(7.0 * spiral + 26.0 * radius + 5.1 * cloud - 7.0 * height);
-    // Filaments flare through the layer, keeping their radial detail coherent through its height.
-    float filamentRadius = radius / (1.0 - 0.82 * height / DISK_PROJECTION_SCALE)
-                         + 0.034 * ray.filamentWarp + 0.018 * (cloud - 0.5);
-    float filamentAngle = spiral + 1.70 * height + 0.46 * ray.cloudBank;
-    float wisps = 0.5 + 0.5 * sin(11.0 * filamentAngle + 92.0 * filamentRadius + 4.8 * cloud);
-    float threads = 0.30 + 0.25 * ray.detail * wisps;
-    if (detailed) {
-        float filament = 0.5 + 0.5 * sin(13.0 * filamentAngle + 156.0 * filamentRadius + 3.5 * cloud);
-        float strand = 0.5 + 0.5 * sin(19.0 * filamentAngle + 292.0 * filamentRadius + 2.0 * folds);
-        threads = mix(threads, 0.08 + 0.55 * filament * filament + 0.16 * strand + 0.21 * wisps, ray.detail);
-    }
-
-    float ridgeHeight = 0.041 * (cloud - 0.5) + 0.019 * (folds - 0.5);
-    float bodyHeight = (height - ridgeHeight) / mix(0.032, 0.052, band);
-    float hazeHeight = (height + 0.6 * ridgeHeight) / mix(0.063, 0.102, band);
-    float innerHeat = 1.0 - smoothstep(0.06, 0.22, band);
-    float body = (11.0 + 8.4 * innerHeat) * exp2(-bodyHeight * bodyHeight)
-               * (0.15 + 0.77 * cloud + 0.62 * folds + 0.70 * threads);
-    float haze = 2.65 * exp2(-hazeHeight * hazeHeight) * (0.15 + 0.85 * cloud);
-
-    vec3 gold = mix(vec3(1.0, 0.83, 0.41), vec3(0.74, 0.49, 0.19), smoothstep(0.57, 1.0, band));
-    vec3 hot = mix(vec3(1.0, 0.92, 0.67), vec3(1.0, 0.98, 0.90), innerHeat);
-    vec3 color = mix(gold, hot, 1.0 - smoothstep(0.03, 0.57, band));
-    float heat = 0.54 + 0.33 * cloud + 0.18 * folds + 0.26 * threads + 0.19 * innerHeat + 0.24 * ray.cloudBank;
-    float density = envelope * formed * ray.densityScale * (body + haze);
-    vec3 radiance = mix(gold * (0.72 + 0.26 * folds), color * heat, body / max(body + haze, 0.0001));
-    return vec4(radiance, density);
-}
-
-// A half interval concentrates samples toward the midplane while integrating actual path length.
-vec4 integrateVoidGas(VoidGasRay ray, float nearHeight, float farHeight, bool detailed) {
-    vec4 light = vec4(0.0, 0.0, 0.0, 1.0);
-    if (nearHeight <= farHeight) {
-        return light;
-    }
-    int steps = detailed ? 12 : 6;
-    float height = nearHeight;
-    bool foreground = nearHeight > 0.0;
-    for (int i = 0; i < steps; i++) {
-        float fraction = float(i + 1) / float(steps);
-        float spacing = foreground ? 1.0 - (1.0 - fraction) * (1.0 - fraction) : fraction * fraction;
-        float nextHeight = mix(nearHeight, farHeight, spacing);
-        float sampleHeight = 0.5 * (height + nextHeight);
-        vec4 material = voidGasMaterial(ray, ray.planeRadius - ray.radialSlope * sampleHeight, sampleHeight, detailed);
-        float transmittance = exp(-material.a * (height - nextHeight) * ray.pathScale);
-        light.rgb += light.a * (1.0 - transmittance) * material.rgb;
-        light.a *= transmittance;
-        if (light.a < 0.015) {
-            break;
-        }
-        height = nextHeight;
-    }
-    return light;
-}
-
-void sampleVoidGas(vec3 direction, float planeRadius, float holeScale, float pixelWidth,
-                   float diskProgress, float formationSpin, out vec4 foreground, out vec4 background) {
-    foreground = vec4(0.0, 0.0, 0.0, 1.0);
-    background = foreground;
-    float pathScale = 1.0 / -direction.y;
-    float radialSlope = length(direction.xz) * pathScale;
-    // The camera sky ray moves toward smaller radii as it rises above the midplane.
-    float firstHeight = min(VOID_GAS_HALF_HEIGHT, (planeRadius - VOID_GAS_INNER_RADIUS) / radialSlope);
-    float lastHeight = max(-VOID_GAS_HALF_HEIGHT, (planeRadius - DISK_RADIUS) / radialSlope);
-    if (firstHeight <= lastHeight) {
-        return;
-    }
-
-    float densityScale = 1.0 - smoothstep(DISK_RADIUS - 0.052, DISK_RADIUS, planeRadius);
-    float detail = 1.0 - smoothstep(0.005, 0.015, pixelWidth / holeScale);
-    bool detailed = planeRadius < mix(HORIZON_RADIUS, DISK_RADIUS, 0.78);
-    float azimuth = atan(direction.z, direction.x);
-    float band = clamp((planeRadius - HORIZON_RADIUS) / (DISK_RADIUS - HORIZON_RADIUS), 0.0, 1.0);
-    float orbitalPhase = azimuth + formationSpin * (1.0 - 0.32 * band)
-                       + 2.65 * log(planeRadius / HORIZON_RADIUS) - TAU * fract(GameTime * 40.0);
-    vec2 orbit = vec2(cos(orbitalPhase), sin(orbitalPhase));
-    // Coherent disturbances through the column break up the filaments at two scales.
-    float filamentWarp = noise(orbit * 12.0 + planeRadius * vec2(49.0, -16.0)) - 0.5;
-    float cloudBank = noise(orbit * 4.5 + planeRadius * vec2(17.0, 6.0)) - 0.5;
-    VoidGasRay ray = VoidGasRay(planeRadius, radialSlope, pathScale, azimuth, diskProgress,
-                              densityScale, detail, formationSpin, filamentWarp, cloudBank);
-    foreground = integrateVoidGas(ray, firstHeight, max(0.0, lastHeight), detailed);
-    if (foreground.a >= 0.015) {
-        background = integrateVoidGas(ray, min(0.0, firstHeight), lastHeight, detailed);
-    }
+    // Compress bright filaments to white while preserving amber shadows.
+    gas.rgb = 1.0 - exp(-1.95 * gas.rgb);
+    return gas;
 }

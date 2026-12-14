@@ -61,6 +61,26 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
     @Override
     protected void buildRecipes(@NotNull RecipeOutput recipeOutput) {
         this.registries = this.registriesFuture.join();
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoBlocks.ROUNDWORM_CONNECTOR.get(), 2)
+                .requires(PoItems.ROUNDWORM.get())
+                .requires(Items.IRON_INGOT)
+                .unlockedBy("has_roundworm", has(PoItems.ROUNDWORM.get()))
+                .save(recipeOutput);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoItems.ITEM_ROUNDWORM.get())
+                .requires(PoItems.MAGGOTS_SEEDS.get())
+                .requires(Items.CHEST)
+                .unlockedBy("has_maggot", has(PoItems.MAGGOTS_SEEDS.get()))
+                .save(recipeOutput);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoItems.FLUID_ROUNDWORM.get())
+                .requires(PoItems.ROUNDWORM.get())
+                .requires(Items.GLASS_BOTTLE)
+                .unlockedBy("has_roundworm", has(PoItems.ROUNDWORM.get()))
+                .save(recipeOutput);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoItems.ENERGY_ROUNDWORM.get())
+                .requires(PoItems.ROUNDWORM.get())
+                .requires(Items.REDSTONE)
+                .unlockedBy("has_roundworm", has(PoItems.ROUNDWORM.get()))
+                .save(recipeOutput);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PoBlocks.REGENERATION_CHAMBER)
                 .pattern("IRI")
                 .pattern("GAG")

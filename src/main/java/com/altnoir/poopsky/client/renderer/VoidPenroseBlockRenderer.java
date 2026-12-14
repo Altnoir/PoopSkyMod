@@ -23,28 +23,27 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 
 public final class VoidPenroseBlockRenderer {
-    // The panels start seven model pixels from the center. Leave clearance for the 16.2° rim.
-    private static final float SKY_SCALE = 0.66F;
-    private static final float TILT_X = 26.0F;
-    private static final float TILT_Z = -13.0F;
-    private static final int Y_ROTATION_TICKS = 600;
-    private static final int X_ROTATION_TICKS = 900;
-    private static final int RING_ROTATION_TICKS = 240;
-    // The square ring needs clearance when it sweeps past the diagonal corners of the frame.
-    private static final float RING_SCALE = 1.08F;
+    // Fit the 25.51-pixel outer corners into the default 70-degree view from above.
+    private static final float SKY_SCALE = 0.43F;
+    private static final int FRAME_Y_TICKS = 120 * 20;
+    private static final int OUTER_X_TICKS = 600 * 20;
+    private static final int INNER_Z_TICKS = 60 * 20;
+    private static final int VORTEX_SEGMENTS = 24;
+    private static final int VORTEX_LAYERS = 9;
+    // Install opposite pairs, then fill the four diagonals.
+    private static final int[] MEMBRANE_ORDER = {1, 5, 3, 7, 2, 6, 4, 8};
     private static final Vector3f WORLD_LIGHT = new Vector3f(-0.45F, 0.83F, 0.36F).normalize();
-    private static final Vector3f SKY_CENTER = new Vector3f(0.0F, -1.0F, 0.0F);
     private static final Vector3f VIEW_LIGHT = new Vector3f();
     private static final Vector3f VIEW_CORE_CENTER = new Vector3f();
     private static final PoseStack POSE = new PoseStack();
-    private static final String[] PANEL_NAMES = {
-            "panel_bottom", "panel_east", "panel_south", "panel_west", "panel_north", "panel_top"
-    };
-    private static final BoneState[] panels = new BoneState[PANEL_NAMES.length];
+    private static final BoneState[] membranes = new BoneState[PenroseProgress.MEMBRANES];
+    private static final Vector3f[] directions = new Vector3f[membranes.length];
     private static ShaderInstance shader;
+    private static ShaderInstance vortexShader;
     private static TreeBedrockModel model;
     private static TreeModelInstance instance;
-    private static BoneState ring;
+    private static BoneState innerRing;
+    private static BoneState outerRing;
     private static int renderedStage = -1;
 
     private VoidPenroseBlockRenderer() {
@@ -56,6 +55,10 @@ public final class VoidPenroseBlockRenderer {
                     new ShaderInstance(event.getResourceProvider(), PoopSky.loc("void_penrose_block"), PoRenderTypes.voidPenroseBlock().format()),
                     instance -> shader = instance
             );
+            event.registerShader(
+                    new ShaderInstance(event.getResourceProvider(), PoopSky.loc("penrose_vortex"), PoRenderTypes.penroseVortex().format()),
+                    instance -> vortexShader = instance
+            );
         } catch (IOException exception) {
             throw new UncheckedIOException("Failed to load the Penrose block shader", exception);
         }
@@ -65,48 +68,57 @@ public final class VoidPenroseBlockRenderer {
         return shader;
     }
 
-    public static boolean isReady() {
+    public static ShaderInstance getVortexShader() {
+        return vortexShader;
+    }
+
+    static boolean isReady() {
         var resources = BedrockModelResources.getInstance();
-        TreeBedrockModel loaded = resources == null ? null : resources.getTreeModel(PoBedrockModelResources.PENROSE_BLOCK);
+        TreeBedrockModel loaded = resources == null ? null : resources.getTreeModel(PoBedrockModelResources.PENROSE_RING);
         if (loaded != model) {
             model = loaded;
             instance = loaded == null ? null : loaded.createInstance();
             renderedStage = -1;
-            for (int i = 0; i < PANEL_NAMES.length; i++) {
-                panels[i] = instance == null ? null : instance.getBone(PANEL_NAMES[i]);
+            for (int i = 0; i < membranes.length; i++) {
+                membranes[i] = instance == null ? null : instance.getBone("membrane_" + MEMBRANE_ORDER[i]);
+                // Use the imported bone rotation so the stream follows Bedrock's handedness.
+                directions[i] = membranes[i] == null ? null
+                        : membranes[i].definition().bindRotation().transform(new Vector3f(0, 0, -1));
             }
-            ring = instance == null ? null : instance.getBone("ring");
-            if (ring != null) {
-                ring.xScale = RING_SCALE;
-                ring.yScale = RING_SCALE;
-                ring.zScale = RING_SCALE;
-            }
+            innerRing = instance == null ? null : instance.getBone("ring_inner");
+            outerRing = instance == null ? null : instance.getBone("ring_outer");
         }
         return shader != null && instance != null;
     }
 
-    public static void render(Matrix4f skyRotation, Matrix4f projection, long gameTime, float partialTick,
-                              float inverseRadiusScale, int stage) {
+    static void render(Matrix4f skyRotation, Matrix4f projection, Vector3f coreDirection, long gameTime, float partialTick,
+                       float inverseRadiusScale, int stage, float diskEdge) {
         updateStage(stage);
-        float yaw = rotationAngle(gameTime, partialTick, Y_ROTATION_TICKS);
-        float pitch = rotationAngle(gameTime, partialTick, X_ROTATION_TICKS);
-        if (ring != null && ring.visible) {
-            ring.rotation.set(ring.definition().bindRotation()).rotateZ(rotationAngle(gameTime, partialTick, RING_ROTATION_TICKS));
+        // ring_inner is a child of ring_outer, so its Z axis follows the outer ring's X rotation.
+        if (outerRing != null && outerRing.visible) {
+            outerRing.rotation.set(outerRing.definition().bindRotation())
+                    .rotateX(rotationAngle(gameTime, partialTick, OUTER_X_TICKS));
+            if (innerRing != null) {
+                innerRing.rotation.set(innerRing.definition().bindRotation())
+                        .rotateZ(rotationAngle(gameTime, partialTick, INNER_Z_TICKS));
+            }
         }
+
         shader.safeGetUniform("SkyProjection").set(projection);
+        shader.safeGetUniform("InverseRadiusScale").set(inverseRadiusScale);
         skyRotation.transformDirection(WORLD_LIGHT, VIEW_LIGHT).normalize();
         shader.safeGetUniform("ViewLight").set(VIEW_LIGHT.x(), VIEW_LIGHT.y(), VIEW_LIGHT.z());
-        skyRotation.transformDirection(SKY_CENTER, VIEW_CORE_CENTER);
+        skyRotation.transformDirection(coreDirection, VIEW_CORE_CENTER);
         shader.safeGetUniform("ViewCoreCenter").set(VIEW_CORE_CENTER.x(), VIEW_CORE_CENTER.y(), VIEW_CORE_CENTER.z());
-        shader.safeGetUniform("InverseRadiusScale").set(inverseRadiusScale);
 
         POSE.pushPose();
         POSE.mulPose(skyRotation);
-        POSE.translate(SKY_CENTER.x(), SKY_CENTER.y(), SKY_CENTER.z());
-        POSE.mulPose(Axis.YP.rotation(-yaw));
-        POSE.mulPose(Axis.XP.rotation(pitch + TILT_X * Mth.DEG_TO_RAD));
-        POSE.mulPose(Axis.ZP.rotationDegrees(TILT_Z));
-        POSE.scale(SKY_SCALE, SKY_SCALE, SKY_SCALE);
+        POSE.translate(coreDirection.x(), coreDirection.y(), coreDirection.z());
+        // The frame stays parallel to world XZ. Only the outer bones tilt.
+        POSE.mulPose(Axis.YP.rotation(rotationAngle(gameTime, partialTick, FRAME_Y_TICKS)));
+        float scale = SKY_SCALE / inverseRadiusScale;
+        POSE.pushPose();
+        POSE.scale(scale, scale, scale);
         // The core center and the ring pivot both sit at (0, 8, 0) in Bedrock units.
         POSE.translate(0.0F, -0.5F, 0.0F);
         var type = PoRenderTypes.voidPenroseBlock();
@@ -117,19 +129,58 @@ public final class VoidPenroseBlockRenderer {
         if (mesh != null) {
             type.draw(mesh);
         }
+        if (stage > 1 && vortexShader != null) {
+            renderVortices(projection, scale, rotationAngle(gameTime, partialTick, 120), diskEdge);
+        }
+        POSE.popPose();
+    }
+
+    private static void renderVortices(Matrix4f projection, float scale, float phase, float diskEdge) {
+        vortexShader.safeGetUniform("SkyProjection").set(projection);
+        vortexShader.safeGetUniform("RingTransform").set(POSE.last().pose());
+        vortexShader.safeGetUniform("RingScale").set(scale, SKY_SCALE / scale);
+        vortexShader.safeGetUniform("Phase").set(phase);
+        vortexShader.safeGetUniform("DiskEdge").set(diskEdge);
+        var type = PoRenderTypes.penroseVortex();
+        var buffer = Tesselator.getInstance().begin(type.mode(), type.format());
+        // Slice the gas along the ring normal. Each slice tests against the model
+        // depth, but never writes depth over a neighbouring wisp or the terrain.
+        for (int i = 0; i < membranes.length; i++) {
+            if (membranes[i] == null || !membranes[i].visible) {
+                continue;
+            }
+            Vector3f radial = directions[i];
+            for (int layer = 0; layer < VORTEX_LAYERS; layer++) {
+                float height = (2.0F * layer + 1) / VORTEX_LAYERS - 1;
+                for (int j = 0; j < VORTEX_SEGMENTS; j++) {
+                    float start = (float) j / VORTEX_SEGMENTS;
+                    float end = (float) (j + 1) / VORTEX_SEGMENTS;
+                    buffer.addVertex(-1, height, start).setUv(radial.x, radial.z);
+                    buffer.addVertex(1, height, start).setUv(radial.x, radial.z);
+                    buffer.addVertex(1, height, end).setUv(radial.x, radial.z);
+                    buffer.addVertex(-1, height, end).setUv(radial.x, radial.z);
+                }
+            }
+        }
+        var mesh = buffer.build();
+        if (mesh != null) {
+            type.draw(mesh);
+        }
     }
 
     private static void updateStage(int stage) {
         if (renderedStage == stage) {
             return;
         }
-        for (int i = 0; i < panels.length; i++) {
-            if (panels[i] != null) {
-                panels[i].visible = stage >= i + 2;
+        for (int i = 0; i < membranes.length; i++) {
+            BoneState membrane = membranes[i];
+            if (membrane == null) {
+                continue;
             }
+            membrane.visible = stage >= i + 2;
         }
-        if (ring != null) {
-            ring.visible = stage == PenroseProgress.MAX_STAGE;
+        if (outerRing != null) {
+            outerRing.visible = stage == PenroseProgress.MAX_STAGE;
         }
         renderedStage = stage;
     }
