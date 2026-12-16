@@ -110,6 +110,8 @@ public class PoItems {
                     .component(PoComponents.TOILET_COMPONENT, ToiletComponent.EMPTY)
                     .stacksTo(1)));
 
+    public static final ItemEntry<PoopSkyWandItem> POOPSKY_WAND = registerHandheldItem("poopsky_wand",
+            props -> new PoopSkyWandItem(props.stacksTo(1)));
     public static final ItemEntry<DragonFruitPlungerItem> DRAGON_FRUIT_PLUNGER = registerHandheldItem("dragon_fruit_plunger",
             props -> new DragonFruitPlungerItem(props.attributes(PickaxeItem.createAttributes(PToolTiers.MILOS, 1.0F, -2.8F))));
 
@@ -186,6 +188,9 @@ public class PoItems {
             ));
 
     public static final ItemEntry<BucketItem> URINE_BUCKET = PoFluids.URINE_BUCKET;
+    public static final ItemEntry<Item> END_MATTER_BOTTLE = registerItem("end_matter_bottle",
+            props -> new Item(props.craftRemainder(Items.GLASS_BOTTLE).stacksTo(18)));
+    public static final ItemEntry<BucketItem> END_MATTER_BUCKET = PoFluids.END_MATTER_BUCKET;
 
     // 唱片与游戏盘
     public static final ItemEntry<Item> LAWRENCE_MUSIC_DISC = registerMusicDisc("music_disc_lawrence", PoSoundEvents.LAWRENCE_KEY);
@@ -201,6 +206,10 @@ public class PoItems {
             registerGameDisk("game_disk_touhou", "gamedisks.touhou", ChatFormatting.RED);
     public static final ItemEntry<GameDiskItem> GAME_DISK_PONG =
             registerGameDisk("game_disk_pong", "gamedisks.pong", ChatFormatting.YELLOW);
+    public static final ItemEntry<GameDiskItem> GAME_DISK_800 =
+            registerGameDisk("game_disk_800", "gamedisks.800", ChatFormatting.AQUA);
+    public static final ItemEntry<GameDiskItem> GAME_DISK_POP_SWEEP =
+            registerGameDisk("game_disk_pop_sweep", "gamedisks.pop_sweep", ChatFormatting.GOLD);
 
     // 载具
     public static final ItemEntry<FlushToiletCartItem> FLUSH_TOILET_CART = registerItem("flush_toilet_cart",

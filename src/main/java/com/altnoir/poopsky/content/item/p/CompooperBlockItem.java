@@ -1,9 +1,10 @@
 package com.altnoir.poopsky.content.item.p;
 
+import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
-import com.altnoir.poopsky.init.PoSoundEvents;
 import com.altnoir.poopsky.init.PoBlocks;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -33,6 +34,7 @@ public class CompooperBlockItem extends BlockItem {
         Player player = context.getPlayer();
 
         if (block instanceof AbstractToiletBlock && player != null && !player.isShiftKeyDown()) {
+            if (ToiletPortal.isEndPortal(state)) return InteractionResult.FAIL;
             if (!level.isClientSide && !stack.isEmpty()) {
                 boolean isLava = block instanceof BaseToiletLavaBlock && state.getValue(BaseToiletLavaBlock.LAVA);
 

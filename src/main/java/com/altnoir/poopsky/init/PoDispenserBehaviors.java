@@ -73,7 +73,7 @@ public final class PoDispenserBehaviors {
                 return item;
             }
         });
-        DispenserBlock.registerBehavior(PoItems.URINE_BUCKET.get(), new DefaultDispenseItemBehavior() {
+        DispenseItemBehavior filledBucketBehavior = new DefaultDispenseItemBehavior() {
             private final DefaultDispenseItemBehavior fallback = new DefaultDispenseItemBehavior();
 
             @Override
@@ -87,23 +87,27 @@ public final class PoDispenserBehaviors {
                 }
                 return fallback.dispense(blockSource, item);
             }
-        });
+        };
+        DispenserBlock.registerBehavior(PoItems.URINE_BUCKET.get(), filledBucketBehavior);
+        DispenserBlock.registerBehavior(PoItems.END_MATTER_BUCKET.get(), filledBucketBehavior);
 
         DispenseItemBehavior glassBottleBehavior = DispenserBlock.DISPENSER_REGISTRY.get(Items.GLASS_BOTTLE);
-        DispenseItemBehavior urineBottleBehavior = new DefaultDispenseItemBehavior() {
+        DispenseItemBehavior fillBottleBehavior = new DefaultDispenseItemBehavior() {
             @Override
             protected ItemStack execute(BlockSource blockSource, ItemStack item) {
                 BlockPos pos = targetPos(blockSource);
                 Level level = blockSource.level();
                 level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 0.6F);
                 level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
-                return this.consumeWithRemainder(blockSource, item, new ItemStack(PoItems.URINE_BOTTLE.get()));
+                var bottle = level.getFluidState(pos).is(PoFluids.END_MATTER.get())
+                        ? PoItems.END_MATTER_BOTTLE.get() : PoItems.URINE_BOTTLE.get();
+                return this.consumeWithRemainder(blockSource, item, new ItemStack(bottle));
             }
         };
         DispenserBlock.registerBehavior(Items.GLASS_BOTTLE, (blockSource, item) -> {
             var fluidState = blockSource.level().getFluidState(targetPos(blockSource));
-            if (fluidState.isSource() && fluidState.is(PoFluids.URINE.get())) {
-                return urineBottleBehavior.dispense(blockSource, item);
+            if (fluidState.isSource() && (fluidState.is(PoFluids.URINE.get()) || fluidState.is(PoFluids.END_MATTER.get()))) {
+                return fillBottleBehavior.dispense(blockSource, item);
             }
             return glassBottleBehavior.dispense(blockSource, item);
         });

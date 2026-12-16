@@ -7,8 +7,6 @@ import com.altnoir.poopsky.game.client.graphics.Grid;
 import com.altnoir.poopsky.game.client.graphics.MultiImage;
 import com.altnoir.poopsky.game.model.BlocktrisGameState;
 import com.altnoir.poopsky.init.PoKeyBoardInput;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -18,17 +16,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ClientBlocktrisGame extends ClientGame {
+    private static final ResourceLocation BOARD = PoopSky.loc("textures/games/background/blocktris_background.png");
     private static final int TILE_SIZE = 8;
     private static final int GRID_WIDTH = BlocktrisGameState.GRID_WIDTH;
     private static final int GRID_HEIGHT = BlocktrisGameState.VISIBLE_HEIGHT;
     private static final int BOARD_X = 72;
     private static final int NEXT_CELL_X = 23;
-    private static final int NEXT_LABEL_X = 188;
 
     public Grid grid = createGrid();
     private final BlocktrisGameState state = new BlocktrisGameState();
     private BlocktrisPiece piece = new BlocktrisPiece(0, 4, 1, 0, grid);
     private final List<BlocktrisPiece> nexts = new ArrayList<>();
+
+    @Override
+    public ResourceLocation getBackground() {
+        return BOARD;
+    }
+
+    @Override
+    public boolean showScore() {
+        return false;
+    }
 
     private static Grid createGrid() {
         return new Grid(
@@ -73,22 +81,16 @@ public class ClientBlocktrisGame extends ClientGame {
             next.renderCentered(graphics, posX, posY);
         }
 
-        Font font = Minecraft.getInstance().font;
+        label(graphics, Component.translatable("gui.gamingconsole.score"), posX + 35, posY + 8, 51, 0x61412B);
+        label(graphics, Component.literal(String.valueOf(getScore())), posX + 35, posY + 20, 46, 0xFFDC78);
+        label(graphics, Component.translatable("gui.gamingconsole.next"), posX + 188, posY + 10, 36, 0x61412B);
+
         Component keyName1 = PoKeyBoardInput.ARCADE_BUTTON1.getTranslatedKeyMessage();
         Component keyName2 = PoKeyBoardInput.ARCADE_BUTTON2.getTranslatedKeyMessage();
 
-        Component text = Component.translatable("gui.gamingconsole.next");
-        Component textBotton1 = Component.translatable("gui.gamingconsole.blocktris.botton_1", keyName1);
-        Component textBotton2 = Component.translatable("gui.gamingconsole.blocktris.botton_2", keyName2);
-
-        int textX = NEXT_LABEL_X + posX - font.width(text.getVisualOrderText()) / 2;
-        graphics.drawString(font, text, textX, 10 + posY, 0x555555, false);
-        graphics.drawString(font, textBotton1, textX - 7, 100 + posY, 0x555555, false);
-        graphics.drawString(font, textBotton2, textX - 7, 110 + posY, 0x555555, false);
-    }
-
-    @Override
-    public ResourceLocation getBackground() {
-        return PoopSky.loc("textures/games/background/blocktris_background.png");
+        label(graphics, Component.translatable("gui.gamingconsole.blocktris.botton_1", keyName1),
+                posX + 188, posY + 104, 54, 0x61412B);
+        label(graphics, Component.translatable("gui.gamingconsole.blocktris.botton_2", keyName2),
+                posX + 188, posY + 120, 54, 0x61412B);
     }
 }

@@ -61,6 +61,10 @@ public abstract class ServerGame extends Game {
         return gameDefinition != null ? gameDefinition.gameName() : getClass().getSimpleName();
     }
 
+    public int getRewardScore() {
+        return getScore();
+    }
+
     public boolean isResultInputLocked() {
         return resultInputLockTicks > 0;
     }
@@ -117,7 +121,8 @@ public abstract class ServerGame extends Game {
     public final void tick() {
         GameStage previousStage = stage;
         boolean promptWasRaised = isPromptRaised();
-        if (stage == GameStage.PLAYING && ticks % gameTickDuration() == 0) {
+        int interval = gameTickDuration();
+        if (stage == GameStage.PLAYING && interval > 0 && ticks % interval == 0) {
             gameTick();
             markSnapshotDirty();
         }
@@ -142,11 +147,13 @@ public abstract class ServerGame extends Game {
         return dirty;
     }
 
+    // 回合制游戏返回 0，仅在输入改变局面时同步快照。
     protected int gameTickDuration() {
         return 1;
     }
 
-    protected abstract void gameTick();
+    protected void gameTick() {
+    }
 
     protected void extraTick() {
     }

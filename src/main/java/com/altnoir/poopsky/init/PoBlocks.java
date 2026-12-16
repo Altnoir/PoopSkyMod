@@ -6,6 +6,7 @@ import com.altnoir.abysslib.reginth.util.nullness.NonNullSupplier;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.ChiliVines;
 import com.altnoir.poopsky.content.block.PoTreeGrower;
+import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.p.*;
 import com.altnoir.poopsky.content.block.p.MyceliumBlock;
 import com.altnoir.poopsky.content.item.p.*;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.lighting.LightEngine;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -38,7 +40,6 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
 import static com.altnoir.poopsky.init.PoBlockRegistration.*;
@@ -50,7 +51,6 @@ public class PoBlocks {
     private static final float WOODEN_STRENGTH = 4.0F;
     private static final float HARD_STRENGTH = 10.0F;
     private static final float TOILET_RESISTANCE = 1200.0F;
-    private static final int LAVA_LIGHT_LEVEL = 15;
 
     private static final List<BlockEntry<ArcadeBlock>> ARCADE_BLOCKS = new ArrayList<>();
 
@@ -198,6 +198,9 @@ public class PoBlocks {
                     .isValidSpawn(ALWAYS_SPAWNABLE)
                     .instrument(NoteBlockInstrument.COW_BELL)));
     // 功能方块
+    public static final BlockEntry<Block> SHADOW_BLOCK = registerBlock("shadow_block",
+            props -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.SCULK)));
+
     public static final BlockEntry<PoopSkyBlock> POOPSKY_BLOCK = registerBlockWithItem("poopsky_block", 88,
             props -> new PoopSkyBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_WHITE)
@@ -260,7 +263,7 @@ public class PoBlocks {
             props -> new WaterCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get())),
             (loot, block) -> loot.dropOther(block, COMPOOPER.get()));
     public static final BlockEntry<LavaCompooperBlock> LAVA_COMPOOPER = registerBlockWithHiddenItem("lava_compooper", 64,
-            props -> new LavaCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get()).lightLevel(state -> LAVA_LIGHT_LEVEL)),
+            props -> new LavaCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get()).lightLevel(state -> LightEngine.MAX_LEVEL)),
             (loot, block) -> loot.dropOther(block, COMPOOPER.get()));
     public static final BlockEntry<PowderSnowCompooperBlock> POWDER_SNOW_COMPOOPER = registerBlockWithHiddenItem("powder_snow_compooper", 64,
             props -> new PowderSnowCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get())),
@@ -582,13 +585,15 @@ public class PoBlocks {
             PoBlockLoot::createToiletDrops, ToiletBlockItem::new);
     public static final BlockEntry<HardToiletBlock> HARD_TOILET = registerBlockWithItem("hard_toilet", POOP_STACK_SIZE,
             props -> new HardToiletBlock(toiletProperties(MapColor.STONE, HARD_STRENGTH, SoundType.STONE, NoteBlockInstrument.BASEDRUM)
-                    .lightLevel(lavaLightLevel())
+                    .lightLevel(state -> state.getValue(BaseToiletLavaBlock.LAVA) || ToiletPortal.isEndPortal(state)
+                            ? LightEngine.MAX_LEVEL : 0)
                     .requiresCorrectToolForDrops()
                     .randomTicks()
                     .ignitedByLava()),
             PoBlockLoot::createToiletDrops, ToiletBlockItem::new);
     // 流体与作物
     public static final BlockEntry<? extends LiquidBlock> URINE_LIQUID = PoFluids.URINE_LIQUID;
+    public static final BlockEntry<? extends LiquidBlock> END_MATTER = PoFluids.END_MATTER_BLOCK;
     public static final BlockEntry<PortableToiletBlock> GINKGO_TOILET = registerBlock("ginkgo_toilet", 1,
             props -> new PortableToiletBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_YELLOW)
@@ -871,10 +876,6 @@ public class PoBlocks {
 
     public static List<BlockEntry<ArcadeBlock>> getArcadeBlocks() {
         return List.copyOf(ARCADE_BLOCKS);
-    }
-
-    private static ToIntFunction<BlockState> lavaLightLevel() {
-        return state -> state.getValue(BaseToiletLavaBlock.LAVA) ? LAVA_LIGHT_LEVEL : 0;
     }
 
     public static void register() {

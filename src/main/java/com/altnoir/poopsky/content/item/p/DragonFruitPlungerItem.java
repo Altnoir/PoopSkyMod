@@ -1,8 +1,8 @@
 package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.content.item.PToolTiers;
+import com.altnoir.poopsky.content.recipe.AnalPressingRecipe;
 import com.altnoir.poopsky.impl.PoTags;
-import com.altnoir.poopsky.init.PoRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,7 +19,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,7 +26,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 public class DragonFruitPlungerItem extends DiggerItem {
@@ -114,12 +112,7 @@ public class DragonFruitPlungerItem extends DiggerItem {
             return InteractionResult.PASS;
         }
 
-        BlockState target = level.getBlockState(center);
-        var input = new SingleRecipeInput(material);
-        var match = level.getRecipeManager().getAllRecipesFor(PoRecipes.ANAL_PRESSING.type().get()).stream()
-                .filter(holder -> target.is(holder.value().replaceTarget()) && holder.value().matches(input, level))
-                .min(Comparator.comparing(holder -> holder.id()))
-                .orElse(null);
+        var match = AnalPressingRecipe.find(level, material, level.getBlockState(center));
         if (match == null) {
             return InteractionResult.PASS;
         }
@@ -128,7 +121,7 @@ public class DragonFruitPlungerItem extends DiggerItem {
         }
 
         var face = context.getClickedFace();
-        boolean changed = match.value().applyConversion(level, center, face.getAxis(),
+        boolean changed = match.applyConversion(level, center, face.getAxis(),
                 pos -> level.getWorldBorder().isWithinBounds(pos) && level.mayInteract(player, pos)
                         && player.mayUseItemAt(pos, face, stack));
         if (!changed) {

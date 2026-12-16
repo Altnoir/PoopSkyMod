@@ -11,6 +11,28 @@
       "text": "$(li)Right-click the front of the arcade’s upper half with a game disc.$(li)Right-click the screen to play. Your controls are in Key Binds.$(li)Exit and right-click the lower half to collect prizes.$(br2)Sneak-right-click the top to eject the disc."
     },
     {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:game_disk_800",
+      "title": "800",
+      "text": "Use the direction keys to slide the tiles. Equal numbers merge once per move. The next tile enters from the opposite edge.$(br2)Tiles use hexadecimal numbers. Make 800 to win. A full board with no possible merges ends the round."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Scoring",
+      "text": "$(li)2 + 2 → 4 earns 1 point.$(li)4 + 4 → 8 earns 2 points.$(li)8 + 8 → 16 earns 4 points.$(br2)Double the starting number to double the points.$(br2)Every 64 points earn one token point. Leftovers expire at the end of the round. Your best score uses the full merge score."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:game_disk_pop_sweep",
+      "title": "POP Sweeper",
+      "text": "Find 10 hidden POPs on a 9×9 board. Your first pick and its neighbors are safe. Each number counts nearby POPs, including diagonals.$(br2)Reveal all 71 safe cells to earn 10 token points. A loss or mid-game reset earns nothing."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Flags and quick reveals",
+      "text": "$(li)Hold a direction to move the cursor repeatedly.$(li)Arcade button 1 reveals a cell.$(li)Arcade button 2 places or removes a flag.$(br2)If the flags around a number match its count, press button 1 on it to reveal all remaining neighbors. A misplaced flag can cost you the game!"
+    },
+    {
       "type": "patchouli:text",
       "title": "One Token, One Spin",
       "text": "Aim at the Gachapon with a token and hold right-click until it finishes. It takes one token and gives one prize.$(br2)Let go or look away early and you’ll have to start over."

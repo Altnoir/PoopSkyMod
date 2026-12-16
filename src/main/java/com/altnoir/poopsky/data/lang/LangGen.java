@@ -376,6 +376,8 @@ public final class LangGen {
         provider.add("gamedisks.roundworm", "Roundworm");
         provider.add("gamedisks.blocktris", "Blocktris");
         provider.add("gamedisks.pong", "Pong");
+        provider.add("gamedisks.800", "800");
+        provider.add("gamedisks.pop_sweep", "POP Sweeper");
         provider.add("gamedisks.touhou", "Block Dung Beetle Record");
         provider.add("message.gamedisks.light_arcade.no_cartridge", "No game disk");
         provider.add("message.poopsky.arcade.reward_full", "Reward capacity is full");
@@ -388,6 +390,9 @@ public final class LangGen {
         provider.add("gui.gamingconsole.won", "You won!");
         provider.add("gui.gamingconsole.died", "You lost!");
         provider.add("gui.gamingconsole.next", "Next");
+        provider.add("gui.gamingconsole.token_points", "Token pts");
+        provider.add("gui.gamingconsole.pop_sweep.reveal", "Press [%s] to reveal");
+        provider.add("gui.gamingconsole.pop_sweep.flag", "Press [%s] to flag");
         provider.add("gui.gamingconsole.blocktris.botton_1", "Press [%s] to fall");
         provider.add("gui.gamingconsole.blocktris.botton_2", "Press [%s] to rotate");
         provider.add("gui.gamingconsole.touhou.shoot", "Press %s to fire danmaku");
@@ -476,6 +481,8 @@ public final class LangGen {
         provider.add("jei.poopsky.arcade_chance", "Chance: %s");
         provider.add("jei.poopsky.pop_explosion_radius", "Radius > %s");
         provider.add("jei.poopsky.anal_pressing_replace", "Max Press %s");
+        provider.add("jei.poopsky.anal_pressing_portal", "Press the center of a 3×3 grid of hard toilets facing the same way.");
+        provider.add("jei.poopsky.toilet_end_portal", "Toilet End Portal");
         provider.add("jei.poopsky.digesting_chance", "Chance: %.2f%%");
         provider.add("jei.poopsky.breeding_chest_chance", "Mutation Chance: %.0f%%");
         provider.add("jei.poopsky.breeding_chest_desc", "The Breeding Box is a workstation for fly mutations. Place two different flies and consume poop to mutate them. Poop blocks within a 5x5x5 area around the Breeding Box accelerate work efficiency, and Maggot Blocks increase output.");

@@ -327,7 +327,7 @@ public class ArcadeBlockEntity extends BlockEntity {
         }
 
         int currentScore = Math.max(0, game.getScore());
-        rewardCount += currentScore;
+        rewardCount += Math.max(0, game.getRewardScore());
 
         if (activePlayer != null) {
             ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(activePlayer);

@@ -5,6 +5,7 @@ import com.altnoir.poopsky.client.model.BakedModelEventHandler;
 import com.altnoir.poopsky.client.model.SnailShellArmorModel;
 import com.altnoir.poopsky.client.particle.*;
 import com.altnoir.poopsky.client.renderer.IgneousExtruderBlockEntityRenderer;
+import com.altnoir.poopsky.client.renderer.PoopSkyWandPreview;
 import com.altnoir.poopsky.client.renderer.TimeBellOverlay;
 import com.altnoir.poopsky.client.renderer.ToiletHighlightRenderer;
 import com.altnoir.poopsky.content.ToiletType;
@@ -116,6 +117,8 @@ public class PoopSkyClient {
         modEventBus.addListener(ArcadeWorldScreenRenderer::onLoggingOut);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onLevelUnload);
         modEventBus.addListener(ToiletHighlightRenderer::onRenderLevel);
+        modEventBus.addListener(PoopSkyWandPreview::onClientTick);
+        modEventBus.addListener(PoopSkyWandPreview::onRenderLevel);
         modEventBus.addListener(MaggotsChunkLoaderBlockEntityRenderer::onLevelUnload);
         modEventBus.addListener(IntroController::onLoggingOut);
         modEventBus.addListener(IntroController::onSelectMusic);
@@ -147,6 +150,8 @@ public class PoopSkyClient {
             event.enqueueWork(() -> {
                 ItemBlockRenderTypes.setRenderLayer(PoFluids.URINE.get(), RenderType.translucent());
                 ItemBlockRenderTypes.setRenderLayer(PoFluids.FLOWING_URINE.get(), RenderType.translucent());
+                ItemBlockRenderTypes.setRenderLayer(PoFluids.END_MATTER.get(), RenderType.translucent());
+                ItemBlockRenderTypes.setRenderLayer(PoFluids.FLOWING_END_MATTER.get(), RenderType.translucent());
                 ItemBlockRenderTypes.setRenderLayer(PoBlocks.GLASS_JAR.get(), RenderType.translucent());
             });
         }
@@ -275,6 +280,17 @@ public class PoopSkyClient {
                     return null;
                 }
             }, PFluidTypes.URINE_FLUID_TYPE.get());
+            event.registerFluidType(new IClientFluidTypeExtensions() {
+                @Override
+                public @NotNull ResourceLocation getStillTexture() {
+                    return PoFluids.END_MATTER_TEXTURE;
+                }
+
+                @Override
+                public @NotNull ResourceLocation getFlowingTexture() {
+                    return PoFluids.END_MATTER_TEXTURE;
+                }
+            }, PoFluids.END_MATTER_FLUID_TYPE.get());
         }
     }
 

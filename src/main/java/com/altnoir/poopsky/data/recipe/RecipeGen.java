@@ -194,6 +194,11 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                 .requires(PoItems.SALTPETER_SHARD)
                 .unlockedBy(getItemName(PoItems.UREA), has(PoItems.UREA))
                 .save(recipeOutput);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, PoItems.POOPSKY_WAND)
+                .requires(PoItems.TOILET_PLUG)
+                .requires(PoBlocks.POOPSKY_BLOCK)
+                .unlockedBy(getItemName(PoItems.TOILET_PLUG), has(PoItems.TOILET_PLUG))
+                .save(recipeOutput);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoItems.TOILET_PLUG_WAND)
                 .requires(PoItems.TOILET_PLUG.get())
                 .requires(PoItems.POOP.get())
@@ -559,6 +564,9 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
             builder.unlockedBy(getItemName(entry.output()), has(entry.input()))
                     .save(recipeOutput, getModConversionRecipeName(entry.input(), entry.output()));
         }
+
+        recipeOutput.accept(PoopSky.loc(PoRecipes.ANAL_PRESSING.folder() + "/toilet_end_portal"),
+                new AnalPressingRecipe(Ingredient.of(PoBlocks.SHADOW_BLOCK), AnalPressingRecipe.Structure.HARD_TOILET), null);
 
         AnalPressingRecipeBuilder.analPressing(Blocks.COAL_BLOCK, Blocks.WITHER_SKELETON_SKULL)
                 .replaceTarget(Blocks.SKELETON_SKULL)
@@ -1045,6 +1053,11 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
     }
 
     private void buildAltarRecipes(RecipeOutput recipeOutput) {
+        AltarRecipeBuilder.altar(Blocks.SCULK, PoBlocks.SHADOW_BLOCK)
+                .pedestals(Items.BLAZE_POWDER, Items.ENDER_PEARL, Items.BLAZE_POWDER, Items.ENDER_PEARL,
+                        Items.BLAZE_POWDER, Items.ENDER_PEARL, Items.BLAZE_POWDER, Items.ENDER_PEARL)
+                .save(recipeOutput, PoBlocks.SHADOW_BLOCK.getId().getPath());
+
         Ingredient primoFungus = Ingredient.of(PoTags.Items.PRIMO_FUNGI);
         AltarRecipeBuilder.altar(primoFungus, PoItems.SHRINKING_PELLET, 8)
                 .pedestals(Items.KELP, Items.KELP, Items.KELP, Items.KELP,

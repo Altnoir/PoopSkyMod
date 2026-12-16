@@ -3,6 +3,7 @@ package com.altnoir.poopsky.impl.event;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.client.inventory.PoopCraftingMenu;
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
 import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
@@ -147,19 +148,20 @@ public class PoGameEvents {
         var heldItem = player.getItemInHand(hand);
 
         if (!(heldItem.getItem() instanceof BottleItem) && !heldItem.is(Tags.Items.BUCKETS_EMPTY)) return;
-        if (!(level.getBlockState(pos).getBlock() instanceof AbstractToiletBlock abstractToiletBlock)) return;
-        if (abstractToiletBlock instanceof BaseToiletLavaBlock && level.getBlockState(pos).getValue(BaseToiletLavaBlock.LAVA))
-            return;
+        var state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof AbstractToiletBlock)) return;
+        if (state.getBlock() instanceof BaseToiletLavaBlock && state.getValue(BaseToiletLavaBlock.LAVA)) return;
 
         if (!level.isClientSide) {
             SoundEvent sound;
             Item item;
+            boolean portal = ToiletPortal.isEndPortal(state);
             if (heldItem.is(Tags.Items.BUCKETS_EMPTY)) {
                 sound = SoundEvents.BUCKET_FILL;
-                item = PoItems.URINE_BUCKET.get();
+                item = portal ? PoItems.END_MATTER_BUCKET.get() : PoItems.URINE_BUCKET.get();
             } else {
                 sound = SoundEvents.BOTTLE_FILL;
-                item = PoItems.URINE_BOTTLE.get();
+                item = portal ? PoItems.END_MATTER_BOTTLE.get() : PoItems.URINE_BOTTLE.get();
             }
             level.playSound(null, pos, sound, SoundSource.PLAYERS, 1.0F, 0.6F);
             level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
@@ -181,13 +183,17 @@ public class PoGameEvents {
         if (!stack.isEmpty() && stack.getItem() instanceof BottleItem) {
             BlockHitResult blockhitresult = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
             BlockPos blockpos = blockhitresult.getBlockPos();
+            if (blockhitresult.getType() != HitResult.Type.BLOCK || !level.mayInteract(player, blockpos)) return;
 
-            if (blockhitresult.getType() == HitResult.Type.BLOCK && level.mayInteract(player, blockpos) && level.getFluidState(blockpos).is(PoFluids.URINE.get())) {
+            var fluid = level.getFluidState(blockpos);
+            boolean endMatter = fluid.is(PoFluids.END_MATTER.get());
+            if (endMatter || fluid.is(PoFluids.URINE.get())) {
                 if (!level.isClientSide) {
                     level.playSound(null, blockpos, SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 0.6F);
                     level.gameEvent(player, GameEvent.FLUID_PICKUP, blockpos);
 
-                    ItemStack itemStack = ItemUtils.createFilledResult(stack, player, new ItemStack(PoItems.URINE_BOTTLE.get()));
+                    Item bottle = endMatter ? PoItems.END_MATTER_BOTTLE.get() : PoItems.URINE_BOTTLE.get();
+                    ItemStack itemStack = ItemUtils.createFilledResult(stack, player, new ItemStack(bottle));
                     player.setItemInHand(event.getHand(), itemStack);
                 }
 

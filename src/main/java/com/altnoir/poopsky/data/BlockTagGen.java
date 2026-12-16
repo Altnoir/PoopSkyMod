@@ -343,6 +343,7 @@ public final class BlockTagGen {
 
         tag(BlockTags.MINEABLE_WITH_HOE)
                 .add(
+                        PoBlocks.SHADOW_BLOCK.get(),
                         PoBlocks.POOPSKY_BLOCK.get(),
                         PoBlocks.STOOL.get(),
                         PoBlocks.POOP_PIECE.get(),

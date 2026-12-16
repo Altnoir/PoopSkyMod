@@ -65,6 +65,7 @@ public class ItemModelGen extends ReginthItemModelProvider {
         snailShell(PoItems.BROWN_SNAIL_SHELL, "brown");
         snailShell(PoItems.BLACK_SNAIL_SHELL, "black");
         generated(PoItems.URINE_BUCKET);
+        generated(PoItems.END_MATTER_BUCKET);
     }
 
     private void snailShell(ItemEntry<?> item, String color) {

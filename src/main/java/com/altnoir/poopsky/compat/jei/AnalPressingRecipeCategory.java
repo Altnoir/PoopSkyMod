@@ -1,7 +1,10 @@
 package com.altnoir.poopsky.compat.jei;
 
 import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
 import com.altnoir.poopsky.content.recipe.AnalPressingRecipe;
+import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoItems;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -14,8 +17,10 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class AnalPressingRecipeCategory implements IRecipeCategory<RecipeHolder<AnalPressingRecipe>> {
@@ -74,13 +79,30 @@ public class AnalPressingRecipeCategory implements IRecipeCategory<RecipeHolder<
         return HEIGHT;
     }
 
+    private static int area(AnalPressingRecipe.BlockConversion blocks) {
+        int side = 2 * blocks.radius() + 1;
+        return side * side;
+    }
+
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<AnalPressingRecipe> recipeHolder, IFocusGroup focuses) {
         var recipe = recipeHolder.value();
-        int count = (2 * recipe.radius() + 1) * (2 * recipe.radius() + 1);
         builder.addSlot(RecipeIngredientRole.INPUT, INPUT1_X, INPUT1_Y).addIngredients(recipe.input());
-        builder.addSlot(RecipeIngredientRole.INPUT, INPUT2_X, INPUT2_Y).addItemStack(new ItemStack(recipe.replaceTarget(), count));
-        builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y).addItemStack(new ItemStack(recipe.output()));
+        var target = builder.addSlot(RecipeIngredientRole.INPUT, INPUT2_X, INPUT2_Y);
+        if (recipe.conversion() instanceof AnalPressingRecipe.BlockConversion blocks) {
+            target.addItemStack(new ItemStack(blocks.replaceTarget(), area(blocks)));
+            builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y).addItemStack(new ItemStack(blocks.output()));
+        } else {
+            var toilets = ToiletType.getByCategory(ToiletType.Category.HARD).values().stream()
+                    .map(type -> ToiletBlockItem.withType(PoBlocks.HARD_TOILET.get(), type).copyWithCount(9))
+                    .toList();
+            target.addItemStacks(toilets)
+                    .addRichTooltipCallback((view, tooltip) -> tooltip.add(Component.translatable("jei.poopsky.anal_pressing_portal")));
+            // 只用框架图标表示世界中的传送门，避免把它列为可合成物品。
+            var portal = new ItemStack(Items.END_PORTAL_FRAME);
+            portal.set(DataComponents.CUSTOM_NAME, Component.translatable("jei.poopsky.toilet_end_portal"));
+            builder.addSlot(RecipeIngredientRole.RENDER_ONLY, OUTPUT_X, OUTPUT_Y).addItemStack(portal);
+        }
     }
 
     @Override
@@ -95,10 +117,12 @@ public class AnalPressingRecipeCategory implements IRecipeCategory<RecipeHolder<
     @Override
     public void getTooltip(ITooltipBuilder tooltip, RecipeHolder<AnalPressingRecipe> recipeHolder, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
         var recipe = recipeHolder.value();
-        int count = (2 * recipe.radius() + 1) * (2 * recipe.radius() + 1);
         if (mouseX >= ARROW_X && mouseX < ARROW_X + 22
                 && mouseY >= ARROW_Y && mouseY < ARROW_Y + 15) {
-            tooltip.add(Component.translatable("jei.poopsky.anal_pressing_replace", count).withStyle(ChatFormatting.GRAY));
+            var text = recipe.conversion() instanceof AnalPressingRecipe.BlockConversion blocks
+                    ? Component.translatable("jei.poopsky.anal_pressing_replace", area(blocks))
+                    : Component.translatable("jei.poopsky.anal_pressing_portal");
+            tooltip.add(text.withStyle(ChatFormatting.GRAY));
         }
     }
 }

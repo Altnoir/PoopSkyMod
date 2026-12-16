@@ -207,14 +207,16 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
             if (space <= 0) return;
 
             BlockPos neighborPos = pos.relative(direction);
-            if (!level.hasChunkAt(neighborPos) || !(level.getBlockEntity(neighborPos) instanceof ToiletBlockEntity toilet)) {
+            if (!level.hasChunkAt(neighborPos) || !(level.getBlockEntity(neighborPos) instanceof ToiletBlockEntity toilet)
+                    || toilet.isEndPortal()) {
                 continue;
             }
 
-            FluidStack available = toilet.fluidTank.drain(space, IFluidHandler.FluidAction.SIMULATE);
+            var source = toilet.getFluidHandler();
+            FluidStack available = source.drain(space, IFluidHandler.FluidAction.SIMULATE);
             int accepted = fluidTank.fill(available, IFluidHandler.FluidAction.SIMULATE);
             if (accepted > 0) {
-                FluidStack extracted = toilet.fluidTank.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
+                FluidStack extracted = source.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
                 fluidTank.fill(extracted, IFluidHandler.FluidAction.EXECUTE);
             }
         }

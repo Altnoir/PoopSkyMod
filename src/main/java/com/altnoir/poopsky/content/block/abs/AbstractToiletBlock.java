@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.content.block.abs;
 
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
 import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
@@ -37,8 +38,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -259,7 +258,14 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
                 poopAnvil(level, pos, entity);
             }
 
-            if (ToiletUtil.tryTeleportFromFall(level, pos, entity, fallDistance)) {
+            if (ToiletPortal.isEndPortal(blockState)) {
+                Direction facing = blockState.getValue(FACING);
+                BlockPos center = blockState.getValue(ToiletPortal.PART).center(pos, facing);
+                if (ToiletPortal.intersects(center, facing, entity.getBoundingBox())) {
+                    entity.resetFallDistance();
+                    return;
+                }
+            } else if (ToiletUtil.tryTeleportFromFall(level, pos, entity, fallDistance)) {
                 return;
             }
         }
@@ -378,6 +384,9 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
 
     private VoxelShape getToiletShape(BlockState state) {
         Direction facing = state.getValue(FACING);
+        if (ToiletPortal.isEndPortal(state)) {
+            return state.getValue(ToiletPortal.PART).shape(facing);
+        }
         ToiletState connection = state.getValue(CONNECTION);
 
         return switch (facing) {
@@ -466,6 +475,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
     }
 
     private void updateConnection(Level level, BlockPos pos, BlockState state) {
+        if (ToiletPortal.isEndPortal(state)) return;
         ToiletState newConnection = calculateConnection(level, pos, state);
         if (newConnection != state.getValue(CONNECTION)) {
             level.setBlockAndUpdate(pos, state.setValue(CONNECTION, newConnection));
@@ -504,7 +514,8 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
     protected boolean isValidNeighbor(LevelReader level, BlockPos neighborPos, BlockState state, Direction facing) {
         BlockState neighbor = level.getBlockState(neighborPos);
 
-        if (!(neighbor.getBlock() instanceof AbstractToiletBlock) || !isFaceConnected(neighbor, facing)) {
+        if (!(neighbor.getBlock() instanceof AbstractToiletBlock)
+                || ToiletPortal.isEndPortal(neighbor) || !isFaceConnected(neighbor, facing)) {
             return false;
         }
 
@@ -546,10 +557,5 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
     @Override
     protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
         return false;
-    }
-
-    @Override
-    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        return level.isClientSide() ? null : createTickerHelper(blockEntityType, PoBlockEntityType.TOILET_BLOCK_ENTITY.get(), ToiletBlockEntity::tick);
     }
 }

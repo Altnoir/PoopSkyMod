@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "poopsky:toilet_plug"
+    },
+    {
+      "item": "poopsky:poopsky_block"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "poopsky:poopsky_wand"
+  }
+}
