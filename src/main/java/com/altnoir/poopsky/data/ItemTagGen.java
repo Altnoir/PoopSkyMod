@@ -96,9 +96,9 @@ public final class ItemTagGen {
             }
         }
 
-        tag(ItemTags.DURABILITY_ENCHANTABLE).add(PoItems.POOP_ON_A_STICK.get(), PoItems.DRAGON_FRUIT_PLUNGER.get());
-        tag(ItemTags.MINING_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_PLUNGER.get());
-        tag(ItemTags.MINING_LOOT_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_PLUNGER.get());
+        tag(ItemTags.DURABILITY_ENCHANTABLE).add(PoItems.POOP_ON_A_STICK.get(), PoItems.DRAGON_FRUIT_WAND.get());
+        tag(ItemTags.MINING_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_WAND.get());
+        tag(ItemTags.MINING_LOOT_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_WAND.get());
 
         tag(PoTags.Items.CAN_COMPOSTABLE)
                 .add(

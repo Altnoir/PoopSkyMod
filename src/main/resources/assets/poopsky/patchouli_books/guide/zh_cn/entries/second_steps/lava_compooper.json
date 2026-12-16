@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "一桶热乎的",
+      "title": "更方便的酿药锅",
       "item": "poopsky:lava_compooper",
-      "text": "拿空堆粪桶右键熔岩厕所，取走熔岩。再用空桶右键装有熔岩的堆粪桶，就能舀出熔岩桶。"
+      "text": "拿空堆粪桶右击熔岩厕所可直接舀取熔岩。"
     },
     {
       "type": "patchouli:text",
-      "title": "有锅就能开火",
-      "text": "熔岩存在堆粪桶里就能加工物品。要做圆石，取出来让水流接触流动熔岩。熔岩源遇水流会成黑曜石。"
+      "title": "木棍上火",
+      "text": "把木棍丢进装有熔岩的堆粪桶，可以加工成烈焰棒。$(br2)其他加工配方可以在 JEI 里查看。"
     },
     {
       "type": "patchouli:relations",

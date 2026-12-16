@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "From Worms to Grains",
+      "title": "Organic Sand",
       "item": "minecraft:sand",
-      "text": "Smelt a Roundworm Block for Sand. Sift the Sand for Iron Nuggets and other resources."
+      "text": "Smelt a Roundworm Block to make Sand."
     },
     {
       "type": "patchouli:smelting",

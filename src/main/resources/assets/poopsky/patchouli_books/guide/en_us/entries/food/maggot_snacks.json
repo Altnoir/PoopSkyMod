@@ -7,13 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "A Good Source of Protein",
+      "title": "Crunchy Protein",
       "item": "poopsky:baked_maggots",
-      "text": "You can roast Maggots for a snack while you raise flies. Roundworms from Poop Leaves are edible too. Save one from your mouth if you need String."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "You can eat either raw. The scripture suggests cooking them first, if only so dinner sits still."
+      "text": "Skip the fancy, skip the pricey. Give me two that crunch when I bite ’em!"
     }
   ]
 }

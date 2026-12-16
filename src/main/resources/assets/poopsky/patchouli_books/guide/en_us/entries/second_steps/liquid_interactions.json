@@ -7,13 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Water and Fire Make Good Neighbors",
-      "text": "Flowing Water turns a Lava source into Obsidian and flowing Lava into Cobblestone. See Liquid Interactions in JEI for Urine combinations.$(br2)Try it with one bucket before betting the whole supply."
-    },
-    {
-      "type": "patchouli:text",
-      "title": "Hand the Pot to a Machine",
-      "text": "Use an $(l:poopsky:second_steps/igneous_extruder)Igneous Extruder$() for a steady supply. It has its own recipes, so check which sources and base it wants first."
+      "title": "Love Triangle",
+      "text": "When water touches Urine, source blocks become Poolime Blocks and flowing water becomes Clay.$(li)Lava sources become Obsidian and flowing lava becomes Netherrack.$(br2)Urine sources turn into Coarse Dirt on contact with water or Magma Blocks on contact with lava. See JEI for more."
     },
     {
       "type": "patchouli:relations",

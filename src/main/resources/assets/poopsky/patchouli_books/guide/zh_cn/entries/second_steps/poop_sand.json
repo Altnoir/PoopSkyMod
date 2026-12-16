@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "沙里掺了点料",
+      "title": "沙子也能施肥",
       "item": "poopsky:poop_sand",
-      "text": "粪水碰普通沙子，沙子就变成粪便沙。催熟能长仙人掌，旁边有水也可能长甘蔗。$(br2)种出来的东西你尽管吃，沙子的来历就别问了。"
+      "text": "让粪水接触沙子得到粪便沙。$(br2)催熟粪便沙有机会长出$(l:poopsky:second_steps/cactus)仙人掌$()。想长出甘蔗记得先在粪便沙旁边放水。"
     },
     {
       "type": "patchouli:relations",

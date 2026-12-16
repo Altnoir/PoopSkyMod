@@ -1,0 +1,25 @@
+{
+  "name": "马桶车",
+  "icon": "poopsky:flush_toilet_cart",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:flush_toilet_cart",
+      "text": "马桶两边各放一块铁锭，坐便改坐驾！$(br2)拥有$(thing)食粪者$()效果还能二段跳。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:golden_flush_toilet_cart",
+      "text": "把中间的普通马桶换成黄金马桶，就能开上黄金马桶车。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/omen_armor"
+      ]
+    }
+  ]
+}

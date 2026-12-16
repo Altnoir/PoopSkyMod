@@ -7,20 +7,15 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "The Gift of Filth",
+      "title": "A Filthy Blessing",
       "item": "poopsky:wooden_toilet",
       "link_recipe": true,
-      "text": "The Gift of Filth ties you to the world’s first toilet. Stand in the middle and hold Sneak to relieve yourself. Your first lesson begins with a squat."
+      "text": "Blessed by the foul soil, you spawn above a single, perfectly ordinary toilet.$(br2)Hold Sneak to poop."
     },
     {
       "type": "patchouli:text",
-      "title": "No Fuel, No Stool",
-      "text": "You go about once a second at a small hunger cost.$(br2)No fuel, no stool. Keep crouching and you take damage."
-    },
-    {
-      "type": "patchouli:text",
-      "title": "Standing Room for Snails",
-      "text": "Urine near a wooden or hard toilet can attract Snails on random ticks.$(li)The search covers 9×9, at toilet level and one block below.$(li)Leave dry, clear space above it.$(li)Mob spawning must be on."
+      "title": "Running on Empty",
+      "text": "Normally you poop about once a second, using a little hunger each time.$(br2)Keep going on an empty stomach and you’ll get Redstone Dust."
     },
     {
       "type": "patchouli:relations",

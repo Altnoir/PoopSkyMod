@@ -28,12 +28,12 @@ import net.minecraft.world.phys.HitResult;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DragonFruitPlungerItem extends DiggerItem {
+public class DragonFruitWandItem extends DiggerItem {
     private static final int BLOCK_BREAK_EFFECT = 2001;
     private boolean miningArea;
 
-    public DragonFruitPlungerItem(Properties properties) {
-        super(PToolTiers.MILOS, PoTags.Blocks.PLUNGER_MINEABLE, properties);
+    public DragonFruitWandItem(Properties properties) {
+        super(PToolTiers.MILOS, PoTags.Blocks.DRAGON_FRUIT_WAND_MINEABLE, properties);
     }
 
     public static List<BlockPos> adjacentMiningTargets(Level level, Player player, ItemStack stack, BlockHitResult hit) {

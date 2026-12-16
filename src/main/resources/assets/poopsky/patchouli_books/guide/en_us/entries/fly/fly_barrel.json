@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Your New Barrel Employee",
-      "text": "$(li)Put flies in the input slot.$(li)The tank holds up to 8,000 mB.$(li)Default recipes drink 800 mB of Urine per run.$(br2)JEI lists each product and its required fluid."
+      "title": "Now Hiring",
+      "text": "$(li)Only flies go in the input slot. Supply fluid separately.$(li)Default recipes use 800 mB of Urine per cycle.$(br2)Check JEI for outputs and fluid requirements."
     },
     {
       "type": "patchouli:crafting",
@@ -16,13 +16,13 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Drinks from the Toilet",
-      "text": "A toilet against the bottom or sides feeds fluid into the barrel. The default recipes want Urine, but a toilet can also pump Lava. Check your plumbing before serving drinks."
+      "title": "Drinks on the House",
+      "text": "Place the barrel directly below or beside a toilet to draw Urine automatically.$(br2)Default recipes only use Urine, but the barrel accepts any fluid."
     },
     {
       "type": "patchouli:text",
-      "title": "Lost Its Buzz?",
-      "text": "Check fly type, fluid level, and output space. Add flies of the same type to speed things up. Extract from below.$(li)The normal fly makes Maggot Seeds.$(li)The Diamond Fly makes Diamonds."
+      "title": "No Buzz?",
+      "text": "Check the fly type, fluid level and output space. Add more flies of the same type to speed things up."
     },
     {
       "type": "patchouli:relations",

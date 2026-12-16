@@ -105,15 +105,16 @@ public class PoItems {
     public static final ItemEntry<ToiletPlugItem> TOILET_PLUG = registerItemNoModel("toilet_plug",
             props -> new ToiletPlugItem(props.attributes(ToiletPlugItem.createWeaponAttributes())
                     .stacksTo(1)));
+    public static final ItemEntry<PoopSkyWandItem> POOPSKY_WAND = registerHandheldItem("poopsky_wand",
+            props -> new PoopSkyWandItem(props.attributes(ToiletPlugItem.createWeaponAttributes())
+                    .stacksTo(1)));
     public static final ItemEntry<ToiletLinkerItem> TOILET_PLUG_WAND = registerItem("toilet_plug_wand",
             props -> new ToiletLinkerItem(props.attributes(ToiletPlugItem.createWeaponAttributes())
                     .component(PoComponents.TOILET_COMPONENT, ToiletComponent.EMPTY)
                     .stacksTo(1)));
 
-    public static final ItemEntry<PoopSkyWandItem> POOPSKY_WAND = registerHandheldItem("poopsky_wand",
-            props -> new PoopSkyWandItem(props.stacksTo(1)));
-    public static final ItemEntry<DragonFruitPlungerItem> DRAGON_FRUIT_PLUNGER = registerHandheldItem("dragon_fruit_plunger",
-            props -> new DragonFruitPlungerItem(props.attributes(PickaxeItem.createAttributes(PToolTiers.MILOS, 1.0F, -2.8F))));
+    public static final ItemEntry<DragonFruitWandItem> DRAGON_FRUIT_WAND = registerHandheldItem("dragon_fruit_wand",
+            props -> new DragonFruitWandItem(props.attributes(PickaxeItem.createAttributes(PToolTiers.MILOS, 1.0F, -2.8F))));
 
     // 凶兆装备
     public static final ItemEntry<Item> OMINOUS_FILTHY_INGOT = registerItem("ominous_filthy_ingot", Item::new);
@@ -186,10 +187,10 @@ public class PoItems {
                     .food(PFoods.URINE_BOTTLE)
                     .stacksTo(18)
             ));
-
-    public static final ItemEntry<BucketItem> URINE_BUCKET = PoFluids.URINE_BUCKET;
     public static final ItemEntry<Item> END_MATTER_BOTTLE = registerItem("end_matter_bottle",
             props -> new Item(props.craftRemainder(Items.GLASS_BOTTLE).stacksTo(18)));
+
+    public static final ItemEntry<BucketItem> URINE_BUCKET = PoFluids.URINE_BUCKET;
     public static final ItemEntry<BucketItem> END_MATTER_BUCKET = PoFluids.END_MATTER_BUCKET;
 
     // 唱片与游戏盘

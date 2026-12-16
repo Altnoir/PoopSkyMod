@@ -1,7 +1,7 @@
 {
   "name": "马桶搋子",
   "icon": "poopsky:toilet_plug",
-  "category": "poopsky:misc",
+  "category": "poopsky:altar",
   "read_by_default": false,
   "sortnum": 3,
   "pages": [
@@ -13,14 +13,14 @@
     {
       "type": "patchouli:text",
       "title": "驾照上写着搋子",
-      "text": "右键方块放下搋子，再右键搋子骑上去。默认按 C 下车，键位可改。$(br2)搋子能做放置器，也能$(l:poopsky:misc/dragon_fruit_plunger)升级成火龙果搋子$()。"
+      "text": "右键方块放下搋子，再右键搋子骑上去。默认按 C 下车，键位可改。$(br2)搋子能做放置器，也能$(l:poopsky:altar/dragon_fruit_wand)升级成火龙果制杖$()。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:misc/ominous_altar",
+        "poopsky:altar/ominous_altar",
         "poopsky:automation/placer",
-        "poopsky:misc/dragon_fruit_plunger"
+        "poopsky:altar/dragon_fruit_wand"
       ]
     }
   ]

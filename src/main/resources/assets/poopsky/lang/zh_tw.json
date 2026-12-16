@@ -49,7 +49,7 @@
 
   "item.poopsky.toilet_plug_wand": "廁所制杖",
   "item.poopsky.poopsky_wand": "天屎制杖",
-  "item.poopsky.dragon_fruit_plunger": "火龍果搋子",
+  "item.poopsky.dragon_fruit_wand": "火龍果製杖",
   "message.poopsky.toilet_linker.1": "連接廁所①",
   "message.poopsky.toilet_linker.2": "連接廁所②",
   "message.poopsky.toilet_linker.3": "已綁定",
@@ -879,7 +879,7 @@
   "jei.poopsky.pop_explosion_radius": ">%s 爆炸半徑",
   "jei.poopsky.anal_pressing_replace": "最多可衝壓 %s 個",
   "jei.poopsky.anal_pressing_portal": "衝壓朝向相同的 3×3 硬質廁所陣列中心，啟動終界傳送門。",
-  "jei.poopsky.toilet_end_portal": "廁所終界傳送門",
+  "jei.poopsky.toilet_end_portal": "通往終界的傳送門",
   "jei.poopsky.digesting_chance": "%.2f%% 機率",
   "jei.poopsky.breeding_chest_chance": "%.2f%% 機率",
   "jei.poopsky.breeding_chest_desc": "繁育箱是用於蒼蠅變異的工作方塊。放入兩種不同的蒼蠅，消耗糞便可變異。以繁育箱為中心，5X5X5 的範圍內，可放置糞便類方塊加速工作效率，放置蛆塊可增加產量",

@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "扎手归扎手，能筛出好货",
+      "title": "建议批量种植",
       "item": "minecraft:cactus",
-      "text": "干粪便块催熟有机会出仙人掌，粪便沙催熟也会长。把仙人掌放进筛架，可以筛出帝王火龙果。"
+      "text": "催熟粪便沙时有机会长出仙人掌。把仙人掌放进筛架可以筛出帝王火龙果。"
     },
     {
       "type": "patchouli:relations",

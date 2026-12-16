@@ -1,14 +1,14 @@
 {
   "name": "置物台",
   "icon": "poopsky:pedestal",
-  "category": "poopsky:misc",
+  "category": "poopsky:altar",
   "read_by_default": false,
   "sortnum": 2,
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "一台一件，谢绝加塞",
-      "text": "拿材料右键放 1 个，空手右键取。仪式里材料看着会飞，等做完才从槽里真正扣掉。"
+      "title": "一台一件",
+      "text": "置物台只能容纳一个物品，支持自动化输入输出。"
     },
     {
       "type": "patchouli:crafting",
@@ -17,7 +17,7 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:misc/ominous_altar"
+        "poopsky:altar/ominous_altar"
       ]
     }
   ]

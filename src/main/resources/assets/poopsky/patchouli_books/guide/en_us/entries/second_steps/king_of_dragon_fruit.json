@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Fruit by the Fuse",
+      "title": "A Short Fuse",
       "item": "poopsky:king_of_dragon_fruit",
-      "text": "Sift Cactus for a chance at a King of Dragon Fruit. It works as gunpowder in POP recipes.$(br2)Put this fruit bowl down under ammunition."
+      "text": "Each cactus you sift gives one King of Dragon Fruit with a 50% chance of a second.$(br2)Use it in place of Gunpowder when crafting $(l:poopsky:second_steps/poop_tnt)POP$()."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "poopsky:gunpowder_from_king_of_dragon_fruit",
-      "text": "One King of Dragon Fruit also crafts into one Gunpowder. That powdery aftertaste was literal."
+      "text": "Need actual Gunpowder? Craft one fruit into one Gunpowder."
     },
     {
       "type": "patchouli:relations",

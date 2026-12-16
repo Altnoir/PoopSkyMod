@@ -50,12 +50,12 @@ import java.util.function.LongConsumer;
 public class ToiletUtil {
     private static final Map<UUID, PendingEndToiletTeleport> PENDING_END_TOILET_TELEPORTS = new HashMap<>();
 
-    public static boolean isGoldenToilet(Level level, BlockPos pos) {
+    public static Item toiletPoopItem(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof ToiletBlockEntity be) {
             ToiletType type = be.getToiletType();
-            return type != null && type.isGolden();
+            if (type != null) return type.poopItem();
         }
-        return false;
+        return PoItems.POOP.get();
     }
 
     public static Vec3 getBackwardDirection(LivingEntity entity) {
@@ -64,7 +64,10 @@ public class ToiletUtil {
     }
 
     public static boolean isEntityCentered(BlockPos blockPos, Entity entity) {
-        return new AABB(blockPos).inflate(0.2).contains(entity.position());
+        Vec3 pos = entity.position();
+        return pos.x >= blockPos.getX() - 0.2 && pos.x < blockPos.getX() + 1.2
+                && pos.y >= blockPos.getY() - 0.2 && pos.y < blockPos.getY() + 1.2
+                && pos.z >= blockPos.getZ() - 0.2 && pos.z < blockPos.getZ() + 1.2;
     }
 
     public static void portableToiletInside(Level level, BlockPos pos, BlockState state, Entity entity) {
@@ -76,7 +79,7 @@ public class ToiletUtil {
             return;
         }
 
-        playerToiletPoop(level, player, player.hasEffect(PoEffects.INTESTINAL_SPASM), false, 0.1F, 0.5F);
+        playerToiletPoop(level, pos, state, player);
     }
 
     private static boolean isEntityInsidePortableToiletRange(BlockState state, BlockPos blockPos, Entity entity) {
@@ -109,54 +112,40 @@ public class ToiletUtil {
                 && modelZ >= 6.0 && modelZ <= 15.0;
     }
 
-    public static void lavaToiletStepOn(Level level, BlockPos pos, BlockState state, Entity entity, boolean isGolden) {
-        if (!level.isClientSide && entity instanceof Player player && player.isShiftKeyDown() && isEntityCentered(pos, player) && !state.getValue(BaseToiletLavaBlock.LAVA)) {
+    public static void lavaToiletStepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        if (!level.isClientSide && entity instanceof Player player && player.isShiftKeyDown() && !state.getValue(BaseToiletLavaBlock.LAVA) && isEntityCentered(pos, player)) {
             if (player.hasEffect(PoEffects.INTESTINAL_SPASM)) {
                 level.setBlock(pos, state.setValue(BaseToiletLavaBlock.LAVA, true), 3);
                 level.playSound(null, pos, PoSoundEvents.BLOCK_TOILET_LAVA_EMPTY.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
                 player.removeEffect(PoEffects.INTESTINAL_SPASM);
                 player.causeFoodExhaustion(1.0F);
             } else {
-                boolean hasIncontinence = player.hasEffect(PoEffects.FECAL_INCONTINENCE);
-                boolean isFire = hasIncontinence && !isGolden;
-                float pitchOffset = isGolden ? -0.5F : 0.5F;
-                playerToiletPoop(level, player, isFire, isGolden, 0.1F, pitchOffset);
+                playerToiletPoop(level, pos, state, player);
             }
         }
     }
 
-    public static void playerToiletPoop(Level level, Player player, boolean isFire, boolean isGolden,
-                                        float yOffset, float pitchOffset) {
-        long lastPoopTime = player.getData(PoAttachments.POOP_TIME.get());
-        canPoop(level, player, isFire, isGolden, yOffset, pitchOffset, lastPoopTime,
-                time -> player.setData(PoAttachments.POOP_TIME.get(), time));
-    }
-
-    public static void canPoop(Level level, LivingEntity entity, boolean isFire, boolean isGolden, float yOffset, float pitchOffset, long lastPoopTime, LongConsumer poopTimeSetter) {
-        boolean hasIncontinence = entity.hasEffect(PoEffects.FECAL_INCONTINENCE);
-
-        if (hasIncontinence) {
-            onPoop(level, entity, isFire, isGolden, yOffset, pitchOffset);
-            if (entity instanceof Player player) {
-                player.causeFoodExhaustion(0.05F);
-            }
-        } else {
-            long gameTime = level.getGameTime();
-            if (lastPoopTime == 0 || gameTime - lastPoopTime >= 20) {
-                onPoop(level, entity, isFire, isGolden, yOffset, pitchOffset);
-                if (entity instanceof Player player) {
-                    player.causeFoodExhaustion(1.0F);
-                }
-                poopTimeSetter.accept(gameTime);
-            }
+    public static void playerToiletPoop(Level level, BlockPos pos, BlockState state, Player player) {
+        boolean incontinent = player.hasEffect(PoEffects.FECAL_INCONTINENCE);
+        long now = level.getGameTime();
+        if (!incontinent) {
+            long last = player.getData(PoAttachments.POOP_TIME.get());
+            if (last != 0 && now - last < 20) return;
         }
+
+        // 通过冷却检查后才读取方块实体。移动厕所没有材质变体。
+        Item item = state.getBlock() instanceof AbstractToiletBlock ? toiletPoopItem(level, pos) : PoItems.POOP.get();
+        boolean spicy = state.getBlock() instanceof BaseToiletLavaBlock
+                ? incontinent && item == PoItems.POOP.get()
+                : player.hasEffect(PoEffects.INTESTINAL_SPASM);
+        if (spicy) item = PoItems.CHILI_POOP.get();
+        float pitchOffset = item == PoItems.GOLDEN_POOP.get() ? -0.5F : 0.5F;
+        onPoop(level, player, item, 0.1F, pitchOffset, incontinent);
+        player.causeFoodExhaustion(incontinent ? 0.05F : 1.0F);
+        if (!incontinent) player.setData(PoAttachments.POOP_TIME.get(), now);
     }
 
-    public static void onPoop(Level level, LivingEntity livingEntity, boolean isFire, boolean isGolden, float yOffset, float pitchOffset) {
-        onPoop(level, livingEntity, isFire, isGolden, yOffset, pitchOffset, false);
-    }
-
-    public static void onPoop(Level level, LivingEntity livingEntity, boolean isFire, boolean isGolden, float yOffset, float pitchOffset, boolean forceEject) {
+    public static void onPoop(Level level, LivingEntity livingEntity, Item poopItem, float yOffset, float pitchOffset, boolean eject) {
         boolean shouldPoop = true;
 
         if (livingEntity instanceof Player player) {
@@ -171,10 +160,9 @@ public class ToiletUtil {
         }
 
         if (shouldPoop) {
-            Item poopItem = getPoopItem(isFire, isGolden);
             var poop = new ItemEntity(level, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), new ItemStack(poopItem));
             poop.setDefaultPickUpDelay();
-            if (forceEject || livingEntity.hasEffect(PoEffects.FECAL_INCONTINENCE)) {
+            if (eject) {
                 Vec3 backward = getBackwardDirection(livingEntity);
                 poop.setDeltaMovement(backward.x * 0.5F, 0.2F, backward.z * 0.5F);
             }
@@ -277,13 +265,6 @@ public class ToiletUtil {
                 8, 0.0, -0.1, 0.0, 3.0
         );
     }
-
-    private static Item getPoopItem(boolean isFire, boolean isGolden) {
-        if (isFire) return PoItems.CHILI_POOP.get();
-        if (isGolden) return PoItems.GOLDEN_POOP.get();
-        return PoItems.POOP.get();
-    }
-
 
     public static boolean hasLinkedTarget(BlockEntity blockEntity) {
         if (blockEntity instanceof ToiletBlockEntity be) {

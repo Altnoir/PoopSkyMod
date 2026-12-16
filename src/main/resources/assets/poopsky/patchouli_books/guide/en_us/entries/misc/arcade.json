@@ -1,0 +1,21 @@
+{
+  "name": "Arcade",
+  "icon": "poopsky:blue_arcade",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Arcade Ace",
+      "text": "$(li)Right-click the upper half with a Game Disk to insert it.$(li)Right-click there to play. Press Esc to exit. See Key Binds for controls.$(li)Right-click the lower half to redeem points for tokens.$(br2)Sneak-right-click the top to eject the disk."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/game_disks",
+        "poopsky:misc/gachapon"
+      ]
+    }
+  ]
+}

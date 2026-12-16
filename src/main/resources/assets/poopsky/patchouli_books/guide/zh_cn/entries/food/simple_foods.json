@@ -1,5 +1,5 @@
 {
-  "name": "基础秽壤小食",
+  "name": "秽壤小食",
   "icon": "poopsky:poop_bread",
   "category": "poopsky:food",
   "read_by_default": false,
@@ -7,13 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "闻着费劲，吃着顶饱",
+      "title": "开荒第一顿",
       "item": "poopsky:poop_bread",
-      "text": "粪便面包、粪便粽和粪冰棍都是开荒干粮。推荐闭眼挑一个。"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "有些小食可以继续加工成秽壤大餐。想看配方查 JEI，想看配料也查 JEI。"
+      "text": "开局一座岛，三餐咋整好？！"
     }
   ]
 }

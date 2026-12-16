@@ -1,0 +1,42 @@
+{
+  "name": "火龙果制杖",
+  "icon": "poopsky:dragon_fruit_wand",
+  "category": "poopsky:altar",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "默认配方 · 搋子进修",
+      "text": "$(li)中央：马桶搋子 ×1$(li)置物台：帝王火龙果 ×1、龙息辣椒 ×4、旋风棒 ×3$(li)粪水：4000 mB"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "一杖下去，挖走九格",
+      "text": "生存模式挖掘时，命中面会按 3×3 挖开。能用镐、斧、铲或锄采掘的方块都可以。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "肛气冲压",
+      "text": "$(li)主手拿火龙果制杖，副手拿配方材料。$(li)右键目标方块表面。$(li)冲压成功扣 1 个副手材料。$(br2)材料和目标查 JEI。脸可以转开，准星别转。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "幽影块",
+      "item": "poopsky:shadow_block",
+      "text": "幽影块只能通过$(l:poopsky:altar/ominous_altar)噩兆祭坛$()合成。$(br2)中央放一个幽匿块，八座置物台各放一份材料。$(li)烈焰粉 ×4$(li)末影珍珠 ×4$(br2)顺序不限，无需液体。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "厕所末地传送门",
+      "text": "把九个硬质厕所朝同一方向摆成 3×3，材质可混搭，不能有熔岩。$(br2)副手拿幽影块，用火龙果制杖右击正中央的厕所。$(br2)也可以把幽影块放在中央厕所上，站上去，在同时拥有肠道痉挛和一触即发时潜行。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/toilet_plug",
+        "poopsky:second_steps/king_of_dragon_fruit"
+      ]
+    }
+  ]
+}

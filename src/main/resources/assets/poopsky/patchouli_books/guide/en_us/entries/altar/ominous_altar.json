@@ -1,0 +1,56 @@
+{
+  "name": "Ominous Altar",
+  "icon": "poopsky:ominous_altar",
+  "category": "poopsky:altar",
+  "read_by_default": false,
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Who’s Coming?",
+      "text": "$(li)Keep the altar and pedestals level.$(li)Place one pedestal 3 blocks out in each cardinal direction.$(li)For the corners, go 2 blocks out along each axis as shown."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "Altar Layout",
+      "enable_visualize": true,
+      "multiblock": {
+        "pattern": [
+          [
+            "___P___",
+            "_P___P_",
+            "_______",
+            "P__0__P",
+            "_______",
+            "_P___P_",
+            "___P___"
+          ]
+        ],
+        "mapping": {
+          "0": "poopsky:ominous_altar",
+          "P": "poopsky:pedestal"
+        },
+        "symmetrical": true
+      },
+      "text": "Click the eye to see the layout in your world. Supply fluid from jars anywhere in the 7×7 area on the altar’s level."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:ominous_altar"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Speed It Up",
+      "text": "For rituals that use fluid, more jars mean a faster ritual at the same total cost.$(br2)Removing a supply jar or ingredient interrupts the ritual. Fluid already spent is gone for good."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/glass_jar",
+        "poopsky:altar/pedestal",
+        "poopsky:altar/toilet_plug",
+        "poopsky:food/scale_pellets"
+      ]
+    }
+  ]
+}

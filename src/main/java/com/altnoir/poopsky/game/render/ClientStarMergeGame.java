@@ -2,13 +2,15 @@ package com.altnoir.poopsky.game.render;
 
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.game.GameStage;
+import com.altnoir.poopsky.game.client.ClientGame;
 import com.altnoir.poopsky.game.model.StarMergeGameState;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-public final class ClientStarMergeGame extends ClientPuzzleGame {
+public final class ClientStarMergeGame extends ClientGame {
     private static final ResourceLocation BOARD = PoopSky.loc("textures/games/background/star_merge.png");
     private static final ResourceLocation TILES = PoopSky.loc("textures/games/sprite/star_merge_tiles.png");
     private static final int TILE_SIZE = 32;
@@ -16,10 +18,14 @@ public final class ClientStarMergeGame extends ClientPuzzleGame {
     private static final int SLIDE_MS = 95;
     private static final int POP_MS = 110;
     private static final int RESULT_MS = 600;
+    private static final int SCORE_HOLD_MS = 500;
+    private static final int CONVERSION_MS = 1000;
 
     private StarMergeGameState state = new StarMergeGameState();
     private StarMergeGameState previous;
     private long moveStart;
+    private long resultStart;
+    private boolean converting;
     private int unmergedTiles;
 
     private static int column(int index) {
@@ -55,7 +61,12 @@ public final class ClientStarMergeGame extends ClientPuzzleGame {
             previous = null;
         }
         state = updated;
+        GameStage oldStage = stage;
         super.applySnapshot(tag);
+        if (stage != oldStage) {
+            resultStart = 0;
+            converting = stage == GameStage.WON || stage == GameStage.DIED;
+        }
     }
 
     @Override
@@ -89,40 +100,41 @@ public final class ClientStarMergeGame extends ClientPuzzleGame {
         }
 
         int center = x + 188;
-        int unit = StarMergeGameState.POINTS_PER_TOKEN;
-        int remainder = score % unit;
-        int bar = Math.round(50.0F * remainder / unit);
-        if (bar > 0) graphics.fill(x + 163, y + 94, x + 163 + bar, y + 98, 0xFFFFBD4D);
-        if (playing) tile(graphics, state.next(), x + 177, y + 128, 22);
         label(graphics, Component.translatable("gui.gamingconsole.score"), center, y + 36, 50, 0x61412B);
         label(graphics, Component.literal(String.valueOf(score)), center, y + 49, 50, 0x342525);
-        label(graphics, Component.translatable("gui.gamingconsole.token_points"), center, y + 69, 50, 0x68412B);
-        label(graphics, Component.literal(String.valueOf(score / unit)), center, y + 82, 50, 0x964315);
-        label(graphics, Component.literal(remainder + "/" + unit), center, y + 101, 50, 0x61371D);
-        if (playing) {
-            label(graphics, Component.translatable("gui.gamingconsole.next"), center, y + 116, 56, 0x624832);
-        } else {
-            graphics.fill(x + 171, y + 127, x + 205, y + 151, 0xFFA4784D);
-            graphics.fill(x + 172, y + 128, x + 204, y + 150, 0xFF593724);
-            label(graphics, Component.translatable("gui.gamingconsole.best_score"), center, y + 116, 56, 0x624832);
-            label(graphics, Component.literal(String.valueOf(Math.max(score, arcadeBestScore()))), center, y + 135, 30, 0xFFF0C7);
-        }
+        label(graphics, Component.translatable("gui.gamingconsole.next"), center, y + 69, 50, 0x624832);
+        tile(graphics, state.next(), center - 11, y + 81, 22);
     }
 
     @Override
-    protected void renderResultIcon(GuiGraphics graphics, int x, int y) {
-        tile(graphics, state.highestRank(), x, y, TILE_SIZE);
+    public boolean showScore() {
+        return false;
     }
 
     @Override
-    protected Component resultPoints() {
-        boolean record = score > 0 && score >= arcadeBestScore();
-        return Component.translatable(record ? "gui.gamingconsole.new_best_score" : "gui.gamingconsole.score")
-                .append("  " + score);
+    public void renderOverlay(GuiGraphics graphics, int x, int y) {
+        if (previous == null) super.renderOverlay(graphics, x, y);
+    }
+
+    @Override
+    protected Component resultScore() {
+        // 从结算窗口首次绘制时计时，最后一步的合并动画不占用计分时间。
+        long now = System.nanoTime();
+        if (resultStart == 0) resultStart = now;
+        long elapsed = (now - resultStart) / 1_000_000L;
+        if (elapsed < SCORE_HOLD_MS) return super.resultScore();
+
+        int tokens = score / StarMergeGameState.POINTS_PER_TOKEN;
+        double remaining = Math.max(0, 1.0 - (double) (elapsed - SCORE_HOLD_MS) / CONVERSION_MS);
+        int value = tokens + (int) Math.ceil((score - tokens) * remaining * remaining);
+        converting = remaining > 0;
+        return Component.translatable(converting ? "gui.gamingconsole.score" : "gui.gamingconsole.token_points")
+                .append(": ").append(String.valueOf(value))
+                .withStyle(ChatFormatting.YELLOW);
     }
 
     @Override
     public boolean requiresPerFrameRender() {
-        return previous != null;
+        return previous != null || converting;
     }
 }

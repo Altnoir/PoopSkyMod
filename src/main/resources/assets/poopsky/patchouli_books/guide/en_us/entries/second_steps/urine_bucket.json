@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Your First Liquid Gold",
+      "title": "Liquid Gold",
       "item": "poopsky:urine_bucket",
-      "text": "Right-click the default toilet with an empty Bucket to collect Urine. Pour it out to place the fluid.$(br2)It’s gold-colored. Check the label before offering it in trade."
+      "text": "Right-click a regular toilet with an empty bucket to scoop up Urine.$(br2)The supply never runs dry."
     },
     {
       "type": "patchouli:text",
-      "title": "Mind the Beach",
-      "text": "Urine turns Sand into Poop Sand on contact. Pour it into an empty Compooper if you’d rather keep it for later."
+      "title": "Put It to Work",
+      "text": "Use a Compooper to $(l:poopsky:second_steps/urine_compooper)distill water$().$(br2)Let Urine touch sand to make $(l:poopsky:second_steps/poop_sand)Poop Sand$()."
     },
     {
       "type": "patchouli:relations",

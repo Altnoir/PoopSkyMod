@@ -122,24 +122,27 @@ public record AnalPressingRecipe(Ingredient input, Conversion conversion) implem
         public static final MapCodec<AnalPressingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance ->
                 instance.group(
                         Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(AnalPressingRecipe::input),
-                        CONVERSION.forGetter(AnalPressingRecipe::conversion)
+                        conversionCodec().forGetter(AnalPressingRecipe::conversion)
                 ).apply(instance, AnalPressingRecipe::new));
         public static final StreamCodec<RegistryFriendlyByteBuf, AnalPressingRecipe> STREAM_CODEC =
                 ByteBufCodecs.fromCodecWithRegistriesTrusted(CODEC.codec());
-        private static final MapCodec<BlockConversion> BLOCKS = RecordCodecBuilder.mapCodec(instance ->
-                instance.group(
-                        BuiltInRegistries.BLOCK.byNameCodec().fieldOf("output").forGetter(BlockConversion::output),
-                        BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("replace_target", Blocks.STONE).forGetter(BlockConversion::replaceTarget),
-                        Codec.INT.optionalFieldOf("radius", 1).forGetter(BlockConversion::radius)
-                ).apply(instance, BlockConversion::new));
-        // 普通冲压保留原方块 ID 格式，结构目标与结果必须成对出现。
-        private static final MapCodec<Structure> PORTAL = Codec.mapPair(
-                portalType("hard_toilet").fieldOf("replace_target"),
-                portalType("toilet_end_portal").fieldOf("output")
-        ).xmap(Pair::getFirst, type -> Pair.of(type, type));
-        private static final MapCodec<Conversion> CONVERSION = Codec.mapEither(BLOCKS, PORTAL)
-                .xmap(either -> either.map(blocks -> blocks, structure -> structure),
-                        conversion -> conversion instanceof BlockConversion blocks ? Either.left(blocks) : Either.right((Structure) conversion));
+
+        private static MapCodec<Conversion> conversionCodec() {
+            MapCodec<BlockConversion> blockCodec = RecordCodecBuilder.mapCodec(instance ->
+                    instance.group(
+                            BuiltInRegistries.BLOCK.byNameCodec().fieldOf("output").forGetter(BlockConversion::output),
+                            BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("replace_target", Blocks.STONE).forGetter(BlockConversion::replaceTarget),
+                            Codec.INT.optionalFieldOf("radius", 1).forGetter(BlockConversion::radius)
+                    ).apply(instance, BlockConversion::new));
+            // 普通冲压保留原方块 ID 格式，结构目标与结果必须成对出现。
+            MapCodec<Structure> portalCodec = Codec.mapPair(
+                    portalType("hard_toilet").fieldOf("replace_target"),
+                    portalType("toilet_end_portal").fieldOf("output")
+            ).xmap(Pair::getFirst, type -> Pair.of(type, type));
+            return Codec.mapEither(blockCodec, portalCodec)
+                    .xmap(either -> either.map(blocks -> blocks, structure -> structure),
+                            conversion -> conversion instanceof BlockConversion blocks ? Either.left(blocks) : Either.right((Structure) conversion));
+        }
 
         private static Codec<Structure> portalType(String id) {
             return Codec.stringResolver(type -> id, name -> id.equals(name) ? Structure.HARD_TOILET : null)

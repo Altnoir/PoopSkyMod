@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "挂桶取液",
+      "title": "没桶也能舀粪水",
       "item": "poopsky:urine_compooper",
-      "text": "手持空堆粪桶右键默认厕所，可以直接接粪水。用粪水桶也能给空堆粪桶装满。"
+      "text": "拿空堆粪桶右击普通厕所就能直接舀取粪水。"
     },
     {
       "type": "patchouli:text",
-      "title": "闻着是粪水，蒸完是水",
-      "text": "把装有粪的堆粪桶架在点燃的营火上方，等它蒸成水堆粪桶。蒸馏还会产出尿素。"
+      "title": "蒸的能喝",
+      "text": "把装有粪的堆粪桶放在营火正上方。等待桶里的粪水变成水，还能顺带产出尿素。"
     },
     {
       "type": "patchouli:relations",

@@ -10,7 +10,7 @@
       "title": "Ready to Blow",
       "item": "poopsky:poop_tnt",
       "link_recipe": true,
-      "text": "Craft POP from Poop Blocks and a gunpowder ingredient. Gunpowder and King of Dragon Fruit both work."
+      "text": "Craft one POP from 4 Poop Blocks and 5 Gunpowder or King of Dragon Fruit."
     },
     {
       "type": "patchouli:crafting",
@@ -18,8 +18,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Down the Tube",
-      "text": "Send lit POP through Poop Empty Log. The tube boosts its speed and increases the blast radius. The explosion converts nearby blocks according to recipes.$(br2)Build the tube before lighting it, and stand clear of the exit."
+      "title": "Down the Pipe",
+      "text": "Lit POP speeds up through a pipe of Poop Empty Logs. Right-click with Shears to align the logs.$(br2)The faster it goes, the wider the blast. POP can transform nearby blocks. Check JEI to see which ones."
     },
     {
       "type": "patchouli:relations",

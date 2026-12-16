@@ -7,23 +7,23 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "From the Maggot Up",
-      "text": "$(li)Place a Carved Pumpkin on a Maggot Block to summon a normal fly.$(li)Catch an adult with the Fly Catcher.$(li)Put it in a Breeding Chest or Fly Barrel.$(br2)No name badges. You’ll hear them coming."
+      "title": "Dirty Workers",
+      "text": "$(li)Place a Carved Pumpkin on a Maggots Block to get a fly.$(li)Catch it with a Fly Catcher.$(li)Take it to a Breeding Chest or Fly Barrel."
     },
     {
       "type": "patchouli:text",
-      "title": "Dye Another Day",
-      "text": "Right-click an adult fly with dye. White Dye restores the normal fly. There are also some dubious home remedies.$(li)Drowning damage turns it blue, Dragon Breath Chili turns it red.$(li)Cactus turns it green, a Poop Ball turns it brown, and lightning turns it black."
+      "title": "Flying Colors",
+      "text": "Right-click a fly with dye or breed basic colors together. White dye restores a normal fly.$(li)Drowning damage turns flies blue. Dragon Breath Chili turns them red.$(li)Cactus pricks turn them green. Lightning turns them black."
     },
     {
       "type": "patchouli:text",
-      "title": "Whose Grub Is It Anyway?",
-      "text": "Parents of the same color pass that color on. For mixed parents, the game checks for a dye-mixing recipe. If there isn’t one, the baby takes the color of a random parent."
+      "title": "Colorful Maggots",
+      "text": "Matching parents produce Maggots of their color. With different colors, the game first tries mixing them like dyes."
     },
     {
       "type": "patchouli:text",
-      "title": "A Fly-By-Night Airline",
-      "text": "Put a vanilla Saddle on an adult fly. At actual size 0.5 or smaller, right-click with an empty hand to mount.$(br2)Two $(l:poopsky:food/scale_pellets)Mini Mushrooms$() will do at standard size. The pilot must fit the cockpit."
+      "title": "Tiny Happy Ghast?",
+      "text": "Saddle a fly. At half size or smaller, right-click it empty-handed to ride.$(br2)Starting at normal size? Eat two $(l:poopsky:food/scale_pellets)Mini Mushrooms$()."
     },
     {
       "type": "patchouli:crafting",
@@ -31,8 +31,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Look Where You’re Going",
-      "text": "$(li)Hold Poop On A Stick in either hand to fly where you look.$(li)Put it away to hover. Sneak to dismount.$(li)Right-click to boost for 7 durability. Clicking again during a boost costs nothing.$(br2)When it breaks, you get a regular Fishing Rod."
+      "title": "Fly by Sight",
+      "text": "$(li)Hold Poop On A Stick in either hand to fly where you look.$(li)Switch away to hover. Sneak to dismount.$(li)Right-click to boost for 7 durability.$(br2)When it wears out, you get a regular Fishing Rod back."
     },
     {
       "type": "patchouli:relations",

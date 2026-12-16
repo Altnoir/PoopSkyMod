@@ -1,5 +1,5 @@
 {
-  "name": "Simple Poop Snacks",
+  "name": "Filthy Snacks",
   "icon": "poopsky:poop_bread",
   "category": "poopsky:food",
   "read_by_default": false,
@@ -7,13 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Packed Lunch",
+      "title": "Your First Meal",
       "item": "poopsky:poop_bread",
-      "text": "Poop Bread, Poop Dumplings, and Poopsicles are early-game snacks. Pick one with your eyes closed."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "Some snacks can go into the Filth Feast. See JEI for recipes. See JEI again if you dare read the ingredients."
+      "text": "One little island, three meals a day. What’s a hungry castaway supposed to eat?"
     }
   ]
 }

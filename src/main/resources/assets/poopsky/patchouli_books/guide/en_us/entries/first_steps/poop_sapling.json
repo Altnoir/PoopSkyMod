@@ -7,15 +7,15 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "A Plop of Green",
+      "title": "One Lone Stinker",
       "item": "poopsky:poop_sapling",
       "link_recipe": true,
-      "text": "Fertilize a Poop Block for a chance at a Poop Sapling. Plant it on ground that supports saplings and it will grow into a Dung Tree."
+      "text": "Fertilize a Poop Block for a chance to sprout a Poop Sapling."
     },
     {
       "type": "patchouli:text",
-      "title": "Give It a Push",
-      "text": "Right-click the sapling with Poop to hurry it along. If it stays small, fertilize it again."
+      "title": "Grow, Baby, Grow",
+      "text": "Right-click the sapling with Poop to hurry it along."
     },
     {
       "type": "patchouli:relations",

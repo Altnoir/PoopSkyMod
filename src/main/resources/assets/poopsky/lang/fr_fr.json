@@ -49,7 +49,7 @@
 
   "item.poopsky.toilet_plug_wand": "Baguette de ventouse",
   "item.poopsky.poopsky_wand": "Baguette PoopSky",
-  "item.poopsky.dragon_fruit_plunger": "Ventouse au fruit du dragon",
+  "item.poopsky.dragon_fruit_wand": "Baguette au fruit du dragon",
   "message.poopsky.toilet_linker.1": "Lier toilettes ①",
   "message.poopsky.toilet_linker.2": "Lier toilettes ②",
   "message.poopsky.toilet_linker.3": "Lié",
@@ -879,7 +879,7 @@
   "jei.poopsky.pop_explosion_radius": "Rayon > %s",
   "jei.poopsky.anal_pressing_replace": "Pressage max. %s",
   "jei.poopsky.anal_pressing_portal": "Pressez le centre d’un carré de 3×3 toilettes solides orientées dans le même sens.",
-  "jei.poopsky.toilet_end_portal": "Portail de l’End en toilettes",
+  "jei.poopsky.toilet_end_portal": "Portail vers l’End",
   "jei.poopsky.digesting_chance": "Chance : %.2f%%",
   "jei.poopsky.breeding_chest_chance": "Chance de mutation : %.2f%%",
   "jei.poopsky.breeding_chest_desc": "La boîte d’élevage est un bloc de travail pour les mutations de mouches. Placez deux mouches différentes et consommez des excréments pour les faire muter. Les blocs d’excréments dans une zone de 5x5x5 autour de la boîte d’élevage accélèrent le travail, et les blocs d’asticots augmentent le rendement.",

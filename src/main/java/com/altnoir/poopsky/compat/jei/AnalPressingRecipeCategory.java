@@ -20,7 +20,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class AnalPressingRecipeCategory implements IRecipeCategory<RecipeHolder<AnalPressingRecipe>> {
@@ -98,8 +97,8 @@ public class AnalPressingRecipeCategory implements IRecipeCategory<RecipeHolder<
                     .toList();
             target.addItemStacks(toilets)
                     .addRichTooltipCallback((view, tooltip) -> tooltip.add(Component.translatable("jei.poopsky.anal_pressing_portal")));
-            // 只用框架图标表示世界中的传送门，避免把它列为可合成物品。
-            var portal = new ItemStack(Items.END_PORTAL_FRAME);
+            // 传送门在世界中激活，硬质厕所图标仅用于展示。
+            var portal = new ItemStack(PoBlocks.HARD_TOILET.get());
             portal.set(DataComponents.CUSTOM_NAME, Component.translatable("jei.poopsky.toilet_end_portal"));
             builder.addSlot(RecipeIngredientRole.RENDER_ONLY, OUTPUT_X, OUTPUT_Y).addItemStack(portal);
         }

@@ -247,12 +247,6 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                 .define('E', Items.NAUTILUS_SHELL)
                 .unlockedBy(getItemName(PoItems.ROUNDWORM), has(PoItems.ROUNDWORM))
                 .save(recipeOutput);
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoItems.TIME_BELL)
-                .requires(Items.BELL)
-                .requires(PoItems.POOP.get())
-                .requires(Items.DRAGON_EGG)
-                .unlockedBy(getItemName(Items.DRAGON_EGG), has(Items.DRAGON_EGG))
-                .save(recipeOutput);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PoItems.FLUSH_TOILET_CART.get())
                 .pattern("ITI")
                 .define('I', Items.IRON_INGOT)
@@ -1073,13 +1067,13 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                 .fluid(PoFluids.URINE.get(), 8000)
                 .duration(800)
                 .save(recipeOutput, PoItems.TOILET_PLUG.getId().getPath());
-        AltarRecipeBuilder.altar(PoItems.TOILET_PLUG, PoItems.DRAGON_FRUIT_PLUNGER)
+        AltarRecipeBuilder.altar(PoItems.TOILET_PLUG, PoItems.DRAGON_FRUIT_WAND)
                 .pedestals(PoItems.KING_OF_DRAGON_FRUIT, PoItems.DRAGON_BREATH_CHILI, PoItems.DRAGON_BREATH_CHILI,
                         PoItems.DRAGON_BREATH_CHILI, PoItems.DRAGON_BREATH_CHILI,
                         Items.BREEZE_ROD, Items.BREEZE_ROD, Items.BREEZE_ROD)
                 .fluid(PoFluids.URINE.get(), 4000)
                 .duration(800)
-                .save(recipeOutput, PoItems.DRAGON_FRUIT_PLUNGER.getId().getPath());
+                .save(recipeOutput, PoItems.DRAGON_FRUIT_WAND.getId().getPath());
         AltarRecipeBuilder.altar(PoBlocks.POOP_BLOCK, PoItems.OMEN_UPGRADE_SMITHING_TEMPLATE)
                 .pedestals(PoItems.UREA, PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get(),
                         PoItems.UREA, PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get())

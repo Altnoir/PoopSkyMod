@@ -1,0 +1,21 @@
+{
+  "name": "街机",
+  "icon": "poopsky:blue_arcade",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "小游戏高手",
+      "text": "$(li)手持游戏盘，右击街机上半部即可插盘。$(li)右击上半部开始游戏，按ESC退出，详细键位见按键设置。$(li)有积分的情况下右击下半部可获取代币。$(br2)潜行右击上半部可退盘。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/game_disks",
+        "poopsky:misc/gachapon"
+      ]
+    }
+  ]
+}

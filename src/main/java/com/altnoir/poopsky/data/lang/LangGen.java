@@ -482,7 +482,7 @@ public final class LangGen {
         provider.add("jei.poopsky.pop_explosion_radius", "Radius > %s");
         provider.add("jei.poopsky.anal_pressing_replace", "Max Press %s");
         provider.add("jei.poopsky.anal_pressing_portal", "Press the center of a 3×3 grid of hard toilets facing the same way.");
-        provider.add("jei.poopsky.toilet_end_portal", "Toilet End Portal");
+        provider.add("jei.poopsky.toilet_end_portal", "Portal to the End");
         provider.add("jei.poopsky.digesting_chance", "Chance: %.2f%%");
         provider.add("jei.poopsky.breeding_chest_chance", "Mutation Chance: %.0f%%");
         provider.add("jei.poopsky.breeding_chest_desc", "The Breeding Box is a workstation for fly mutations. Place two different flies and consume poop to mutate them. Poop blocks within a 5x5x5 area around the Breeding Box accelerate work efficiency, and Maggot Blocks increase output.");

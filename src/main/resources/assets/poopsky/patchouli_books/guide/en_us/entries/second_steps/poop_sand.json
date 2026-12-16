@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Enriched Sand",
+      "title": "Fertilize Sand?!",
       "item": "poopsky:poop_sand",
-      "text": "Urine touching Sand turns it into Poop Sand. Fertilize it to grow Cactus. With Water nearby it can also grow Sugar Cane.$(br2)You can eat what grows here. Let’s leave the bedding out of it."
+      "text": "Let Urine touch sand to make Poop Sand.$(br2)Fertilize it for a chance to grow a $(l:poopsky:second_steps/cactus)cactus$(). Want Sugar Cane? Place water beside the Poop Sand first."
     },
     {
       "type": "patchouli:relations",

@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Worth the Prickles",
+      "title": "Grow in Bulk",
       "item": "minecraft:cactus",
-      "text": "Fertilize a dried Poop Block for a chance at Cactus. Fertilizing Poop Sand can grow it too. Sift Cactus for a chance at a King of Dragon Fruit."
+      "text": "Fertilize Poop Sand for a chance to sprout a cactus. Feed cacti into a Sieve Stable to get King of Dragon Fruit."
     },
     {
       "type": "patchouli:relations",

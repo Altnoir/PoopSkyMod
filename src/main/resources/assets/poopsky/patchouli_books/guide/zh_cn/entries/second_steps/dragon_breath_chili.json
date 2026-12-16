@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "辣得两头着火",
+      "title": "辣着火",
       "item": "poopsky:dragon_breath_chili",
-      "text": "龙息辣椒从养粪人那儿买。吃完会肠道痉挛，还会短暂着火。$(br2)下一页有厕所，先别跑远。"
+      "text": "龙息辣椒可以从养粪人村民那儿买。"
     },
     {
       "type": "patchouli:text",
-      "title": "火从后门来",
-      "text": "肠道痉挛期间，到非木制厕所按住潜行排便，厕所会变成熔岩厕所。拿空桶右键舀走熔岩。"
+      "title": "铁后门",
+      "text": "肠道痉挛期间，到非木制厕所进行排便，厕所会变成熔岩厕所；用空桶右击可舀走熔岩。"
     },
     {
       "type": "patchouli:relations",

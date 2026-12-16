@@ -198,9 +198,6 @@ public class PoBlocks {
                     .isValidSpawn(ALWAYS_SPAWNABLE)
                     .instrument(NoteBlockInstrument.COW_BELL)));
     // 功能方块
-    public static final BlockEntry<Block> SHADOW_BLOCK = registerBlock("shadow_block",
-            props -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.SCULK)));
-
     public static final BlockEntry<PoopSkyBlock> POOPSKY_BLOCK = registerBlockWithItem("poopsky_block", 88,
             props -> new PoopSkyBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_WHITE)
@@ -241,6 +238,9 @@ public class PoBlocks {
                     .mapColor(MapColor.TERRACOTTA_RED).noCollission().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)),
             (loot, block) -> loot.add(block, loot.createPetalsDrops(block))
     );
+    public static final BlockEntry<Block> SHADOW_BLOCK = registerBlock("shadow_block",
+            props -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.SCULK)));
+
     public static final BlockEntry<ChairBlock> STOOL = registerBlock("stool", 88,
             props -> new ChairBlock(poopProperties().pushReaction(PushReaction.DESTROY).noOcclusion()));
     public static final BlockEntry<PoopCraftingTableBlock> POOP_CRAFTING_TABLE = registerBlock("poop_crafting_table", 88,

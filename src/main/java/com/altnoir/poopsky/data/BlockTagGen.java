@@ -29,7 +29,7 @@ public final class BlockTagGen {
     private static void generate(ReginthTagsProvider.IntrinsicImpl<Block> provider) {
         BlockTagGen.provider = provider;
 
-        tag(PoTags.Blocks.PLUNGER_MINEABLE)
+        tag(PoTags.Blocks.DRAGON_FRUIT_WAND_MINEABLE)
                 .addTag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .addTag(BlockTags.MINEABLE_WITH_AXE)
                 .addTag(BlockTags.MINEABLE_WITH_SHOVEL)

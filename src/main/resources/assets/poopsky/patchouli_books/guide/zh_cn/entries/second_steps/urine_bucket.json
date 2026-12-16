@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "第一桶金黄",
+      "title": "第一桶金",
       "item": "poopsky:urine_bucket",
-      "text": "拿空桶右键默认厕所舀粪水，倒出来就能放出粪水。$(br2)颜色是金的，交易前记得先看品名。"
+      "text": "手持空桶右击普通厕所就能舀取粪水。$(br2)厕所里的粪水是无限的。"
     },
     {
       "type": "patchouli:text",
-      "title": "别朝沙滩乱倒",
-      "text": "粪水碰普通沙子会变成粪便沙。想留着用，可以倒进空堆粪桶。"
+      "title": "粪水的多种用法",
+      "text": "在堆粪桶里可以$(l:poopsky:second_steps/urine_compooper)蒸馏取水$()。$(br2)让粪水接触沙子还能转变为$(l:poopsky:second_steps/poop_sand)粪便沙$()。"
     },
     {
       "type": "patchouli:relations",

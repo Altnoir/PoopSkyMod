@@ -49,7 +49,7 @@
 
   "item.poopsky.toilet_plug_wand": "변기 연결기",
   "item.poopsky.poopsky_wand": "PoopSky 지팡이",
-  "item.poopsky.dragon_fruit_plunger": "용과 뚫어뻥",
+  "item.poopsky.dragon_fruit_wand": "용과 지팡이",
   "message.poopsky.toilet_linker.1": "변기① 연결",
   "message.poopsky.toilet_linker.2": "변기② 연결",
   "message.poopsky.toilet_linker.3": "연결됨",
@@ -879,7 +879,7 @@
   "jei.poopsky.pop_explosion_radius": "반경 > %s",
   "jei.poopsky.anal_pressing_replace": "최대 %s개 압착",
   "jei.poopsky.anal_pressing_portal": "단단한 변기 9개를 같은 방향으로 3×3으로 놓고 중앙을 압착하세요.",
-  "jei.poopsky.toilet_end_portal": "변기 엔드 차원문",
+  "jei.poopsky.toilet_end_portal": "엔드로 가는 차원문",
   "jei.poopsky.digesting_chance": "확률: %.2f%%",
   "jei.poopsky.breeding_chest_chance": "돌연변이 확률: %.2f%%",
   "jei.poopsky.breeding_chest_desc": "번식 상자는 파리 변이를 위한 작업 블록입니다. 서로 다른 두 종류의 파리를 넣고 똥을 소모해 변이시킵니다. 번식 상자를 중심으로 5x5x5 범위 안에 똥 계열 블록을 두면 작업 효율이 빨라지고, 구더기 블록을 두면 생산량이 증가합니다.",

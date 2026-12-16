@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "村里有两门正经生意",
+      "title": "全新工种",
       "item": "minecraft:villager_spawn_egg",
-      "text": "养粪人的职业方块是堆粪桶，美食家的职业方块是厕所。$(br2)一个管生产，一个管品鉴。村里的分工相当严谨。"
+      "text": "给没职业的村民安排个工作。$(li)放置堆粪桶可以让村民可以成为养粪人。$(li)放置厕所可以村民可以成为美食家。$(br2)想买$(l:poopsky:second_steps/dragon_breath_chili)龙息辣椒$()则需要养粪人。"
     },
     {
       "type": "patchouli:relations",

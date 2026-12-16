@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "A Hearty Meal",
+      "title": "Lao Ba’s Secret Burger",
       "item": "poopsky:pooburger",
-      "text": "Pooburgers, Poop Soup, Poop Pasta, and Poodding fill you up more than snacks. Bring some before a fight or a trip. Decide who does the dishes afterward."
+      "text": "Three meals a day, no worries in sight. Lao Ba’s secret burger is on the menu tonight!$(br2)All right, folks! Dig in!"
     },
     {
       "type": "patchouli:text",
-      "title": "Mooncakes for Close Friends",
-      "text": "Poop Mooncakes also come in Chili and Golden varieties. They take more ingredients for better effects. Share one with a friend who’ll still speak to you afterward."
+      "title": "One Moon, One Poop",
+      "text": "A Chili Poop Mooncake gives 2 minutes of Fire Resistance. A Golden Poop Mooncake gives 2 minutes of Absorption II."
     }
   ]
 }

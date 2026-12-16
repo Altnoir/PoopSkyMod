@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Sift Happens",
+      "title": "Sift for Iron",
       "item": "poopsky:sieve_stable",
-      "text": "Craft a Sieve Stable from Mossy Cobblestone Walls and String.$(li)Right-click with a Poop Block to load it.$(li)Right-click with an empty hand for Iron Nuggets or Raw Iron.$(br2)Next: $(l:poopsky:second_steps/iron)make a Bucket$()"
+      "text": "Craft with Mossy Cobblestone Walls and String.$(li)Right-click with a Poop Block.$(li)Hold right-click or power with redstone to sift iron.$(br2)Next, $(l:poopsky:second_steps/iron)save for a bucket$()."
     },
     {
       "type": "patchouli:crafting",

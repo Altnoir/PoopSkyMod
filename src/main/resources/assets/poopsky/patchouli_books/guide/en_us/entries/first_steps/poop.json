@@ -7,10 +7,10 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "The First Deposit",
+      "title": "From Bum to Palm",
       "item": "poopsky:poop",
       "link_recipe": true,
-      "text": "Use a toilet to collect Poop. Save four for a Poop Block, or use it like Bone Meal to grow the island’s plants. Every empire starts with a deposit."
+      "text": "Use a toilet to get Poop. Four make a Poop Block. Use it like Bone Meal to speed up growth.$(br2)A strong start takes a good long squat."
     },
     {
       "type": "patchouli:relations",

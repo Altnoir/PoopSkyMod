@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "头一回筛出铁，手先洗一洗",
+      "title": "粪里淘铁",
       "item": "minecraft:iron_ingot",
-      "text": "筛粪便块会出铁粒，也有概率出粗铁。把铁粒合成铁锭就能做桶。$(br2)$(l:poopsky:second_steps/urine_bucket)拿桶回厕所$()"
+      "text": "把粪便块放进筛架可以筛出铁粒，还有小概率筛出粗铁。$(br2)凑够 3 个铁锭建议先做个桶，然后在$(l:poopsky:second_steps/urine_bucket)厕所舀取粪水$()。"
     },
     {
       "type": "patchouli:relations",

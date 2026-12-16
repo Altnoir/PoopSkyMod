@@ -7,10 +7,10 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Prime Real Estate",
+      "title": "Four of a Kind",
       "item": "poopsky:poop_block",
       "link_recipe": true,
-      "text": "Craft four Poop in a 2×2 square for one Poop Block. Congratulations on your first property."
+      "text": "Arrange four Poop in a 2×2 square to craft a Poop Block."
     },
     {
       "type": "patchouli:crafting",
@@ -18,8 +18,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Spreading Your Assets",
-      "text": "Right-click a Poop Block with Poop to spread it nearby and possibly grow a Poop Sapling. Fertilize the new blocks for more chances."
+      "title": "Spread the Wealth",
+      "text": "Right-click a Poop Block with Poop to make it spread. You might even sprout a Poop Sapling."
     },
     {
       "type": "patchouli:relations",

@@ -52,7 +52,7 @@ public class BaseToiletLavaBlock extends AbstractToiletBlock {
 
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-        ToiletUtil.lavaToiletStepOn(level, pos, state, entity, false);
+        ToiletUtil.lavaToiletStepOn(level, pos, state, entity);
     }
 
     @Override

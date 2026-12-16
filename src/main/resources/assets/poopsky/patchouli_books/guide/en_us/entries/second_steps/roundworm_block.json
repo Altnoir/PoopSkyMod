@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "A Wormy Nine-Square",
+      "title": "Nine in a Knot",
       "item": "poopsky:roundworm_block",
-      "text": "Craft nine Roundworms into a Roundworm Block, then smelt it into regular Sand. Best keep the furnace door shut."
+      "text": "Gather Roundworms from Poop Leaves and plant them to grow more. Fill all nine crafting slots with Roundworms to make a Roundworm Block."
     },
     {
       "type": "patchouli:crafting",
@@ -18,7 +18,7 @@
     {
       "type": "patchouli:smelting",
       "recipe": "poopsky:sand_from_smelting_roundworm_block",
-      "text": "Roundworm Block in, Sand out."
+      "text": "Smelt a Roundworm Block in a furnace for Sand. Roast it on a campfire for String."
     },
     {
       "type": "patchouli:relations",

@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "一把虫，烧成一把沙",
+      "title": "有机沙",
       "item": "minecraft:sand",
-      "text": "熔炉烧蛔虫块得普通沙子。沙子上筛架，还能筛出铁粒等资源。"
+      "text": "烧制蛔虫块可以得到沙子。"
     },
     {
       "type": "patchouli:smelting",

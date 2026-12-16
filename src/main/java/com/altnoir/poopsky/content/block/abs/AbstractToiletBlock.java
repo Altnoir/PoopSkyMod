@@ -7,7 +7,9 @@ import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.impl.util.ToiletUtil;
-import com.altnoir.poopsky.init.*;
+import com.altnoir.poopsky.init.PFluidTypes;
+import com.altnoir.poopsky.init.PoEntityType;
+import com.altnoir.poopsky.init.ToiletTypes;
 import com.altnoir.poopsky.worldgen.PoConfigureFeatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -251,11 +253,31 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
         super.onRemove(oldState, level, pos, newState, isMoving);
     }
 
+    private static void dropPoop(Level level, Item item, int count, double x, double y, double z, boolean pickupDelay) {
+        // 数据包指定的物品可能无法像粪便一样堆叠到 88 个。
+        ItemStack stack = new ItemStack(item);
+        int limit = Math.max(1, stack.getMaxStackSize());
+        while (count > 0) {
+            int size = Math.min(count, limit);
+            stack.setCount(size);
+            ItemEntity drop = new ItemEntity(level, x, y, z, stack);
+            if (pickupDelay) drop.setDefaultPickUpDelay();
+            level.addFreshEntity(drop);
+            count -= size;
+            if (count > 0) stack = new ItemStack(item);
+        }
+    }
+
+    protected boolean isAnvil(BlockState state) {
+        return state.is(Blocks.ANVIL) || state.is(Blocks.CHIPPED_ANVIL) || state.is(Blocks.DAMAGED_ANVIL);
+    }
+
     @Override
     public void fallOn(Level level, BlockState blockState, BlockPos pos, Entity entity, float fallDistance) {
         if (!level.isClientSide) {
             if (entity instanceof FallingBlockEntity falling && isAnvil(falling.getBlockState())) {
-                poopAnvil(level, pos, entity);
+                dropPoop(level, ToiletUtil.toiletPoopItem(level, pos), ANVIL_POOP_COUNT,
+                        entity.getX(), entity.getY() + 0.1, entity.getZ(), true);
             }
 
             if (ToiletPortal.isEndPortal(blockState)) {
@@ -272,23 +294,11 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
         super.fallOn(level, blockState, pos, entity, fallDistance);
     }
 
-    protected boolean isAnvil(BlockState state) {
-        return state.is(Blocks.ANVIL) || state.is(Blocks.CHIPPED_ANVIL) || state.is(Blocks.DAMAGED_ANVIL);
-    }
-
-    private void poopAnvil(Level level, BlockPos pos, Entity entity) {
-        Item poopItem = ToiletUtil.isGoldenToilet(level, pos) ? PoItems.GOLDEN_POOP.get() : PoItems.POOP.get();
-        var poop = new ItemEntity(level, entity.getX(), entity.getY() + 0.1, entity.getZ(), new ItemStack(poopItem, ANVIL_POOP_COUNT));
-        poop.setDefaultPickUpDelay();
-        level.addFreshEntity(poop);
-    }
-
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         if (!level.isClientSide && entity instanceof Player player) {
             if (player.isShiftKeyDown() && ToiletUtil.isEntityCentered(pos, player)) {
-                ToiletUtil.playerToiletPoop(level, player, player.hasEffect(PoEffects.INTESTINAL_SPASM),
-                        false, 0.1F, 0.5F);
+                ToiletUtil.playerToiletPoop(level, pos, state, player);
             }
         }
     }
@@ -439,13 +449,13 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
 
     private void explodeToilet(ServerLevel level, BlockPos pos) {
         BlockPos above = pos.above();
-        Item poopItem = ToiletUtil.isGoldenToilet(level, pos) ? PoItems.GOLDEN_POOP.get() : PoItems.POOP.get();
+        Item poopItem = ToiletUtil.toiletPoopItem(level, pos);
         level.explode(null, pos.getX() + 0.5, pos.getY() + TOILET_USE_Y, pos.getZ() + 0.5, EXPLOSION_POWER, Level.ExplosionInteraction.BLOCK);
         if (level.getBlockState(above).is(Blocks.FIRE)) {
             level.setBlock(above, Blocks.AIR.defaultBlockState(), 3);
         }
-        ItemEntity poop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + TOILET_USE_Y, pos.getZ() + 0.5, new ItemStack(poopItem, EXPLOSION_POOP_COUNT));
-        level.addFreshEntity(poop);
+        dropPoop(level, poopItem, EXPLOSION_POOP_COUNT,
+                pos.getX() + 0.5, pos.getY() + TOILET_USE_Y, pos.getZ() + 0.5, false);
     }
 
     @Override

@@ -7,17 +7,12 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Make a Maggot Shell",
-      "text": "Build a complete 3×3×3 shell of Maggot Blocks around the loader and power it with redstone. Expand with complete shells of size 5, 7, or 9. Keep the inner shells in place."
+      "title": "Chunk Eater?!",
+      "text": "Power with redstone to load 1×1, 3×3, 5×5 or 7×7 chunks. Think beacon meets conduit. Center the loader in a 3×3×3 cube with 9 Maggots Blocks. Add 25 in the outer shell of a 5×5×5 cube. Keep expanding. Each shell counts separately."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "poopsky:maggots_chunk_loader"
-    },
-    {
-      "type": "patchouli:text",
-      "title": "Don’t Pull the Main Breaker",
-      "text": "Keep machines and spawn sites inside the loaded area. Switch off redstone or break the shell to shrink or stop loading. The night shift can run while you’re away."
     },
     {
       "type": "patchouli:relations",

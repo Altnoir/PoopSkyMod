@@ -113,7 +113,7 @@ public class ClientGame extends Game {
         boolean died = stage == GameStage.DIED;
         drawResult(graphics, font, posX, posY, died);
 
-        Component score = Component.translatable("gui.gamingconsole.score").append(": ").append(String.valueOf(getScore())).withStyle(ChatFormatting.YELLOW);
+        Component score = resultScore();
         drawCentered(graphics, font, score, posX, posY + RESULT_TEXT_OFFSET + 35 + font.lineHeight, getColor(score));
 
         int bestScore = Math.max(getScore(), arcadeBestScore());
@@ -123,6 +123,11 @@ public class ClientGame extends Game {
                 .withStyle(record ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
 
         drawCentered(graphics, font, best, posX, posY + RESULT_TEXT_OFFSET + 50 + font.lineHeight, getColor(best));
+    }
+
+    protected Component resultScore() {
+        return Component.translatable("gui.gamingconsole.score").append(": ").append(String.valueOf(getScore()))
+                .withStyle(ChatFormatting.YELLOW);
     }
 
     private void drawResult(GuiGraphics graphics, Font font, int x, int y, boolean died) {

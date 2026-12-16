@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Rocks on Tap",
-      "text": "$(li)Put the required fluid sources beside the machine.$(li)Set its recipe base below, if needed.$(li)Leave the top clear for drops or put a container there.$(br2)Water and Lava sources give Cobblestone by default. Stone or Obsidian bases take priority."
+      "title": "Easy Stone",
+      "text": "Place fluid sources on two sides. Water and lava make cobblestone by default.$(br2)Put Stone directly underneath to produce Stone, or Obsidian to produce Obsidian.$(br2)See JEI for other fluid and base combinations."
     },
     {
       "type": "patchouli:crafting",
@@ -16,8 +16,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Is It Choking?",
-      "text": "$(li)Check for a blocked top or a full container.$(li)Check for flowing fluids or mismatched inputs.$(br2)Two separate matching pairs around the sides double the rate. JEI lists the pairs."
+      "title": "Double Duty",
+      "text": "Add another water source and lava source on the two free sides to double production.$(br2)Blocks shoot out the top. Put a chest there to catch them."
     },
     {
       "type": "patchouli:relations",

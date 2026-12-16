@@ -1,0 +1,22 @@
+{
+  "name": "Game Disks",
+  "icon": "poopsky:game_disk_800",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:game_disk_800",
+      "title": "A New Game?",
+      "text": "Kill a tiny, fully split Poolime with a $(l:poopsky:altar/toilet_plug)Toilet Plug$() in your main hand to get one random Game Disk.$(br2)Take it to an $(l:poopsky:misc/arcade)arcade$() and try your luck!"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/toilet_plug",
+        "poopsky:misc/arcade"
+      ]
+    }
+  ]
+}

@@ -7,13 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "别问，问就是蛋白质",
+      "title": "蛋白质，嘎嘣脆",
       "item": "poopsky:baked_maggots",
-      "text": "蛆可以烤着吃，养苍蝇时顺手就能备一盘。蛔虫从粪便树叶里来，也能吃。想做线的话，先从嘴边省一条。"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "蛆和蛔虫都能原味入口。真经建议先烤一烤，至少端上桌的时候它们不那么忙。"
+      "text": "不吃好的，不吃贵的，今儿整俩嘎嘣脆的！"
     }
   ]
 }

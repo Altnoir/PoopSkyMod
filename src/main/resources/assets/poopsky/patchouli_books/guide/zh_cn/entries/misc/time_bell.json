@@ -3,17 +3,12 @@
   "icon": "poopsky:time_bell",
   "category": "poopsky:misc",
   "read_by_default": false,
-  "sortnum": 6,
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "暂停营业",
-      "text": "拿铃按住右键约一秒，服务器和其他玩家会停住，摇铃的人能飞。$(br2)手松太早，时钟照跑。"
-    },
-    {
-      "type": "patchouli:text",
-      "title": "本店恢复营业",
-      "text": "默认效果结束就解冻。开了无限时停，要等冷却结束再摇铃。时停滤镜可在模组配置里关掉。$(br2)耽误的工时，铃铛概不负责。"
+      "title": "创造模式专属",
+      "text": "拿铃按住右键约一秒开启时间停止，时停期间使用者哪怕是生存模式也能飞行。"
     },
     {
       "type": "patchouli:relations",

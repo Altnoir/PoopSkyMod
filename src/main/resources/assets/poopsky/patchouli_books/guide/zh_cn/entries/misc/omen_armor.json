@@ -3,17 +3,44 @@
   "icon": "poopsky:omen_upgrade_smithing_template",
   "category": "poopsky:misc",
   "read_by_default": false,
-  "sortnum": 5,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
+      "title": "又是模板",
+      "text": "$(br2)在$(l:poopsky:altar/ominous_altar)噩兆祭坛$()中央放 1 个粪便块，八个置物台分放 2 个尿素和 6 个温床的诅咒以及 4000 mB 粪水，这样就能合成忌讳升级锻造模板。"
+    },
+    {
+      "type": "patchouli:crafting",
       "title": "金玉其外",
-      "text": "在祭坛按 JEI 配方做忌讳升级锻造模板。把模板、金质防具和恶兆污秽锭放进锻造台，挑一个部位升级。$(br2)穿出去，别人先看到金光。"
+      "recipe": "poopsky:omen_upgrade_smithing_template",
+      "text": "在锻造台里依次放入模板、金质防具和恶兆污秽锭，合成忌讳套装。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "无底之胃",
+      "text": "当忌讳头盔、胸甲、护腿和靴子四件套全装备时，会获得$(bold)食粪者$()和$(bold)饥饿 II$()。$(br2)两种效果每次持续 8 秒。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "耐毒王",
+      "text": "食粪者效果会抵挡$(bold)中毒、凋零和反胃$()。已有的负面效果不会被清除。$(br2)挡下中毒或凋零时，若你身上没有生命恢复，就会获得 2 秒$(bold)生命恢复 II$()。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "粪海领航员",
+      "text": "有了食粪者效果，在液体里拥有深海探索者III同级效果，以及不会被减速类方块减速。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "特殊加成",
+      "text": "$(br2)$(li)骑$(l:poopsky:altar/toilet_plug)马桶搋子$()时速度上限翻倍。$(li)坐在马桶车上时行驶速度翻倍并且方块跨越高度提升至一格。$(li)还能二段跳。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:misc/ominous_altar"
+        "poopsky:altar/ominous_altar",
+        "poopsky:altar/toilet_plug"
       ]
     }
   ]

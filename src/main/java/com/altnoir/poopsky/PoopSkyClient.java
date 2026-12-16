@@ -105,7 +105,7 @@ public class PoopSkyClient {
     public static void registerGame(IEventBus modEventBus) {
         modEventBus.addListener(ClientGameEvents::onScreenOpen);
         modEventBus.addListener(ClientGameEvents::onClientTick);
-        modEventBus.addListener(PlungerMiningOverlay::onClientTick);
+        modEventBus.addListener(DragonFruitWandMiningOverlay::onClientTick);
         modEventBus.addListener(ArcadeControlSession::onKeyInput);
         modEventBus.addListener(ClientGameEvents::onComputeFov);
         modEventBus.addListener(ClientGameEvents::onComputeFogColor);

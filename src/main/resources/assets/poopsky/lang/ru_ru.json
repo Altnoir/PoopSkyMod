@@ -49,7 +49,7 @@
 
   "item.poopsky.toilet_plug_wand": "Соединитель унитазов",
   "item.poopsky.poopsky_wand": "Жезл PoopSky",
-  "item.poopsky.dragon_fruit_plunger": "Вантуз из драконьего фрукта",
+  "item.poopsky.dragon_fruit_wand": "Жезл из питахайи",
   "message.poopsky.toilet_linker.1": "Соединить унитаз ①",
   "message.poopsky.toilet_linker.2": "Соединить унитаз ②",
   "message.poopsky.toilet_linker.3": "Соединено",
@@ -879,7 +879,7 @@
   "jei.poopsky.pop_explosion_radius": "Радиус > %s",
   "jei.poopsky.anal_pressing_replace": "Макс. прессование: %s",
   "jei.poopsky.anal_pressing_portal": "Соберите квадрат 3×3 из прочных унитазов, обращённых в одну сторону, и нажмите на центральный.",
-  "jei.poopsky.toilet_end_portal": "Портал в Энд из унитазов",
+  "jei.poopsky.toilet_end_portal": "Портал в Энд",
   "jei.poopsky.digesting_chance": "Шанс: %.2f%%",
   "jei.poopsky.breeding_chest_chance": "Шанс мутации: %.2f%%",
   "jei.poopsky.breeding_chest_desc": "Селекционный ящик — рабочий блок для мутаций мух. Поместите двух разных мух и потратьте фекалии, чтобы вызвать мутацию. Блоки фекалий в области 5x5x5 вокруг селекционного ящика ускоряют работу, а блоки личинок увеличивают выход.",

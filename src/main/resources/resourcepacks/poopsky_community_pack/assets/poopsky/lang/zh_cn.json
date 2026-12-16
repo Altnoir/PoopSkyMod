@@ -49,7 +49,7 @@
 
   "item.poopsky.toilet_plug_wand": "魔女法杖",
   "item.poopsky.poopsky_wand": "天可可制杖",
-  "item.poopsky.dragon_fruit_plunger": "火龙果搋子",
+  "item.poopsky.dragon_fruit_wand": "火龙果制杖",
   "message.poopsky.toilet_linker.1": "连接巧克力礼盒①",
   "message.poopsky.toilet_linker.2": "连接巧克力礼盒②",
   "message.poopsky.toilet_linker.3": "已绑定",
@@ -879,7 +879,7 @@
   "jei.poopsky.pop_explosion_radius": ">%s爆炸半径",
   "jei.poopsky.anal_pressing_replace": "最大可冲压%s个",
   "jei.poopsky.anal_pressing_portal": "将硬质巧克力礼盒同向摆成 3×3，冲压中心即可激活末地传送门。",
-  "jei.poopsky.toilet_end_portal": "巧克力礼盒末地传送门",
+  "jei.poopsky.toilet_end_portal": "通往末地的传送门",
   "jei.poopsky.digesting_chance": "%.2f%% 概率",
   "jei.poopsky.breeding_chest_chance": "%.2f%% 概率",
   "jei.poopsky.breeding_chest_desc": "繁育箱是用于暗色蜜蜂变异的工作方块。放入两种不同的暗色蜜蜂，消耗巧克力可变异。以繁育箱为中心，5X5X5的范围内，可放置巧克力类方块加速工作效率，放置牛奶巧克力块可增加产量",

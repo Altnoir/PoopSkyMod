@@ -9,28 +9,28 @@
       "type": "patchouli:entity",
       "entity": "poopsky:dung_beetle",
       "scale": 0.45,
-      "text": "Works backward. Pushes everything it owns."
+      "text": "The Poop Roller"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Where’s It From?",
+      "text": "Place any Shit block directly on top of any Feces. Under normal spawning conditions, Dung Beetles can appear on open ground around the pile.$(br2)If one is already nearby, another won’t spawn."
     },
     {
       "type": "patchouli:spotlight",
       "item": "poopsky:poop_piece",
-      "title": "Follow the Dung Prints",
-      "text": "Dung Beetles leave Poop Pieces on suitable ground if mob griefing is enabled.$(br2)Hit one and it pushes its ball away. Bane of Arthropods works on it."
+      "title": "Follow the Trail",
+      "text": "Like a Snow Golem, a Dung Beetle leaves a trail as it walks. Those are Poop Pieces. Mind your step."
     },
     {
       "type": "patchouli:text",
-      "title": "A Help Wanted Pile",
-      "text": "Put a plain Shit block directly on top of Feces. Any color combination works. With mob spawning enabled, random ticks try to spawn a beetle on clear ground nearby.$(br2)An existing beetle nearby puts hiring on hold."
+      "title": "Treasure Balls",
+      "text": "Watch the particles around the beetle’s ball. White means common (90%), gold means rare (10%).$(br2)White balls give a random Pottery Sherd 70% of the time and a random Armor Trim Smithing Template the other 30%."
     },
     {
       "type": "patchouli:text",
-      "title": "White for Sherds, Gold for Prizes",
-      "text": "Beetles have five looks. Sparks on the ball mark their tier: white for Rare (90%), gold for Epic (10%).$(br2)A player kill rolls one prize. Rare gives a random Pottery Sherd (70%) or Armor Trim Smithing Template (30%)."
-    },
-    {
-      "type": "patchouli:text",
-      "title": "What’s in the Gold Ball?",
-      "text": "Epic rolls one of six equally likely prizes.$(li)Dragon Head$(li)Heavy Core$(li)Nether Star$(li)4–16 Crying Obsidian$(li)Sculk Catalyst$(li)A book randomly enchanted at level 100"
+      "title": "Struck Gold",
+      "text": "Golden balls can yield$(li)Dragon Head$(li)Heavy Core$(li)Nether Star$(li)4–16 Crying Obsidian$(li)Sculk Catalyst$(li)A book with a random level 100 enchantment"
     },
     {
       "type": "patchouli:relations",

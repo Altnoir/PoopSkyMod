@@ -1,0 +1,25 @@
+{
+  "name": "Poopsky Wand",
+  "icon": "poopsky:poopsky_wand",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:poopsky_wand",
+      "text": "Aim and hold right-click to build up to 88 blocks away.$(br2)Blocks in your off hand take priority. Leave it empty to match the block underfoot."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Look Up, Look Down",
+      "text": "$(li)Look level to build straight ahead.$(li)Look up or down past 30° to build diagonally.$(li)Past 60°, build vertically.$(br2)With an empty off hand, you’ll stop at any solid block unlike the one underfoot."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/toilet_plug"
+      ]
+    }
+  ]
+}

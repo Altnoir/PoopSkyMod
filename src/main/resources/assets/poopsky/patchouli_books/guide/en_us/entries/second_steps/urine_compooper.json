@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Bucket to Go",
+      "title": "No Bucket? No Problem",
       "item": "poopsky:urine_compooper",
-      "text": "Right-click the default toilet with an empty Compooper to fill it directly. A Urine Bucket can fill an empty Compooper too."
+      "text": "Right-click a regular toilet with an empty Compooper to scoop up Urine directly."
     },
     {
       "type": "patchouli:text",
-      "title": "Distilled Indignity",
-      "text": "Set the Urine Compooper above a lit Campfire and wait for it to become a Water Compooper. You’ll also get Urea from the process."
+      "title": "Steam Clean",
+      "text": "Place a Urine Compooper directly above a lit campfire. Wait for the Urine to turn into water. You’ll get Urea too."
     },
     {
       "type": "patchouli:relations",

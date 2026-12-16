@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "String Theory",
+      "title": "Gut Silk",
       "item": "minecraft:string",
-      "text": "Roast a Roundworm on a Campfire until it becomes String. That smell means you’re making progress."
+      "text": "Roast a Roundworm over a campfire."
     },
     {
       "type": "patchouli:campfire",

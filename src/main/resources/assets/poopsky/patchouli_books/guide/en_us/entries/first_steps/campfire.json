@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Campfire Special",
+      "title": "String Theory",
       "item": "minecraft:campfire",
-      "text": "Craft a Campfire with Coal, Logs, and Sticks. Poop Wood counts as a log. The menu is below."
+      "text": "Craft a campfire with coal, logs and sticks. Poop Wood counts as a log."
     },
     {
       "type": "patchouli:crafting",
@@ -18,7 +18,7 @@
     {
       "type": "patchouli:campfire",
       "recipe": "poopsky:string_from_campfire_cooking_roundworm",
-      "text": "Roast a Roundworm and watch it turn into String."
+      "text": "Roast a Roundworm over the fire to get String."
     },
     {
       "type": "patchouli:relations",

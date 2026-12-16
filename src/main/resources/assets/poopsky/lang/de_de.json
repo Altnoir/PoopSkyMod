@@ -49,7 +49,7 @@
 
   "item.poopsky.toilet_plug_wand": "Toilettenverbinder",
   "item.poopsky.poopsky_wand": "PoopSky-Stab",
-  "item.poopsky.dragon_fruit_plunger": "Drachenfrucht-Saugglocke",
+  "item.poopsky.dragon_fruit_wand": "Drachenfruchtstab",
   "message.poopsky.toilet_linker.1": "Toilette ① verbinden",
   "message.poopsky.toilet_linker.2": "Toilette ② verbinden",
   "message.poopsky.toilet_linker.3": "Verbunden",
@@ -879,7 +879,7 @@
   "jei.poopsky.pop_explosion_radius": "Explosionsradius > %s",
   "jei.poopsky.anal_pressing_replace": "Maximal %s pressen",
   "jei.poopsky.anal_pressing_portal": "Presse auf die Mitte eines 3×3-Feldes aus gleich ausgerichteten harten Toiletten.",
-  "jei.poopsky.toilet_end_portal": "Toiletten-Endportal",
+  "jei.poopsky.toilet_end_portal": "Portal ins Ende",
   "jei.poopsky.digesting_chance": "Wahrscheinlichkeit: %.2f%%",
   "jei.poopsky.breeding_chest_chance": "Mutationschance: %.2f%%",
   "jei.poopsky.breeding_chest_desc": "Der Zuchtkasten ist ein Arbeitsblock für Fliegenmutationen. Lege zwei verschiedene Fliegen hinein und verbrauche Kot, um sie mutieren zu lassen. Kotblöcke in einem Bereich von 5x5x5 um den Zuchtkasten erhöhen die Arbeitseffizienz, Madenblöcke erhöhen den Ertrag.",

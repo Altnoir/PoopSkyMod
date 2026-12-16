@@ -7,9 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Two Honest Trades",
+      "title": "Help Wanted",
       "item": "minecraft:villager_spawn_egg",
-      "text": "A Compooper is the Poopmaker’s job block. A Toilet is the Gourmet’s.$(br2)One handles production, the other handles quality control."
+      "text": "Give an unemployed villager a job site.$(li)Place a Compooper for a Poopmaker.$(li)Place a toilet for a Gourmet.$(br2)For $(l:poopsky:second_steps/dragon_breath_chili)Dragon Breath Chili$(), talk to a Poopmaker."
     },
     {
       "type": "patchouli:relations",

@@ -7,14 +7,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Fresh from the Throne",
+      "title": "A Handy Cauldron",
       "item": "poopsky:lava_compooper",
-      "text": "Right-click a lava toilet with an empty Compooper to collect the Lava. Use an empty Bucket on the filled Compooper to take a Lava Bucket."
+      "text": "Right-click a lava toilet with an empty Compooper to scoop up lava."
     },
     {
       "type": "patchouli:text",
-      "title": "A Very Hot Pot",
-      "text": "Lava in a Compooper can process items. For Cobblestone, take it out and bring flowing Water into contact with flowing Lava. Flowing Water touching a Lava source makes Obsidian."
+      "title": "Blazing Sticks",
+      "text": "Toss Sticks into a Lava Compooper to turn them into Blaze Rods.$(br2)Check JEI for more processing recipes."
     },
     {
       "type": "patchouli:relations",

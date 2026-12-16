@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "poopsky:ominous_altar/dragon_fruit_plunger"
+        "recipe": "poopsky:ominous_altar/dragon_fruit_wand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -15,7 +15,7 @@
   ],
   "rewards": {
     "recipes": [
-      "poopsky:ominous_altar/dragon_fruit_plunger"
+      "poopsky:ominous_altar/dragon_fruit_wand"
     ]
   }
 }

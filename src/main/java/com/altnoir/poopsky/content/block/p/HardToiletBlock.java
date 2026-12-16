@@ -111,8 +111,7 @@ public class HardToiletBlock extends BaseToiletLavaBlock {
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         if (ToiletPortal.isEndPortal(state)) return;
-        boolean isGolden = ToiletUtil.isGoldenToilet(level, pos);
-        ToiletUtil.lavaToiletStepOn(level, pos, state, entity, isGolden);
+        super.stepOn(level, pos, state, entity);
     }
 
     @Override

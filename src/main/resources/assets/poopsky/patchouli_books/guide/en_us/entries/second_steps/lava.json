@@ -7,14 +7,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "A Throne with a Volcano Under It",
+      "title": "Burning Up",
       "item": "minecraft:lava_bucket",
-      "text": "Eat Dragon Breath Chili and use a non-wooden toilet while you have Intestinal Spasm. Then right-click with an empty Bucket to collect the Lava and clear the toilet."
-    },
-    {
-      "type": "patchouli:text",
-      "title": "Use While Hot",
-      "text": "Use Lava in a Compooper to process items. Flowing Water makes Cobblestone against flowing Lava, or Obsidian against a Lava source. Check JEI’s Liquid Interactions for Urine and Lava."
+      "text": "Eat a $(l:poopsky:second_steps/dragon_breath_chili)Dragon Breath Chili$(), then stand on a Hard Toilet and poop.$(br2)Right-click the lava toilet with an empty bucket or Compooper to collect lava."
     },
     {
       "type": "patchouli:relations",

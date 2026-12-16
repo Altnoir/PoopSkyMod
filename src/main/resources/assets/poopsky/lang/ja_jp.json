@@ -49,7 +49,7 @@
 
   "item.poopsky.toilet_plug_wand": "トイレリンカー",
   "item.poopsky.poopsky_wand": "PoopSkyの杖",
-  "item.poopsky.dragon_fruit_plunger": "ドラゴンフルーツのラバーカップ",
+  "item.poopsky.dragon_fruit_wand": "ドラゴンフルーツの杖",
   "message.poopsky.toilet_linker.1": "トイレ①を接続",
   "message.poopsky.toilet_linker.2": "トイレ②を接続",
   "message.poopsky.toilet_linker.3": "接続済み",
@@ -879,7 +879,7 @@
   "jei.poopsky.pop_explosion_radius": "半径 > %s",
   "jei.poopsky.anal_pressing_replace": "最大%s個までプレス可能",
   "jei.poopsky.anal_pressing_portal": "同じ向きに3×3で並べた硬質トイレの中央をプレスする。",
-  "jei.poopsky.toilet_end_portal": "トイレのエンドポータル",
+  "jei.poopsky.toilet_end_portal": "ジ・エンドへのポータル",
   "jei.poopsky.digesting_chance": "確率: %.2f%%",
   "jei.poopsky.breeding_chest_chance": "突然変異確率: %.2f%%",
   "jei.poopsky.breeding_chest_desc": "繁殖箱はハエを変異させる作業ブロックです。2種類の異なるハエを入れ、糞を消費して変異させます。繁殖箱を中心とした5x5x5の範囲に糞系ブロックを置くと作業効率が上がり、ウジブロックを置くと産出量が増えます。",
