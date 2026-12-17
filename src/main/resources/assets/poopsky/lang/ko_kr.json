@@ -912,6 +912,8 @@
   "poopsky.configuration.setPoopskyDefault.tooltip": "전용 서버에서 기본 세계 프리셋을 PoopSky로 설정합니다",
   "poopsky.configuration.voidNetherGeneration": "공허 네더 생성",
   "poopsky.configuration.voidNetherGeneration.tooltip": "PoopSky의 사용자 지정 공허 생성기를 사용할 때 네더도 비어 있게 유지합니다",
+  "poopsky.configuration.generatePoopIslands": "똥 섬 생성",
+  "poopsky.configuration.generatePoopIslands.tooltip": "똥 섬을 생성합니다. 스폰 지점 근처의 보장 섬도 포함합니다",
   "poopsky.configuration.lavaFluid": "지하 용암 호수 비활성화",
   "poopsky.configuration.lavaFluid.tooltip": "PoopSky 세계 생성 시 지하 용암 호수를 비활성화합니다",
   "poopsky.configuration.spawnToiletMode": "스폰 변기 모드",

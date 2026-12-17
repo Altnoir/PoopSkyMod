@@ -912,6 +912,8 @@
   "poopsky.configuration.setPoopskyDefault.tooltip": "Verwendet die PoopSky-Weltvoreinstellung als Standard auf dedizierten Servern",
   "poopsky.configuration.voidNetherGeneration": "Leere Nether-Generierung",
   "poopsky.configuration.voidNetherGeneration.tooltip": "Hält den Nether leer, wenn der benutzerdefinierte PoopSky-Leerengenerator verwendet wird",
+  "poopsky.configuration.generatePoopIslands": "Kackinseln generieren",
+  "poopsky.configuration.generatePoopIslands.tooltip": "Erzeugt Kackinseln, einschließlich der garantierten Insel in der Nähe des Spawnpunkts",
   "poopsky.configuration.lavaFluid": "Unterirdische Lavaseen deaktivieren",
   "poopsky.configuration.lavaFluid.tooltip": "Deaktiviert unterirdische Lavaseen bei der PoopSky-Weltgenerierung",
   "poopsky.configuration.spawnToiletMode": "Spawn-Toilettenmodus",

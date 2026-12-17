@@ -208,7 +208,7 @@ public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
             filterStructureStarts(registries, structureState.getLevelSeed(), chunk);
         }
 
-        if (Config.guaranteedSpawnIsland && !generateNormal && settings.is(AbyssLib.parse("minecraft:overworld"))
+        if (Config.generatePoopIslands && !generateNormal && settings.is(AbyssLib.parse("minecraft:overworld"))
                 && isStructureAllowed(registries, PoopSky.loc("poop_island"))) {
             PoopIslandStructure.addGuaranteedSpawnStart(registries, chunk, structureManager, templateManager,
                     structureState.getLevelSeed(), guaranteedSpawnIslandCenter);
@@ -303,7 +303,7 @@ public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
 
     @Nullable
     private Pair<BlockPos, Holder<Structure>> findGuaranteedSpawnIsland(ServerLevel level, HolderSet<Structure> structures, BlockPos pos, int searchRadius, boolean skipKnownStructures) {
-        if (!Config.guaranteedSpawnIsland || skipKnownStructures || generateNormal || !settings.is(AbyssLib.parse("minecraft:overworld"))
+        if (!Config.generatePoopIslands || skipKnownStructures || generateNormal || !settings.is(AbyssLib.parse("minecraft:overworld"))
                 || !isStructureAllowed(level.registryAccess(), PoopSky.loc("poop_island"))) {
             return null;
         }

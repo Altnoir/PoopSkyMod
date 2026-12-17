@@ -912,6 +912,8 @@
   "poopsky.configuration.setPoopskyDefault.tooltip": "Définit le préréglage de monde PoopSky par défaut pour les serveurs dédiés",
   "poopsky.configuration.voidNetherGeneration": "Génération du Nether vide",
   "poopsky.configuration.voidNetherGeneration.tooltip": "Garde le Nether vide lors de l’utilisation du générateur de vide personnalisé PoopSky",
+  "poopsky.configuration.generatePoopIslands": "Générer les îles à caca",
+  "poopsky.configuration.generatePoopIslands.tooltip": "Génère des îles à caca, y compris l’île garantie près du point d’apparition",
   "poopsky.configuration.lavaFluid": "Désactiver les lacs de lave souterrains",
   "poopsky.configuration.lavaFluid.tooltip": "Désactive les lacs de lave souterrains pendant la génération du monde PoopSky",
   "poopsky.configuration.spawnToiletMode": "Mode des toilettes d’apparition",

@@ -785,6 +785,8 @@
   "poopsky.configuration.endAnimation.tooltip": "Whether to play the Toilet End Poem before traveling through an End Toilet for the first time",
   "poopsky.configuration.freezeFilter": "Freeze Filter",
   "poopsky.configuration.freezeFilter.tooltip": "Whether to disable freeze filter",
+  "poopsky.configuration.generatePoopIslands": "Poop Island Generation",
+  "poopsky.configuration.generatePoopIslands.tooltip": "Whether to generate poop islands, including the guaranteed spawn island",
   "poopsky.configuration.introAnimation": "Play Intro Animation",
   "poopsky.configuration.introAnimation.tooltip": "Whether to play the intro animation when entering a PoopSky world for the first time",
   "poopsky.configuration.introText": "Intro Text",

@@ -912,6 +912,8 @@
   "poopsky.configuration.setPoopskyDefault.tooltip": "讓伺服器預設使用空中廁所世界預設",
   "poopsky.configuration.voidNetherGeneration": "虛空地獄生成",
   "poopsky.configuration.voidNetherGeneration.tooltip": "使用空中廁所自訂虛空生成器時，讓地獄也保持空曠",
+  "poopsky.configuration.generatePoopIslands": "屎萊姆空島生成",
+  "poopsky.configuration.generatePoopIslands.tooltip": "是否生成屎萊姆空島，包括出生點附近的保底空島",
   "poopsky.configuration.lavaFluid": "停用地下熔岩湖",
   "poopsky.configuration.lavaFluid.tooltip": "在空中廁所世界生成中停用地下熔岩湖",
   "poopsky.configuration.spawnToiletMode": "出生點廁所模式",
