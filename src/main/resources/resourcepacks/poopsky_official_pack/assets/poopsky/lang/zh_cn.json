@@ -912,6 +912,8 @@
   "poopsky.configuration.setPoopskyDefault.tooltip": "让服务器默认使用空中还元坑世界预设",
   "poopsky.configuration.voidNetherGeneration": "虚空下界生成",
   "poopsky.configuration.voidNetherGeneration.tooltip": "使用空中还元坑自定义虚空生成器时，让下界也保持空旷",
+  "poopsky.configuration.generatePoopIslands": "蚀莱姆空岛生成",
+  "poopsky.configuration.generatePoopIslands.tooltip": "是否生成蚀莱姆空岛，包括出生点附近的保底空岛",
   "poopsky.configuration.lavaFluid": "禁用地下熔岩湖",
   "poopsky.configuration.lavaFluid.tooltip": "在世界生成中禁用地下熔岩湖",
   "poopsky.configuration.spawnToiletMode": "出生点还元坑模式",

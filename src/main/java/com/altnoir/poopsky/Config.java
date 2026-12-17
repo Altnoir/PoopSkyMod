@@ -68,7 +68,7 @@ public class Config {
             "Whether the dedicated server level-type default should be set to poopsky");
     private static final ModConfigSpec.BooleanValue VOID_NETHER_GENERATION = booleanOption("world", "voidNetherGeneration", true,
             "Whether the custom void generator should also keep the nether empty");
-    public static volatile boolean generatePoopIslands = true;
+    public static boolean generatePoopIslands;
     private static final ModConfigSpec.EnumValue<SpawnToiletMode> SPAWN_TOILET_MODE = enumOption("world", "spawnToiletMode", SpawnToiletMode.WOODEN_TOILET,
             "Which toilet to generate at the PoopSky spawn point.",
             "Allowed values: WOODEN_TOILET, SKY_FLUSH_TOILET, RANDOM_TOILET");
