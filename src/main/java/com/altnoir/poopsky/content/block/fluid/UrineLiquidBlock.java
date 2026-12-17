@@ -41,14 +41,15 @@ public class UrineLiquidBlock extends LiquidBlock {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         super.entityInside(state, level, pos, entity);
-        if (entity instanceof LivingEntity livingEntity) {
+        if (!level.isClientSide && entity instanceof LivingEntity livingEntity && !livingEntity.isSpectator()
+                && FluidContact.intersects(state, level, pos, livingEntity)) {
             if (!livingEntity.hasEffect(MobEffects.POISON)) {
                 livingEntity.addEffect(new MobEffectInstance(MobEffects.POISON, 60));
             }
             if (livingEntity instanceof ServerPlayer) {
                 MobEffectInstance confusionEffect = livingEntity.getEffect(MobEffects.CONFUSION);
 
-                if (!livingEntity.hasEffect(MobEffects.CONFUSION) | (confusionEffect != null && confusionEffect.getDuration() <= 100)) {
+                if (confusionEffect == null || confusionEffect.getDuration() <= 100) {
                     livingEntity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200));
                 }
             }

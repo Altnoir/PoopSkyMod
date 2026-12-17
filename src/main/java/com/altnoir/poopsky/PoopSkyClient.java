@@ -336,7 +336,14 @@ public class PoopSkyClient {
         }
 
         public static void onComputeFogColor(ViewportEvent.ComputeFogColor event) {
-            if (isCameraInUrine(event.getCamera())) return;
+            FluidFog fog = cameraFog(event.getCamera());
+            if (fog == FluidFog.NONE) return;
+            if (fog == FluidFog.END_MATTER) {
+                event.setRed(0.145F);
+                event.setGreen(0.082F);
+                event.setBlue(0.314F);
+                return;
+            }
 
             event.setRed(0.5255F);
             event.setGreen(0.3804F);
@@ -345,7 +352,14 @@ public class PoopSkyClient {
 
         public static void onRenderFog(ViewportEvent.RenderFog event) {
             Camera camera = event.getCamera();
-            if (isCameraInUrine(camera)) return;
+            FluidFog fog = cameraFog(camera);
+            if (fog == FluidFog.NONE) return;
+            if (fog == FluidFog.END_MATTER) {
+                event.setNearPlaneDistance(-1.0F);
+                event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), 12.0F));
+                event.setCanceled(true);
+                return;
+            }
 
             boolean hasOmener = camera.getEntity() instanceof LivingEntity livingEntity
                     && livingEntity.hasEffect(PoEffects.OMENER);
@@ -354,13 +368,25 @@ public class PoopSkyClient {
             event.setCanceled(true);
         }
 
-        private static boolean isCameraInUrine(Camera camera) {
-            var entity = camera.getEntity();
-
+        private static FluidFog cameraFog(Camera camera) {
+            var level = camera.getEntity().level();
             var pos = camera.getBlockPosition();
-            var fluidState = entity.level().getFluidState(pos);
-            return fluidState.getFluidType() != PoFluids.URINE_FLUID_TYPE.get()
-                    || !(camera.getPosition().y < pos.getY() + fluidState.getHeight(entity.level(), pos));
+            var state = level.getFluidState(pos);
+            if (state.isEmpty()) return FluidFog.NONE;
+            var type = state.getFluidType();
+            FluidFog fog;
+            if (type == PoFluids.END_MATTER_FLUID_TYPE.get()) {
+                fog = FluidFog.END_MATTER;
+            } else if (type == PoFluids.URINE_FLUID_TYPE.get()) {
+                fog = FluidFog.URINE;
+            } else {
+                return FluidFog.NONE;
+            }
+            return camera.getPosition().y < pos.getY() + state.getHeight(level, pos) ? fog : FluidFog.NONE;
+        }
+
+        private enum FluidFog {
+            NONE, URINE, END_MATTER
         }
 
         public static void onPlayerHeartType(PlayerHeartTypeEvent event) {

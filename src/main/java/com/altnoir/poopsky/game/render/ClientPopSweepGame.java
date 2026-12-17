@@ -13,7 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 public final class ClientPopSweepGame extends ClientGame {
     private static final ResourceLocation BOARD = PoopSky.loc("textures/games/background/pop_sweep.png");
     private static final ResourceLocation TILES = PoopSky.loc("textures/games/sprite/pop_sweep_tiles.png");
-    private static final int CURSOR = 14;
+    private static final int CURSOR = 13;
+    private static final int COLUMNS = 7;
     private static final int STEP = 15;
     private static final int SIZE = PopSweepGameState.SIZE;
 
@@ -25,7 +26,7 @@ public final class ClientPopSweepGame extends ClientGame {
     private long revealStart;
 
     private static void sprite(GuiGraphics graphics, int tile, int x, int y, int size) {
-        graphics.blit(TILES, x, y, size, size, tile % 4 * 16.0F, tile / 4 * 16.0F, 16, 16, 64, 64);
+        graphics.blit(TILES, x, y, size, size, tile % COLUMNS * 16.0F, tile / COLUMNS * 16.0F, 16, 16, COLUMNS * 16, 32);
     }
 
     @Override
@@ -54,6 +55,10 @@ public final class ClientPopSweepGame extends ClientGame {
         return BOARD;
     }
 
+    private static void drawCell(GuiGraphics graphics, int tile, int index, int x, int y) {
+        sprite(graphics, tile, x + 10 + index % SIZE * STEP, y + 11 + index / SIZE * STEP, 16);
+    }
+
     @Override
     protected void renderGame(GuiGraphics graphics, int x, int y) {
         long elapsed = (System.nanoTime() - revealStart) / 1_000_000L;
@@ -65,10 +70,15 @@ public final class ClientPopSweepGame extends ClientGame {
                 int distance = Math.max(Math.abs(i % SIZE - cursor % SIZE), Math.abs(i / SIZE - cursor / SIZE));
                 if (elapsed < 20L * distance) tile = previous[i];
             }
-            sprite(graphics, tile, x + 10 + i % SIZE * STEP, y + 11 + i / SIZE * STEP, 16);
+            int sprite = switch (tile) {
+                case PopSweepGameState.HIT -> PopSweepGameState.POP;
+                case PopSweepGameState.WRONG_FLAG -> 12;
+                default -> tile;
+            };
+            drawCell(graphics, sprite, i, x, y);
         }
         if (playing) {
-            sprite(graphics, CURSOR, x + 8 + cursor % SIZE * STEP, y + 9 + cursor / SIZE * STEP, 20);
+            drawCell(graphics, CURSOR, cursor, x, y);
         }
 
         sprite(graphics, PopSweepGameState.POP, x + 165, y + 35, 18);

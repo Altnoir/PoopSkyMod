@@ -20,8 +20,8 @@ public class EndMatterLiquidBlock extends LiquidBlock {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (!level.isClientSide && entity instanceof LivingEntity living && !living.isSpectator()
-                && entity.getY() < pos.getY() + state.getFluidState().getHeight(level, pos)
-                && !living.hasEffect(MobEffects.LEVITATION)) {
+                && !living.hasEffect(MobEffects.LEVITATION)
+                && FluidContact.intersects(state, level, pos, living)) {
             living.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 30));
         }
     }
