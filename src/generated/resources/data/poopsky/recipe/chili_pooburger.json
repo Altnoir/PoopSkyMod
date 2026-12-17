@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "poopsky:pooburger"
+    },
+    {
+      "item": "poopsky:chili_poop"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "poopsky:chili_pooburger"
+  }
+}

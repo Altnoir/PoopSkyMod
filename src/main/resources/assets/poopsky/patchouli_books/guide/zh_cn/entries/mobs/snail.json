@@ -1,0 +1,32 @@
+{
+  "name": "蜗牛",
+  "icon": "poopsky:snail_spawn_egg",
+  "category": "poopsky:mobs",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:snail",
+      "scale": 0.55,
+      "text": "爬得慢，墙倒是拦不住它。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "厕所里的慢客",
+      "text": "找个没装熔岩的厕所，正上方留空。以厕所为中心，横纵各4格内，在同层或下一层放粪水，等随机刻就有机会刷出蜗牛。$(br2)手拿粪便、蛆或蛔虫都能勾引它。记得走慢点。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "闪电蜗牛",
+      "text": "蜗牛挨了一道雷，壳上就会闪起电光。$(br2)普通蜗牛掉落蛞蝓，闪电蜗牛掉落$(thing)能量蛞蝓$()。想给机器提速，去看看$(l:poopsky:automation/overclock_unit)超频单元$()。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/toilet",
+        "poopsky:automation/overclock_unit"
+      ]
+    }
+  ]
+}

@@ -520,6 +520,10 @@ public final class LangGen {
         addConfig("setPoopskyDefault.tooltip", "Makes dedicated servers use the PoopSky world preset by default");
         addConfig("voidNetherGeneration", "Void Nether Generation");
         addConfig("voidNetherGeneration.tooltip", "Keeps the Nether empty when using the Poopsky custom void generator");
+        addConfig("generatePoopIslands", "Random Poop Islands");
+        addConfig("generatePoopIslands.tooltip", "Generate random poop islands in new chunks. The guaranteed spawn island is controlled separately.");
+        addConfig("guaranteedSpawnIsland", "Guaranteed Spawn Island");
+        addConfig("guaranteedSpawnIsland.tooltip", "Guarantee a poop island near spawn in PoopSky void worlds, even when random islands are disabled.");
         addConfig("spawnToiletMode", "Spawn Toilet Mode");
         addConfig("spawnToiletMode.tooltip", "Which toilet to generate at the PoopSky world spawn. RANDOM_TOILET selects a random HARD toilet variant");
         addConfig("spawnToiletMode.wooden_toilet", "Wooden Toilet");

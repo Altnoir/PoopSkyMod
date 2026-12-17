@@ -1,10 +1,16 @@
 {
   "name": "Fly",
   "icon": "poopsky:fly",
-  "category": "poopsky:fly",
+  "category": "poopsky:mobs",
   "read_by_default": false,
-  "sortnum": 0,
+  "sortnum": 2,
   "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:fly",
+      "scale": 0.7,
+      "text": "Put down that swatter. This little worker earns its keep."
+    },
     {
       "type": "patchouli:text",
       "title": "Dirty Workers",

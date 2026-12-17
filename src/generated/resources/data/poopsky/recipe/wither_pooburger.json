@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "poopsky:pooburger"
+    },
+    {
+      "item": "poopsky:wither_poop_ball"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "poopsky:wither_pooburger"
+  }
+}

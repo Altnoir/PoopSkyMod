@@ -19,8 +19,8 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:fly/fly",
-        "poopsky:food/maggot_snacks"
+        "poopsky:mobs/fly",
+        "poopsky:food/simple_foods"
       ]
     }
   ]

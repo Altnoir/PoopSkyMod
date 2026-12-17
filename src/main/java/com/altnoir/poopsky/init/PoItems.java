@@ -68,6 +68,9 @@ public class PoItems {
     public static final ItemEntry<SimpleFeedableItem> POOP_VEGETABLE_STICKS = registerFood("poop_vegetable_sticks", PFoods.POOP_VEGETABLE_STICKS);
     public static final ItemEntry<SimpleFeedableItem> POOBURGER_MEAT = registerFood("pooburger_meat", PFoods.POOBURGER_MEAT);
     public static final ItemEntry<SimpleFeedableItem> POOBURGER = registerFood("pooburger", PFoods.POOBURGER);
+    public static final ItemEntry<SimpleFeedableItem> CHILI_POOBURGER = registerFood("chili_pooburger", PFoods.CHILI_POOBURGER);
+    public static final ItemEntry<SimpleFeedableItem> GOLDEN_POOBURGER = registerFood("golden_pooburger", PFoods.GOLDEN_POOBURGER);
+    public static final ItemEntry<SimpleFeedableItem> WITHER_POOBURGER = registerFood("wither_pooburger", PFoods.WITHER_POOBURGER);
     public static final ItemEntry<SimpleFeedableItem> FASTING_PILL = registerFood("fasting_pill", PFoods.FASTING_PILL);
     public static final ItemEntry<SimpleFeedableItem> POOP_PASTA = registerFood("poop_pasta", PFoods.POOP_PASTA);
     public static final ItemEntry<SimpleFeedableItem> POODDING = registerFood("poodding", PFoods.POODDING);
@@ -156,8 +159,6 @@ public class PoItems {
     public static final ItemEntry<GachaponItem> GACHAPON = PoCreativeItems.place(
             registerItem("gachapon", props -> new GachaponItem(props.stacksTo(16))),
             Placement.GACHAPON_COLORS);
-    public static final ItemEntry<TimeBellItem> TIME_BELL = registerItem("time_bell",
-            props -> new TimeBellItem(props.stacksTo(1)));
 
     // 矿物与工具
     public static final ItemEntry<Item> SPALL = registerItem("spall", Item::new);
@@ -250,6 +251,9 @@ public class PoItems {
     public static final ItemEntry<FlyItem> FLY = PoCreativeItems.place(
             registerItemNoModel("fly", props -> new FlyItem(props.stacksTo(88))),
             Placement.HIDDEN);
+
+    public static final ItemEntry<TimeBellItem> TIME_BELL = registerItem("time_bell",
+            props -> new TimeBellItem(props.stacksTo(1)));
 
     public static List<Item> getAllItems() {
         var registrateItems = REGISTRATE.getAll(Registries.ITEM).stream()

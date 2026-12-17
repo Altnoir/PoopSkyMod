@@ -25,7 +25,8 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:first_steps/poop_tree",
-        "poopsky:second_steps/king_of_dragon_fruit"
+        "poopsky:second_steps/king_of_dragon_fruit",
+        "poopsky:mobs/pop_chicken"
       ]
     }
   ]

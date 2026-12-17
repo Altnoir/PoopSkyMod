@@ -1,0 +1,26 @@
+{
+  "name": "鸡噢鸡",
+  "icon": "poopsky:pop_chicken_spawn_egg",
+  "category": "poopsky:mobs",
+  "read_by_default": false,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:pop_chicken",
+      "scale": 0.55,
+      "text": "别的鸡下蛋，它下火药。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "会走的火药桶",
+      "text": "在$(l:poopsky:second_steps/poop_tnt)POP$()正上方放一个雕刻南瓜，就能召出鸡O鸡。$(br2)成年后，它会像普通鸡下蛋一样产出火药。$(br2)想收火药就把打火石收好，拿它右击成年鸡O鸡可是会点火的！"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/poop_tnt"
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:second_steps/liquid_interactions",
-        "poopsky:second_steps/igneous_extruder"
+        "poopsky:automation/igneous_extruder"
       ]
     }
   ]

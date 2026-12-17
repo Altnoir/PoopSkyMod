@@ -10,6 +10,22 @@
       "title": "Your First Meal",
       "item": "poopsky:poop_bread",
       "text": "One little island, three meals a day. What’s a hungry castaway supposed to eat?"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:poop_bread",
+      "recipe2": "poopsky:poop_dumplings"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:poop_soup",
+      "recipe2": "poopsky:poopsicle"
+    },
+    {
+      "type": "patchouli:smelting",
+      "title": "Crunchy Protein",
+      "recipe": "poopsky:baked_maggots_from_smelting_maggots_seeds",
+      "text": "Skip the fancy, skip the pricey. Give me two that crunch when I bite ’em!"
     }
   ]
 }

@@ -22,7 +22,7 @@
     {
       "type": "patchouli:text",
       "title": "生成无上限",
-      "text": "总所周知，生物的生成是有上限的，但在这里，没有！"
+      "text": "值得注意的是，该方块生成的生物是无生成上限的。"
     },
     {
       "type": "patchouli:relations",

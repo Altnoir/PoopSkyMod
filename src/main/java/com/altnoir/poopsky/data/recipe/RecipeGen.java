@@ -154,6 +154,24 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                 .requires(PoItems.SEEDBED_CURSE)
                 .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
                 .save(recipeOutput);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, PoItems.CHILI_POOBURGER.get())
+                .requires(Items.BREAD)
+                .requires(PoItems.POOBURGER_MEAT)
+                .requires(PoItems.SEEDBED_CURSE).requires(PoItems.CHILI_POOP)
+                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
+                .save(recipeOutput);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, PoItems.GOLDEN_POOBURGER.get())
+                .requires(Items.BREAD)
+                .requires(PoItems.POOBURGER_MEAT)
+                .requires(PoItems.SEEDBED_CURSE).requires(PoItems.GOLDEN_POOP)
+                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
+                .save(recipeOutput);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, PoItems.WITHER_POOBURGER.get())
+                .requires(Items.BREAD)
+                .requires(PoItems.POOBURGER_MEAT)
+                .requires(PoItems.SEEDBED_CURSE).requires(PoItems.WITHER_POOP_BALL)
+                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
+                .save(recipeOutput);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, PoItems.POOPSICLE.get(), 2)
                 .requires(Items.STICK)
                 .requires(PoItems.SEEDBED_CURSE)
@@ -1047,20 +1065,18 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
     }
 
     private void buildAltarRecipes(RecipeOutput recipeOutput) {
-        AltarRecipeBuilder.altar(Blocks.SCULK, PoBlocks.SHADOW_BLOCK)
-                .pedestals(Items.BLAZE_POWDER, Items.ENDER_PEARL, Items.BLAZE_POWDER, Items.ENDER_PEARL,
-                        Items.BLAZE_POWDER, Items.ENDER_PEARL, Items.BLAZE_POWDER, Items.ENDER_PEARL)
-                .save(recipeOutput, PoBlocks.SHADOW_BLOCK.getId().getPath());
-
         Ingredient primoFungus = Ingredient.of(PoTags.Items.PRIMO_FUNGI);
         AltarRecipeBuilder.altar(primoFungus, PoItems.SHRINKING_PELLET, 8)
                 .pedestals(Items.KELP, Items.KELP, Items.KELP, Items.KELP,
                         Items.KELP, Items.KELP, Items.KELP, Items.KELP)
+                .fluid(PoFluids.URINE.get(), 1000)
                 .save(recipeOutput, PoItems.SHRINKING_PELLET.getId().getPath());
         AltarRecipeBuilder.altar(primoFungus, PoItems.GROWING_PELLET, 8)
                 .pedestals(Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART,
                         Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART)
+                .fluid(PoFluids.URINE.get(), 1000)
                 .save(recipeOutput, PoItems.GROWING_PELLET.getId().getPath());
+
         AltarRecipeBuilder.altar(Items.STICK, PoItems.TOILET_PLUG)
                 .pedestals(PoItems.FLY, Items.BREEZE_ROD, Items.BREEZE_ROD, PoItems.OMINOUS_FILTHY_INGOT,
                         PoItems.OMINOUS_FILTHY_INGOT, PoItems.OMINOUS_FILTHY_INGOT, Items.BREEZE_ROD, Items.BREEZE_ROD)
@@ -1068,11 +1084,10 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                 .duration(800)
                 .save(recipeOutput, PoItems.TOILET_PLUG.getId().getPath());
         AltarRecipeBuilder.altar(PoItems.TOILET_PLUG, PoItems.DRAGON_FRUIT_WAND)
-                .pedestals(PoItems.KING_OF_DRAGON_FRUIT, PoItems.DRAGON_BREATH_CHILI, PoItems.DRAGON_BREATH_CHILI,
-                        PoItems.DRAGON_BREATH_CHILI, PoItems.DRAGON_BREATH_CHILI,
-                        Items.BREEZE_ROD, Items.BREEZE_ROD, Items.BREEZE_ROD)
-                .fluid(PoFluids.URINE.get(), 4000)
-                .duration(800)
+                .pedestals(PoItems.KING_OF_DRAGON_FRUIT, PoItems.OMINOUS_FILTHY_INGOT, PoItems.KING_OF_DRAGON_FRUIT, PoItems.OMINOUS_FILTHY_INGOT,
+                        PoItems.KING_OF_DRAGON_FRUIT, PoItems.OMINOUS_FILTHY_INGOT, PoItems.KING_OF_DRAGON_FRUIT, PoItems.OMINOUS_FILTHY_INGOT)
+                .fluid(PoFluids.URINE.get(), 8000)
+                .duration(1600)
                 .save(recipeOutput, PoItems.DRAGON_FRUIT_WAND.getId().getPath());
         AltarRecipeBuilder.altar(PoBlocks.POOP_BLOCK, PoItems.OMEN_UPGRADE_SMITHING_TEMPLATE)
                 .pedestals(PoItems.UREA, PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get(),
@@ -1080,6 +1095,12 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                 .fluid(PoFluids.URINE.get(), 4000)
                 .duration(1600)
                 .save(recipeOutput, PoItems.OMEN_UPGRADE_SMITHING_TEMPLATE.getId().getPath());
+
+        AltarRecipeBuilder.altar(Blocks.SCULK, PoBlocks.SHADOW_BLOCK)
+                .pedestals(Items.BLAZE_POWDER, Items.ENDER_PEARL, Items.BLAZE_POWDER, Items.ENDER_PEARL,
+                        Items.BLAZE_POWDER, Items.ENDER_PEARL, Items.BLAZE_POWDER, Items.ENDER_PEARL)
+                .duration(6400)
+                .save(recipeOutput, PoBlocks.SHADOW_BLOCK.getId().getPath());
 
         AltarRecipeBuilder.altar(Items.GUNPOWDER)
                 .pedestals(Items.PACKED_ICE, Items.PACKED_ICE, Items.PACKED_ICE, Items.PACKED_ICE,
@@ -1089,9 +1110,9 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                 .command("weather rain 6000")
                 .description("jei.poopsky.altar.description.rain")
                 .save(recipeOutput, "rain");
-        AltarRecipeBuilder.altar(Items.GUNPOWDER)
-                .pedestals(Items.LIGHTNING_ROD, Items.PACKED_ICE, Items.LIGHTNING_ROD, Items.PACKED_ICE,
-                        Items.LIGHTNING_ROD, Items.PACKED_ICE, Items.LIGHTNING_ROD, Items.PACKED_ICE)
+        AltarRecipeBuilder.altar(Items.LIGHTNING_ROD)
+                .pedestals(Items.GUNPOWDER, Items.PACKED_ICE, Items.GUNPOWDER, Items.PACKED_ICE,
+                        Items.GUNPOWDER, Items.PACKED_ICE, Items.GUNPOWDER, Items.PACKED_ICE)
                 .fluid(Fluids.WATER, 16000)
                 .duration(3200)
                 .command("weather thunder 6000")

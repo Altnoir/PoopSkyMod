@@ -15,7 +15,8 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:altar/toilet_plug",
-        "poopsky:misc/arcade"
+        "poopsky:misc/arcade",
+        "poopsky:mobs/poolime"
       ]
     }
   ]

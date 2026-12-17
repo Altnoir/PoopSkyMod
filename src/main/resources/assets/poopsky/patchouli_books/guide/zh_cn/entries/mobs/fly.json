@@ -1,10 +1,16 @@
 {
   "name": "苍蝇",
   "icon": "poopsky:fly",
-  "category": "poopsky:fly",
+  "category": "poopsky:mobs",
   "read_by_default": false,
-  "sortnum": 0,
+  "sortnum": 2,
   "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:fly",
+      "scale": 0.7,
+      "text": "别急着拍，这位可是生产主力。"
+    },
     {
       "type": "patchouli:text",
       "title": "秽壤生产工",

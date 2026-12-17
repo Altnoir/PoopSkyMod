@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.worldgen.structure;
 
+import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.worldgen.PoStructures;
 import com.mojang.serialization.MapCodec;
@@ -45,6 +46,9 @@ public class PoopIslandStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        if (!Config.generatePoopIslands) {
+            return Optional.empty();
+        }
         ResourceLocation templateId = randomTemplate(context.random());
         Optional<StructureTemplate> template = context.structureTemplateManager().get(templateId);
         if (template.isEmpty()) {

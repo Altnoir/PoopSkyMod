@@ -16,7 +16,7 @@
         "poopsky:second_steps/urine_bucket",
         "poopsky:second_steps/water_compooper",
         "poopsky:second_steps/lava",
-        "poopsky:second_steps/igneous_extruder"
+        "poopsky:automation/igneous_extruder"
       ]
     }
   ]

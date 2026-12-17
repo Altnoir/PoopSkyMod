@@ -131,6 +131,9 @@ public final class ItemTagGen {
                         PoItems.POOP_VEGETABLE_STICKS.get(),
                         PoItems.POOBURGER_MEAT.get(),
                         PoItems.POOBURGER.get(),
+                        PoItems.CHILI_POOBURGER.get(),
+                        PoItems.GOLDEN_POOBURGER.get(),
+                        PoItems.WITHER_POOBURGER.get(),
                         PoItems.POOPSICLE.get(),
                         PoItems.POOP_PASTA.get(),
                         PoItems.POODDING.get(),
@@ -157,6 +160,9 @@ public final class ItemTagGen {
                         PoItems.POOP_VEGETABLE_STICKS.get(),
                         PoItems.POOBURGER_MEAT.get(),
                         PoItems.POOBURGER.get(),
+                        PoItems.CHILI_POOBURGER.get(),
+                        PoItems.GOLDEN_POOBURGER.get(),
+                        PoItems.WITHER_POOBURGER.get(),
                         PoItems.POOPSICLE.get(),
                         PoItems.POOP_PASTA.get(),
                         PoItems.POODDING.get(),
@@ -178,6 +184,9 @@ public final class ItemTagGen {
                 .add(PoItems.POOP_VEGETABLE_STICKS.get())
                 .add(PoItems.POOBURGER_MEAT.get())
                 .add(PoItems.POOBURGER.get())
+                .add(PoItems.CHILI_POOBURGER.get())
+                .add(PoItems.GOLDEN_POOBURGER.get())
+                .add(PoItems.WITHER_POOBURGER.get())
                 .add(PoItems.POOP_PASTA.get())
                 .add(PoItems.POODDING.get())
                 .add(PoItems.URINE_BOTTLE.get())
@@ -262,6 +271,9 @@ public final class ItemTagGen {
                         PoItems.POOP_VEGETABLE_STICKS.get(),
                         PoItems.POOBURGER_MEAT.get(),
                         PoItems.POOBURGER.get(),
+                        PoItems.CHILI_POOBURGER.get(),
+                        PoItems.GOLDEN_POOBURGER.get(),
+                        PoItems.WITHER_POOBURGER.get(),
                         PoItems.POOPSICLE.get(),
                         PoItems.POOP_PASTA.get(),
                         PoItems.POODDING.get(),

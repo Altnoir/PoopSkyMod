@@ -17,7 +17,7 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:fly/fly",
+        "poopsky:mobs/fly",
         "poopsky:fly/breeding_chest"
       ]
     }

@@ -8,29 +8,29 @@
     "id": "minecraft:water"
   },
   "input": {
-    "item": "minecraft:gunpowder"
+    "item": "minecraft:lightning_rod"
   },
   "pedestals": [
     {
-      "item": "minecraft:lightning_rod"
+      "item": "minecraft:gunpowder"
     },
     {
       "item": "minecraft:packed_ice"
     },
     {
-      "item": "minecraft:lightning_rod"
+      "item": "minecraft:gunpowder"
     },
     {
       "item": "minecraft:packed_ice"
     },
     {
-      "item": "minecraft:lightning_rod"
+      "item": "minecraft:gunpowder"
     },
     {
       "item": "minecraft:packed_ice"
     },
     {
-      "item": "minecraft:lightning_rod"
+      "item": "minecraft:gunpowder"
     },
     {
       "item": "minecraft:packed_ice"

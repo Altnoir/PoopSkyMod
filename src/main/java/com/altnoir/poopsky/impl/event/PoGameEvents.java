@@ -313,9 +313,11 @@ public class PoGameEvents {
             event.getSettings().setSpawn(spawn, 90.0F);
             level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
 
-            BlockPos islandCenter = generator.registerGuaranteedSpawn(level.getSeed(), spawn);
-            ChunkPos islandChunk = new ChunkPos(islandCenter);
-            level.getChunk(islandChunk.x, islandChunk.z);
+            if (Config.guaranteedSpawnIsland) {
+                BlockPos islandCenter = generator.registerGuaranteedSpawn(level.getSeed(), spawn);
+                ChunkPos islandChunk = new ChunkPos(islandCenter);
+                level.getChunk(islandChunk.x, islandChunk.z);
+            }
         }
     }
 

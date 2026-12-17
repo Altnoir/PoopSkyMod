@@ -1,0 +1,32 @@
+{
+  "name": "Snail",
+  "icon": "poopsky:snail_spawn_egg",
+  "category": "poopsky:mobs",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:snail",
+      "scale": 0.55,
+      "text": "Slow and steady, even up a wall."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "A Slow Visitor",
+      "text": "Leave the space above a lava-free toilet clear. Place Urine within 4 blocks along both horizontal axes, level with the toilet or one block lower. Random ticks can spawn a snail.$(br2)Lure it with Poop, Maggots or a Roundworm. Walk slowly."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Lightning Snail",
+      "text": "A lightning strike leaves a snail crackling with energy.$(br2)Ordinary snails drop Slugs. Charged snails drop $(thing)Power Slugs$(). To speed up your machines, see the $(l:poopsky:automation/overclock_unit)Overclock Unit$()."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/toilet",
+        "poopsky:automation/overclock_unit"
+      ]
+    }
+  ]
+}

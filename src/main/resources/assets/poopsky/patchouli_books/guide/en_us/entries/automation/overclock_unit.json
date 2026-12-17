@@ -17,9 +17,10 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:second_steps/igneous_extruder",
+        "poopsky:automation/igneous_extruder",
         "poopsky:fly/fly_barrel",
-        "poopsky:fly/breeding_chest"
+        "poopsky:fly/breeding_chest",
+        "poopsky:mobs/snail"
       ]
     }
   ]

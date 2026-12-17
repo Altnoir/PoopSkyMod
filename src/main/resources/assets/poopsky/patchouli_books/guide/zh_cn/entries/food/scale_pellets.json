@@ -8,7 +8,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "poopsky:shrinking_pellet",
-      "text": "每个迷你菇会玩家体型减 0.25，降到 0.5 就能$(l:poopsky:fly/fly)骑苍蝇$()。"
+      "text": "每个迷你菇会玩家体型减 0.25，降到 0.5 就能$(l:poopsky:mobs/fly)骑苍蝇$()。"
     },
     {
       "type": "patchouli:spotlight",
@@ -24,7 +24,7 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:altar/ominous_altar",
-        "poopsky:fly/fly"
+        "poopsky:mobs/fly"
       ]
     }
   ]

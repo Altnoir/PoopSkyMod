@@ -12,9 +12,35 @@
       "text": "一日三餐没烦恼，今天就吃老八秘制小汉堡！$(br2)奥里给！造它就完了！"
     },
     {
-      "type": "patchouli:text",
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:pooburger_meat",
+      "recipe2": "poopsky:pooburger"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:chili_pooburger",
+      "text": "$(br2)额外获得2分钟抗火。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:golden_pooburger",
+      "text": "$(br2)额外获得2分钟伤害吸收 II。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:wither_pooburger",
+      "text": "$(br2)额外获得2分钟力量。"
+    },
+    {
+      "type": "patchouli:crafting",
       "title": "但愿人长久，千里共一粪",
+      "recipe": "poopsky:poop_mooncake",
       "text": "辣味月饼可以提供 2 分钟抗火，金月饼提供 2 分钟伤害吸收 II。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:chili_poop_mooncake",
+      "recipe2": "poopsky:golden_poop_mooncake"
     }
   ]
 }

@@ -8,7 +8,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "poopsky:shrinking_pellet",
-      "text": "Each Mini Mushroom shrinks you by 0.25. At size 0.5, you can $(l:poopsky:fly/fly)ride a fly$()."
+      "text": "Each Mini Mushroom shrinks you by 0.25. At size 0.5, you can $(l:poopsky:mobs/fly)ride a fly$()."
     },
     {
       "type": "patchouli:spotlight",
@@ -24,7 +24,7 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:altar/ominous_altar",
-        "poopsky:fly/fly"
+        "poopsky:mobs/fly"
       ]
     }
   ]

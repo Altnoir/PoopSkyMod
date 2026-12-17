@@ -26,14 +26,14 @@
     {
       "type": "patchouli:text",
       "title": "Beetle Bait",
-      "text": "Place a flowerless Shit directly atop any Feces to attract a $(l:poopsky:second_steps/dung_beetle)Dung Beetle$(). Random ticks can spawn one in nearby open space if none are already around."
+      "text": "Place a flowerless Shit directly atop any Feces to attract a $(l:poopsky:mobs/dung_beetle)Dung Beetle$(). Random ticks can spawn one in nearby open space if none are already around."
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/breeding_chest",
         "poopsky:automation/pigsty",
-        "poopsky:second_steps/dung_beetle"
+        "poopsky:mobs/dung_beetle"
       ]
     }
   ]

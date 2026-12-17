@@ -1,0 +1,32 @@
+{
+  "name": "Poolime",
+  "icon": "poopsky:poolime_spawn_egg",
+  "category": "poopsky:mobs",
+  "read_by_default": false,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:poolime",
+      "scale": 0.55,
+      "text": "A little bounce, a nasty bite."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Where It Springs From",
+      "text": "Place a $(thing)Poolime Maggots Block$() and leave room around it. Random ticks can spawn Poolimes.$(br2)A hit poisons you for 6 seconds. Want to blend in? Wear a Shit block on your head."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "One Last Plunge",
+      "text": "Split the big ones first. Save the tiniest ones for your $(l:poopsky:altar/toilet_plug)Toilet Plug$().$(br2)Hold it in your main hand and land the killing blow to get a random $(l:poopsky:misc/game_disks)Game Disk$()."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/toilet_plug",
+        "poopsky:misc/game_disks"
+      ]
+    }
+  ]
+}

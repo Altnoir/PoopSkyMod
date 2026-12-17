@@ -1,9 +1,9 @@
 {
   "name": "Dung Beetle",
   "icon": "poopsky:dung_beetle_spawn_egg",
-  "category": "poopsky:second_steps",
+  "category": "poopsky:mobs",
   "read_by_default": false,
-  "sortnum": 16,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:entity",

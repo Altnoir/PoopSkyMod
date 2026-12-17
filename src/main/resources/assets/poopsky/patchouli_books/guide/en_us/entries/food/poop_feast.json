@@ -12,6 +12,26 @@
       "text": "Three meals a day, no worries in sight. Lao Ba’s secret burger is on the menu tonight!$(br2)All right, folks! Dig in!"
     },
     {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:pooburger_meat",
+      "recipe2": "poopsky:pooburger"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:chili_pooburger",
+      "text": "Add Chili Poop for a burger hot enough to make a Blaze sweat.$(br2)Grants 2 extra minutes of Fire Resistance."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:golden_pooburger",
+      "text": "A little Golden Poop buys you four golden hearts.$(br2)Grants Absorption II for 2 minutes."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:wither_pooburger",
+      "text": "Slip a Wither Poop Ball into the bun and pack a punch with every bite!$(br2)Grants Strength for 2 minutes."
+    },
+    {
       "type": "patchouli:text",
       "title": "One Moon, One Poop",
       "text": "A Chili Poop Mooncake gives 2 minutes of Fire Resistance. A Golden Poop Mooncake gives 2 minutes of Absorption II."

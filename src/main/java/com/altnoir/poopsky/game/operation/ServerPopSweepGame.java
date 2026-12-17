@@ -8,7 +8,7 @@ import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.nbt.CompoundTag;
 
 public final class ServerPopSweepGame extends ServerGame {
-    private static final int WIN_REWARD = 10;
+    private static final int WIN_REWARD = 5;
     private static final int REPEAT_DELAY = 6;
     private static final int REPEAT_INTERVAL = 2;
     private final PopSweepGameState state = new PopSweepGameState();

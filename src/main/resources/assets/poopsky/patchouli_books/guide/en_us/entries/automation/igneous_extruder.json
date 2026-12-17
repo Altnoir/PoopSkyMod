@@ -1,9 +1,9 @@
 {
   "name": "Igneous Extruder",
   "icon": "poopsky:igneous_extruder",
-  "category": "poopsky:second_steps",
+  "category": "poopsky:automation",
   "read_by_default": false,
-  "sortnum": 9,
+  "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:text",

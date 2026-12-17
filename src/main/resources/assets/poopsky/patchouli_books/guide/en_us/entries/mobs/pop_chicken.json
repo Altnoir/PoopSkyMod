@@ -1,0 +1,26 @@
+{
+  "name": "POP Chicken",
+  "icon": "poopsky:pop_chicken_spawn_egg",
+  "category": "poopsky:mobs",
+  "read_by_default": false,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:pop_chicken",
+      "scale": 0.55,
+      "text": "Other chickens lay eggs. This one lays gunpowder."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "A Walking Powder Keg",
+      "text": "Place a Carved Pumpkin directly on top of a $(l:poopsky:second_steps/poop_tnt)POP$() to summon a POP Chicken.$(br2)Once grown, it lays Gunpowder instead of eggs.$(br2)Keep your Flint and Steel tucked away. Right-clicking an adult with it lights the fuse!"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/poop_tnt"
+      ]
+    }
+  ]
+}
