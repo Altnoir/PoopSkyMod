@@ -4,6 +4,7 @@ import com.altnoir.poopsky.content.block.entity.GlassJarBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -13,6 +14,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.lighting.LightEngine;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -34,6 +36,8 @@ public class GlassJarBlockEntityRenderer implements BlockEntityRenderer<GlassJar
         IClientFluidTypeExtensions extension = IClientFluidTypeExtensions.of(fluid.getFluid());
         TextureAtlasSprite sprite = getFluidSprite(fluid, extension);
         if (sprite == null) return;
+        int fluidLight = Mth.clamp(fluid.getFluidType().getLightLevel(fluid), 0, LightEngine.MAX_LEVEL);
+        light = LightTexture.pack(Math.max(LightTexture.block(light), fluidLight), LightTexture.sky(light));
         int color = extension.getTintColor(fluid);
         float fill = Mth.clamp((float) fluid.getAmount() / GlassJarBlockEntity.CAPACITY, 0.0F, 1.0F);
         float top = Mth.lerp(fill, BOTTOM, FULL_TOP);
