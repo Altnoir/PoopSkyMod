@@ -26,9 +26,9 @@ public class PoBlockEntityType {
             .validBlock(PoBlocks.PLACER)
             .register();
 
-    public static final BlockEntityEntry<IgneousExtruderBlockEntity> IGNEOUS_EXTRUDER = REGISTRATE
-            .<IgneousExtruderBlockEntity>blockEntity("igneous_extruder", (type, pos, state) -> new IgneousExtruderBlockEntity(pos, state))
-            .validBlock(PoBlocks.IGNEOUS_EXTRUDER)
+    public static final BlockEntityEntry<CobblestonerBlockEntity> COBBLESTONER = REGISTRATE
+            .<CobblestonerBlockEntity>blockEntity("cobblestoner", (type, pos, state) -> new CobblestonerBlockEntity(pos, state))
+            .validBlock(PoBlocks.COBBLESTONER)
             .register();
 
     public static final BlockEntityEntry<GlassJarBlockEntity> GLASS_JAR = REGISTRATE

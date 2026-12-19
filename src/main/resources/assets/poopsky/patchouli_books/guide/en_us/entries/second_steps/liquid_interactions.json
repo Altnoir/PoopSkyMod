@@ -3,7 +3,7 @@
   "icon": "poopsky:urine_bucket",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 8,
+  "sortnum": 6,
   "pages": [
     {
       "type": "patchouli:text",
@@ -13,10 +13,10 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:second_steps/urine_bucket",
-        "poopsky:second_steps/water_compooper",
+        "poopsky:first_steps/urine_bucket",
+        "poopsky:first_steps/water_compooper",
         "poopsky:second_steps/lava",
-        "poopsky:automation/igneous_extruder"
+        "poopsky:automation/cobblestoner"
       ]
     }
   ]

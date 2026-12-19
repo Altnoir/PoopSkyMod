@@ -3,7 +3,7 @@
   "icon": "poopsky:sapling_poop_ball",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 15,
+  "sortnum": 14,
   "pages": [
     {
       "type": "patchouli:spotlight",

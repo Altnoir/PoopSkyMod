@@ -21,7 +21,7 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:first_steps/poop",
-        "poopsky:second_steps/urine_bucket"
+        "poopsky:first_steps/urine_bucket"
       ]
     }
   ]

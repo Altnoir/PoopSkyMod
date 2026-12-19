@@ -3,7 +3,7 @@
   "icon": "poopsky:dragon_breath_chili",
   "category": "poopsky:food",
   "read_by_default": false,
-  "sortnum": 4,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:spotlight",

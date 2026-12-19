@@ -3,7 +3,7 @@
   "icon": "poopsky:toilet_plug",
   "category": "poopsky:altar",
   "read_by_default": false,
-  "sortnum": 3,
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",

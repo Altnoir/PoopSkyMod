@@ -1,0 +1,21 @@
+{
+  "name": "装有水的堆粪桶",
+  "icon": "poopsky:water_compooper",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 17,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "还在靠天等水？",
+      "text": "虽然可以把空堆粪桶放在露天等下雨接水，但更建议直接用营火$(l:poopsky:first_steps/urine_compooper)蒸馏粪水$()。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/liquid_interactions",
+        "poopsky:automation/cobblestoner"
+      ]
+    }
+  ]
+}

@@ -318,7 +318,7 @@ public final class BlockTagGen {
                 PoBlocks.PLACER.get(),
                 PoBlocks.PEDESTAL.get(),
                 PoBlocks.OMINOUS_ALTAR.get(),
-                PoBlocks.IGNEOUS_EXTRUDER.get(),
+                PoBlocks.COBBLESTONER.get(),
                 PoBlocks.BREEDING_CHEST.get(),
                 PoBlocks.OVERCLOCK_UNIT.get(),
                 PoBlocks.MAGGOTS_CHUNK_LOADER.get(),

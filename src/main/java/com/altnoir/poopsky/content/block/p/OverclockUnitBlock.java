@@ -36,10 +36,10 @@ public class OverclockUnitBlock extends RotatedPillarBlock implements SimpleWate
         registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false));
     }
 
-    private static void refreshNearbyMachines(ServerLevel level, BlockPos pos) {
+    private static void adjustNearbyMachines(ServerLevel level, BlockPos pos, int delta) {
         for (BlockPos target : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
             if (level.hasChunkAt(target) && level.getBlockEntity(target) instanceof Overclockable machine) {
-                machine.getOverclockState().refresh(level, target);
+                machine.getOverclockState().adjust(delta);
             }
         }
     }
@@ -53,7 +53,7 @@ public class OverclockUnitBlock extends RotatedPillarBlock implements SimpleWate
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (level instanceof ServerLevel serverLevel && !oldState.is(this)) {
-            refreshNearbyMachines(serverLevel, pos);
+            adjustNearbyMachines(serverLevel, pos, 1);
         }
     }
 
@@ -61,7 +61,7 @@ public class OverclockUnitBlock extends RotatedPillarBlock implements SimpleWate
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         super.onRemove(state, level, pos, newState, movedByPiston);
         if (level instanceof ServerLevel serverLevel && !newState.is(this)) {
-            refreshNearbyMachines(serverLevel, pos);
+            adjustNearbyMachines(serverLevel, pos, -1);
         }
     }
 

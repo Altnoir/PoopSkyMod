@@ -3,7 +3,7 @@
   "icon": "poopsky:filthy_seedbed",
   "category": "poopsky:automation",
   "read_by_default": false,
-  "sortnum": 6,
+  "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:text",

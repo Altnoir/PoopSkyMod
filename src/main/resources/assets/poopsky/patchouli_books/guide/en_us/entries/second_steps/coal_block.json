@@ -1,0 +1,22 @@
+{
+  "name": "Block of Coal",
+  "icon": "minecraft:coal_block",
+  "category": "poopsky:second_steps",
+  "read_by_default": false,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "Homemade Coal",
+      "item": "minecraft:coal_block",
+      "text": "Seal all six faces of Poop Wood with solid, opaque blocks. Give it time to turn into a Block of Coal."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/poop_tree",
+        "poopsky:second_steps/campfire"
+      ]
+    }
+  ]
+}

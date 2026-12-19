@@ -1,0 +1,40 @@
+{
+  "name": "Poop and Storage",
+  "icon": "poopsky:feces",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Pile It High",
+      "text": "Combine 3 matching Poop to make 1 Shit, then 3 Shit to make 1 Feces. Both steps are reversible.$(br2)Bone Meal grows Shit into Feces of the same kind."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:feces_from_shit"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:shit_from_feces"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "A Real Dump Chest",
+      "text": "Right-click to deposit. Hoppers move items in and out, and comparators read fullness.$(br2)Breaking the pile spills its contents and 9 matching Poop. Silk Touch drops the pile itself."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Beetle Bait",
+      "text": "Place a flowerless Shit directly atop any Feces to attract a $(l:poopsky:mobs/dung_beetle)Dung Beetle$(). Random ticks can spawn one in nearby open space if none are already around."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:fly/breeding_chest",
+        "poopsky:automation/pigsty",
+        "poopsky:mobs/dung_beetle"
+      ]
+    }
+  ]
+}

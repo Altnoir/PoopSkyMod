@@ -1,0 +1,27 @@
+{
+  "name": "粪水桶",
+  "icon": "poopsky:urine_bucket",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 15,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "第一桶金",
+      "item": "poopsky:urine_bucket",
+      "text": "手持空桶右击普通厕所就能舀取粪水。$(br2)厕所里的粪水是无限的。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "粪水的多种用法",
+      "text": "在堆粪桶里可以$(l:poopsky:first_steps/urine_compooper)蒸馏取水$()。$(br2)让粪水接触沙子还能转变为$(l:poopsky:first_steps/poop_sand)粪便沙$()。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/urine_compooper",
+        "poopsky:second_steps/liquid_interactions"
+      ]
+    }
+  ]
+}

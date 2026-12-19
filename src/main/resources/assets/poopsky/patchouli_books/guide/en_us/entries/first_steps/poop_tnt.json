@@ -1,0 +1,33 @@
+{
+  "name": "POP",
+  "icon": "poopsky:poop_tnt",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 23,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "Ready to Blow",
+      "item": "poopsky:poop_tnt",
+      "link_recipe": true,
+      "text": "Craft one POP from 4 Poop Blocks and 5 Gunpowder or King of Dragon Fruit."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:poop_tnt"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Down the Pipe",
+      "text": "Lit POP speeds up through a pipe of Poop Empty Logs. Right-click with Shears to align the logs.$(br2)The faster it goes, the wider the blast. POP can transform nearby blocks. Check JEI to see which ones."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/poop_tree",
+        "poopsky:first_steps/king_of_dragon_fruit",
+        "poopsky:mobs/pop_chicken"
+      ]
+    }
+  ]
+}

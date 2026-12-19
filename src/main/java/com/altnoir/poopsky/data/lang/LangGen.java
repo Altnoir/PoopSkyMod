@@ -473,7 +473,7 @@ public final class LangGen {
         provider.add("jei.poopsky.liquid_interaction.source_flowing", "Source and flowing fluids produce different results");
         provider.add("jei.poopsky.liquid_interaction.replace_left", "The result replaces the left fluid");
         provider.add("jei.poopsky.liquid_interaction.below", "The block below must be: %s");
-        provider.add("jei.poopsky.igneous_extruder.source", "Requires a fluid source");
+        provider.add("jei.poopsky.cobblestoner.source", "Requires a fluid source");
         provider.add("jei.poopsky.altar.description.rain", "Summon Rain");
         provider.add("jei.poopsky.altar.description.thunder", "Summon Thunderstorm");
         provider.add("jei.poopsky.altar_duration", "%s ticks");
@@ -513,7 +513,7 @@ public final class LangGen {
     }
 
     private static void addConfigs() {
-        provider.add("config.jade.plugin_poopsky.igneous_extruder_output", "Extruder Output");
+        provider.add("config.jade.plugin_poopsky.cobblestoner_output", "Cobblestoner Output");
         addConfig("title", "%s Options");
         addConfig("world", "World");
         addConfig("setPoopskyDefault", "Default Dedicated Server World Type");

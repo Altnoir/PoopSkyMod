@@ -3,7 +3,7 @@
   "icon": "poopsky:sieve_stable",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 12,
+  "sortnum": 11,
   "pages": [
     {
       "type": "patchouli:spotlight",
@@ -19,7 +19,7 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:second_steps/iron",
-        "poopsky:second_steps/king_of_dragon_fruit"
+        "poopsky:first_steps/king_of_dragon_fruit"
       ]
     }
   ]

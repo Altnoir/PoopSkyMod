@@ -1,0 +1,22 @@
+{
+  "name": "煤炭块",
+  "icon": "minecraft:coal_block",
+  "category": "poopsky:second_steps",
+  "read_by_default": false,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "人造煤",
+      "item": "minecraft:coal_block",
+      "text": "用不透光的实心方块封住粪便木的六个面，等待它转换成煤炭块。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/poop_tree",
+        "poopsky:second_steps/campfire"
+      ]
+    }
+  ]
+}

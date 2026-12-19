@@ -10,7 +10,7 @@ import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.CompooperType;
 import com.altnoir.poopsky.content.item.p.FlyItem;
 import com.altnoir.poopsky.content.recipe.*;
-import com.altnoir.poopsky.content.recipe.IgneousExtruderRecipe.SideInput;
+import com.altnoir.poopsky.content.recipe.CobblestonerRecipe.SideInput;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.*;
 import com.simibubi.create.AllItems;
@@ -52,10 +52,10 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
         this.registriesFuture = provider;
     }
 
-    private static void igneousRecipe(RecipeOutput recipeOutput, String name, SideInput first, SideInput second,
-                                      @Nullable Block below, Block result) {
-        var recipe = new IgneousExtruderRecipe(List.of(first, second), Optional.ofNullable(below), new ItemStack(result));
-        recipeOutput.accept(PoopSky.loc(PoRecipes.IGNEOUS_EXTRUDER.folder() + "/" + name), recipe, null);
+    private static void cobblestonerRecipe(RecipeOutput recipeOutput, String name, SideInput first, SideInput second,
+                                           @Nullable Block below, Block result) {
+        var recipe = new CobblestonerRecipe(List.of(first, second), Optional.ofNullable(below), new ItemStack(result));
+        recipeOutput.accept(PoopSky.loc(PoRecipes.COBBLESTONER.folder() + "/" + name), recipe, null);
     }
 
     @Override
@@ -73,7 +73,7 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
         buildCompooperRecipes(recipeOutput);
         buildPopExplosionRecipes(recipeOutput);
         buildAnalPressingRecipes(recipeOutput);
-        buildIgneousExtruderRecipes(recipeOutput);
+        buildCobblestonerRecipes(recipeOutput);
         buildAltarRecipes(recipeOutput);
         buildFlyBarrelRecipes(recipeOutput);
         buildBreedingChestRecipes(recipeOutput);
@@ -741,36 +741,36 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
         omenSmithing(recipeOutput, Items.GOLDEN_BOOTS, RecipeCategory.COMBAT, PoItems.OMEN_BOOTS.get());
     }
 
-    private void buildIgneousExtruderRecipes(RecipeOutput recipeOutput) {
+    private void buildCobblestonerRecipes(RecipeOutput recipeOutput) {
         SideInput water = SideInput.of(Fluids.WATER);
         SideInput lava = SideInput.of(Fluids.LAVA);
         SideInput urine = SideInput.of(PoFluids.URINE.get());
         SideInput blueIce = SideInput.of(Blocks.BLUE_ICE);
 
-        igneousRecipe(recipeOutput, "cobblestone", lava, water, null, Blocks.COBBLESTONE);
-        igneousRecipe(recipeOutput, "stone", lava, water, Blocks.STONE, Blocks.STONE);
-        igneousRecipe(recipeOutput, "obsidian_from_water", lava, water, Blocks.OBSIDIAN, Blocks.OBSIDIAN);
-        igneousRecipe(recipeOutput, "granite_from_water", lava, water, Blocks.GRANITE, Blocks.GRANITE);
-        igneousRecipe(recipeOutput, "diorite_from_water", lava, water, Blocks.DIORITE, Blocks.DIORITE);
-        igneousRecipe(recipeOutput, "andesite_from_water", lava, water, Blocks.ANDESITE, Blocks.ANDESITE);
-        igneousRecipe(recipeOutput, "calcite_from_water", lava, water, Blocks.CALCITE, Blocks.CALCITE);
-        igneousRecipe(recipeOutput, "tuff_from_water", lava, water, Blocks.TUFF, Blocks.TUFF);
+        cobblestonerRecipe(recipeOutput, "cobblestone", lava, water, null, Blocks.COBBLESTONE);
+        cobblestonerRecipe(recipeOutput, "stone", lava, water, Blocks.STONE, Blocks.STONE);
+        cobblestonerRecipe(recipeOutput, "obsidian_from_water", lava, water, Blocks.OBSIDIAN, Blocks.OBSIDIAN);
+        cobblestonerRecipe(recipeOutput, "granite_from_water", lava, water, Blocks.GRANITE, Blocks.GRANITE);
+        cobblestonerRecipe(recipeOutput, "diorite_from_water", lava, water, Blocks.DIORITE, Blocks.DIORITE);
+        cobblestonerRecipe(recipeOutput, "andesite_from_water", lava, water, Blocks.ANDESITE, Blocks.ANDESITE);
+        cobblestonerRecipe(recipeOutput, "calcite_from_water", lava, water, Blocks.CALCITE, Blocks.CALCITE);
+        cobblestonerRecipe(recipeOutput, "tuff_from_water", lava, water, Blocks.TUFF, Blocks.TUFF);
 
-        igneousRecipe(recipeOutput, "clay", urine, water, null, Blocks.CLAY);
-        igneousRecipe(recipeOutput, "poolime_block", urine, water, PoBlocks.POOLIME_BLOCK.get(), PoBlocks.POOLIME_BLOCK.get());
-        igneousRecipe(recipeOutput, "coarse_dirt", urine, water, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT);
+        cobblestonerRecipe(recipeOutput, "clay", urine, water, null, Blocks.CLAY);
+        cobblestonerRecipe(recipeOutput, "poolime_block", urine, water, PoBlocks.POOLIME_BLOCK.get(), PoBlocks.POOLIME_BLOCK.get());
+        cobblestonerRecipe(recipeOutput, "coarse_dirt", urine, water, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT);
 
-        igneousRecipe(recipeOutput, "netherrack", lava, urine, null, Blocks.NETHERRACK);
-        igneousRecipe(recipeOutput, "obsidian_from_urine", lava, urine, Blocks.OBSIDIAN, Blocks.OBSIDIAN);
-        igneousRecipe(recipeOutput, "magma_block", lava, urine, Blocks.MAGMA_BLOCK, Blocks.MAGMA_BLOCK);
+        cobblestonerRecipe(recipeOutput, "netherrack", lava, urine, null, Blocks.NETHERRACK);
+        cobblestonerRecipe(recipeOutput, "obsidian_from_urine", lava, urine, Blocks.OBSIDIAN, Blocks.OBSIDIAN);
+        cobblestonerRecipe(recipeOutput, "magma_block", lava, urine, Blocks.MAGMA_BLOCK, Blocks.MAGMA_BLOCK);
 
-        igneousRecipe(recipeOutput, "basalt", lava, blueIce, Blocks.SOUL_SOIL, Blocks.BASALT);
-        igneousRecipe(recipeOutput, "dripstone_block", lava, blueIce, PoBlocks.POOP_BLOCK.get(), Blocks.DRIPSTONE_BLOCK);
-        igneousRecipe(recipeOutput, "deepslate", lava, blueIce, PoBlocks.DRIED_POOP_BLOCK.get(), Blocks.DEEPSLATE);
-        igneousRecipe(recipeOutput, "netherrack_from_blue_ice", lava, blueIce, PoBlocks.DRIED_CHILI_POOP_BLOCK.get(), Blocks.NETHERRACK);
-        igneousRecipe(recipeOutput, "end_stone", lava, blueIce, PoBlocks.DRIED_GOLDEN_POOP_BLOCK.get(), Blocks.END_STONE);
-        igneousRecipe(recipeOutput, "prismarine", lava, blueIce, PoBlocks.RAW_SEA_POOP_BLOCK.get(), Blocks.PRISMARINE);
-        igneousRecipe(recipeOutput, "blackstone", lava, blueIce, PoBlocks.RAW_WITHER_POOP_BLOCK.get(), Blocks.BLACKSTONE);
+        cobblestonerRecipe(recipeOutput, "basalt", lava, blueIce, Blocks.SOUL_SOIL, Blocks.BASALT);
+        cobblestonerRecipe(recipeOutput, "dripstone_block", lava, blueIce, PoBlocks.POOP_BLOCK.get(), Blocks.DRIPSTONE_BLOCK);
+        cobblestonerRecipe(recipeOutput, "deepslate", lava, blueIce, PoBlocks.DRIED_POOP_BLOCK.get(), Blocks.DEEPSLATE);
+        cobblestonerRecipe(recipeOutput, "netherrack_from_blue_ice", lava, blueIce, PoBlocks.DRIED_CHILI_POOP_BLOCK.get(), Blocks.NETHERRACK);
+        cobblestonerRecipe(recipeOutput, "end_stone", lava, blueIce, PoBlocks.DRIED_GOLDEN_POOP_BLOCK.get(), Blocks.END_STONE);
+        cobblestonerRecipe(recipeOutput, "prismarine", lava, blueIce, PoBlocks.RAW_SEA_POOP_BLOCK.get(), Blocks.PRISMARINE);
+        cobblestonerRecipe(recipeOutput, "blackstone", lava, blueIce, PoBlocks.RAW_WITHER_POOP_BLOCK.get(), Blocks.BLACKSTONE);
     }
 
     private void buildAltarRecipes(RecipeOutput recipeOutput) {
@@ -1540,7 +1540,7 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                 .define('P', PoItems.TOILET_PLUG)
                 .unlockedBy(getItemName(PoItems.TOILET_PLUG), has(PoItems.TOILET_PLUG))
                 .save(recipeOutput);
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, PoBlocks.IGNEOUS_EXTRUDER)
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, PoBlocks.COBBLESTONER)
                 .pattern("SRS")
                 .pattern("   ")
                 .pattern("SSS")

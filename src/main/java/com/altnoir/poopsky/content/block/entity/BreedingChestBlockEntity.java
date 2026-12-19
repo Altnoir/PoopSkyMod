@@ -143,7 +143,6 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
 
     public static void tick(Level level, BlockPos pos, BlockState state, BreedingChestBlockEntity be) {
         if (level.isClientSide) return;
-        int speed = be.updateOverclock(level, pos);
 
         ItemStack fly1 = be.itemHandler.getStackInSlot(SLOT_FLY_1);
         ItemStack fly2 = be.itemHandler.getStackInSlot(SLOT_FLY_2);
@@ -195,7 +194,7 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
         }
 
         be.currentInterval = Math.max(20, BASE_TICK_INTERVAL - be.currentPoopBonus * 10);
-        be.progress += speed;
+        be.progress += be.updateOverclock(level, pos);
 
         while (be.progress >= be.currentInterval) {
             if (feces.getCount() < neededFeces || be.areOutputsFull()) {

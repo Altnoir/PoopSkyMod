@@ -28,7 +28,7 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/breeding_chest",
-        "poopsky:second_steps/urine_bucket",
+        "poopsky:first_steps/urine_bucket",
         "poopsky:automation/overclock_unit"
       ]
     }

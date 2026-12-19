@@ -14,12 +14,12 @@
     {
       "type": "patchouli:text",
       "title": "A Walking Powder Keg",
-      "text": "Place a Carved Pumpkin directly on top of a $(l:poopsky:second_steps/poop_tnt)POP$() to summon a POP Chicken.$(br2)Once grown, it lays Gunpowder instead of eggs.$(br2)Keep your Flint and Steel tucked away. Right-clicking an adult with it lights the fuse!"
+      "text": "Place a Carved Pumpkin directly on top of a $(l:poopsky:first_steps/poop_tnt)POP$() to summon a POP Chicken.$(br2)Once grown, it lays Gunpowder instead of eggs.$(br2)Keep your Flint and Steel tucked away. Right-clicking an adult with it lights the fuse!"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:second_steps/poop_tnt"
+        "poopsky:first_steps/poop_tnt"
       ]
     }
   ]

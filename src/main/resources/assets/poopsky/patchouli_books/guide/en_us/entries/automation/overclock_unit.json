@@ -3,12 +3,12 @@
   "icon": "poopsky:overclock_unit",
   "category": "poopsky:automation",
   "read_by_default": false,
-  "sortnum": 4,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
       "title": "Slug Power",
-      "text": "Place an Overclock Unit in the 3×3×3 cube centered on a PoopSky machine to double its speed. Only PoopSky machines get the boost."
+      "text": "Place an Overclock Unit within the 3×3×3 area around a machine to speed it up. Each unit doubles its speed, and multiple units stack as powers of 2. Only the Cobblestoner, Sieve Stable, Fly Barrel, Breeding Chest, and Ominous Altar are affected.$(br2)On the Ominous Altar, Overclock Units speed up both timed and fluid rituals. Glass Jars only supply fluid and no longer speed up rituals."
     },
     {
       "type": "patchouli:crafting",
@@ -17,9 +17,11 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:automation/igneous_extruder",
+        "poopsky:automation/cobblestoner",
+        "poopsky:first_steps/sieve_stable",
         "poopsky:fly/fly_barrel",
         "poopsky:fly/breeding_chest",
+        "poopsky:altar/ominous_altar",
         "poopsky:mobs/snail"
       ]
     }

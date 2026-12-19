@@ -1,0 +1,21 @@
+{
+  "name": "Water Compooper",
+  "icon": "poopsky:water_compooper",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 17,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Waiting for Rain?",
+      "text": "An empty Compooper left under open sky can catch rain, but it’s quicker to $(l:poopsky:first_steps/urine_compooper)distill Urine$() over a campfire."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/liquid_interactions",
+        "poopsky:automation/cobblestoner"
+      ]
+    }
+  ]
+}

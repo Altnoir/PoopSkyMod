@@ -4,7 +4,7 @@ import com.altnoir.poopsky.client.*;
 import com.altnoir.poopsky.client.model.BakedModelEventHandler;
 import com.altnoir.poopsky.client.model.SnailShellArmorModel;
 import com.altnoir.poopsky.client.particle.*;
-import com.altnoir.poopsky.client.renderer.IgneousExtruderBlockEntityRenderer;
+import com.altnoir.poopsky.client.renderer.CobblestonerBlockEntityRenderer;
 import com.altnoir.poopsky.client.renderer.PoopSkyWandPreview;
 import com.altnoir.poopsky.client.renderer.TimeBellOverlay;
 import com.altnoir.poopsky.client.renderer.ToiletHighlightRenderer;
@@ -140,7 +140,7 @@ public class PoopSkyClient {
         }
 
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-            event.registerBlockEntityRenderer(PoBlockEntityType.IGNEOUS_EXTRUDER.get(), IgneousExtruderBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(PoBlockEntityType.COBBLESTONER.get(), CobblestonerBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.GLASS_JAR.get(), GlassJarBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.PEDESTAL.get(), PedestalBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.OMINOUS_ALTAR.get(), OminousAltarBlockEntityRenderer::new);

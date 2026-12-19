@@ -3,7 +3,7 @@
   "icon": "poopsky:ominous_altar",
   "category": "poopsky:altar",
   "read_by_default": false,
-  "sortnum": 0,
+  "sortnum": 1,
   "pages": [
     {
       "type": "patchouli:text",
@@ -40,8 +40,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Speed It Up",
-      "text": "For rituals that use fluid, more jars mean a faster ritual at the same total cost.$(br2)Removing a supply jar or ingredient interrupts the ritual. Fluid already spent is gone for good."
+      "title": "Fluid and Overclock",
+      "text": "Fluid rituals draw from Glass Jars on the altar’s level within the 7×7 area, which must hold the recipe’s total amount. More jars add storage capacity and share the flow, but do not make the ritual faster. Overclock Units speed up both timed and fluid rituals.$(br2)Removing a jar that is supplying fluid or an ingredient interrupts the ritual. Fluid already spent is gone for good."
     },
     {
       "type": "patchouli:relations",
@@ -49,6 +49,7 @@
         "poopsky:altar/glass_jar",
         "poopsky:altar/pedestal",
         "poopsky:altar/toilet_plug",
+        "poopsky:automation/overclock_unit",
         "poopsky:food/scale_pellets"
       ]
     }

@@ -3,7 +3,7 @@
   "icon": "poopsky:shrinking_pellet",
   "category": "poopsky:food",
   "read_by_default": false,
-  "sortnum": 5,
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:spotlight",

@@ -150,7 +150,6 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
 
     public static void tick(Level level, BlockPos pos, BlockState state, FlyBarrelBlockEntity be) {
         if (level.isClientSide) return;
-        int speed = be.updateOverclock(level, pos);
 
         if (be.fluidTank.getFluidAmount() < be.fluidTank.getCapacity()
                 && level.getGameTime() % TOILET_PULL_INTERVAL == be.toiletPullOffset) {
@@ -181,7 +180,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
         // 堆叠加速：输入堆叠每多1个减少0.5秒（10tick）
         int stackBonus = (inputStack.getCount() - 1) * STACK_BONUS_PER_ITEM;
         be.currentInterval = Math.max(MIN_INTERVAL, BASE_TICK_INTERVAL - stackBonus);
-        be.progress += speed;
+        be.progress += be.updateOverclock(level, pos);
 
         while (be.progress >= be.currentInterval) {
             if (!be.fluidTank.getFluid().is(required.getFluid())

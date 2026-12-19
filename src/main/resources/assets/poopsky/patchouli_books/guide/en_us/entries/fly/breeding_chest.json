@@ -28,7 +28,7 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/breeding_recipes",
-        "poopsky:automation/feces",
+        "poopsky:first_steps/feces",
         "poopsky:fly/fly_barrel"
       ]
     }

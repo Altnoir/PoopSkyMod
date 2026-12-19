@@ -3,19 +3,19 @@
   "icon": "minecraft:lava_bucket",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 6,
+  "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:spotlight",
       "title": "上火了",
       "item": "minecraft:lava_bucket",
-      "text": "吃下$(l:poopsky:second_steps/dragon_breath_chili)龙息辣椒$()，站到硬质厕所上进行排便。$(br2)拿空桶或空堆粪桶右击熔岩厕所就能舀取熔岩。"
+      "text": "吃下$(l:poopsky:first_steps/dragon_breath_chili)龙息辣椒$()，站到硬质厕所上进行排便。$(br2)拿空桶或空堆粪桶右击熔岩厕所就能舀取熔岩。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:second_steps/liquid_interactions",
-        "poopsky:second_steps/lava_compooper"
+        "poopsky:first_steps/lava_compooper"
       ]
     }
   ]

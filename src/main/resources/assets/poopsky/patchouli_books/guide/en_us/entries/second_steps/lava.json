@@ -3,19 +3,19 @@
   "icon": "minecraft:lava_bucket",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 6,
+  "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:spotlight",
       "title": "Burning Up",
       "item": "minecraft:lava_bucket",
-      "text": "Eat a $(l:poopsky:second_steps/dragon_breath_chili)Dragon Breath Chili$(), then stand on a Hard Toilet and poop.$(br2)Right-click the lava toilet with an empty bucket or Compooper to collect lava."
+      "text": "Eat a $(l:poopsky:first_steps/dragon_breath_chili)Dragon Breath Chili$(), then stand on a Hard Toilet and poop.$(br2)Right-click the lava toilet with an empty bucket or Compooper to collect lava."
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:second_steps/liquid_interactions",
-        "poopsky:second_steps/lava_compooper"
+        "poopsky:first_steps/lava_compooper"
       ]
     }
   ]

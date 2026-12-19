@@ -5,6 +5,7 @@ import com.altnoir.poopsky.client.inventory.PoopCraftingMenu;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
+import com.altnoir.poopsky.content.block.entity.Overclockable;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
 import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import com.altnoir.poopsky.content.block.p.PigstyBlock;
@@ -30,6 +31,8 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,6 +63,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.FungusBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
@@ -77,6 +81,7 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -84,10 +89,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 public class PoGameEvents {
+    private static final Map<ResourceKey<Level>, Set<BlockPos>> OVERCLOCK_RESYNCS = new HashMap<>();
+
     public static void registerGame(IEventBus gameEventBus) {
         gameEventBus.addListener(PoGameEvents::onItemCrafted);
         gameEventBus.addListener(PoGameEvents::onRightClickBlock);
@@ -111,6 +117,8 @@ public class PoGameEvents {
         gameEventBus.addListener(PoGameEvents::onPlayerRespawn);
         gameEventBus.addListener(PoGameEvents::onPlayerTick);
         gameEventBus.addListener(PoGameEvents::onServerTick);
+        gameEventBus.addListener(PoGameEvents::onChunkLoad);
+        gameEventBus.addListener(PoGameEvents::onChunkUnload);
         gameEventBus.addListener(PoCommands::register);
     }
 
@@ -482,5 +490,69 @@ public class PoGameEvents {
     public static void onServerTick(ServerTickEvent.Post event) {
         TimeBellItem.tickPending(event.getServer());
         TimeBellItem.freezeTick(event.getServer());
+        resyncBoundaryOverclocks(event.getServer());
+    }
+
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        scheduleBoundaryResync(event);
+    }
+
+    public static void onChunkUnload(ChunkEvent.Unload event) {
+        scheduleBoundaryResync(event);
+    }
+
+    private static void scheduleBoundaryResync(ChunkEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getChunk() instanceof LevelChunk chunk)) return;
+        ChunkPos chunkPos = chunk.getPos();
+        int minX = chunkPos.getMinBlockX();
+        int maxX = chunkPos.getMaxBlockX();
+        int minZ = chunkPos.getMinBlockZ();
+        int maxZ = chunkPos.getMaxBlockZ();
+        for (int x = minX; x <= maxX; x++) {
+            collectBoundaryResyncs(level, chunk, chunkPos, new BlockPos(x, 0, minZ));
+            collectBoundaryResyncs(level, chunk, chunkPos, new BlockPos(x, 0, maxZ));
+        }
+        for (int z = minZ + 1; z < maxZ; z++) {
+            collectBoundaryResyncs(level, chunk, chunkPos, new BlockPos(minX, 0, z));
+            collectBoundaryResyncs(level, chunk, chunkPos, new BlockPos(maxX, 0, z));
+        }
+    }
+
+    private static void collectBoundaryResyncs(ServerLevel level, LevelChunk chunk, ChunkPos chunkPos, BlockPos column) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int y = level.getMinBuildHeight(); y < level.getMaxBuildHeight(); y++) {
+            cursor.set(column.getX(), y, column.getZ());
+            if (!chunk.getBlockState(cursor).is(PoBlocks.OVERCLOCK_UNIT.get())) continue;
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        int x = cursor.getX() + dx;
+                        int z = cursor.getZ() + dz;
+                        if ((dx == 0 && dy == 0 && dz == 0)
+                                || ((x >> 4) == chunkPos.x && (z >> 4) == chunkPos.z)) continue;
+                        BlockPos target = new BlockPos(x, y + dy, z);
+                        if (!level.hasChunkAt(target)) continue;
+                        OVERCLOCK_RESYNCS.computeIfAbsent(level.dimension(), key -> new HashSet<>()).add(target);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void resyncBoundaryOverclocks(MinecraftServer server) {
+        if (OVERCLOCK_RESYNCS.isEmpty()) return;
+        var iterator = OVERCLOCK_RESYNCS.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var entry = iterator.next();
+            ServerLevel level = server.getLevel(entry.getKey());
+            if (level != null) {
+                for (BlockPos target : entry.getValue()) {
+                    if (level.hasChunkAt(target) && level.getBlockEntity(target) instanceof Overclockable machine) {
+                        machine.getOverclockState().refresh(level, target);
+                    }
+                }
+            }
+            iterator.remove();
+        }
     }
 }

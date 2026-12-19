@@ -3,7 +3,7 @@
   "icon": "poopsky:roundworm",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 10,
+  "sortnum": 9,
   "pages": [
     {
       "type": "patchouli:spotlight",
@@ -24,8 +24,8 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/string",
-        "poopsky:second_steps/roundworm_block"
+        "poopsky:second_steps/string",
+        "poopsky:first_steps/roundworm_block"
       ]
     }
   ]

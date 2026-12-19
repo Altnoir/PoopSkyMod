@@ -3,7 +3,7 @@
   "icon": "poopsky:ominous_altar",
   "category": "poopsky:altar",
   "read_by_default": false,
-  "sortnum": 0,
+  "sortnum": 1,
   "pages": [
     {
       "type": "patchouli:text",
@@ -40,8 +40,8 @@
     },
     {
       "type": "patchouli:text",
-      "title": "提速小技巧",
-      "text": "配方需要液体时，罐子越多仪式越快，总用量不变。$(br2)撤走供液的罐或材料时仪式会中断，已消耗的液体不会返还。"
+      "title": "供液与超频",
+      "text": "需要液体时，玻璃罐必须放在祭坛同层 7×7 范围内，并为配方备足总量。罐子数量只影响储液容量和分流，不会让仪式更快；超频单元可以同时加快定时仪式和液体仪式。$(br2)撤走正在供液的罐或材料时仪式会中断，已消耗的液体不会返还。"
     },
     {
       "type": "patchouli:relations",
@@ -49,6 +49,7 @@
         "poopsky:altar/glass_jar",
         "poopsky:altar/pedestal",
         "poopsky:altar/toilet_plug",
+        "poopsky:automation/overclock_unit",
         "poopsky:food/scale_pellets"
       ]
     }

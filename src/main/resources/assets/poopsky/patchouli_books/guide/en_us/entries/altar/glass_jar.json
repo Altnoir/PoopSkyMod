@@ -3,7 +3,7 @@
   "icon": "poopsky:glass_jar",
   "category": "poopsky:altar",
   "read_by_default": false,
-  "sortnum": 1,
+  "sortnum": 2,
   "pages": [
     {
       "type": "patchouli:text",

@@ -2,8 +2,8 @@ package com.altnoir.poopsky.compat.kubejs;
 
 import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.content.recipe.CobblestonerRecipe.SideInput;
 import com.altnoir.poopsky.content.recipe.FlyBarrelRecipe;
-import com.altnoir.poopsky.content.recipe.IgneousExtruderRecipe.SideInput;
 import com.altnoir.poopsky.content.recipe.POPExplosionRecipe;
 import com.altnoir.poopsky.content.recipe.SieveRecipe;
 import dev.latvian.mods.kubejs.recipe.RecipeScriptContext;
@@ -38,9 +38,9 @@ public final class KubeJSRecipeComponents {
             RecipeComponentType.unit(PoopSky.loc("fly_barrel_fluid"), FlyBarrelFluidComponent::new);
     public static final RecipeComponent<FlyBarrelRecipe.FluidInput> FLY_BARREL_FLUID = FLY_BARREL_FLUID_TYPE.instance();
 
-    public static final RecipeComponentType<SideInput> IGNEOUS_SIDE_INPUT_TYPE =
-            RecipeComponentType.unit(PoopSky.loc("igneous_side_input"), IgneousSideInputComponent::new);
-    public static final RecipeComponent<SideInput> IGNEOUS_SIDE_INPUT = IGNEOUS_SIDE_INPUT_TYPE.instance();
+    public static final RecipeComponentType<SideInput> COBBLESTONER_SIDE_INPUT_TYPE =
+            RecipeComponentType.unit(PoopSky.loc("cobblestoner_side_input"), CobblestonerSideInputComponent::new);
+    public static final RecipeComponent<SideInput> COBBLESTONER_SIDE_INPUT = COBBLESTONER_SIDE_INPUT_TYPE.instance();
 
     private KubeJSRecipeComponents() {
     }
@@ -150,8 +150,8 @@ public final class KubeJSRecipeComponents {
         }
     }
 
-    private static final class IgneousSideInputComponent extends SimpleRecipeComponent<SideInput> {
-        private IgneousSideInputComponent(RecipeComponentType<SideInput> type) {
+    private static final class CobblestonerSideInputComponent extends SimpleRecipeComponent<SideInput> {
+        private CobblestonerSideInputComponent(RecipeComponentType<SideInput> type) {
             super(type, SideInput.CODEC, TypeInfo.OBJECT);
         }
 
@@ -178,7 +178,7 @@ public final class KubeJSRecipeComponents {
                     }
                 }
             }
-            throw new IllegalArgumentException("An igneous extruder side input requires exactly one fluid or block ID: " + value);
+            throw new IllegalArgumentException("A cobblestoner side input requires exactly one fluid or block ID: " + value);
         }
     }
 
