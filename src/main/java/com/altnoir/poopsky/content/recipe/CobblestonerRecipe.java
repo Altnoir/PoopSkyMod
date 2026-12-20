@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.content.recipe;
 
+import com.altnoir.poopsky.content.block.ToiletFluid;
+import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.init.PoRecipes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -32,6 +34,10 @@ public record CobblestonerRecipe(List<SideInput> inputs, Optional<Block> below, 
         if (inputs.size() != 2) {
             throw new IllegalArgumentException("Cobblestoner recipes require two side inputs");
         }
+    }
+
+    public boolean hasFluidWildcard() {
+        return inputs.get(0).except() || inputs.get(1).except();
     }
 
     public int matchingPairs(Input input) {
@@ -120,28 +126,37 @@ public record CobblestonerRecipe(List<SideInput> inputs, Optional<Block> below, 
         }
     }
 
-    public record SideInput(Optional<Fluid> fluid, Optional<Block> block) {
+    public record SideInput(Optional<Fluid> fluid, Optional<Block> block, boolean except) {
         public static final Codec<SideInput> CODEC = RecordCodecBuilder.<SideInput>create(instance -> instance.group(
                 BuiltInRegistries.FLUID.byNameCodec().optionalFieldOf("fluid").forGetter(SideInput::fluid),
-                BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("block").forGetter(SideInput::block)
+                BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("block").forGetter(SideInput::block),
+                Codec.BOOL.optionalFieldOf("except", false).forGetter(SideInput::except)
         ).apply(instance, SideInput::new)).flatXmap(SideInput::validate, SideInput::validate);
 
         private static final StreamCodec<RegistryFriendlyByteBuf, SideInput> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.optional(ByteBufCodecs.registry(Registries.FLUID)), SideInput::fluid,
                 ByteBufCodecs.optional(ByteBufCodecs.registry(Registries.BLOCK)), SideInput::block,
+                ByteBufCodecs.BOOL, SideInput::except,
                 SideInput::new);
 
         public static SideInput of(Fluid fluid) {
-            return new SideInput(Optional.of(fluid), Optional.empty());
+            return new SideInput(Optional.of(fluid), Optional.empty(), false);
+        }
+
+        public static SideInput anyFluidExcept(Fluid fluid) {
+            return new SideInput(Optional.of(fluid), Optional.empty(), true);
         }
 
         public static SideInput of(Block block) {
-            return new SideInput(Optional.empty(), Optional.of(block));
+            return new SideInput(Optional.empty(), Optional.of(block), false);
         }
 
         private static DataResult<SideInput> validate(SideInput input) {
             if (input.fluid.isPresent() == input.block.isPresent()) {
                 return DataResult.error(() -> "A side input requires exactly one of fluid or block");
+            }
+            if (input.except && input.fluid.isEmpty()) {
+                return DataResult.error(() -> "Only fluid inputs support except");
             }
             if (input.fluid.filter(fluid -> fluid == Fluids.EMPTY || !fluid.defaultFluidState().isSource()).isPresent()) {
                 return DataResult.error(() -> "A fluid input requires a source fluid ID");
@@ -153,8 +168,17 @@ public record CobblestonerRecipe(List<SideInput> inputs, Optional<Block> below, 
             if (block.isPresent()) {
                 return state.is(block.get());
             }
+            if (state.getBlock() instanceof AbstractToiletBlock) {
+                return matchesFluid(ToiletFluid.of(state).fluid());
+            }
             var fluidState = state.getFluidState();
-            return fluidState.isSource() && fluidState.getType() == fluid.orElseThrow();
+            return (except || fluidState.isSource()) && matchesFluid(fluidState.getType());
+        }
+
+        public boolean matchesFluid(Fluid candidate) {
+            if (candidate == Fluids.EMPTY) return false;
+            Fluid expected = fluid.orElseThrow();
+            return except ? candidate.getFluidType() != expected.getFluidType() : candidate == expected;
         }
     }
 

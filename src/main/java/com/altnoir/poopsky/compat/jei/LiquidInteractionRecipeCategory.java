@@ -59,9 +59,9 @@ public class LiquidInteractionRecipeCategory implements IRecipeCategory<LiquidIn
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, LiquidInteractionRecipe recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, LiquidRecipeLayout.FIRST_X, LiquidRecipeLayout.INPUT_Y)
-                .setFluidRenderer(bucketVolume, false, 16, 16)
-                .addFluidStack(recipe.leftFluid(), bucketVolume);
+        var left = builder.addSlot(RecipeIngredientRole.INPUT, LiquidRecipeLayout.FIRST_X, LiquidRecipeLayout.INPUT_Y);
+        left.setFluidRenderer(bucketVolume, false, 16, 16);
+        for (var fluid : recipe.leftFluids()) left.addFluidStack(fluid, bucketVolume);
 
         var right = builder.addSlot(RecipeIngredientRole.INPUT, LiquidRecipeLayout.SECOND_X, LiquidRecipeLayout.INPUT_Y);
         if (recipe.isFluidFluid()) {
@@ -91,7 +91,9 @@ public class LiquidInteractionRecipeCategory implements IRecipeCategory<LiquidIn
         }
 
         if (recipe.isFluidFluid()) {
-            tooltip.add(Component.translatable("jei.poopsky.liquid_interaction.source_flowing").withStyle(ChatFormatting.GOLD));
+            if (recipe.outputs().size() > 1) {
+                tooltip.add(Component.translatable("jei.poopsky.liquid_interaction.source_flowing").withStyle(ChatFormatting.GOLD));
+            }
             tooltip.add(Component.translatable("jei.poopsky.liquid_interaction.replace_left").withStyle(ChatFormatting.GRAY));
         } else if (recipe.hasContext()) {
             tooltip.add(Component.translatable("jei.poopsky.liquid_interaction.below", recipe.contextBlock().getName().withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.GRAY));

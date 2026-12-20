@@ -357,6 +357,9 @@
   "block.poopsky.ominous_altar": "Зловещий алтарь",
   "block.poopsky.pedestal": "Пьедестал",
   "block.poopsky.glass_jar": "Стеклянная банка",
+  "block.poopsky.meal_plate": "Тарелка для обеда",
+  "item.poopsky.meal.single": "Обед «%s»",
+  "item.poopsky.meal.pair": "Обед «%1$s и %2$s»",
   "block.poopsky.poop_tnt": "POP",
 
   "item.poopsky.dragon_breath_chili": "Чили дыхания дракона",
@@ -934,6 +937,7 @@
   "task.poopsky.defecate.desc": "Горничная будет искать унитазы поблизости",
 
   "config.jade.plugin_poopsky.cobblestoner_output": "Продукт генератора камня",
+  "config.jade.plugin_poopsky.meal_plate_contents": "Содержимое тарелки для обеда",
   "poopsky.configuration.title": "Настройки %s",
   "poopsky.configuration.world": "Генерация мира",
   "poopsky.configuration.setPoopskyDefault": "Тип мира по умолчанию для сервера",

@@ -357,6 +357,9 @@
   "block.poopsky.ominous_altar": "Unheilvoller Altar",
   "block.poopsky.pedestal": "Podest",
   "block.poopsky.glass_jar": "Glasgefäß",
+  "block.poopsky.meal_plate": "Menüteller",
+  "item.poopsky.meal.single": "%s-Menü",
+  "item.poopsky.meal.pair": "Menü mit %1$s und %2$s",
   "block.poopsky.poop_tnt": "POP",
 
   "item.poopsky.dragon_breath_chili": "Drachenatem-Chili",
@@ -934,6 +937,7 @@
   "task.poopsky.defecate.desc": "Das Dienstmädchen sucht nach Toiletten in der Nähe",
 
   "config.jade.plugin_poopsky.cobblestoner_output": "Ausgabe des Steinherstellers",
+  "config.jade.plugin_poopsky.meal_plate_contents": "Inhalt des Menütellers",
   "poopsky.configuration.title": "%s Konfiguration",
   "poopsky.configuration.world": "Weltgenerierung",
   "poopsky.configuration.setPoopskyDefault": "Standard-Server-Welttyp",

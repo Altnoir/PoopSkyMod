@@ -162,11 +162,12 @@ public final class KubeJSRecipeComponents {
                 Object fluid = map.get("fluid");
                 Object block = map.get("block");
                 if (fluid != null && block == null) {
+                    boolean except = Boolean.TRUE.equals(map.get("except"));
                     ResourceLocation id = AbyssLib.tryParse(fluid.toString());
                     if (id != null) {
                         return BuiltInRegistries.FLUID.getOptional(id)
                                 .filter(entry -> entry.defaultFluidState().isSource())
-                                .map(SideInput::of)
+                                .map(entry -> except ? SideInput.anyFluidExcept(entry) : SideInput.of(entry))
                                 .orElseThrow(() -> new IllegalArgumentException("Invalid source fluid: " + id));
                     }
                 }

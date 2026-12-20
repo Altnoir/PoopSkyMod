@@ -357,6 +357,9 @@
   "block.poopsky.ominous_altar": "Autel sinistre",
   "block.poopsky.pedestal": "Piédestal",
   "block.poopsky.glass_jar": "Bocal en verre",
+  "block.poopsky.meal_plate": "Plateau-repas",
+  "item.poopsky.meal.single": "Menu %s",
+  "item.poopsky.meal.pair": "Menu %1$s et %2$s",
   "block.poopsky.poop_tnt": "POP",
 
   "item.poopsky.dragon_breath_chili": "Piment au souffle de dragon",
@@ -934,6 +937,7 @@
   "task.poopsky.defecate.desc": "La servante cherchera des toilettes autour d’elle",
 
   "config.jade.plugin_poopsky.cobblestoner_output": "Production du générateur de pierre",
+  "config.jade.plugin_poopsky.meal_plate_contents": "Contenu du plateau-repas",
   "poopsky.configuration.title": "Options de %s",
   "poopsky.configuration.world": "Génération du monde",
   "poopsky.configuration.setPoopskyDefault": "Type de monde serveur par défaut",

@@ -1,154 +1,306 @@
 {
   "variants": {
-    "connection=back,facing=east,lava=false,portal_part=none": {
+    "connection=back,facing=east,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_n",
       "uvlock": true,
       "y": 270
     },
-    "connection=back,facing=east,lava=true,portal_part=none": {
+    "connection=back,facing=east,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_n",
       "uvlock": true,
       "y": 270
     },
-    "connection=back,facing=north,lava=false,portal_part=none": {
+    "connection=back,facing=east,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true,
+      "y": 270
+    },
+    "connection=back,facing=east,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true,
+      "y": 270
+    },
+    "connection=back,facing=north,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_n",
       "uvlock": true,
       "y": 180
     },
-    "connection=back,facing=north,lava=true,portal_part=none": {
+    "connection=back,facing=north,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_n",
       "uvlock": true,
       "y": 180
     },
-    "connection=back,facing=south,lava=false,portal_part=none": {
+    "connection=back,facing=north,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true,
+      "y": 180
+    },
+    "connection=back,facing=north,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true,
+      "y": 180
+    },
+    "connection=back,facing=south,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_n",
       "uvlock": true
     },
-    "connection=back,facing=south,lava=true,portal_part=none": {
+    "connection=back,facing=south,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_n",
       "uvlock": true
     },
-    "connection=back,facing=west,lava=false,portal_part=none": {
+    "connection=back,facing=south,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true
+    },
+    "connection=back,facing=south,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true
+    },
+    "connection=back,facing=west,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_n",
       "uvlock": true,
       "y": 90
     },
-    "connection=back,facing=west,lava=true,portal_part=none": {
+    "connection=back,facing=west,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_n",
       "uvlock": true,
       "y": 90
     },
-    "connection=both,facing=east,lava=false,portal_part=none": {
+    "connection=back,facing=west,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true,
+      "y": 90
+    },
+    "connection=back,facing=west,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true,
+      "y": 90
+    },
+    "connection=both,facing=east,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_ns",
       "uvlock": true,
       "y": 90
     },
-    "connection=both,facing=east,lava=true,portal_part=none": {
+    "connection=both,facing=east,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_ns",
       "uvlock": true,
       "y": 90
     },
-    "connection=both,facing=north,lava=false,portal_part=none": {
+    "connection=both,facing=east,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_ns",
+      "uvlock": true,
+      "y": 90
+    },
+    "connection=both,facing=east,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_ns",
+      "uvlock": true,
+      "y": 90
+    },
+    "connection=both,facing=north,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_ns",
       "uvlock": true
     },
-    "connection=both,facing=north,lava=true,portal_part=none": {
+    "connection=both,facing=north,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_ns",
       "uvlock": true
     },
-    "connection=both,facing=south,lava=false,portal_part=none": {
+    "connection=both,facing=north,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_ns",
+      "uvlock": true
+    },
+    "connection=both,facing=north,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_ns",
+      "uvlock": true
+    },
+    "connection=both,facing=south,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_ns",
       "uvlock": true,
       "y": 180
     },
-    "connection=both,facing=south,lava=true,portal_part=none": {
+    "connection=both,facing=south,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_ns",
       "uvlock": true,
       "y": 180
     },
-    "connection=both,facing=west,lava=false,portal_part=none": {
+    "connection=both,facing=south,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_ns",
+      "uvlock": true,
+      "y": 180
+    },
+    "connection=both,facing=south,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_ns",
+      "uvlock": true,
+      "y": 180
+    },
+    "connection=both,facing=west,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_ns",
       "uvlock": true,
       "y": 270
     },
-    "connection=both,facing=west,lava=true,portal_part=none": {
+    "connection=both,facing=west,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_ns",
       "uvlock": true,
       "y": 270
     },
-    "connection=default,facing=east,lava=false,portal_part=none": {
+    "connection=both,facing=west,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_ns",
+      "uvlock": true,
+      "y": 270
+    },
+    "connection=both,facing=west,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_ns",
+      "uvlock": true,
+      "y": 270
+    },
+    "connection=default,facing=east,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet",
       "uvlock": true,
       "y": 90
     },
-    "connection=default,facing=east,lava=true,portal_part=none": {
+    "connection=default,facing=east,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava",
       "uvlock": true,
       "y": 90
     },
-    "connection=default,facing=north,lava=false,portal_part=none": {
+    "connection=default,facing=east,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet",
+      "uvlock": true,
+      "y": 90
+    },
+    "connection=default,facing=east,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet",
+      "uvlock": true,
+      "y": 90
+    },
+    "connection=default,facing=north,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet",
       "uvlock": true
     },
-    "connection=default,facing=north,lava=true,portal_part=none": {
+    "connection=default,facing=north,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava",
       "uvlock": true
     },
-    "connection=default,facing=south,lava=false,portal_part=none": {
+    "connection=default,facing=north,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet",
+      "uvlock": true
+    },
+    "connection=default,facing=north,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet",
+      "uvlock": true
+    },
+    "connection=default,facing=south,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet",
       "uvlock": true,
       "y": 180
     },
-    "connection=default,facing=south,lava=true,portal_part=none": {
+    "connection=default,facing=south,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava",
       "uvlock": true,
       "y": 180
     },
-    "connection=default,facing=west,lava=false,portal_part=none": {
+    "connection=default,facing=south,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet",
+      "uvlock": true,
+      "y": 180
+    },
+    "connection=default,facing=south,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet",
+      "uvlock": true,
+      "y": 180
+    },
+    "connection=default,facing=west,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet",
       "uvlock": true,
       "y": 270
     },
-    "connection=default,facing=west,lava=true,portal_part=none": {
+    "connection=default,facing=west,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava",
       "uvlock": true,
       "y": 270
     },
-    "connection=front,facing=east,lava=false,portal_part=none": {
+    "connection=default,facing=west,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet",
+      "uvlock": true,
+      "y": 270
+    },
+    "connection=default,facing=west,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet",
+      "uvlock": true,
+      "y": 270
+    },
+    "connection=front,facing=east,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_n",
       "uvlock": true,
       "y": 90
     },
-    "connection=front,facing=east,lava=true,portal_part=none": {
+    "connection=front,facing=east,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_n",
       "uvlock": true,
       "y": 90
     },
-    "connection=front,facing=north,lava=false,portal_part=none": {
+    "connection=front,facing=east,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true,
+      "y": 90
+    },
+    "connection=front,facing=east,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true,
+      "y": 90
+    },
+    "connection=front,facing=north,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_n",
       "uvlock": true
     },
-    "connection=front,facing=north,lava=true,portal_part=none": {
+    "connection=front,facing=north,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_n",
       "uvlock": true
     },
-    "connection=front,facing=south,lava=false,portal_part=none": {
+    "connection=front,facing=north,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true
+    },
+    "connection=front,facing=north,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true
+    },
+    "connection=front,facing=south,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_n",
       "uvlock": true,
       "y": 180
     },
-    "connection=front,facing=south,lava=true,portal_part=none": {
+    "connection=front,facing=south,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_n",
       "uvlock": true,
       "y": 180
     },
-    "connection=front,facing=west,lava=false,portal_part=none": {
+    "connection=front,facing=south,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true,
+      "y": 180
+    },
+    "connection=front,facing=south,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true,
+      "y": 180
+    },
+    "connection=front,facing=west,fluid=empty,portal_part=none": {
       "model": "poopsky:block/hard_toilet_n",
       "uvlock": true,
       "y": 270
     },
-    "connection=front,facing=west,lava=true,portal_part=none": {
+    "connection=front,facing=west,fluid=lava,portal_part=none": {
       "model": "poopsky:block/hard_toilet_lava_n",
+      "uvlock": true,
+      "y": 270
+    },
+    "connection=front,facing=west,fluid=urine,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
+      "uvlock": true,
+      "y": 270
+    },
+    "connection=front,facing=west,fluid=water,portal_part=none": {
+      "model": "poopsky:block/hard_toilet_n",
       "uvlock": true,
       "y": 270
     },

@@ -30,8 +30,10 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
     private static final int TICKS_PER_OPERATION = 30;
     private static final String DISPLAY_STACK_TAG = "display_stack";
     private static final String PENDING_OUTPUT_TAG = "pending_output";
+    // An end matter pair takes precedence even if the other two sides match a base-specific recipe.
     private static final Comparator<RecipeHolder<CobblestonerRecipe>> RECIPE_ORDER = Comparator
-            .comparing((RecipeHolder<CobblestonerRecipe> recipe) -> recipe.value().below().isEmpty())
+            .comparing((RecipeHolder<CobblestonerRecipe> recipe) -> !recipe.value().hasFluidWildcard())
+            .thenComparing(recipe -> recipe.value().below().isEmpty())
             .thenComparing(recipe -> recipe.id().toString());
 
     private final OverclockState overclockState = new OverclockState();

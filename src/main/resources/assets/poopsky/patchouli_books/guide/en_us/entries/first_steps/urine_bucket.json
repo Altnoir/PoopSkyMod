@@ -9,7 +9,12 @@
       "type": "patchouli:spotlight",
       "title": "Liquid Gold",
       "item": "poopsky:urine_bucket",
-      "text": "Right-click a regular toilet with an empty bucket to scoop up Urine.$(br2)The supply never runs dry."
+      "text": "A new toilet comes full of Urine. Scoop once with a bucket, bottle or jar and the bowl empties. Crouch on it and poop once to refill it.$(br2)Pipes can draw endlessly while the bowl has fluid."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Filling an Empty Bowl",
+      "text": "One bucket or jar transfer fills an empty bowl. Wood accepts Urine and water. Hard toilets also accept lava.$(br2)Only an active End portal supplies End Matter. Scooping it leaves the portal intact."
     },
     {
       "type": "patchouli:text",

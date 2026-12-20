@@ -1,13 +1,12 @@
 package com.altnoir.poopsky.content.block.entity;
 
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractLinkedToiletBlockEntity;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
-import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import com.altnoir.poopsky.content.block.p.HardToiletBlock;
 import com.altnoir.poopsky.init.PoBlockEntityType;
-import com.altnoir.poopsky.init.PoFluids;
 import com.altnoir.poopsky.init.ToiletTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -57,9 +56,7 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
     }
 
     public static Fluid sourceFluid(BlockState state) {
-        if (ToiletPortal.isEndPortal(state)) return PoFluids.END_MATTER.get();
-        if (state.getValues().get(BaseToiletLavaBlock.LAVA) == Boolean.TRUE) return Fluids.LAVA;
-        return PoFluids.URINE.get();
+        return ToiletFluid.of(state).fluid();
     }
 
     @Override
@@ -135,9 +132,9 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
             Fluid source = sourceFluid(getBlockState());
             if (source != lastSource) {
                 lastSource = source;
+                setFluid(source == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(source, capacity));
+            } else if (source != Fluids.EMPTY && fluid.getAmount() < capacity && level != null && lastChange != level.getGameTime()) {
                 setFluid(new FluidStack(source, capacity));
-            } else if (fluid.getAmount() < capacity && level != null && lastChange != level.getGameTime()) {
-                fluid.setAmount(capacity);
             }
         }
 
@@ -171,7 +168,7 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
 
         @Override
         public boolean isFluidValid(FluidStack stack) {
-            return stack.is(sourceFluid(getBlockState())) && stack.getComponentsPatch().isEmpty();
+            return !stack.isEmpty() && stack.is(sourceFluid(getBlockState())) && stack.getComponentsPatch().isEmpty();
         }
 
         @Override

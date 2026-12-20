@@ -7,6 +7,7 @@ import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.ChiliVines;
 import com.altnoir.poopsky.content.block.PigstyPart;
+import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.p.*;
@@ -526,6 +527,26 @@ public class BlockStateGen extends ReginthBlockstateProvider {
         generatedItem(fungus, "item");
     }
 
+    private static void platePart(BlockModelBuilder plate, int x, int y, int z, int x2, int z2) {
+        // The 32px atlas uses 14px for the base, 14px for the rim and rows 14-15 for the sides.
+        // Model UVs use 16 units, so each texture pixel spans half a unit.
+        var part = plate.element().from(x, y, z).to(x2, y + 1, z2);
+        float u = (x - 1) * 0.5F;
+        float v = (z - 1) * 0.5F;
+        float width = (x2 - x) * 0.5F;
+        float depth = (z2 - z) * 0.5F;
+        float top = y == 0 ? u : 7 + u;
+        part.face(Direction.UP).texture("#plate").uvs(top, v, top + width, v + depth).end();
+        if (y == 0) part.face(Direction.DOWN).texture("#plate").uvs(0, 0, 7, 7).end();
+
+        float side = 7.5F - y * 0.5F;
+        part.face(Direction.NORTH).texture("#plate").uvs(7 - u - width, side, 7 - u, side + 0.5F).end();
+        part.face(Direction.SOUTH).texture("#plate").uvs(u, side, u + width, side + 0.5F).end();
+        part.face(Direction.WEST).texture("#plate").uvs(v, side, v + depth, side + 0.5F).end();
+        part.face(Direction.EAST).texture("#plate").uvs(7 - v - depth, side, 7 - v, side + 0.5F).end();
+        part.end();
+    }
+
     private BlockModelBuilder uniformModel(String name, String shape, ResourceLocation texture) {
         return models().withExistingParent(name, modLoc("block/" + shape + "_template"))
                 .texture("texture", texture);
@@ -842,6 +863,15 @@ public class BlockStateGen extends ReginthBlockstateProvider {
         simpleBlockWithItem(PoBlocks.COBBLESTONER.get(), models().getExistingFile(modLoc("block/cobblestoner")));
         simpleBlockWithItem(PoBlocks.OMINOUS_ALTAR.get(), models().getExistingFile(modLoc("block/ominous_altar")));
         simpleBlockWithItem(PoBlocks.PEDESTAL.get(), models().getExistingFile(modLoc("block/pedestal")));
+        var plate = models().withExistingParent("meal_plate", mcLoc("block/block"))
+                .texture("particle", modLoc("block/meal_plate_particle"))
+                .texture("plate", modLoc("block/meal_plate"));
+        platePart(plate, 1, 0, 1, 15, 15);
+        platePart(plate, 1, 1, 1, 15, 2);
+        platePart(plate, 1, 1, 14, 15, 15);
+        platePart(plate, 1, 1, 2, 2, 14);
+        platePart(plate, 14, 1, 2, 15, 14);
+        simpleBlock(PoBlocks.MEAL_PLATE.get(), plate);
         simpleBlockWithItem(PoBlocks.GLASS_JAR.get(), models().getExistingFile(modLoc("block/glass_jar")));
         cubeBottomTop(PoBlocks.BREEDING_CHEST.get(), PoBlocks.CUT_POOP_BLOCK.get());
         orientable(PoBlocks.PLACER.get());
@@ -918,7 +948,7 @@ public class BlockStateGen extends ReginthBlockstateProvider {
 
             var yRot = horizontalRotation(facing);
 
-            int offset = hasLava && state.getValue(BaseToiletLavaBlock.LAVA) ? 3 : 0;
+            int offset = ToiletFluid.of(state) == ToiletFluid.LAVA ? 3 : 0;
             int extraYRot = connection == AbstractToiletBlock.ToiletState.BACK ? 180 : 0;
             ModelFile chosenModel = switch (connection) {
                 case DEFAULT -> templateModels[offset];
@@ -928,10 +958,10 @@ public class BlockStateGen extends ReginthBlockstateProvider {
 
             var variant = variants.partialState()
                     .with(AbstractToiletBlock.FACING, facing)
-                    .with(AbstractToiletBlock.CONNECTION, connection);
+                    .with(AbstractToiletBlock.CONNECTION, connection)
+                    .with(ToiletFluid.property(state), ToiletFluid.of(state));
             if (hasLava) {
-                variant = variant.with(ToiletPortal.PART, ToiletPortal.Part.NONE)
-                        .with(BaseToiletLavaBlock.LAVA, state.getValue(BaseToiletLavaBlock.LAVA));
+                variant = variant.with(ToiletPortal.PART, ToiletPortal.Part.NONE);
             }
             variant.modelForState()
                     .modelFile(chosenModel)

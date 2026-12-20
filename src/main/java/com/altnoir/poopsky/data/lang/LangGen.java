@@ -23,6 +23,8 @@ public final class LangGen {
     }
 
     private static void generateEnUs(ReginthLangProvider provider) {
+        provider.add("item.poopsky.meal.single", "%s Meal");
+        provider.add("item.poopsky.meal.pair", "%1$s and %2$s Meal");
         LangGen.provider = provider;
         addAdvancements();
         addToiletTypes();
@@ -542,6 +544,7 @@ public final class LangGen {
 
     private static void addConfigs() {
         provider.add("config.jade.plugin_poopsky.cobblestoner_output", "Cobblestoner Output");
+        provider.add("config.jade.plugin_poopsky.meal_plate_contents", "Meal Plate Contents");
         addConfig("title", "%s Options");
         addConfig("world", "World");
         addConfig("setPoopskyDefault", "Default Dedicated Server World Type");

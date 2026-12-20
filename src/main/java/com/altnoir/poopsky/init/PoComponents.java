@@ -2,6 +2,7 @@ package com.altnoir.poopsky.init;
 
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.Meal;
 import com.altnoir.poopsky.content.block.ToiletComponent;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -14,6 +15,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class PoComponents {
     public static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, PoopSky.MOD_ID);
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Meal>> MEAL =
+            COMPONENTS.registerComponentType("meal", builder -> builder
+                    .persistent(Meal.CODEC)
+                    .networkSynchronized(Meal.STREAM_CODEC));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ToiletComponent>> TOILET_COMPONENT =
             COMPONENTS.registerComponentType("toilet_component", builder -> builder

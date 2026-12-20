@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.content.block;
 
 import com.altnoir.poopsky.content.block.p.HardToiletBlock;
+import com.altnoir.poopsky.init.PoFluidInteractions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -21,7 +22,6 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 import static com.altnoir.poopsky.content.block.abs.AbstractToiletBlock.FACING;
-import static com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock.LAVA;
 
 public final class ToiletPortal {
     public static final EnumProperty<Part> PART = EnumProperty.create("portal_part", Part.class);
@@ -67,7 +67,7 @@ public final class ToiletPortal {
             if (!(state.getBlock() instanceof HardToiletBlock)
                     || state.getValue(FACING) != facing
                     || state.getValue(PART) != (active ? part : Part.NONE)
-                    || state.getValue(LAVA)) {
+                    || state.getValue(ToiletFluid.HARD) == ToiletFluid.LAVA) {
                 return false;
             }
         }
@@ -111,6 +111,7 @@ public final class ToiletPortal {
         for (Part part : PARTS) {
             BlockPos pos = part.position(center, facing);
             BlockState state = level.getBlockState(pos);
+            if (isEndPortal(state)) PoFluidInteractions.solidifyNeighbors(level, pos);
             level.updateNeighborsAt(pos, state.getBlock());
         }
     }

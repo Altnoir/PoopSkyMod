@@ -357,6 +357,9 @@
   "block.poopsky.ominous_altar": "불길한 제단",
   "block.poopsky.pedestal": "받침대",
   "block.poopsky.glass_jar": "유리병",
+  "block.poopsky.meal_plate": "정식 접시",
+  "item.poopsky.meal.single": "%s 정식",
+  "item.poopsky.meal.pair": "%1$s 및 %2$s 정식",
   "block.poopsky.poop_tnt": "POP",
 
   "item.poopsky.dragon_breath_chili": "드래곤 브레스 고추",
@@ -934,6 +937,7 @@
   "task.poopsky.defecate.desc": "메이드가 주변의 변기를 찾습니다",
 
   "config.jade.plugin_poopsky.cobblestoner_output": "자동 조약돌 생성기 생산물",
+  "config.jade.plugin_poopsky.meal_plate_contents": "정식 접시 내용물",
   "poopsky.configuration.title": "%s 설정",
   "poopsky.configuration.world": "세계 생성",
   "poopsky.configuration.setPoopskyDefault": "기본 서버 세계 유형",

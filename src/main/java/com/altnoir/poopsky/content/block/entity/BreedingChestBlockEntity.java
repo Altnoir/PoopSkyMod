@@ -197,7 +197,7 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
         be.progress += be.updateOverclock(level, pos);
 
         while (be.progress >= be.currentInterval) {
-            if (feces.getCount() < neededFeces || be.areOutputsFull()) {
+            if (be.itemHandler.getStackInSlot(SLOT_FECES).getCount() < neededFeces || be.areOutputsFull()) {
                 be.progress = 0;
                 break;
             }
@@ -257,19 +257,20 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
         return true;
     }
 
-    private boolean breed(FlyType.Type first, FlyType.Type second, PFlyRecipes.BreedingMatch match, int count) {
+    private boolean breed(FlyType.Type first, FlyType.Type second, PFlyRecipes.BreedingMatch match, int foodCost) {
         // Stage the complete batch before consuming food. Partly filled slots may hold incompatible fly types.
         ItemStack[] outputs = new ItemStack[SLOT_OUTPUT_3 - SLOT_OUTPUT_1 + 1];
         for (int i = 0; i < outputs.length; i++) {
             outputs[i] = itemHandler.getStackInSlot(SLOT_OUTPUT_1 + i).copy();
         }
-        for (int i = 0; i < count; i++) {
+        int offspring = foodCost * match.offspringPerFood();
+        for (int i = 0; i < offspring; i++) {
             ItemStack child = FlyItem.withType(match.roll(level, first, second));
             if (!insertChild(outputs, child)) return false;
         }
 
         ItemStack food = itemHandler.getStackInSlot(SLOT_FECES);
-        itemHandler.setStackInSlot(SLOT_FECES, food.copyWithCount(food.getCount() - count));
+        itemHandler.setStackInSlot(SLOT_FECES, food.copyWithCount(food.getCount() - foodCost));
         for (int i = 0; i < outputs.length; i++) {
             int slot = SLOT_OUTPUT_1 + i;
             if (!ItemStack.matches(itemHandler.getStackInSlot(slot), outputs[i])) {

@@ -357,6 +357,9 @@
   "block.poopsky.ominous_altar": "不吉な祭壇",
   "block.poopsky.pedestal": "台座",
   "block.poopsky.glass_jar": "ガラス瓶",
+  "block.poopsky.meal_plate": "定食皿",
+  "item.poopsky.meal.single": "%s定食",
+  "item.poopsky.meal.pair": "%1$sと%2$sの定食",
   "block.poopsky.poop_tnt": "ポップ",
 
   "item.poopsky.dragon_breath_chili": "ドラゴンブレスチリ",
@@ -934,6 +937,7 @@
   "task.poopsky.defecate.desc": "メイドは周囲のトイレを探します",
 
   "config.jade.plugin_poopsky.cobblestoner_output": "自動丸石製造機の生成物",
+  "config.jade.plugin_poopsky.meal_plate_contents": "定食皿の中身",
   "poopsky.configuration.title": "%s 設定",
   "poopsky.configuration.world": "ワールド生成",
   "poopsky.configuration.setPoopskyDefault": "デフォルトのサーバーワールドタイプ",

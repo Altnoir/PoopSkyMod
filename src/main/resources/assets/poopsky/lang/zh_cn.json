@@ -357,6 +357,9 @@
   "block.poopsky.ominous_altar": "噩兆祭坛",
   "block.poopsky.pedestal": "置物台",
   "block.poopsky.glass_jar": "玻璃罐",
+  "block.poopsky.meal_plate": "套餐盘",
+  "item.poopsky.meal.single": "%s套餐",
+  "item.poopsky.meal.pair": "%1$s%2$s套餐",
   "block.poopsky.poop_tnt": "POP",
 
   "item.poopsky.dragon_breath_chili": "龙息辣椒",
@@ -934,6 +937,7 @@
   "task.poopsky.defecate.desc": "女仆会寻找周围的厕所",
 
   "config.jade.plugin_poopsky.cobblestoner_output": "造石器产物",
+  "config.jade.plugin_poopsky.meal_plate_contents": "套餐盘内容物",
   "poopsky.configuration.title": "%s 配置",
   "poopsky.configuration.world": "世界生成",
   "poopsky.configuration.setPoopskyDefault": "启用默认空岛世界类型",

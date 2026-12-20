@@ -1,0 +1,157 @@
+package com.altnoir.poopsky.content.block;
+
+import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
+import com.altnoir.poopsky.content.block.entity.GlassJarBlockEntity;
+import com.altnoir.poopsky.content.item.p.GlassJarBlockItem;
+import com.altnoir.poopsky.init.PoBlocks;
+import com.altnoir.poopsky.init.PoItems;
+import com.altnoir.poopsky.init.PoSoundEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import org.jetbrains.annotations.Nullable;
+
+import static net.neoforged.neoforge.fluids.FluidType.BUCKET_VOLUME;
+
+/** Hand transfers change the block once. Automation only sees the block entity's renewable source. */
+public final class ToiletContainers {
+    private ToiletContainers() {}
+
+    public static ItemInteractionResult interact(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (held.isEmpty() || player.isSecondaryUseActive()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        ToiletFluid current = ToiletFluid.of(state);
+        Transfer transfer = plan(level, held, current);
+        if (transfer == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (transfer.result.isEmpty() || !player.mayBuild() || !level.mayInteract(player, pos)) return ItemInteractionResult.FAIL;
+        if (current == ToiletFluid.EMPTY && !ToiletFluid.property(state).getPossibleValues().contains(transfer.next)) {
+            return ItemInteractionResult.FAIL;
+        }
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+
+        var toilet = (AbstractToiletBlock) state.getBlock();
+        if (current != ToiletFluid.END_MATTER && !toilet.changeFluid(level, pos, state, transfer.next)) {
+            return ItemInteractionResult.FAIL;
+        }
+        boolean filling = current == ToiletFluid.EMPTY;
+        boolean urineBucket = filling ? held.is(PoItems.URINE_BUCKET.get())
+                : current == ToiletFluid.URINE && held.is(Items.BUCKET);
+        if (!filling || !player.hasInfiniteMaterials()) {
+            player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, transfer.result));
+        }
+        level.playSound(null, pos, transfer.sound, SoundSource.BLOCKS, 1.0F, urineBucket ? 0.6F : 1.0F);
+        level.gameEvent(player, filling ? GameEvent.FLUID_PLACE : GameEvent.FLUID_PICKUP, pos);
+        return ItemInteractionResult.CONSUME;
+    }
+
+    @Nullable
+    private static Transfer plan(Level level, ItemStack held, ToiletFluid current) {
+        if (held.getItem() instanceof GlassJarBlockItem) return jar(level, held, current);
+        if (held.is(PoBlocks.COMPOOPER.get().asItem())) {
+            var block = switch (current) {
+                case URINE -> PoBlocks.URINE_COMPOOPER.get();
+                case LAVA -> PoBlocks.LAVA_COMPOOPER.get();
+                case WATER -> PoBlocks.WATER_COMPOOPER.get();
+                default -> null;
+            };
+            return new Transfer(ToiletFluid.EMPTY, block == null ? ItemStack.EMPTY : new ItemStack(block),
+                    current == ToiletFluid.LAVA ? PoSoundEvents.BLOCK_COMPOOPER_BUCKET_FILL_LAVA.get()
+                            : PoSoundEvents.BLOCK_COMPOOPER_BUCKET_FILL.get());
+        }
+        if (held.is(Items.GLASS_BOTTLE)) {
+            ItemStack bottle = switch (current) {
+                case URINE -> PoItems.URINE_BOTTLE.get().getDefaultInstance();
+                case END_MATTER -> PoItems.END_MATTER_BOTTLE.get().getDefaultInstance();
+                case WATER -> PotionContents.createItemStack(Items.POTION, Potions.WATER);
+                default -> ItemStack.EMPTY;
+            };
+            return new Transfer(ToiletFluid.EMPTY, bottle, SoundEvents.BOTTLE_FILL);
+        }
+        if (held.is(PoItems.URINE_BOTTLE.get())) return bottle(ToiletFluid.URINE, current);
+        if (held.is(Items.POTION) && held.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER)) {
+            return bottle(ToiletFluid.WATER, current);
+        }
+        if (held.is(Items.BUCKET)) {
+            ItemStack result = current == ToiletFluid.EMPTY ? ItemStack.EMPTY : current.fluid().getBucket().getDefaultInstance();
+            return pickup(current, result);
+        }
+        if (held.is(Items.WATER_BUCKET)) return pour(current, ToiletFluid.WATER, new ItemStack(Items.BUCKET));
+        if (held.is(Items.LAVA_BUCKET)) return pour(current, ToiletFluid.LAVA, new ItemStack(Items.BUCKET));
+        if (held.is(PoItems.URINE_BUCKET.get())) return pour(current, ToiletFluid.URINE, new ItemStack(Items.BUCKET));
+        return capability(held, current);
+    }
+
+    private static Transfer bottle(ToiletFluid fluid, ToiletFluid current) {
+        return new Transfer(fluid, current == ToiletFluid.EMPTY ? new ItemStack(Items.GLASS_BOTTLE) : ItemStack.EMPTY,
+                SoundEvents.BOTTLE_EMPTY);
+    }
+
+    private static Transfer jar(Level level, ItemStack held, ToiletFluid current) {
+        var registries = level.registryAccess();
+        FluidStack stored = GlassJarBlockItem.getStoredFluid(held, registries);
+        if (current == ToiletFluid.EMPTY) {
+            if (stored.getAmount() < BUCKET_VOLUME) return pickup(current, ItemStack.EMPTY);
+            var rest = stored.copyWithAmount(stored.getAmount() - BUCKET_VOLUME);
+            return pour(current, contents(stored), GlassJarBlockItem.withFluid(held, rest, registries));
+        }
+        if ((!stored.isEmpty() && (!stored.is(current.fluid()) || !stored.getComponentsPatch().isEmpty()))
+                || stored.getAmount() > GlassJarBlockEntity.CAPACITY - BUCKET_VOLUME) {
+            return pickup(current, ItemStack.EMPTY);
+        }
+        var filled = new FluidStack(current.fluid(), stored.getAmount() + BUCKET_VOLUME);
+        return pickup(current, GlassJarBlockItem.withFluid(held, filled, registries));
+    }
+
+    // Simulate against a detached container, never the live renewable tank.
+    @Nullable
+    private static Transfer capability(ItemStack held, ToiletFluid current) {
+        ItemStack copy = held.copyWithCount(1);
+        if (FluidUtil.getFluidHandler(copy).isEmpty()) return null;
+        var tank = new FluidTank(BUCKET_VOLUME);
+        if (current == ToiletFluid.EMPTY) {
+            var result = FluidUtil.tryEmptyContainer(copy, tank, BUCKET_VOLUME, null, true);
+            if (!result.isSuccess() || tank.getFluidAmount() != BUCKET_VOLUME) return pickup(current, ItemStack.EMPTY);
+            return pour(current, contents(tank.getFluid()), result.getResult());
+        }
+        tank.setFluid(new FluidStack(current.fluid(), BUCKET_VOLUME));
+        var result = FluidUtil.tryFillContainer(copy, tank, BUCKET_VOLUME, null, true);
+        return pickup(current, result.isSuccess() ? result.getResult() : ItemStack.EMPTY);
+    }
+
+    private static ToiletFluid contents(FluidStack fluid) {
+        if (fluid.getComponentsPatch().isEmpty()) {
+            if (fluid.is(ToiletFluid.WATER.fluid())) return ToiletFluid.WATER;
+            if (fluid.is(ToiletFluid.LAVA.fluid())) return ToiletFluid.LAVA;
+            if (fluid.is(ToiletFluid.URINE.fluid())) return ToiletFluid.URINE;
+        }
+        return ToiletFluid.EMPTY;
+    }
+
+    private static Transfer pickup(ToiletFluid current, ItemStack result) {
+        return new Transfer(ToiletFluid.EMPTY, result,
+                current == ToiletFluid.LAVA ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL);
+    }
+
+    private static Transfer pour(ToiletFluid current, ToiletFluid fluid, ItemStack result) {
+        if (current != ToiletFluid.EMPTY || fluid == ToiletFluid.EMPTY) result = ItemStack.EMPTY;
+        return new Transfer(fluid, result, fluid == ToiletFluid.LAVA ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY);
+    }
+
+    private record Transfer(ToiletFluid next, ItemStack result, SoundEvent sound) {}
+}
