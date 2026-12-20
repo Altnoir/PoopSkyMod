@@ -4,11 +4,17 @@ import com.altnoir.poopsky.content.FlyType;
 import com.altnoir.poopsky.init.PoRecipes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class PFlyRecipes {
@@ -20,35 +26,72 @@ public class PFlyRecipes {
 
     public static Optional<FlyBarrelRecipe> getBarrelRecipe(Level level, FlyType.Type type) {
         if (level == null) return Optional.empty();
-        return level.getRecipeManager()
-                .getAllRecipesFor(PoRecipes.FLY_BARREL.type().get())
-                .stream()
-                .filter(holder -> holder.value().matches(type.id()))
-                .findFirst()
-                .map(RecipeHolder::value);
+        var entries = index(level).barrels.get(type.id());
+        return entries == null ? Optional.empty() : Optional.of(entries.getFirst().holder().value());
     }
 
     public static Optional<RecipeHolder<FlyBarrelRecipe>> getBarrelRecipe(Level level, FlyType.Type type, FluidStack fluid) {
         if (level == null || fluid.isEmpty()) return Optional.empty();
-        return level.getRecipeManager().getAllRecipesFor(PoRecipes.FLY_BARREL.type().get()).stream()
-                .filter(holder -> holder.value().matches(type.id()))
-                .filter(holder -> fluid.getFluid().isSame(holder.value().fluidInputs().toStack().getFluid()))
-                .findFirst();
+        var entries = index(level).barrels.get(type.id());
+        if (entries != null) {
+            for (int i = 0; i < entries.size(); i++) {
+                BarrelEntry entry = entries.get(i);
+                if (fluid.getFluid().isSame(entry.fluid())) return Optional.of(entry.holder());
+            }
+        }
+        return Optional.empty();
     }
 
     public static BreedingMatch findBreedingMatch(Level level, FlyType.Type parent1, FlyType.Type parent2, int materialLevel) {
-        List<RecipeHolder<BreedingChestRecipe>> recipes = level.getRecipeManager()
-                .getAllRecipesFor(PoRecipes.BREEDING_CHEST.type().get());
+        var partners = index(level).breeding.get(parent1.id());
+        var grades = partners == null ? null : partners.get(parent2.id());
+        if (grades == null) return materialLevel == 1 ? COPY_PARENT : NO_MATCH;
+        return grades.getOrDefault(materialLevel, NO_MATCH);
+    }
 
-        boolean hasRecipeForParents = false;
-        for (var holder : recipes) {
-            BreedingChestRecipe recipe = holder.value();
-            if (recipe.matches(parent1.id(), parent2.id())) {
-                if (recipe.level() == materialLevel) return new BreedingMatch(true, recipe);
-                hasRecipeForParents = true;
+    private static final BreedingMatch NO_MATCH = new BreedingMatch(false, null);
+    private static final BreedingMatch COPY_PARENT = new BreedingMatch(true, null);
+    private static volatile Index serverIndex;
+    private static volatile Index clientIndex;
+
+    private static Index index(Level level) {
+        RecipeManager recipes = level.getRecipeManager();
+        // 1.21.1 replaces the immutable byName map on reload, including replaceRecipes on the same manager.
+        var snapshot = recipes.getRecipes();
+        Index cached = level.isClientSide ? clientIndex : serverIndex;
+        if (cached != null && cached.snapshot.get() == snapshot) return cached;
+        Index next = new Index(recipes, snapshot);
+        if (level.isClientSide) clientIndex = next;
+        else serverIndex = next;
+        return next;
+    }
+
+    private record BarrelEntry(RecipeHolder<FlyBarrelRecipe> holder, Fluid fluid) {}
+
+    private static final class Index {
+        private final WeakReference<Object> snapshot;
+        private final Map<String, List<BarrelEntry>> barrels = new HashMap<>();
+        private final Map<String, Map<String, Map<Integer, BreedingMatch>>> breeding = new HashMap<>();
+
+        private Index(RecipeManager recipes, Object snapshot) {
+            this.snapshot = new WeakReference<>(snapshot);
+            for (var holder : recipes.getAllRecipesFor(PoRecipes.FLY_BARREL.type().get())) {
+                FlyBarrelRecipe recipe = holder.value();
+                barrels.computeIfAbsent(recipe.flyTypeId(), ignored -> new ArrayList<>())
+                        .add(new BarrelEntry(holder, recipe.fluidInputs().toStack().getFluid()));
+            }
+            for (var holder : recipes.getAllRecipesFor(PoRecipes.BREEDING_CHEST.type().get())) {
+                BreedingChestRecipe recipe = holder.value();
+                addPair(recipe.parent1(), recipe.parent2(), recipe);
+                addPair(recipe.parent2(), recipe.parent1(), recipe);
             }
         }
-        return new BreedingMatch(!hasRecipeForParents && materialLevel == 1, null);
+
+        private void addPair(String first, String second, BreedingChestRecipe recipe) {
+            breeding.computeIfAbsent(first, ignored -> new HashMap<>())
+                    .computeIfAbsent(second, ignored -> new HashMap<>())
+                    .putIfAbsent(recipe.level(), new BreedingMatch(true, recipe));
+        }
     }
 
     public record BreedingMatch(boolean canBreed, @Nullable BreedingChestRecipe recipe) {

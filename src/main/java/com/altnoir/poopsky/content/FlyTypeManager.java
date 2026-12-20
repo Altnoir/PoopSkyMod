@@ -17,8 +17,9 @@ public class FlyTypeManager extends SimpleJsonResourceReloadListener {
 
     public static final FlyTypeManager INSTANCE = new FlyTypeManager();
 
-    private volatile List<FlyTypeDefinition> dataPackFlyTypes = defaultDefinitions(FlyType.FLY_TYPES);
-    private volatile List<FlyTypeDefinition> kubeJsFlyTypes = List.of();
+    private List<FlyTypeDefinition> dataPackFlyTypes = defaultDefinitions(FlyType.FLY_TYPES);
+    private List<FlyTypeDefinition> kubeJsFlyTypes = List.of();
+    private volatile Snapshot snapshot = buildSnapshot();
 
     public FlyTypeManager() {
         super(GSON, "poopsky_data");
@@ -88,7 +89,7 @@ public class FlyTypeManager extends SimpleJsonResourceReloadListener {
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> resources, ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected synchronized void apply(Map<ResourceLocation, JsonElement> resources, ResourceManager resourceManager, ProfilerFiller profiler) {
         ImmutableList.Builder<String> builder = ImmutableList.builder();
         for (var entry : resources.entrySet()) {
             if ("fly_types".equals(entry.getKey().getPath())) {
@@ -107,15 +108,29 @@ public class FlyTypeManager extends SimpleJsonResourceReloadListener {
         if (loaded.isEmpty()) {
             loaded = FlyType.FLY_TYPES;
         }
-        this.dataPackFlyTypes = loaded.stream().map(FlyTypeDefinition::defaultOf).toList();
+        this.dataPackFlyTypes = defaultDefinitions(loaded);
+        snapshot = buildSnapshot();
         PoopSky.LOGGER.info("Loaded {} fly types from data pack", loaded.size());
     }
 
     public List<String> getFlyTypes() {
-        return getDefinitions().stream().map(FlyTypeDefinition::id).toList();
+        return snapshot.ids();
     }
 
     public List<FlyTypeDefinition> getDefinitions() {
+        return snapshot.definitions();
+    }
+
+    Map<String, FlyType.Type> types() {
+        return snapshot.types();
+    }
+
+    // Publish all views together so readers never observe a partially rebuilt registry.
+    private record Snapshot(List<String> ids, List<FlyTypeDefinition> definitions,
+                            Map<String, FlyTypeDefinition> byId, Map<String, Integer> indices,
+                            Map<String, FlyType.Type> types) {}
+
+    private Snapshot buildSnapshot() {
         Map<String, FlyTypeDefinition> combined = new LinkedHashMap<>();
         for (FlyTypeDefinition definition : dataPackFlyTypes) {
             combined.putIfAbsent(definition.id(), definition);
@@ -123,7 +138,14 @@ public class FlyTypeManager extends SimpleJsonResourceReloadListener {
         for (FlyTypeDefinition definition : kubeJsFlyTypes) {
             combined.put(definition.id(), definition);
         }
-        return List.copyOf(combined.values());
+        Map<String, Integer> indices = new HashMap<>();
+        Map<String, FlyType.Type> types = new LinkedHashMap<>();
+        for (String id : combined.keySet()) {
+            indices.put(id, indices.size());
+            types.put(id, new FlyType.Type(id));
+        }
+        return new Snapshot(List.copyOf(combined.keySet()), List.copyOf(combined.values()),
+                Map.copyOf(combined), Map.copyOf(indices), Collections.unmodifiableMap(types));
     }
 
     public int size() {
@@ -131,23 +153,20 @@ public class FlyTypeManager extends SimpleJsonResourceReloadListener {
     }
 
     public int getIndex(String id) {
-        int index = getFlyTypes().indexOf(id);
-        return Math.max(index, 0);
+        return id == null ? 0 : snapshot.indices().getOrDefault(id, 0);
     }
 
     public synchronized void replaceKubeJsDefinitions(Collection<FlyTypeDefinition> definitions) {
         this.kubeJsFlyTypes = List.copyOf(definitions);
+        snapshot = buildSnapshot();
     }
 
     public FlyTypeDefinition getDefinition(String id) {
-        return getDefinitions().stream()
-                .filter(definition -> definition.id().equals(id))
-                .findFirst()
-                .orElse(null);
+        return id == null ? null : snapshot.byId().get(id);
     }
 
     public boolean isValid(String id) {
-        return getDefinitions().stream().anyMatch(definition -> definition.id().equals(id));
+        return getDefinition(id) != null;
     }
 
     private static List<FlyTypeDefinition> defaultDefinitions(List<String> ids) {
