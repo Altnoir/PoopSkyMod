@@ -14,18 +14,21 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.SequencedMap;
+import java.util.Map;
 import java.util.UUID;
 
 public final class CloneSavedData extends SavedData {
-    private final SequencedMap<UUID, Entry> clones = new LinkedHashMap<>();
+    private static final Factory<CloneSavedData> FACTORY = new Factory<>(CloneSavedData::new, CloneSavedData::load);
+    private final Map<UUID, Entry> clones = new LinkedHashMap<>();
+    private final Map<UUID, LinkedHashSet<Entry>> byOwner = new HashMap<>();
     private long sequence;
 
     public static CloneSavedData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(
-                new Factory<>(CloneSavedData::new, CloneSavedData::load), "poopsky_clones");
+        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "poopsky_clones");
     }
 
     private static CloneSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -36,7 +39,7 @@ public final class CloneSavedData extends SavedData {
             UUID id = item.getUUID("Id");
             ResourceLocation dimension = ResourceLocation.tryParse(item.getString("Dimension"));
             if (dimension != null) {
-                data.clones.put(id, new Entry(id, item.getUUID("Owner"), ResourceKey.create(Registries.DIMENSION, dimension),
+                data.index(new Entry(id, item.getUUID("Owner"), ResourceKey.create(Registries.DIMENSION, dimension),
                         BlockPos.of(item.getLong("Position")), item.getLong("Order")));
             }
         }
@@ -45,17 +48,36 @@ public final class CloneSavedData extends SavedData {
 
     public void add(ServerLevel level, RegenerationChamberBlockEntity chamber) {
         UUID id = chamber.cloneId();
-        clones.put(id, new Entry(id, chamber.owner(), level.dimension(), chamber.getBlockPos(), ++sequence));
+        index(new Entry(id, chamber.owner(), level.dimension(), chamber.getBlockPos(), ++sequence));
         setDirty();
     }
 
+    private void index(Entry entry) {
+        // Replacing a chamber must move it to the end in both indices, including after a save.
+        unindex(entry.id);
+        clones.put(entry.id, entry);
+        byOwner.computeIfAbsent(entry.owner, ignored -> new LinkedHashSet<>()).add(entry);
+    }
+
+    private boolean unindex(UUID id) {
+        Entry entry = clones.remove(id);
+        if (entry == null) return false;
+        var entries = byOwner.get(entry.owner);
+        entries.remove(entry);
+        if (entries.isEmpty()) byOwner.remove(entry.owner);
+        return true;
+    }
+
     public void remove(UUID id) {
-        if (clones.remove(id) != null) setDirty();
+        if (unindex(id)) setDirty();
     }
 
     List<Entry> candidates(UUID owner, long limit) {
-        return clones.reversed().values().stream()
-                .filter(entry -> entry.owner.equals(owner) && entry.order <= limit)
+        var entries = byOwner.get(owner);
+        if (entries == null) return List.of();
+        // Respawn may remove stale chambers while iterating the snapshot.
+        return entries.reversed().stream()
+                .filter(entry -> entry.order <= limit)
                 .toList();
     }
 

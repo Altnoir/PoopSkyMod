@@ -27,10 +27,11 @@ public final class WormNetwork extends SavedData {
     public static final double CARRIER_SPEED = 2.0 / 20;
     // Allow for the curved path and arrival flash at maximum range.
     public static final int MAX_CARRIERS = (int) Math.ceil((RANGE + 4) / (CARRIER_SPEED * ITEM_INTERVAL));
+    private static final Factory<WormNetwork> FACTORY = new Factory<>(WormNetwork::new, WormNetwork::load);
     private final Map<BlockPos, List<Link>> index = new HashMap<>();
 
     public static WormNetwork get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new Factory<>(WormNetwork::new, WormNetwork::load), "poopsky_worms");
+        return level.getDataStorage().computeIfAbsent(FACTORY, "poopsky_worms");
     }
 
     private static WormNetwork load(CompoundTag tag, HolderLookup.Provider registries) {

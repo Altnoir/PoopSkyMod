@@ -76,6 +76,7 @@ public class BlackHoleEntity extends Projectile {
             for (int dx = -horizontalReach; dx <= horizontalReach; dx++) {
                 for (int dz = -horizontalReach; dz <= horizontalReach; dz++) {
                     pos.set(x + dx, y, z + dz);
+                    if (!level.hasChunkAt(pos)) continue;
                     BlockState state = level.getBlockState(pos);
                     if (state.isAir()) {
                         continue;

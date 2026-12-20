@@ -50,7 +50,8 @@ public final class AnusBlockEntity extends BlockEntity {
             int available = source.getStackInSlot(slot).getCount();
             if (available == 0) continue;
             ItemStack offer = source.extractItem(slot, available, true);
-            if (offer.isEmpty() || !link.accepts(BuiltInRegistries.ITEM.getKey(offer.getItem()).toString())) continue;
+            if (offer.isEmpty()) continue;
+            if (!link.filters.isEmpty() && !link.accepts(BuiltInRegistries.ITEM.getKey(offer.getItem()).toString())) continue;
             int amount = offer.getCount() - ItemHandlerHelper.insertItemStacked(sink, offer, true).getCount();
             if (amount <= 0) continue;
             var taken = source.extractItem(slot, amount, false);
@@ -72,7 +73,8 @@ public final class AnusBlockEntity extends BlockEntity {
         if (source == null || sink == null || source == sink) return FluidStack.EMPTY;
         for (int i = 0; i < source.getTanks(); i++) {
             FluidStack fluid = source.getFluidInTank(i);
-            if (fluid.isEmpty() || !link.accepts(BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString())) continue;
+            if (fluid.isEmpty()) continue;
+            if (!link.filters.isEmpty() && !link.accepts(BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString())) continue;
             FluidStack offer = source.drain(fluid.copyWithAmount(400), SIMULATE);
             if (offer.isEmpty()) continue;
             int amount = sink.fill(offer, SIMULATE);
@@ -99,16 +101,16 @@ public final class AnusBlockEntity extends BlockEntity {
     }
 
     public void tick(ServerLevel server) {
-        var data = WormNetwork.get(server);
-        var links = data.links(worldPosition);
-        var support = worldPosition.relative(getBlockState().getValue(AnusBlock.FACING).getOpposite());
         if (!getBlockState().canSurvive(server, worldPosition)) {
             server.destroyBlock(worldPosition, true);
             return;
         }
-        if (links.isEmpty()) return;
         long now = server.getGameTime();
         if ((now + worldPosition.asLong()) % 4 != 0) return;
+        var data = WormNetwork.get(server);
+        var links = data.links(worldPosition);
+        if (links.isEmpty()) return;
+        var support = worldPosition.relative(getBlockState().getValue(AnusBlock.FACING).getOpposite());
         int count = links.size();
         for (int i = 0; i < count && links.size() == count; i++) {
             Link link = links.get((cursor + i) % count);
