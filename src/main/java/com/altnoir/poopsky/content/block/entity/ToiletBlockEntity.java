@@ -56,9 +56,9 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
         return fluidHandler;
     }
 
-    private Fluid sourceFluid() {
-        if (isEndPortal()) return PoFluids.END_MATTER.get();
-        if (getBlockState().getValues().get(BaseToiletLavaBlock.LAVA) == Boolean.TRUE) return Fluids.LAVA;
+    public static Fluid sourceFluid(BlockState state) {
+        if (ToiletPortal.isEndPortal(state)) return PoFluids.END_MATTER.get();
+        if (state.getValues().get(BaseToiletLavaBlock.LAVA) == Boolean.TRUE) return Fluids.LAVA;
         return PoFluids.URINE.get();
     }
 
@@ -132,7 +132,7 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
         }
 
         private void refresh() {
-            Fluid source = sourceFluid();
+            Fluid source = sourceFluid(getBlockState());
             if (source != lastSource) {
                 lastSource = source;
                 setFluid(new FluidStack(source, capacity));
@@ -171,7 +171,7 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
 
         @Override
         public boolean isFluidValid(FluidStack stack) {
-            return stack.is(sourceFluid()) && stack.getComponentsPatch().isEmpty();
+            return stack.is(sourceFluid(getBlockState())) && stack.getComponentsPatch().isEmpty();
         }
 
         @Override

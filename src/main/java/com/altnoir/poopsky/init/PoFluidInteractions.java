@@ -1,14 +1,14 @@
 package com.altnoir.poopsky.init;
 
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
-import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
+import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidInteractionRegistry;
+import net.neoforged.neoforge.fluids.FluidType;
 
 public final class PoFluidInteractions {
     private PoFluidInteractions() {
@@ -16,7 +16,8 @@ public final class PoFluidInteractions {
 
     public static void register() {
         FluidInteractionRegistry.addInteraction(NeoForgeMod.WATER_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
-                PoFluidInteractions::hasUrineNeighbor, fluidState -> fluidState.isSource()
+                (level, pos, neighbor, state) -> neighborFluidType(level, neighbor) == PFluidTypes.URINE_FLUID_TYPE.get(),
+                fluidState -> fluidState.isSource()
                         ? PoBlocks.POOLIME_BLOCK.get().defaultBlockState()
                         : Blocks.CLAY.defaultBlockState()));
         FluidInteractionRegistry.addInteraction(PFluidTypes.URINE_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
@@ -25,11 +26,13 @@ public final class PoFluidInteractions {
                         : Blocks.CLAY.defaultBlockState()));
 
         FluidInteractionRegistry.addInteraction(PFluidTypes.URINE_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
-                NeoForgeMod.LAVA_TYPE.value(), fluidState -> fluidState.isSource()
+                (level, pos, neighbor, state) -> neighborFluidType(level, neighbor) == NeoForgeMod.LAVA_TYPE.value(),
+                fluidState -> fluidState.isSource()
                         ? Blocks.MAGMA_BLOCK.defaultBlockState()
                         : Blocks.NETHERRACK.defaultBlockState()));
         FluidInteractionRegistry.addInteraction(NeoForgeMod.LAVA_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
-                PoFluidInteractions::hasUrineNeighbor, fluidState -> fluidState.isSource()
+                (level, pos, neighbor, state) -> neighborFluidType(level, neighbor) == PFluidTypes.URINE_FLUID_TYPE.get(),
+                fluidState -> fluidState.isSource()
                         ? Blocks.OBSIDIAN.defaultBlockState()
                         : Blocks.NETHERRACK.defaultBlockState()));
 
@@ -41,11 +44,11 @@ public final class PoFluidInteractions {
         registerLavaIceInteraction(PoBlocks.RAW_WITHER_POOP_BLOCK.get(), Blocks.BLACKSTONE);
     }
 
-    private static boolean hasUrineNeighbor(Level level, BlockPos currentPos, BlockPos relativePos, FluidState currentState) {
-        var neighbor = level.getBlockState(relativePos);
-        return neighbor.getFluidState().getFluidType() == PFluidTypes.URINE_FLUID_TYPE.get()
-                || (neighbor.getBlock() instanceof AbstractToiletBlock
-                && !neighbor.getOptionalValue(BaseToiletLavaBlock.LAVA).orElse(false));
+    private static FluidType neighborFluidType(Level level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        return state.getBlock() instanceof AbstractToiletBlock
+                ? ToiletBlockEntity.sourceFluid(state).getFluidType()
+                : state.getFluidState().getFluidType();
     }
 
     private static void registerLavaIceInteraction(Block base, Block result) {
