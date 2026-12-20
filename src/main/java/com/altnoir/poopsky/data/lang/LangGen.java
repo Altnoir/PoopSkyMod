@@ -463,8 +463,8 @@ public final class LangGen {
         provider.add("tag.item.poopsky.tile_walls", "Tile Walls");
         provider.add("tag.item.poopsky.toilet_blocks", "Toilets");
         provider.add("tag.item.poopsky.villager_like", "Villager Food");
-        provider.add("tag.fluid.poopsky.fan_processing_catalysts.digesting", "Fan Digestion Fluids");
-        provider.add("tag.block.poopsky.fan_processing_catalysts.digesting", "Fan Digestion Blocks");
+        provider.add("tag.fluid.poopsky.fan_processing_catalysts.digesting", "Fan Processing Fluids");
+        provider.add("tag.block.poopsky.fan_processing_catalysts.digesting", "Fan Processing Blocks");
     }
 
     private static void addTooltips() {
@@ -491,7 +491,7 @@ public final class LangGen {
         provider.add("jei.category.poopsky.compooper", "Compooper");
         provider.add("jei.category.poopsky.sieve", "Sieve");
         provider.add("jei.category.poopsky.digesting", "Digesting");
-        provider.add("jei.category.poopsky.digesting.fan", "Place Digesting Fan After Urine Liquid");
+        provider.add("jei.category.poopsky.digesting.fan", "Fan behind Urine Liquid");
         provider.add("jei.category.poopsky.pop_explosion", "POP Explosion");
         provider.add("jei.category.poopsky.anal_pressing", "Anal Pressing");
         provider.add("jei.category.poopsky.fly_barrel", "Fly Barrel");
@@ -532,7 +532,7 @@ public final class LangGen {
     }
 
     private static void addCreate() {
-        provider.add("create.item_attributes.can_be_digested", "Can be digested");
+        provider.add("create.item_attributes.can_be_digested", "Can be processed by an Encased Fan");
     }
 
     private static void addTasks() {
