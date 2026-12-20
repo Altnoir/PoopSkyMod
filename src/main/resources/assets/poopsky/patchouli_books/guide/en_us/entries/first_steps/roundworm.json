@@ -3,29 +3,29 @@
   "icon": "poopsky:roundworm",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 10,
+  "sortnum": 9,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Loose Threads",
+      "title": "Gut Feeling",
       "item": "poopsky:roundworm",
-      "text": "Poop Leaves can drop a Roundworm. Roast it on a Campfire to get String."
+      "text": "Break Poop Leaves for a chance to find a Roundworm. You can roast it on a campfire."
     },
     {
       "type": "patchouli:text",
-      "title": "Hands Off the Column",
-      "text": "Plant a Roundworm to grow a climbing column. Touching it deals a little damage. It’s more handsy than most crops."
+      "title": "Living Pillars",
+      "text": "Place Roundworms and fertilize them to grow tall columns. Watch out, they hit back!"
     },
     {
       "type": "patchouli:text",
-      "title": "A Worm’s Seed Catalogue",
-      "text": "Use Bone Meal on the column to make it go to seed. Right-click empty-handed for Pumpkin or Melon Seeds.$(br2)Break a seeded segment to collect Roundworms and one random seed.$(li)Pumpkin Seeds$(li)Melon Seeds$(li)Beetroot Seeds"
+      "title": "Expecting Worms",
+      "text": "Fertilize a column until it goes to seed. Right-click empty-handed to pick Pumpkin or Melon Seeds.$(br2)Break a seeded segment for a Roundworm and one random seed type.$(li)Pumpkin Seeds$(li)Melon Seeds$(li)Beetroot Seeds"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/string",
-        "poopsky:second_steps/roundworm_block"
+        "poopsky:second_steps/string",
+        "poopsky:first_steps/roundworm_block"
       ]
     }
   ]

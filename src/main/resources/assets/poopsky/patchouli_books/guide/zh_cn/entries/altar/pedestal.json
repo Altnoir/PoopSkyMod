@@ -1,0 +1,24 @@
+{
+  "name": "置物台",
+  "icon": "poopsky:pedestal",
+  "category": "poopsky:altar",
+  "read_by_default": false,
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "一台一件",
+      "text": "置物台只能容纳一个物品，支持自动化输入输出。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:pedestal"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/ominous_altar"
+      ]
+    }
+  ]
+}

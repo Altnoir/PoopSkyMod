@@ -7,49 +7,39 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "The Fly Family Tree",
-      "text": "Each row shows two parents and a possible offspring. Parent order doesn’t matter.$(br2)These default recipes have a 20% mutation chance. A miss gives one parent type. If your pack rewrote the family tree, check JEI."
+      "title": "Fly Family Tree",
+      "text": "Each row shows two parents and a possible offspring. Order doesn’t matter. Base means a normal fly. Lt. means light.$(br2)Mutation chance is 20% by default. Otherwise you get a parent type. Check JEI for pack changes."
     },
     {
       "type": "patchouli:text",
-      "title": "Level 1 · Poop (1/2)",
-      "text": "$(li)Red + Blue → Purple$(li)Green + Blue → Cyan$(li)Red + Yellow → Orange$(li)Normal + Black → Gray$(li)Normal + Green → Lime$(li)Red + Green → Yellow"
+      "title": "Tier 1 · Poop",
+      "text": "$(li)Red+Blue→Purple$(li)Green+Blue→Cyan$(li)Red+Yellow→Orange$(li)Base+Black→Gray$(li)Base+Green→Lime$(li)Red+Green→Yellow$(li)Black+Yellow→Brown$(li)Purple+Pink→Magenta$(li)Base+Blue→Lt.Blue$(li)Base+Gray→Lt.Gray$(li)Base+Red→Pink$(li)Base+Copper→Black"
     },
     {
       "type": "patchouli:text",
-      "title": "Level 1 · Poop (2/2)",
-      "text": "$(li)Black + Yellow → Brown$(li)Purple + Pink → Magenta$(li)Normal + Blue → Light Blue$(li)Normal + Gray → Light Gray$(li)Normal + Red → Pink$(li)Normal + Copper → Black"
+      "title": "Tier 2 · Shit",
+      "text": "$(li)Normal+Orange→Copper$(li)Lt. Gray+Copper→Iron$(li)Green+Yellow→Dragon Fruit$(li)Dragon Fruit+Yellow→Glowstone$(li)Glowstone+Copper→Gold$(li)Lime+Gold→Emerald$(li)Purple+Cyan→Ender"
     },
     {
       "type": "patchouli:text",
-      "title": "Level 2 · Shit (1/2)",
-      "text": "$(li)Normal + Orange → Copper$(li)Light Gray + Copper → Iron$(li)Green + Yellow → Dragon Fruit$(li)Dragon Fruit + Yellow → Glowstone"
+      "title": "Tier 3 · Feces",
+      "text": "$(li)Gold+Emerald→Diamond$(li)Emerald+Diamond→Netherite"
     },
     {
       "type": "patchouli:text",
-      "title": "Level 2 · Shit (2/2)",
-      "text": "$(li)Glowstone + Copper → Gold$(li)Lime + Gold → Emerald$(li)Purple + Cyan → Ender"
+      "title": "Create / AE2",
+      "text": "With the mod installed:$(li)Create T2: Cyan+Iron→Zinc$(li)AE2 T2: Black+Glowstone→Sky Dust$(li)AE2 T3: Lt. Blue+Diamond→Certus Quartz"
     },
     {
       "type": "patchouli:text",
-      "title": "Level 3 · Feces",
-      "text": "$(li)Gold + Emerald → Diamond$(li)Emerald + Diamond → Netherite"
-    },
-    {
-      "type": "patchouli:text",
-      "title": "Crosses · Create / AE2",
-      "text": "Requires the corresponding mod.$(li)Create Lv. 2: Cyan + Iron → Zinc$(li)AE2 Lv. 2: Black + Glowstone → Sky Dust$(li)AE2 Lv. 3: Light Blue + Diamond → Certus"
-    },
-    {
-      "type": "patchouli:text",
-      "title": "Crosses · Mekanism",
-      "text": "Requires the corresponding mod.$(li)Lv. 2: Iron + Tin → Lead$(li)Lv. 2: Light Gray + Iron → Tin$(li)Lv. 3: Diamond + Lead → Osmium$(li)Lv. 3: Dragon Fruit + Emerald → Uranium$(li)Lv. 3: Purple + Osmium → Fluorite"
+      "title": "Mekanism",
+      "text": "With the mod installed:$(li)T2: Iron+Tin→Lead$(li)T2: Lt. Gray+Iron→Tin$(li)T3: Diamond+Lead→Osmium$(li)T3: Dragon Fruit+Emerald→Uranium$(li)T3: Purple+Osmium→Fluorite"
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/breeding_chest",
-        "poopsky:automation/feces",
+        "poopsky:first_steps/feces",
         "poopsky:fly/fly_barrel"
       ]
     }

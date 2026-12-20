@@ -3,7 +3,7 @@
   "icon": "poopsky:compooper",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 13,
+  "sortnum": 12,
   "pages": [
     {
       "type": "patchouli:text",
@@ -23,7 +23,7 @@
       "type": "patchouli:relations",
       "entries": [
         "poopsky:first_steps/sapling_poop_ball",
-        "poopsky:second_steps/urine_compooper",
+        "poopsky:first_steps/urine_compooper",
         "poopsky:first_steps/maggots"
       ]
     }

@@ -1,0 +1,42 @@
+{
+  "name": "Dung Beetle",
+  "icon": "poopsky:dung_beetle_spawn_egg",
+  "category": "poopsky:mobs",
+  "read_by_default": false,
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:dung_beetle",
+      "scale": 0.45,
+      "text": "The Poop Roller"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Where’s It From?",
+      "text": "Place any Shit block directly on top of any Feces. Under normal spawning conditions, Dung Beetles can appear on open ground around the pile.$(br2)If one is already nearby, another won’t spawn."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:poop_piece",
+      "title": "Follow the Trail",
+      "text": "Like a Snow Golem, a Dung Beetle leaves a trail as it walks. Those are Poop Pieces. Mind your step."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Treasure Balls",
+      "text": "Watch the particles around the beetle’s ball. White means common (90%), gold means rare (10%).$(br2)White balls give a random Pottery Sherd 70% of the time and a random Armor Trim Smithing Template the other 30%."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Struck Gold",
+      "text": "Golden balls can yield$(li)Dragon Head$(li)Heavy Core$(li)Nether Star$(li)4–16 Crying Obsidian$(li)Sculk Catalyst$(li)A book with a random level 100 enchantment"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/feces"
+      ]
+    }
+  ]
+}

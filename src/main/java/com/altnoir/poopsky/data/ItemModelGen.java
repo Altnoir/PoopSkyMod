@@ -70,6 +70,7 @@ public class ItemModelGen extends ReginthItemModelProvider {
         snailShell(PoItems.BLACK_SNAIL_SHELL, "black");
         generated(PoItems.URINE_BUCKET);
         withExistingParent("black_hole", mcLoc("item/generated")).texture("layer0", modLoc("item/black_hole"));
+        generated(PoItems.END_MATTER_BUCKET);
     }
 
     private void snailShell(ItemEntry<?> item, String color) {

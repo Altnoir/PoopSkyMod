@@ -6,6 +6,7 @@ import com.altnoir.abysslib.reginth.util.nullness.NonNullSupplier;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.ChiliVines;
 import com.altnoir.poopsky.content.block.PoTreeGrower;
+import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.p.*;
 import com.altnoir.poopsky.content.block.p.MyceliumBlock;
 import com.altnoir.poopsky.content.item.p.*;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.lighting.LightEngine;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -39,7 +41,6 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
 import static com.altnoir.poopsky.init.PoBlockRegistration.*;
@@ -51,7 +52,6 @@ public class PoBlocks {
     private static final float WOODEN_STRENGTH = 4.0F;
     private static final float HARD_STRENGTH = 10.0F;
     private static final float TOILET_RESISTANCE = 1200.0F;
-    private static final int LAVA_LIGHT_LEVEL = 15;
 
     private static final List<BlockEntry<ArcadeBlock>> ARCADE_BLOCKS = new ArrayList<>();
 
@@ -239,6 +239,20 @@ public class PoBlocks {
                     .mapColor(MapColor.TERRACOTTA_RED).noCollission().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)),
             (loot, block) -> loot.add(block, loot.createPetalsDrops(block))
     );
+    public static final BlockEntry<Block> SHADOW_BLOCK = registerBlock("shadow_block",
+            props -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.SCULK)));
+
+    public static final BlockEntry<ChairBlock> STOOL = registerBlock("stool", 88,
+            props -> new ChairBlock(poopProperties().pushReaction(PushReaction.DESTROY).noOcclusion()));
+    public static final BlockEntry<PoopCraftingTableBlock> POOP_CRAFTING_TABLE = registerBlock("poop_crafting_table", 88,
+            props -> new PoopCraftingTableBlock(poopProperties().noOcclusion()));
+    public static final BlockEntry<GlassJarBlock> GLASS_JAR = registerBlockWithItem("glass_jar", DEFAULT_STACK_SIZE,
+            props -> new GlassJarBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NONE)
+                    .strength(0.3F)
+                    .sound(SoundType.GLASS).noOcclusion()),
+            ReginthBlockLootTables::dropSelf, GlassJarBlockItem::new);
+
     public static final BlockEntry<CompooperBlock> COMPOOPER = registerBlockWithItem("compooper", DEFAULT_STACK_SIZE,
             props -> new CompooperBlock(simpleProperties(MapColor.COLOR_BROWN, 0.6F, SoundType.METAL)
                     .noOcclusion()
@@ -246,15 +260,11 @@ public class PoBlocks {
                     .requiresCorrectToolForDrops()),
             PoBlockLoot::createCompooperDrops,
             CompooperBlockItem::new);
-    public static final BlockEntry<ChairBlock> STOOL = registerBlock("stool", 88,
-            props -> new ChairBlock(poopProperties().pushReaction(PushReaction.DESTROY).noOcclusion()));
-    public static final BlockEntry<PoopCraftingTableBlock> POOP_CRAFTING_TABLE = registerBlock("poop_crafting_table", 88,
-            props -> new PoopCraftingTableBlock(poopProperties().noOcclusion()));
     public static final BlockEntry<WaterCompooperBlock> WATER_COMPOOPER = registerBlockWithHiddenItem("water_compooper", 64,
             props -> new WaterCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get())),
             (loot, block) -> loot.dropOther(block, COMPOOPER.get()));
     public static final BlockEntry<LavaCompooperBlock> LAVA_COMPOOPER = registerBlockWithHiddenItem("lava_compooper", 64,
-            props -> new LavaCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get()).lightLevel(state -> LAVA_LIGHT_LEVEL)),
+            props -> new LavaCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get()).lightLevel(state -> LightEngine.MAX_LEVEL)),
             (loot, block) -> loot.dropOther(block, COMPOOPER.get()));
     public static final BlockEntry<PowderSnowCompooperBlock> POWDER_SNOW_COMPOOPER = registerBlockWithHiddenItem("powder_snow_compooper", 64,
             props -> new PowderSnowCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get())),
@@ -262,17 +272,6 @@ public class PoBlocks {
     public static final BlockEntry<UrineCompooperBlock> URINE_COMPOOPER = registerBlockWithHiddenItem("urine_compooper", 64,
             props -> new UrineCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get()).randomTicks()),
             PoBlockLoot::createUrineCompooperDrops);
-    public static final BlockEntry<PigstyBlock> PIGSTY = registerBlockWithItem("pigsty", 64,
-            props -> new PigstyBlock(hardenedProperties(MapColor.COLOR_BROWN, SoundType.STONE)
-                    .noOcclusion().pushReaction(PushReaction.DESTROY)),
-            PoBlockLoot::createPigstyDrops,
-            PigstyBlockItem::new);
-    public static final BlockEntry<GlassJarBlock> GLASS_JAR = registerBlockWithItem("glass_jar", DEFAULT_STACK_SIZE,
-            props -> new GlassJarBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.NONE)
-                    .strength(0.3F)
-                    .sound(SoundType.GLASS).noOcclusion()),
-            ReginthBlockLootTables::dropSelf, GlassJarBlockItem::new);
 
     public static final BlockEntry<SieveBlock> SIEVE = registerBlock("sieve_stable",
             props -> new SieveBlock(BlockBehaviour.Properties.of()
@@ -285,10 +284,15 @@ public class PoBlocks {
             props -> new PlacerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                     .instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops().strength(3.5F)));
-    public static final BlockEntry<IgneousExtruderBlock> IGNEOUS_EXTRUDER = registerBlock("igneous_extruder",
-            props -> new IgneousExtruderBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+    public static final BlockEntry<CobblestonerBlock> COBBLESTONER = registerBlock("cobblestoner",
+            props -> new CobblestonerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
                     .instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops().strength(3.5F)));
+    public static final BlockEntry<PigstyBlock> PIGSTY = registerBlockWithItem("pigsty", 64,
+            props -> new PigstyBlock(hardenedProperties(MapColor.COLOR_BROWN, SoundType.STONE)
+                    .noOcclusion().pushReaction(PushReaction.DESTROY)),
+            PoBlockLoot::createPigstyDrops,
+            PigstyBlockItem::new);
     public static final BlockEntry<PoopTntBlock> POP = registerBlock("poop_tnt", 88,
             props -> new PoopTntBlock(simpleProperties(MapColor.FIRE, 0.0F, SoundType.GRASS)
                     .ignitedByLava()
@@ -359,17 +363,6 @@ public class PoBlocks {
                     .strength(0.5F)
                     .requiresCorrectToolForDrops()
                     .forceSolidOn().noOcclusion()));
-    public static final BlockEntry<SaltpeterClusterBlock> SALTPETER_CLUSTER = registerBlock("saltpeter_cluster",
-            props -> new SaltpeterClusterBlock(7.0F, 3.0F, BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
-                    .forceSolidOn()
-                    .noOcclusion()
-                    .sound(SoundType.AMETHYST_CLUSTER)
-                    .strength(1.5F)
-                    .lightLevel(state -> 5)
-                    .randomTicks()
-                    .pushReaction(PushReaction.DESTROY)),
-            (loot, block) -> loot.add(block, PoBlockLoot.createSaltpeterClusterDrop(loot, block)));
     public static final BlockEntry<MaggotsChunkLoaderBlock> MAGGOTS_CHUNK_LOADER = registerBlock("maggots_chunk_loader", 88,
             props -> new MaggotsChunkLoaderBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_WHITE)
@@ -389,10 +382,17 @@ public class PoBlocks {
                     .strength(1.5F)
                     .sound(SoundType.AMETHYST)
                     .requiresCorrectToolForDrops()));
-    // 木材
-    public static final BlockEntry<PoopLogBlock> POOP_LOG = registerPoopBlock("poop_log",
-            props -> new PoopLogBlock(logProperties(MapColor.COLOR_BROWN, SoundType.STEM).randomTicks()),
-            (loot, block) -> loot.add(block, PoBlockLoot.createSpallOreDrops(loot, block)));
+    public static final BlockEntry<SaltpeterClusterBlock> SALTPETER_CLUSTER = registerBlock("saltpeter_cluster",
+            props -> new SaltpeterClusterBlock(7.0F, 3.0F, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .forceSolidOn()
+                    .noOcclusion()
+                    .sound(SoundType.AMETHYST_CLUSTER)
+                    .strength(1.5F)
+                    .lightLevel(state -> 5)
+                    .randomTicks()
+                    .pushReaction(PushReaction.DESTROY)),
+            (loot, block) -> loot.add(block, PoBlockLoot.createSaltpeterClusterDrop(loot, block)));
     public static final BlockEntry<SaltpeterClusterBlock> LARGE_SALTPETER_BUD = registerBlock("large_saltpeter_bud",
             props -> new SaltpeterClusterBlock(5.0F, 3.0F, BlockBehaviour.Properties.ofFullCopy(SALTPETER_CLUSTER.get())
                     .sound(SoundType.MEDIUM_AMETHYST_BUD)
@@ -408,6 +408,10 @@ public class PoBlocks {
                     .sound(SoundType.SMALL_AMETHYST_BUD)
                     .lightLevel(state -> 1)),
             ReginthBlockLootTables::dropWhenSilkTouch);
+    // 木材
+    public static final BlockEntry<PoopLogBlock> POOP_LOG = registerPoopBlock("poop_log",
+            props -> new PoopLogBlock(logProperties(MapColor.COLOR_BROWN, SoundType.STEM).randomTicks()),
+            (loot, block) -> loot.add(block, PoBlockLoot.createSpallOreDrops(loot, block)));
     public static final BlockEntry<PoopLogBlock> POOP_WOOD = registerDecoMaterialBlock("poop_wood", 88,
             props -> new PoopLogBlock(logProperties(MapColor.COLOR_BROWN, SoundType.STEM).randomTicks()),
             (loot, block) -> loot.add(block, PoBlockLoot.createSpallOreDrops(loot, block)));
@@ -491,7 +495,6 @@ public class PoBlocks {
             props -> new PressurePlateBlock(BlockSetType.CRIMSON, BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_PRESSURE_PLATE)));
     public static final BlockEntry<ButtonBlock> PRIMO_BUTTON = registerDecoMaterialBlock("primo_button", 64,
             props -> new ButtonBlock(BlockSetType.CRIMSON, 30, BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_BUTTON)));
-    public static final BlockEntry<ArcadeBlock> RED_ARCADE = registerArcadeBlock("red_arcade", DyeColor.RED);
 
     // 树叶与植物
     public static final BlockEntry<ParticleLeavesBlock> POOP_LEAVES = registerBlock("poop_leaves", 88,
@@ -570,6 +573,7 @@ public class PoBlocks {
                     BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_OAK_SAPLING)),
             PoBlockLoot::dropPottedContents);
     // 街机与扭蛋机
+    public static final BlockEntry<ArcadeBlock> RED_ARCADE = registerArcadeBlock("red_arcade", DyeColor.RED);
     public static final BlockEntry<ArcadeBlock> BROWN_ARCADE = registerArcadeBlock("brown_arcade", DyeColor.BROWN);
     public static final BlockEntry<ArcadeBlock> BLUE_ARCADE = registerArcadeBlock("blue_arcade", DyeColor.BLUE);
     public static final BlockEntry<GachaBlock> GACHA_MACHINE = registerBlock("gacha_machine", 64,
@@ -620,13 +624,15 @@ public class PoBlocks {
             PoBlockLoot::createToiletDrops, ToiletBlockItem::new);
     public static final BlockEntry<HardToiletBlock> HARD_TOILET = registerBlockWithItem("hard_toilet", POOP_STACK_SIZE,
             props -> new HardToiletBlock(toiletProperties(MapColor.STONE, HARD_STRENGTH, SoundType.STONE, NoteBlockInstrument.BASEDRUM)
-                    .lightLevel(lavaLightLevel())
+                    .lightLevel(state -> state.getValue(BaseToiletLavaBlock.LAVA) || ToiletPortal.isEndPortal(state)
+                            ? LightEngine.MAX_LEVEL : 0)
                     .requiresCorrectToolForDrops()
                     .randomTicks()
                     .ignitedByLava()),
             PoBlockLoot::createToiletDrops, ToiletBlockItem::new);
     // 流体与作物
     public static final BlockEntry<? extends LiquidBlock> URINE_LIQUID = PoFluids.URINE_LIQUID;
+    public static final BlockEntry<? extends LiquidBlock> END_MATTER = PoFluids.END_MATTER_BLOCK;
     public static final BlockEntry<PortableToiletBlock> GINKGO_TOILET = registerBlock("ginkgo_toilet", 1,
             props -> new PortableToiletBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_YELLOW)
@@ -909,10 +915,6 @@ public class PoBlocks {
 
     public static List<BlockEntry<ArcadeBlock>> getArcadeBlocks() {
         return List.copyOf(ARCADE_BLOCKS);
-    }
-
-    private static ToIntFunction<BlockState> lavaLightLevel() {
-        return state -> state.getValue(BaseToiletLavaBlock.LAVA) ? LAVA_LIGHT_LEVEL : 0;
     }
 
     public static void register() {

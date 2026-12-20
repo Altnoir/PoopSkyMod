@@ -3,29 +3,24 @@
   "icon": "poopsky:maggots_seeds",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 14,
+  "sortnum": 13,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Tenants in the Tank",
+      "title": "Bucket Buddies",
       "item": "poopsky:maggots_seeds",
-      "text": "A Compooper full of Urine eventually produces Maggots. Right-click to collect them or extract from underneath. The tenants pay rent by the head."
+      "text": "Leave a Compooper full of Urine for a while. When Maggots appear, right-click to collect them or extract them from below."
     },
     {
       "type": "patchouli:text",
-      "title": "You Reap What You Squirm",
-      "text": "Plant Maggots as seeds. The crop gives you more to replant or put toward raising flies."
-    },
-    {
-      "type": "patchouli:text",
-      "title": "Maggot and Veg",
-      "text": "Harvest a mature crop for 1–3 Maggots and one random extra.$(li)Sweet Berries$(li)Carrot$(li)Potato$(li)Beetroot Seeds"
+      "title": "Sow Some Grubs",
+      "text": "Plant Maggots like seeds. Each ripe crop yields a random pick.$(li)Sweet Berries$(li)Carrot$(li)Potato$(li)Beetroot Seeds"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:fly/fly",
-        "poopsky:food/maggot_snacks"
+        "poopsky:mobs/fly",
+        "poopsky:food/simple_foods"
       ]
     }
   ]

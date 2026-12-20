@@ -29,7 +29,7 @@ public final class BlockTagGen {
     private static void generate(ReginthTagsProvider.IntrinsicImpl<Block> provider) {
         BlockTagGen.provider = provider;
 
-        tag(PoTags.Blocks.PLUNGER_MINEABLE)
+        tag(PoTags.Blocks.DRAGON_FRUIT_WAND_MINEABLE)
                 .addTag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .addTag(BlockTags.MINEABLE_WITH_AXE)
                 .addTag(BlockTags.MINEABLE_WITH_SHOVEL)
@@ -318,7 +318,7 @@ public final class BlockTagGen {
                 PoBlocks.PLACER.get(),
                 PoBlocks.PEDESTAL.get(),
                 PoBlocks.OMINOUS_ALTAR.get(),
-                PoBlocks.IGNEOUS_EXTRUDER.get(),
+                PoBlocks.COBBLESTONER.get(),
                 PoBlocks.BREEDING_CHEST.get(),
                 PoBlocks.OVERCLOCK_UNIT.get(),
                 PoBlocks.MAGGOTS_CHUNK_LOADER.get(),
@@ -344,6 +344,7 @@ public final class BlockTagGen {
 
         tag(BlockTags.MINEABLE_WITH_HOE)
                 .add(
+                        PoBlocks.SHADOW_BLOCK.get(),
                         PoBlocks.POOPSKY_BLOCK.get(),
                         PoBlocks.STOOL.get(),
                         PoBlocks.POOP_PIECE.get(),

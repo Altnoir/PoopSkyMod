@@ -1,0 +1,30 @@
+{
+  "name": "造石器",
+  "icon": "poopsky:cobblestoner",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "产石，轻而易举",
+      "text": "在造石器的两个侧面放置液体，比如放水源和熔岩源，默认就是产出圆石。$(br2)想让造石器产出石头，就在它正下方放置一块石头；换成黑曜石就会产出黑曜石。$(br2)其他液体和底座的搭配见 JEI。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:cobblestoner"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "一台顶两台",
+      "text": "剩下的两个侧面再各放一个水源和熔岩源，产石速度就能翻倍。$(br2)成品将从上方喷出，最好是在顶部接个箱子。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/liquid_interactions",
+        "poopsky:automation/overclock_unit"
+      ]
+    }
+  ]
+}

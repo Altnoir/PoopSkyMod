@@ -170,9 +170,9 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
     private static boolean produce(ServerLevel level, BlockPos pos, Pig pig) {
         PigstyBlockEntity[] pair = level.getBlockEntity(pos) instanceof PigstyBlockEntity pigsty ? pigsty.getPair() : null;
         if (pair == null) return false;
-        boolean spicy = pig.hasEffect(PoEffects.INTESTINAL_SPASM);
-        if (!PigstyBlockEntity.insertProduct(pair, spicy ? PoItems.CHILI_POOP.get() : PoItems.POOP.get())) {
-            ToiletUtil.onPoop(level, pig, spicy, false, 0.05F, 0.5F, true);
+        var product = pig.hasEffect(PoEffects.INTESTINAL_SPASM) ? PoItems.CHILI_POOP.get() : PoItems.POOP.get();
+        if (!PigstyBlockEntity.insertProduct(pair, product)) {
+            ToiletUtil.onPoop(level, pig, product, 0.05F, 0.5F, true);
         } else {
             ToiletUtil.playPoopEffects(level, pig.getX(), pig.getY() + 0.05, pig.getZ(), level.random.nextFloat() + 0.5F);
         }

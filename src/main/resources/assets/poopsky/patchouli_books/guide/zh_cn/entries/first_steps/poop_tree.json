@@ -3,7 +3,7 @@
   "icon": "poopsky:poop_log",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 6,
+  "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:spotlight",
@@ -15,7 +15,7 @@
     {
       "type": "patchouli:stonecutting",
       "recipe": "poopsky:poop_empty_log_from_poop_log_stonecutting",
-      "text": "切石机把粪便原木切成空心粪便木。可用于给$(l:poopsky:second_steps/poop_tnt)POP$()搭炮管。"
+      "text": "切石机把粪便原木切成空心粪便木。可用于给$(l:poopsky:first_steps/poop_tnt)POP$()搭炮管。"
     },
     {
       "type": "patchouli:text",
@@ -32,7 +32,7 @@
       "entries": [
         "poopsky:first_steps/spall",
         "poopsky:first_steps/roundworm",
-        "poopsky:first_steps/coal_block"
+        "poopsky:second_steps/coal_block"
       ]
     }
   ]

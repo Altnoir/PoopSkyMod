@@ -1,0 +1,25 @@
+{
+  "name": "Gacha Machine",
+  "icon": "poopsky:gacha_machine",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Who’s Inside?",
+      "text": "Aim at the Gacha Machine with a token in hand and hold right-click. Each turn gives you a capsule containing a random friendly mob."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:gacha_machine"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/arcade",
+        "poopsky:food/special_foods"
+      ]
+    }
+  ]
+}

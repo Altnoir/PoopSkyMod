@@ -3,7 +3,9 @@ package com.altnoir.poopsky.impl.event;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.client.inventory.PoopCraftingMenu;
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
+import com.altnoir.poopsky.content.block.entity.Overclockable;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
 import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import com.altnoir.poopsky.content.block.p.PigstyBlock;
@@ -31,6 +33,8 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,6 +66,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.FungusBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
@@ -79,6 +85,7 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -86,10 +93,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 public class PoGameEvents {
+    private static final Map<ResourceKey<Level>, Set<BlockPos>> OVERCLOCK_RESYNCS = new HashMap<>();
+
     public static void registerGame(IEventBus gameEventBus) {
         gameEventBus.addListener(PoGameEvents::onItemCrafted);
         gameEventBus.addListener(PoGameEvents::onRightClickBlock);
@@ -115,6 +123,8 @@ public class PoGameEvents {
         gameEventBus.addListener(PoGameEvents::onPlayerTick);
         gameEventBus.addListener(PoGameEvents::onServerTick);
         gameEventBus.addListener(PenroseReceiverCleanup::cleanLoadedParts);
+        gameEventBus.addListener(PoGameEvents::onChunkLoad);
+        gameEventBus.addListener(PoGameEvents::onChunkUnload);
         gameEventBus.addListener(PoCommands::register);
     }
 
@@ -152,19 +162,20 @@ public class PoGameEvents {
         var heldItem = player.getItemInHand(hand);
 
         if (!(heldItem.getItem() instanceof BottleItem) && !heldItem.is(Tags.Items.BUCKETS_EMPTY)) return;
-        if (!(level.getBlockState(pos).getBlock() instanceof AbstractToiletBlock abstractToiletBlock)) return;
-        if (abstractToiletBlock instanceof BaseToiletLavaBlock && level.getBlockState(pos).getValue(BaseToiletLavaBlock.LAVA))
-            return;
+        var state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof AbstractToiletBlock)) return;
+        if (state.getBlock() instanceof BaseToiletLavaBlock && state.getValue(BaseToiletLavaBlock.LAVA)) return;
 
         if (!level.isClientSide) {
             SoundEvent sound;
             Item item;
+            boolean portal = ToiletPortal.isEndPortal(state);
             if (heldItem.is(Tags.Items.BUCKETS_EMPTY)) {
                 sound = SoundEvents.BUCKET_FILL;
-                item = PoItems.URINE_BUCKET.get();
+                item = portal ? PoItems.END_MATTER_BUCKET.get() : PoItems.URINE_BUCKET.get();
             } else {
                 sound = SoundEvents.BOTTLE_FILL;
-                item = PoItems.URINE_BOTTLE.get();
+                item = portal ? PoItems.END_MATTER_BOTTLE.get() : PoItems.URINE_BOTTLE.get();
             }
             level.playSound(null, pos, sound, SoundSource.PLAYERS, 1.0F, 0.6F);
             level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
@@ -186,13 +197,17 @@ public class PoGameEvents {
         if (!stack.isEmpty() && stack.getItem() instanceof BottleItem) {
             BlockHitResult blockhitresult = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
             BlockPos blockpos = blockhitresult.getBlockPos();
+            if (blockhitresult.getType() != HitResult.Type.BLOCK || !level.mayInteract(player, blockpos)) return;
 
-            if (blockhitresult.getType() == HitResult.Type.BLOCK && level.mayInteract(player, blockpos) && level.getFluidState(blockpos).is(PoFluids.URINE.get())) {
+            var fluid = level.getFluidState(blockpos);
+            boolean endMatter = fluid.is(PoFluids.END_MATTER.get());
+            if (endMatter || fluid.is(PoFluids.URINE.get())) {
                 if (!level.isClientSide) {
                     level.playSound(null, blockpos, SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 0.6F);
                     level.gameEvent(player, GameEvent.FLUID_PICKUP, blockpos);
 
-                    ItemStack itemStack = ItemUtils.createFilledResult(stack, player, new ItemStack(PoItems.URINE_BOTTLE.get()));
+                    Item bottle = endMatter ? PoItems.END_MATTER_BOTTLE.get() : PoItems.URINE_BOTTLE.get();
+                    ItemStack itemStack = ItemUtils.createFilledResult(stack, player, new ItemStack(bottle));
                     player.setItemInHand(event.getHand(), itemStack);
                 }
 
@@ -324,9 +339,11 @@ public class PoGameEvents {
             event.getSettings().setSpawn(spawn, 90.0F);
             level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
 
-            BlockPos islandCenter = generator.registerGuaranteedSpawn(level.getSeed(), spawn);
-            ChunkPos islandChunk = new ChunkPos(islandCenter);
-            level.getChunk(islandChunk.x, islandChunk.z);
+            if (Config.generatePoopIslands) {
+                BlockPos islandCenter = generator.registerGuaranteedSpawn(level.getSeed(), spawn);
+                ChunkPos islandChunk = new ChunkPos(islandCenter);
+                level.getChunk(islandChunk.x, islandChunk.z);
+            }
         }
     }
 
@@ -350,6 +367,7 @@ public class PoGameEvents {
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
+        TimeBellItem.onLogin(player);
         var server = Objects.requireNonNull(player.getServer());
         PacketDistributor.sendToPlayer(player, VoidBlackHoleSavedData.get(server).createPayload());
         ServerLevel overworld = server.overworld();
@@ -372,6 +390,7 @@ public class PoGameEvents {
 
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            TimeBellItem.onLogout(player);
             ToiletUtil.clearPendingEndToiletTeleport(player);
         }
     }
@@ -491,7 +510,73 @@ public class PoGameEvents {
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
-        TimeBellItem.tickPending(event.getServer());
         TimeBellItem.freezeTick(event.getServer());
+        resyncBoundaryOverclocks(event.getServer());
+    }
+
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        scheduleBoundaryResync(event);
+    }
+
+    public static void onChunkUnload(ChunkEvent.Unload event) {
+        scheduleBoundaryResync(event);
+    }
+
+    private static void scheduleBoundaryResync(ChunkEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getChunk() instanceof LevelChunk chunk)) return;
+        // Most chunks contain no overclock units. Reject whole sections from their palettes first.
+        var sections = chunk.getSections();
+        for (int i = 0; i < sections.length; i++) {
+            LevelChunkSection section = sections[i];
+            if (section.hasOnlyAir() || !section.maybeHas(state -> state.is(PoBlocks.OVERCLOCK_UNIT.get()))) continue;
+
+            int baseY = chunk.getSectionYFromSectionIndex(i) << 4;
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    checkBoundary(level, chunk.getPos(), section, baseY, x, y, 0);
+                    checkBoundary(level, chunk.getPos(), section, baseY, x, y, 15);
+                }
+                for (int z = 1; z < 15; z++) {
+                    checkBoundary(level, chunk.getPos(), section, baseY, 0, y, z);
+                    checkBoundary(level, chunk.getPos(), section, baseY, 15, y, z);
+                }
+            }
+        }
+    }
+
+    private static void checkBoundary(ServerLevel level, ChunkPos chunk, LevelChunkSection section,
+                                      int baseY, int x, int y, int z) {
+        if (!section.getBlockState(x, y, z).is(PoBlocks.OVERCLOCK_UNIT.get())) return;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                int localX = x + dx;
+                int localZ = z + dz;
+                if (localX >= 0 && localX < 16 && localZ >= 0 && localZ < 16) continue;
+                int worldX = chunk.getMinBlockX() + localX;
+                int worldZ = chunk.getMinBlockZ() + localZ;
+                if (!level.hasChunk(worldX >> 4, worldZ >> 4)) continue;
+                Set<BlockPos> targets = OVERCLOCK_RESYNCS.computeIfAbsent(level.dimension(), key -> new HashSet<>());
+                for (int dy = -1; dy <= 1; dy++) {
+                    targets.add(new BlockPos(worldX, baseY + y + dy, worldZ));
+                }
+            }
+        }
+    }
+
+    private static void resyncBoundaryOverclocks(MinecraftServer server) {
+        if (OVERCLOCK_RESYNCS.isEmpty()) return;
+        var iterator = OVERCLOCK_RESYNCS.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var entry = iterator.next();
+            ServerLevel level = server.getLevel(entry.getKey());
+            if (level != null) {
+                for (BlockPos target : entry.getValue()) {
+                    if (level.hasChunkAt(target) && level.getBlockEntity(target) instanceof Overclockable machine) {
+                        machine.getOverclockState().refresh(level, target);
+                    }
+                }
+            }
+            iterator.remove();
+        }
     }
 }

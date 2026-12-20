@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.client.model;
 
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
 import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
@@ -239,6 +240,10 @@ public class ToiletBakedModel extends BakedModelWrapper<BakedModel> {
 
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction face, RandomSource random, ModelData modelData, @Nullable RenderType renderType) {
+        if (state != null && ToiletPortal.isEndPortal(state)) {
+            var quads = originalModel.getQuads(state, face, random, modelData, renderType);
+            return replaceToiletSprite(quads, originalModel, modelData.get(TOILET_TYPE_PROPERTY));
+        }
         BakedModel selected = selectModel(state, modelData);
         int yRot = getYRotation(state);
         Direction sourceFace = face == null ? null : unrotateDirection(face, yRot);

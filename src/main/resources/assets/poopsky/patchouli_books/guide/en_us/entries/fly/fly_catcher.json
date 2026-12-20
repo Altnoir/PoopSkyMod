@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "A Fly in Your Pocket",
-      "text": "Right-click an adult with a Fly Catcher to turn it into an item of its color at a cost of one durability. You can’t catch an occupied mount. Catching a saddled fly leaves its saddle on the ground.$(br2)That buzz in your pocket is productive capital."
+      "title": "Pocket a Fly",
+      "text": "Right-click an adult fly with a Fly Catcher. Make sure nobody’s riding it."
     },
     {
       "type": "patchouli:crafting",
@@ -17,7 +17,7 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:fly/fly",
+        "poopsky:mobs/fly",
         "poopsky:fly/breeding_chest"
       ]
     }

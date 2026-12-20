@@ -3,25 +3,20 @@
   "icon": "poopsky:urine_bucket",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 8,
+  "sortnum": 6,
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "水火不容，能出建材",
-      "text": "水流碰熔岩源得黑曜石，碰流动熔岩得圆石。粪水也是一门学问，配法查 JEI 的液体交互。$(br2)怕把原料都祸害了，先拿一桶试。"
-    },
-    {
-      "type": "patchouli:text",
-      "title": "试出结果，让机器接锅",
-      "text": "要反复产同一种建材，就换$(l:poopsky:second_steps/igneous_extruder)自动刷石机$()。机器有自己的配方，摆之前看好液源和底座。"
+      "title": "“三角恋”",
+      "text": "水源接触粪水会变成黏屎块，流水则是变黏土块。$(li)熔岩源接触粪水变为黑曜石，流动的熔岩则是变下界岩。$(br2)反过来，粪水源遇水变砂土，遇熔岩变岩浆块。更多液体交互见 JEI。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:second_steps/urine_bucket",
-        "poopsky:second_steps/water_compooper",
+        "poopsky:first_steps/urine_bucket",
+        "poopsky:first_steps/water_compooper",
         "poopsky:second_steps/lava",
-        "poopsky:second_steps/igneous_extruder"
+        "poopsky:automation/cobblestoner"
       ]
     }
   ]

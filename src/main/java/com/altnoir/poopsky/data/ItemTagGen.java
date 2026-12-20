@@ -71,7 +71,9 @@ public final class ItemTagGen {
                         PoItems.GAME_DISK_ROUNDWORM.get(),
                         PoItems.GAME_DISK_BLOCKTRIS.get(),
                         PoItems.GAME_DISK_TOUHOU.get(),
-                        PoItems.GAME_DISK_PONG.get()
+                        PoItems.GAME_DISK_PONG.get(),
+                        PoItems.GAME_DISK_800.get(),
+                        PoItems.GAME_DISK_POP_SWEEP.get()
                 );
         tag(PoTags.Items.FLUSH_TOILET_SAVE).addTag(PoTags.Items.POOPS).addTag(PoTags.Items.SHITS);
         copy(PoTags.Blocks.BREEDING_CHEST_ACCELERATOR, PoTags.Items.BREEDING_CHEST_ACCELERATOR);
@@ -94,9 +96,9 @@ public final class ItemTagGen {
             }
         }
 
-        tag(ItemTags.DURABILITY_ENCHANTABLE).add(PoItems.POOP_ON_A_STICK.get(), PoItems.DRAGON_FRUIT_PLUNGER.get());
-        tag(ItemTags.MINING_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_PLUNGER.get());
-        tag(ItemTags.MINING_LOOT_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_PLUNGER.get());
+        tag(ItemTags.DURABILITY_ENCHANTABLE).add(PoItems.POOP_ON_A_STICK.get(), PoItems.DRAGON_FRUIT_WAND.get());
+        tag(ItemTags.MINING_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_WAND.get());
+        tag(ItemTags.MINING_LOOT_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_WAND.get());
 
         tag(PoTags.Items.CAN_COMPOSTABLE)
                 .add(
@@ -129,6 +131,9 @@ public final class ItemTagGen {
                         PoItems.POOP_VEGETABLE_STICKS.get(),
                         PoItems.POOBURGER_MEAT.get(),
                         PoItems.POOBURGER.get(),
+                        PoItems.CHILI_POOBURGER.get(),
+                        PoItems.GOLDEN_POOBURGER.get(),
+                        PoItems.WITHER_POOBURGER.get(),
                         PoItems.POOPSICLE.get(),
                         PoItems.POOP_PASTA.get(),
                         PoItems.POODDING.get(),
@@ -155,6 +160,9 @@ public final class ItemTagGen {
                         PoItems.POOP_VEGETABLE_STICKS.get(),
                         PoItems.POOBURGER_MEAT.get(),
                         PoItems.POOBURGER.get(),
+                        PoItems.CHILI_POOBURGER.get(),
+                        PoItems.GOLDEN_POOBURGER.get(),
+                        PoItems.WITHER_POOBURGER.get(),
                         PoItems.POOPSICLE.get(),
                         PoItems.POOP_PASTA.get(),
                         PoItems.POODDING.get(),
@@ -176,6 +184,9 @@ public final class ItemTagGen {
                 .add(PoItems.POOP_VEGETABLE_STICKS.get())
                 .add(PoItems.POOBURGER_MEAT.get())
                 .add(PoItems.POOBURGER.get())
+                .add(PoItems.CHILI_POOBURGER.get())
+                .add(PoItems.GOLDEN_POOBURGER.get())
+                .add(PoItems.WITHER_POOBURGER.get())
                 .add(PoItems.POOP_PASTA.get())
                 .add(PoItems.POODDING.get())
                 .add(PoItems.URINE_BOTTLE.get())
@@ -260,6 +271,9 @@ public final class ItemTagGen {
                         PoItems.POOP_VEGETABLE_STICKS.get(),
                         PoItems.POOBURGER_MEAT.get(),
                         PoItems.POOBURGER.get(),
+                        PoItems.CHILI_POOBURGER.get(),
+                        PoItems.GOLDEN_POOBURGER.get(),
+                        PoItems.WITHER_POOBURGER.get(),
                         PoItems.POOPSICLE.get(),
                         PoItems.POOP_PASTA.get(),
                         PoItems.POODDING.get(),

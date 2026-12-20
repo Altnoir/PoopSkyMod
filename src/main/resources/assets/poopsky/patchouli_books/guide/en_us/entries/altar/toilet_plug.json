@@ -1,0 +1,27 @@
+{
+  "name": "Toilet Plug",
+  "icon": "poopsky:toilet_plug",
+  "category": "poopsky:altar",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Two Jars, One Plug",
+      "text": "$(li)Center a Stick.$(li)Fill the pedestals with 1 normal fly, 4 Breeze Rods and 3 Ominous Filthy Ingots.$(li)Supply 8,000 mB of Urine in two full jars.$(br2)Right-click empty-handed to collect."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Licensed to Plunge",
+      "text": "Right-click a block to place the plug, then right-click it to ride. Press C to dismount by default. You can rebind it.$(br2)Craft a Placer with your plug or $(l:poopsky:altar/dragon_fruit_wand)upgrade it to a Dragon Fruit Wand$()."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/ominous_altar",
+        "poopsky:automation/placer",
+        "poopsky:altar/dragon_fruit_wand"
+      ]
+    }
+  ]
+}

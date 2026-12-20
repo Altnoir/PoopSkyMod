@@ -1,0 +1,53 @@
+{
+  "name": "Fly",
+  "icon": "poopsky:fly",
+  "category": "poopsky:mobs",
+  "read_by_default": false,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:fly",
+      "scale": 0.7,
+      "text": "Put down that swatter. This little worker earns its keep."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Dirty Workers",
+      "text": "$(li)Place a Carved Pumpkin on a Maggots Block to get a fly.$(li)Catch it with a Fly Catcher.$(li)Take it to a Breeding Chest or Fly Barrel."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Flying Colors",
+      "text": "Right-click a fly with dye or breed basic colors together. White dye restores a normal fly.$(li)Drowning damage turns flies blue. Dragon Breath Chili turns them red.$(li)Cactus pricks turn them green. Lightning turns them black."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Colorful Maggots",
+      "text": "Matching parents produce Maggots of their color. With different colors, the game first tries mixing them like dyes."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Tiny Happy Ghast?",
+      "text": "Saddle a fly. At half size or smaller, right-click it empty-handed to ride.$(br2)Starting at normal size? Eat two $(l:poopsky:food/scale_pellets)Mini Mushrooms$()."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:poop_on_a_stick"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Fly by Sight",
+      "text": "$(li)Hold Poop On A Stick in either hand to fly where you look.$(li)Switch away to hover. Sneak to dismount.$(li)Right-click to boost for 7 durability.$(br2)When it wears out, you get a regular Fishing Rod back."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:fly/fly_catcher",
+        "poopsky:fly/breeding_chest",
+        "poopsky:first_steps/maggots",
+        "poopsky:food/scale_pellets"
+      ]
+    }
+  ]
+}

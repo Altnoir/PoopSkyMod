@@ -6,7 +6,6 @@ import com.altnoir.poopsky.game.client.ClientGame;
 import com.altnoir.poopsky.game.client.graphics.Sprite;
 import com.altnoir.poopsky.game.model.TouhouGameState;
 import com.altnoir.poopsky.init.PoKeyBoardInput;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -14,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec2;
 
 public class ClientTouhouGame extends ClientGame {
+    private static final ResourceLocation BOARD = PoopSky.loc("textures/games/background/touhou_background.png");
     private static final int GAME_OFFSET_X = 8;
     private static final float TICK_NANOS = 50_000_000.0F;
     private static final ResourceLocation PLAYER_TEXTURE = PoopSky.loc("textures/games/sprite/touhou_player.png");
@@ -33,6 +33,16 @@ public class ClientTouhouGame extends ClientGame {
     private final Sprite doublePowerUp = new Sprite(Vec2.ZERO, new Vec2(TouhouGameState.POWERUP_SIZE, TouhouGameState.POWERUP_SIZE), DOUBLE_POWERUP_TEXTURE);
     private final Sprite dingPowerUp = new Sprite(Vec2.ZERO, new Vec2(TouhouGameState.POWERUP_SIZE, TouhouGameState.POWERUP_SIZE), DING_POWERUP_TEXTURE);
     private long snapshotNanos;
+
+    @Override
+    public ResourceLocation getBackground() {
+        return BOARD;
+    }
+
+    @Override
+    public boolean showScore() {
+        return false;
+    }
 
     @Override
     public void applySnapshot(CompoundTag tag) {
@@ -85,51 +95,38 @@ public class ClientTouhouGame extends ClientGame {
     }
 
     private void renderInfo(GuiGraphics graphics, int posX, int posY) {
-        var font = Minecraft.getInstance().font;
-        int infoX = posX + GAME_OFFSET_X + TouhouGameState.PLAY_WIDTH + 7;
-        int infoY = posY + 8;
-
-        graphics.drawString(font, Component.translatable("gui.gamingconsole.score"), infoX, infoY, 0x555555, false);
-        graphics.drawString(font, String.valueOf(state.getScore()), infoX, infoY + 10, 0xFFD700);
-
-        graphics.drawString(font, Component.translatable("gui.gamingconsole.touhou.wave"), infoX, infoY + 30, 0x555555, false);
-        graphics.drawString(font, String.valueOf(state.getWave() + 1), infoX, infoY + 40, 0x87CEEB);
+        int center = posX + 188;
+        int scoreCenter = posX + 179;
+        label(graphics, Component.translatable("gui.gamingconsole.score"), scoreCenter, posY + 8, 36, 0x61412B);
+        label(graphics, Component.literal(String.valueOf(state.getScore())), scoreCenter, posY + 19, 36, 0x964315);
+        label(graphics, Component.translatable("gui.gamingconsole.touhou.wave"), center, posY + 37, 54, 0x61412B);
+        label(graphics, Component.literal(String.valueOf(state.getWave() + 1)), center, posY + 48, 54, 0x274B43);
 
         if (state.getBossSpawnTimer() > 0) {
-            graphics.drawString(font, Component.translatable("gui.gamingconsole.touhou.next_boss"), infoX, infoY + 60, 0x555555, false);
+            label(graphics, Component.translatable("gui.gamingconsole.touhou.next_boss"), center, posY + 66, 54, 0x61412B);
         } else {
-            graphics.drawString(font, Component.translatable("gui.gamingconsole.touhou.boss_hp"), infoX, infoY + 60, 0x555555, false);
-            int hp = Math.max(0, state.getBossHp());
+            label(graphics, Component.translatable("gui.gamingconsole.touhou.boss_hp"), center, posY + 66, 54, 0x61412B);
             int maxHp = Math.max(1, state.getBossMaxHp());
-            graphics.fill(infoX + 1, infoY + 71, infoX + 58, infoY + 77, 0xFF333333);
-            graphics.fill(infoX, infoY + 70, infoX + (int) (57.0F * hp / maxHp), infoY + 76, 0xFFCC2222);
+            int hp = Math.clamp(state.getBossHp(), 0, maxHp);
+            int left = center - 26;
+            int right = left + Math.round(52.0F * hp / maxHp);
+            graphics.fill(left, posY + 78, right, posY + 83, 0xFFC4432C);
+            graphics.fill(left, posY + 78, right, posY + 79, 0xFFFF9752);
         }
+
         Component keyName1 = PoKeyBoardInput.ARCADE_BUTTON1.getTranslatedKeyMessage();
         Component keyName2 = PoKeyBoardInput.ARCADE_BUTTON2.getTranslatedKeyMessage();
-
-        Component shootHint = Component.translatable("gui.gamingconsole.touhou.shoot", keyName1);
-        Component slowHint = Component.translatable("gui.gamingconsole.touhou.slow", keyName2);
-        graphics.drawString(font, shootHint, infoX, infoY + 86, 0x555555, false);
-        graphics.drawString(font, slowHint, infoX, infoY + 96, 0x555555, false);
+        label(graphics, Component.translatable("gui.gamingconsole.touhou.shoot", keyName1), center, posY + 94, 56, 0x61412B);
+        label(graphics, Component.translatable("gui.gamingconsole.touhou.slow", keyName2), center, posY + 105, 56, 0x61412B);
 
         if (state.hasDing()) {
-            graphics.drawString(font, Component.translatable("gui.gamingconsole.touhou.ding"), infoX, infoY + 110, 0xFFAA00);
+            label(graphics, Component.translatable("gui.gamingconsole.touhou.ding"), center, posY + 118, 58, 0x964315);
         } else if (state.hasSpeedBoost()) {
-            graphics.drawString(font, Component.translatable("gui.gamingconsole.touhou.speed_up"), infoX, infoY + 110, 0x55FF55);
+            label(graphics, Component.translatable("gui.gamingconsole.touhou.speed_up"), center, posY + 118, 58, 0x265526);
         }
         if (state.hasDoubleShot()) {
-            graphics.drawString(font, Component.translatable("gui.gamingconsole.touhou.double_shot"), infoX, infoY + 120, 0x55AAFF);
+            label(graphics, Component.translatable("gui.gamingconsole.touhou.double_shot"), center, posY + 128, 58, 0x22516F);
         }
-    }
-
-    @Override
-    public ResourceLocation getBackground() {
-        return PoopSky.loc("textures/games/background/touhou_background.png");
-    }
-
-    @Override
-    public boolean showScore() {
-        return false;
     }
 
     @Override

@@ -1,0 +1,61 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#toilet"
+        },
+        "north": {
+          "texture": "#toilet"
+        },
+        "south": {
+          "texture": "#toilet"
+        },
+        "up": {
+          "texture": "#toilet"
+        },
+        "west": {
+          "texture": "#toilet"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#toilet"
+        },
+        "up": {
+          "texture": "#toilet"
+        },
+        "west": {
+          "texture": "#toilet"
+        }
+      },
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "#toilet",
+    "toilet": "minecraft:block/end_stone"
+  }
+}

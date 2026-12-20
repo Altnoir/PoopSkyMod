@@ -17,7 +17,7 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:misc/toilet_plug"
+        "poopsky:altar/toilet_plug"
       ]
     }
   ]

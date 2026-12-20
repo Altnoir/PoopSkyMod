@@ -6,7 +6,7 @@
       "item": "minecraft:egg"
     },
     "M": {
-      "item": "poopsky:maggots_seeds"
+      "tag": "poopsky:maggots"
     },
     "P": {
       "item": "poopsky:poop"

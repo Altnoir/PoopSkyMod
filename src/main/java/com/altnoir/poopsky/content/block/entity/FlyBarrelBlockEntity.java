@@ -53,7 +53,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
     public static final int FLUID_CAPACITY = 8000;
     private static final int TOILET_PULL_INTERVAL = 20;
 
-    private static final int BASE_TICK_INTERVAL = 850;  // 基础生产间隔（tick），1只苍蝇=44.5秒
+    private static final int BASE_TICK_INTERVAL = 850;  // 基础生产间隔（tick），1只苍蝇=42.5秒
     private static final int STACK_BONUS_PER_ITEM = 10;  // 输入堆叠每多1个减少的tick数（0.5秒=10tick）
     private static final int MIN_INTERVAL = 20;          // 最快生产间隔（1秒=20tick）
     private static final Direction[] TOILET_DIRECTIONS = {
@@ -97,6 +97,9 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
     };
     private int currentInterval = BASE_TICK_INTERVAL;
     @Nullable private ResourceLocation activeRecipe;
+    @Nullable private FlyBarrelRecipe cachedRecipe;
+    private FluidStack requiredFluid = FluidStack.EMPTY;
+    private ItemStack productTemplate = ItemStack.EMPTY;
 
     private final ItemStackHandler itemHandler = new ItemStackHandler(TOTAL_SLOTS) {
         @Override
@@ -150,7 +153,6 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
 
     public static void tick(Level level, BlockPos pos, BlockState state, FlyBarrelBlockEntity be) {
         if (level.isClientSide) return;
-        int speed = be.updateOverclock(level, pos);
 
         if (be.fluidTank.getFluidAmount() < be.fluidTank.getCapacity()
                 && level.getGameTime() % TOILET_PULL_INTERVAL == be.toiletPullOffset) {
@@ -173,15 +175,22 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
             be.setChanged();
         }
         FlyBarrelRecipe recipe = holder.value();
-        FluidStack required = recipe.fluidInputs().toStack();
-        ItemStack product = recipe.resultStack();
-        if (be.fluidTank.drain(required, IFluidHandler.FluidAction.SIMULATE).getAmount() < required.getAmount()
+        // The recipe object changes on reload even when the ID stays the same.
+        if (be.cachedRecipe != recipe) {
+            be.cachedRecipe = recipe;
+            be.requiredFluid = recipe.fluidInputs().toStack();
+            be.productTemplate = recipe.resultStack();
+        }
+        FluidStack required = be.requiredFluid;
+        ItemStack product = be.productTemplate;
+        if (!FluidStack.isSameFluidSameComponents(be.fluidTank.getFluid(), required)
+                || be.fluidTank.getFluidAmount() < required.getAmount()
                 || product.isEmpty() || !be.canInsert(product)) return;
 
         // 堆叠加速：输入堆叠每多1个减少0.5秒（10tick）
         int stackBonus = (inputStack.getCount() - 1) * STACK_BONUS_PER_ITEM;
         be.currentInterval = Math.max(MIN_INTERVAL, BASE_TICK_INTERVAL - stackBonus);
-        be.progress += speed;
+        be.progress += be.updateOverclock(level, pos);
 
         while (be.progress >= be.currentInterval) {
             if (!be.fluidTank.getFluid().is(required.getFluid())
@@ -198,7 +207,8 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
             level.playSound(null, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, PoSoundEvents.BLOCK_FLY_BARREL_WORK.get(), SoundSource.BLOCKS, 1.0F, 1.2F);
         }
 
-        be.setChanged();
+        // Progress is persistent, but only inventory and tank changes affect neighbors.
+        level.blockEntityChanged(pos);
     }
 
     private void pullFromToilets(Level level, BlockPos pos) {
@@ -207,14 +217,16 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
             if (space <= 0) return;
 
             BlockPos neighborPos = pos.relative(direction);
-            if (!level.hasChunkAt(neighborPos) || !(level.getBlockEntity(neighborPos) instanceof ToiletBlockEntity toilet)) {
+            if (!level.hasChunkAt(neighborPos) || !(level.getBlockEntity(neighborPos) instanceof ToiletBlockEntity toilet)
+                    || toilet.isEndPortal()) {
                 continue;
             }
 
-            FluidStack available = toilet.fluidTank.drain(space, IFluidHandler.FluidAction.SIMULATE);
+            var source = toilet.getFluidHandler();
+            FluidStack available = source.drain(space, IFluidHandler.FluidAction.SIMULATE);
             int accepted = fluidTank.fill(available, IFluidHandler.FluidAction.SIMULATE);
             if (accepted > 0) {
-                FluidStack extracted = toilet.fluidTank.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
+                FluidStack extracted = source.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
                 fluidTank.fill(extracted, IFluidHandler.FluidAction.EXECUTE);
             }
         }

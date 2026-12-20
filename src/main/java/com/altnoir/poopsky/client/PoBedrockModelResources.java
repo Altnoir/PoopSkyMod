@@ -11,6 +11,7 @@ public final class PoBedrockModelResources {
     public static final ResourceLocation FLUSH_TOILET_CART = PoopSky.loc("flush_toilet_cart.geo");
     public static final ResourceLocation GACHAPON = PoopSky.loc("gachapon.geo");
     public static final ResourceLocation SNAIL_MODEL = PoopSky.loc("snail.geo");
+    public static final ResourceLocation SNAIL_POWER_MODEL = PoopSky.loc("snail_power.geo");
     public static final ResourceLocation SNAIL_ANIMATION = PoopSky.loc("snail.animation");
     public static final ResourceLocation MAGGOT_MODEL = PoopSky.loc("maggot.geo");
     public static final ResourceLocation POP_CHICKEN_MODEL = PoopSky.loc("pop_chicken.geo");
@@ -29,6 +30,9 @@ public final class PoBedrockModelResources {
         event.bakedModel(GACHAPON)
                 .register();
         event.bakedModel(SNAIL_MODEL)
+                .animation(SNAIL_ANIMATION)
+                .register();
+        event.bakedModel(SNAIL_POWER_MODEL)
                 .animation(SNAIL_ANIMATION)
                 .register();
         event.bakedModel(MAGGOT_MODEL)

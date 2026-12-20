@@ -3,19 +3,19 @@
   "icon": "poopsky:sapling_poop_ball",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 15,
+  "sortnum": 14,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "A Tree in Every Ball",
+      "title": "Tree in a Bag",
       "item": "poopsky:sapling_poop_ball",
       "link_recipe": true,
-      "text": "Right-click a full Compooper to collect a Sapling Poop Ball. An ordinary sapling is waiting inside."
+      "text": "Fill a Compooper with compostables to get one."
     },
     {
       "type": "patchouli:text",
-      "title": "Taste Test",
-      "text": "Eat the ball to get a random vanilla sapling. The scripture recommends swallowing in one go."
+      "title": "Open Wide!",
+      "text": "Eat a Sapling Poop Ball to get a random vanilla sapling."
     }
   ]
 }

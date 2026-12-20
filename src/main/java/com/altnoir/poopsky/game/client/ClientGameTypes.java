@@ -3,10 +3,7 @@ package com.altnoir.poopsky.game.client;
 import com.altnoir.poopsky.content.item.p.GameDiskItem;
 import com.altnoir.poopsky.game.GameDefinition;
 import com.altnoir.poopsky.game.GameDefinitions;
-import com.altnoir.poopsky.game.render.ClientBlocktrisGame;
-import com.altnoir.poopsky.game.render.ClientPongGame;
-import com.altnoir.poopsky.game.render.ClientRoundwormGame;
-import com.altnoir.poopsky.game.render.ClientTouhouGame;
+import com.altnoir.poopsky.game.render.*;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -20,6 +17,8 @@ public final class ClientGameTypes {
         register(GameDefinitions.BLOCKTRIS, ClientBlocktrisGame::new);
         register(GameDefinitions.PONG, ClientPongGame::new);
         register(GameDefinitions.TOUHOU, ClientTouhouGame::new);
+        register(GameDefinitions.STAR_MERGE, ClientStarMergeGame::new);
+        register(GameDefinitions.POP_SWEEP, ClientPopSweepGame::new);
     }
 
     private ClientGameTypes() {

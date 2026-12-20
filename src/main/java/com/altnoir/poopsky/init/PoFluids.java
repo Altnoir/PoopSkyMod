@@ -1,7 +1,5 @@
 package com.altnoir.poopsky.init;
 
-import com.altnoir.poopsky.PoopSky;
-import com.altnoir.poopsky.content.block.fluid.UrineLiquidBlock;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.loot.ReginthBlockLootTables;
@@ -10,6 +8,9 @@ import com.altnoir.abysslib.reginth.util.entry.FluidEntry;
 import com.altnoir.abysslib.reginth.util.entry.ItemEntry;
 import com.altnoir.abysslib.reginth.util.entry.RegistryEntry;
 import com.altnoir.abysslib.reginth.util.nullness.NonNullBiConsumer;
+import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.content.block.fluid.EndMatterLiquidBlock;
+import com.altnoir.poopsky.content.block.fluid.UrineLiquidBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -17,12 +18,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.*;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -61,6 +64,74 @@ public final class PoFluids {
             })
             .loot(ReginthBlockLootTables::dropSelf)
             .register();
+
+    public static final ResourceLocation END_MATTER_TEXTURE = PoopSky.loc("block/end_matter");
+    public static final RegistryEntry<FluidType, FluidType> END_MATTER_FLUID_TYPE = REGISTRATE.simple(
+            "end_matter", NeoForgeRegistries.Keys.FLUID_TYPES,
+            () -> new FluidType(FluidType.Properties.create()
+                    .descriptionId("block.poopsky.end_matter")
+                    .canConvertToSource(false)
+                    .canPushEntity(false)
+                    .canDrown(false)
+                    .lightLevel(7)
+                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
+
+    public static final FluidEntry<BaseFlowingFluid.Flowing> FLOWING_END_MATTER = REGISTRATE
+            .fluid("end_matter", END_MATTER_TEXTURE, END_MATTER_TEXTURE, END_MATTER_FLUID_TYPE, PoFluids::createFlowingEndMatter)
+            .source(PoFluids::createSourceEndMatter)
+            .noBlock()
+            .fluidProperties(properties -> properties.block(PoFluids.END_MATTER_BLOCK))
+            .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+            .bucket()
+            .model((ctx, prov) -> {
+            })
+            .build()
+            .register();
+
+    public static final RegistryEntry<Fluid, FlowingFluid> END_MATTER = REGISTRATE.get("end_matter", Registries.FLUID);
+    public static final ItemEntry<BucketItem> END_MATTER_BUCKET = ItemEntry.cast(REGISTRATE.get("end_matter_bucket", Registries.ITEM));
+    public static final BlockEntry<EndMatterLiquidBlock> END_MATTER_BLOCK = REGISTRATE
+            .block("end_matter", properties -> new EndMatterLiquidBlock(END_MATTER.get(), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .replaceable()
+                    .noCollission()
+                    .strength(100.0F)
+                    .lightLevel(state -> 7)
+                    .pushReaction(PushReaction.DESTROY)
+                    .noLootTable()
+                    .liquid()
+                    .sound(SoundType.EMPTY)))
+            .blockstate((ctx, prov) -> {
+            })
+            .register();
+
+    // LiquidBlock 需要源和流动两种状态。两者均不传播，也不产生流速或倾斜的流动 UV。
+    private static BaseFlowingFluid.Source createSourceEndMatter(BaseFlowingFluid.Properties properties) {
+        return new BaseFlowingFluid.Source(properties) {
+            @Override
+            public void tick(Level level, BlockPos pos, FluidState state) {
+            }
+
+            @Override
+            public Vec3 getFlow(BlockGetter level, BlockPos pos, FluidState state) {
+                return Vec3.ZERO;
+            }
+        };
+    }
+
+    private static BaseFlowingFluid.Flowing createFlowingEndMatter(BaseFlowingFluid.Properties properties) {
+        return new BaseFlowingFluid.Flowing(properties) {
+            @Override
+            public void tick(Level level, BlockPos pos, FluidState state) {
+            }
+
+            @Override
+            public Vec3 getFlow(BlockGetter level, BlockPos pos, FluidState state) {
+                return Vec3.ZERO;
+            }
+        };
+    }
 
     private PoFluids() {
     }

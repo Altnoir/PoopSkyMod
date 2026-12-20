@@ -1,5 +1,9 @@
 {
   "type": "poopsky:ominous_altar",
+  "fluid": {
+    "amount": 1000,
+    "id": "poopsky:urine"
+  },
   "input": {
     "tag": "poopsky:primo_fungi"
   },

@@ -61,13 +61,13 @@ public class FecalIncontinenceEffect extends MobEffect {
             var level = (ServerLevel) entity.level();
             BlockPos entityPos = entity.blockPosition();
 
-            if (!entity.hasEffect(PoEffects.INTESTINAL_SPASM)) {
+            boolean hasSpasm = entity.hasEffect(PoEffects.INTESTINAL_SPASM);
+            if (!hasSpasm) {
                 BlockState compooperState = level.getBlockState(entityPos);
                 if (compooperState.getBlock() instanceof CompooperBlock) {
-                    BlockState state = level.getBlockState(entityPos);
-                    int pl = state.getValue(CompooperBlock.POOP_LEVEL);
+                    int pl = compooperState.getValue(CompooperBlock.POOP_LEVEL);
                     if (pl < 7 && CompooperBlock.isEntityInsideContent(entityPos, entity)) {
-                        BlockState newState = state.setValue(CompooperBlock.POOP_LEVEL, pl + 1);
+                        BlockState newState = compooperState.setValue(CompooperBlock.POOP_LEVEL, pl + 1);
                         level.setBlockAndUpdate(entityPos, newState);
                         level.gameEvent(GameEvent.BLOCK_CHANGE, entityPos, GameEvent.Context.of(entity, newState));
                         level.levelEvent(1500, entityPos, 1);
@@ -76,11 +76,9 @@ public class FecalIncontinenceEffect extends MobEffect {
                 }
             }
 
-            Item stack = PoItems.POOP.get();
-
-            boolean dropPoop = false;
-            if (!entity.hasEffect(PoEffects.INTESTINAL_SPASM)) {
-                dropPoop = BlockPos.betweenClosedStream(entityPos.offset(0, -1, 0), entityPos.offset(0, 1, 0))
+            boolean fertilized = false;
+            if (!hasSpasm) {
+                fertilized = BlockPos.betweenClosedStream(entityPos.offset(0, -1, 0), entityPos.offset(0, 1, 0))
                         .anyMatch(targetPos -> {
                             boolean applied = BoneMealItem.applyBonemeal(new ItemStack(PoItems.POOP.get()), level, targetPos, null)
                                     || BoneMealItem.growWaterPlant(new ItemStack(PoItems.POOP.get()), level, targetPos, null);
@@ -93,15 +91,9 @@ public class FecalIncontinenceEffect extends MobEffect {
                         });
             }
 
-            if (entity.hasEffect(PoEffects.INTESTINAL_SPASM)) {
-                stack = PoItems.CHILI_POOP.get();
-            } else if (ToiletUtil.isGoldenToilet(level, entityPos.below())) {
-                stack = PoItems.GOLDEN_POOP.get();
-            }
-
-            ItemStack finalStack = new ItemStack(stack);
-            if (!dropPoop) {
-                var poop = new ItemEntity(level, entity.getX(), entity.getY() + 0.1, entity.getZ(), finalStack);
+            if (!fertilized) {
+                Item item = hasSpasm ? PoItems.CHILI_POOP.get() : ToiletUtil.toiletPoopItem(level, entityPos.below());
+                var poop = new ItemEntity(level, entity.getX(), entity.getY() + 0.1, entity.getZ(), new ItemStack(item));
 
                 if (amplifier >= 1) {
                     if (entity.isFallFlying()) {

@@ -7,8 +7,8 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "相亲要带哪档屎",
-      "text": "放入两只苍蝇，再按配方投料。$(li)一档用粪便$(li)二档用大便$(li)三档用粪堆$(br2)普通、辣味、黄金都行，档位得对。$(l:poopsky:fly/breeding_recipes)去查杂交表$()"
+      "title": "苍蝇杂交",
+      "text": "放入两只苍蝇和粪便开始杂交，越高级的苍蝇需要更大的粪便。$(li)一档用粪便$(li)二档用大便$(li)三档用粪堆$(br2)$(l:poopsky:fly/breeding_recipes)点击查看杂交表$() $(br2)周围 5×5×5 内，每检测到一个粪便块就加快0.5秒杂交速度，如果是蛆块则让你额外多产一只，并多耗一份食物。"
     },
     {
       "type": "patchouli:crafting",
@@ -16,19 +16,19 @@
     },
     {
       "type": "patchouli:text",
-      "title": "多子多屎",
-      "text": "变异失败就出一种亲本品种。没有配方的组合可以用一档繁育。$(br2)周围 5×5×5 内，粪便块缩短间隔。每块蛆块让你多产一只，也多耗一份料。"
+      "title": "同种复制",
+      "text": "苍蝇变异失败会出随机产出亲本品种。没有配方的组合可以用一档粪便繁育。"
     },
     {
       "type": "patchouli:text",
-      "title": "亲本面试，成品走底下",
-      "text": "$(li)亲本手动放进界面。$(li)顶面或侧面送入辅料。$(li)底面抽取成品。$(br2)停工先查辅料档位、余量和输出槽。"
+      "title": "全自动杂交",
+      "text": "$(li)苍蝇需要手动放入繁育箱。$(li)顶面或侧面可送入食物。$(li)底面可抽取输出。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/breeding_recipes",
-        "poopsky:automation/feces",
+        "poopsky:first_steps/feces",
         "poopsky:fly/fly_barrel"
       ]
     }

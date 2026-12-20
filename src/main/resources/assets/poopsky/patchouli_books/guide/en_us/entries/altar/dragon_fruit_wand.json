@@ -1,0 +1,42 @@
+{
+  "name": "Dragon Fruit Wand",
+  "icon": "poopsky:dragon_fruit_wand",
+  "category": "poopsky:altar",
+  "read_by_default": false,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Plug Upgrade",
+      "text": "$(li)Center the Toilet Plug.$(li)Fill the pedestals with 4 King of Dragon Fruit and 4 Ominous Filthy Ingots.$(li)Supply 8,000 mB of Urine."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Nine in One Swing",
+      "text": "In Survival, mine a 3×3 area along the face you hit. Works on blocks mined with a pickaxe, axe, shovel or hoe."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Anal Pressing",
+      "text": "$(li)Hold the wand in your main hand and the ingredient in your off hand.$(li)Right-click the target face.$(li)Each success uses one ingredient.$(br2)Check JEI for matches. Hold your nose and keep your aim steady."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "Shadow Block",
+      "item": "poopsky:shadow_block",
+      "text": "Craft only at the $(l:poopsky:altar/ominous_altar)Ominous Altar$().$(br2)Center a Sculk block. Put one item on each pedestal.$(li)4 Blaze Powder$(li)4 Ender Pearls$(br2)Any order. No fluid needed."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "End Portal",
+      "text": "Align nine lava-free Hard Toilets in a 3×3 square. Mix materials freely.$(br2)Hold a Shadow Block offhand and use the wand on the middle toilet.$(br2)Or place the block on that toilet, stand on it and sneak with both Intestinal Spasm and On the Verge active."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/toilet_plug",
+        "poopsky:first_steps/king_of_dragon_fruit"
+      ]
+    }
+  ]
+}

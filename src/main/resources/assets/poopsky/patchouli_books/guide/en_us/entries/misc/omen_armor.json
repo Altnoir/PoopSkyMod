@@ -3,17 +3,44 @@
   "icon": "poopsky:omen_upgrade_smithing_template",
   "category": "poopsky:misc",
   "read_by_default": false,
-  "sortnum": 5,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
+      "title": "Another Template",
+      "text": "$(br2)Center a Poop Block on the $(l:poopsky:altar/ominous_altar)Ominous Altar$(). Spread 2 Urea and 6 Seedbed Curses across the eight pedestals. Add 4,000 mB of Urine to make an Omen Upgrade Smithing Template."
+    },
+    {
+      "type": "patchouli:crafting",
       "title": "All That Glitters",
-      "text": "Check JEI for the altar recipe for the Omen Upgrade Smithing Template. Use it with gold armor and an Ominous Filthy Ingot at a Smithing Table to upgrade a piece. People will notice the shine first."
+      "recipe": "poopsky:omen_upgrade_smithing_template",
+      "text": "At a Smithing Table, insert the template, a piece of golden armor and an Ominous Filthy Ingot, in that order, to make Omen Armor."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Bottomless Pit",
+      "text": "Wear the Omen Helmet, Chestplate, Leggings and Boots together to gain $(bold)Omener$() and $(bold)Hunger II$().$(br2)Each application lasts 8 seconds."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Iron Stomach",
+      "text": "Omener blocks new cases of $(bold)Poison, Wither and Nausea$(). Existing effects stay.$(br2)Blocking Poison or Wither grants 2 seconds of $(bold)Regeneration II$() if you don’t already have Regeneration."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Smooth Sailing",
+      "text": "Omener lets you move through fluids as if you had Depth Strider III. Blocks that normally slow you down won’t hold you back either."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Perks on Wheels",
+      "text": "$(br2)$(li)Double your top speed on a $(l:poopsky:altar/toilet_plug)Toilet Plug$().$(li)Drive a Flush Toilet Cart twice as fast and climb full blocks.$(li)You can even double-jump in the cart."
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:misc/ominous_altar"
+        "poopsky:altar/ominous_altar",
+        "poopsky:altar/toilet_plug"
       ]
     }
   ]

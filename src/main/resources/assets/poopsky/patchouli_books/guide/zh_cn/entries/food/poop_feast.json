@@ -1,5 +1,5 @@
 {
-  "name": "秽壤大餐",
+  "name": "秽食大餐",
   "icon": "poopsky:pooburger",
   "category": "poopsky:food",
   "read_by_default": false,
@@ -7,14 +7,40 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "屎全大补宴",
+      "title": "老八秘制小汉堡",
       "item": "poopsky:pooburger",
-      "text": "粪堡包、粪便汤、粪意面和“布丁”都比小食顶饱。要出门探索或打架，带上两份。至于打完回来谁洗碗，另议。"
+      "text": "一日三餐没烦恼，今天就吃老八秘制小汉堡！$(br2)奥里给！造它就完了！"
     },
     {
-      "type": "patchouli:text",
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:pooburger_meat",
+      "recipe2": "poopsky:pooburger"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:chili_pooburger",
+      "text": "$(br2)额外获得2分钟抗火。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:golden_pooburger",
+      "text": "$(br2)额外获得2分钟伤害吸收 II。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:wither_pooburger",
+      "text": "$(br2)额外获得2分钟力量。"
+    },
+    {
+      "type": "patchouli:crafting",
       "title": "但愿人长久，千里共一粪",
-      "text": "粪便月饼还有辣味和黄金两种。多花些材料，换更好的效果。掰一半送朋友，咬下去还是朋友才算过节。"
+      "recipe": "poopsky:poop_mooncake",
+      "text": "辣味月饼可以提供 2 分钟抗火，金月饼提供 2 分钟伤害吸收 II。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:chili_poop_mooncake",
+      "recipe2": "poopsky:golden_poop_mooncake"
     }
   ]
 }

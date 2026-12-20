@@ -2,6 +2,7 @@ package com.altnoir.poopsky.impl.util;
 
 import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.entity.FlushToiletBlockEntity;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
@@ -30,11 +31,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.levelgen.feature.EndPlatformFeature;
-import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -49,12 +50,12 @@ import java.util.function.LongConsumer;
 public class ToiletUtil {
     private static final Map<UUID, PendingEndToiletTeleport> PENDING_END_TOILET_TELEPORTS = new HashMap<>();
 
-    public static boolean isGoldenToilet(Level level, BlockPos pos) {
+    public static Item toiletPoopItem(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof ToiletBlockEntity be) {
             ToiletType type = be.getToiletType();
-            return type != null && type.isGolden();
+            if (type != null) return type.poopItem();
         }
-        return false;
+        return PoItems.POOP.get();
     }
 
     public static Vec3 getBackwardDirection(LivingEntity entity) {
@@ -63,7 +64,10 @@ public class ToiletUtil {
     }
 
     public static boolean isEntityCentered(BlockPos blockPos, Entity entity) {
-        return new AABB(blockPos).inflate(0.2).contains(entity.position());
+        Vec3 pos = entity.position();
+        return pos.x >= blockPos.getX() - 0.2 && pos.x < blockPos.getX() + 1.2
+                && pos.y >= blockPos.getY() - 0.2 && pos.y < blockPos.getY() + 1.2
+                && pos.z >= blockPos.getZ() - 0.2 && pos.z < blockPos.getZ() + 1.2;
     }
 
     public static void portableToiletInside(Level level, BlockPos pos, BlockState state, Entity entity) {
@@ -75,7 +79,7 @@ public class ToiletUtil {
             return;
         }
 
-        playerToiletPoop(level, player, player.hasEffect(PoEffects.INTESTINAL_SPASM), false, 0.1F, 0.5F);
+        playerToiletPoop(level, pos, state, player);
     }
 
     private static boolean isEntityInsidePortableToiletRange(BlockState state, BlockPos blockPos, Entity entity) {
@@ -108,54 +112,40 @@ public class ToiletUtil {
                 && modelZ >= 6.0 && modelZ <= 15.0;
     }
 
-    public static void lavaToiletStepOn(Level level, BlockPos pos, BlockState state, Entity entity, boolean isGolden) {
-        if (!level.isClientSide && entity instanceof Player player && player.isShiftKeyDown() && isEntityCentered(pos, player) && !state.getValue(BaseToiletLavaBlock.LAVA)) {
+    public static void lavaToiletStepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        if (!level.isClientSide && entity instanceof Player player && player.isShiftKeyDown() && !state.getValue(BaseToiletLavaBlock.LAVA) && isEntityCentered(pos, player)) {
             if (player.hasEffect(PoEffects.INTESTINAL_SPASM)) {
                 level.setBlock(pos, state.setValue(BaseToiletLavaBlock.LAVA, true), 3);
                 level.playSound(null, pos, PoSoundEvents.BLOCK_TOILET_LAVA_EMPTY.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
                 player.removeEffect(PoEffects.INTESTINAL_SPASM);
                 player.causeFoodExhaustion(1.0F);
             } else {
-                boolean hasIncontinence = player.hasEffect(PoEffects.FECAL_INCONTINENCE);
-                boolean isFire = hasIncontinence && !isGolden;
-                float pitchOffset = isGolden ? -0.5F : 0.5F;
-                playerToiletPoop(level, player, isFire, isGolden, 0.1F, pitchOffset);
+                playerToiletPoop(level, pos, state, player);
             }
         }
     }
 
-    public static void playerToiletPoop(Level level, Player player, boolean isFire, boolean isGolden,
-                                        float yOffset, float pitchOffset) {
-        long lastPoopTime = player.getData(PoAttachments.POOP_TIME.get());
-        canPoop(level, player, isFire, isGolden, yOffset, pitchOffset, lastPoopTime,
-                time -> player.setData(PoAttachments.POOP_TIME.get(), time));
-    }
-
-    public static void canPoop(Level level, LivingEntity entity, boolean isFire, boolean isGolden, float yOffset, float pitchOffset, long lastPoopTime, LongConsumer poopTimeSetter) {
-        boolean hasIncontinence = entity.hasEffect(PoEffects.FECAL_INCONTINENCE);
-
-        if (hasIncontinence) {
-            onPoop(level, entity, isFire, isGolden, yOffset, pitchOffset);
-            if (entity instanceof Player player) {
-                player.causeFoodExhaustion(0.05F);
-            }
-        } else {
-            long gameTime = level.getGameTime();
-            if (lastPoopTime == 0 || gameTime - lastPoopTime >= 20) {
-                onPoop(level, entity, isFire, isGolden, yOffset, pitchOffset);
-                if (entity instanceof Player player) {
-                    player.causeFoodExhaustion(1.0F);
-                }
-                poopTimeSetter.accept(gameTime);
-            }
+    public static void playerToiletPoop(Level level, BlockPos pos, BlockState state, Player player) {
+        boolean incontinent = player.hasEffect(PoEffects.FECAL_INCONTINENCE);
+        long now = level.getGameTime();
+        if (!incontinent) {
+            long last = player.getData(PoAttachments.POOP_TIME.get());
+            if (last != 0 && now - last < 20) return;
         }
+
+        // 通过冷却检查后才读取方块实体。移动厕所没有材质变体。
+        Item item = state.getBlock() instanceof AbstractToiletBlock ? toiletPoopItem(level, pos) : PoItems.POOP.get();
+        boolean spicy = state.getBlock() instanceof BaseToiletLavaBlock
+                ? incontinent && item == PoItems.POOP.get()
+                : player.hasEffect(PoEffects.INTESTINAL_SPASM);
+        if (spicy) item = PoItems.CHILI_POOP.get();
+        float pitchOffset = item == PoItems.GOLDEN_POOP.get() ? -0.5F : 0.5F;
+        onPoop(level, player, item, 0.1F, pitchOffset, incontinent);
+        player.causeFoodExhaustion(incontinent ? 0.05F : 1.0F);
+        if (!incontinent) player.setData(PoAttachments.POOP_TIME.get(), now);
     }
 
-    public static void onPoop(Level level, LivingEntity livingEntity, boolean isFire, boolean isGolden, float yOffset, float pitchOffset) {
-        onPoop(level, livingEntity, isFire, isGolden, yOffset, pitchOffset, false);
-    }
-
-    public static void onPoop(Level level, LivingEntity livingEntity, boolean isFire, boolean isGolden, float yOffset, float pitchOffset, boolean forceEject) {
+    public static void onPoop(Level level, LivingEntity livingEntity, Item poopItem, float yOffset, float pitchOffset, boolean eject) {
         boolean shouldPoop = true;
 
         if (livingEntity instanceof Player player) {
@@ -170,10 +160,9 @@ public class ToiletUtil {
         }
 
         if (shouldPoop) {
-            Item poopItem = getPoopItem(isFire, isGolden);
             var poop = new ItemEntity(level, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), new ItemStack(poopItem));
             poop.setDefaultPickUpDelay();
-            if (forceEject || livingEntity.hasEffect(PoEffects.FECAL_INCONTINENCE)) {
+            if (eject) {
                 Vec3 backward = getBackwardDirection(livingEntity);
                 poop.setDeltaMovement(backward.x * 0.5F, 0.2F, backward.z * 0.5F);
             }
@@ -277,13 +266,6 @@ public class ToiletUtil {
         );
     }
 
-    private static Item getPoopItem(boolean isFire, boolean isGolden) {
-        if (isFire) return PoItems.CHILI_POOP.get();
-        if (isGolden) return PoItems.GOLDEN_POOP.get();
-        return PoItems.POOP.get();
-    }
-
-
     public static boolean hasLinkedTarget(BlockEntity blockEntity) {
         if (blockEntity instanceof ToiletBlockEntity be) {
             return be.getLinkedPos() != null && be.getLinkedDim() != null && !be.getLinkedDim().isBlank();
@@ -298,82 +280,39 @@ public class ToiletUtil {
             return false;
         }
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        boolean hasLinked = blockEntity != null && hasLinkedTarget(blockEntity);
-        boolean isEnd = isEndToilet(level, pos);
-        if (!hasLinked && !isEnd) {
-            return false;
-        }
+        if (blockEntity == null || !hasLinkedTarget(blockEntity)) return false;
         if (entity.isOnPortalCooldown()) {
             entity.setPortalCooldown();
             return true;
         }
-        if (hasLinked) {
-            return teleportEntity(level, entity, blockEntity, fallDistance);
-        }
-        if (isEnd) {
-            return teleportThroughEndPortal(level, pos, entity);
-        }
-        return false;
+        return teleportEntity(level, entity, blockEntity, fallDistance);
     }
 
-    private static boolean isEndToilet(Level level, BlockPos pos) {
-        if (!(level.getBlockState(pos).getBlock() instanceof AbstractToiletBlock toilet)) {
-            return false;
-        }
-        return toilet.getToiletTypeOrDefault(level, pos).isEnd();
-    }
+    public static void enterEndToilet(ServerLevel level, BlockPos center, Entity entity) {
+        if (!entity.canUsePortal(false)) return;
+        if (entity instanceof ServerPlayer && PENDING_END_TOILET_TELEPORTS.containsKey(entity.getUUID())) return;
+        // 跨格实体会在同一刻收到多次 entityInside，只校验一次同一座门。
+        var process = entity.portalProcess;
+        if (process != null && process.isInsidePortalThisTick() && process.isSamePortal((Portal) Blocks.END_PORTAL)
+                && process.getEntryPosition().equals(center)) return;
+        BlockState state = level.getBlockState(center);
+        if (!ToiletPortal.isCenter(state)) return;
+        Direction facing = state.getValue(AbstractToiletBlock.FACING);
+        if (!ToiletPortal.intersects(center, facing, entity.getBoundingBox())
+                || !ToiletPortal.matches(level, center, facing, true)) return;
 
-    private static boolean teleportThroughEndPortal(Level level, BlockPos toiletPos, Entity entity) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return false;
+        if (!entity.isOnPortalCooldown() && level.dimension() != Level.END
+                && entity instanceof ServerPlayer player && beginEndToiletPoem(player, center)) {
+            return;
         }
-
-        ResourceKey<Level> targetKey = level.dimension() == Level.END ? Level.OVERWORLD : Level.END;
-        ServerLevel targetLevel = serverLevel.getServer().getLevel(targetKey);
-        if (targetLevel == null) {
-            return false;
-        }
-
-        if (targetKey == Level.END
-                && entity instanceof ServerPlayer player
-                && beginEndToiletPoem(player, toiletPos)) {
-            return true;
-        }
-
-        float yRot = entity.getYRot();
-        Vec3 destination;
-        if (targetKey == Level.END) {
-            BlockPos spawnPos = ServerLevel.END_SPAWN_POINT;
-            destination = spawnPos.getBottomCenter();
-            EndPlatformFeature.createEndPlatform(targetLevel, BlockPos.containing(destination).below(), true);
-            yRot = Direction.WEST.toYRot();
-            if (entity instanceof ServerPlayer) {
-                destination = destination.subtract(0.0, 1.0, 0.0);
-            }
-        } else {
-            if (entity instanceof ServerPlayer serverPlayer) {
-                entity.setPortalCooldown();
-                return entity.changeDimension(serverPlayer.findRespawnPositionAndUseSpawnBlock(false, DimensionTransition.DO_NOTHING)) != null;
-            }
-            destination = entity.adjustSpawnLocation(targetLevel, targetLevel.getSharedSpawnPos()).getBottomCenter();
-        }
-
-        entity.setPortalCooldown();
-        return entity.changeDimension(new DimensionTransition(
-                targetLevel,
-                destination,
-                entity.getDeltaMovement(),
-                yRot,
-                entity.getXRot(),
-                DimensionTransition.PLAY_PORTAL_SOUND.then(DimensionTransition.PLACE_PORTAL_TICKET)
-        )) != null;
+        entity.setAsInsidePortal((Portal) Blocks.END_PORTAL, center);
     }
 
     private static boolean beginEndToiletPoem(ServerPlayer player, BlockPos toiletPos) {
-        PoAnimationSavedData legacy = PoAnimationSavedData.get(player.getServer().overworld());
         if (player.getData(PoAttachments.SEEN_POEM.get())) {
             return false;
         }
+        PoAnimationSavedData legacy = PoAnimationSavedData.get(player.getServer().overworld());
         if (legacy.hasPlayed(PoAnimation.POEM, player.getUUID(), player.getGameProfile().getName())) {
             player.setData(PoAttachments.SEEN_POEM.get(), true);
             return false;
@@ -393,13 +332,11 @@ public class ToiletUtil {
         PendingEndToiletTeleport pending = PENDING_END_TOILET_TELEPORTS.remove(player.getUUID());
         if (pending == null
                 || !pending.sourceDimension().equals(player.level().dimension())
-                || !player.isAlive()
-                || !isEndToilet(player.level(), pending.toiletPos())
-                || !isEntityInToiletPit(player.level(), pending.toiletPos(), player)) {
+                || !player.isAlive()) {
             return;
         }
 
-        teleportThroughEndPortal(player.level(), pending.toiletPos(), player);
+        enterEndToilet(player.serverLevel(), pending.toiletPos(), player);
     }
 
     public static void clearPendingEndToiletTeleport(ServerPlayer player) {

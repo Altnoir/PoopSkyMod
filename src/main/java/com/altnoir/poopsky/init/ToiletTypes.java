@@ -79,8 +79,8 @@ public final class ToiletTypes {
     public static final ToiletType SMOOTH_QUARTZ = ToiletType.register(Blocks.SMOOTH_QUARTZ, ToiletType.Category.HARD).texture("quartz_block_bottom").nameKey("block.poopsky.toilet.smooth_quartz");
     public static final ToiletType CHISELED_QUARTZ_BLOCK = ToiletType.register(Blocks.CHISELED_QUARTZ_BLOCK, ToiletType.Category.HARD);
     public static final ToiletType UARTZ_BRICKS = ToiletType.register(Blocks.QUARTZ_BRICKS, ToiletType.Category.HARD);
-    public static final ToiletType END_STONE = ToiletType.register(Blocks.END_STONE, ToiletType.Category.HARD).end();
-    public static final ToiletType END_STONE_BRICK = ToiletType.register(Blocks.END_STONE_BRICKS, ToiletType.Category.HARD).end();
+    public static final ToiletType END_STONE = ToiletType.register(Blocks.END_STONE, ToiletType.Category.HARD);
+    public static final ToiletType END_STONE_BRICK = ToiletType.register(Blocks.END_STONE_BRICKS, ToiletType.Category.HARD);
     public static final ToiletType PURPUR_BLOCK = ToiletType.register(Blocks.PURPUR_BLOCK, ToiletType.Category.HARD);
     // ——— 彩色石质厕所 ———
     public static final ToiletType TERRACOTTA = ToiletType.register(Blocks.TERRACOTTA, ToiletType.Category.HARD);
@@ -116,10 +116,15 @@ public final class ToiletTypes {
     public static final ToiletType GREEN_CONCRETE = ToiletType.register(Blocks.GREEN_CONCRETE, ToiletType.Category.HARD);
     public static final ToiletType RED_CONCRETE = ToiletType.register(Blocks.RED_CONCRETE, ToiletType.Category.HARD);
     public static final ToiletType BLACK_CONCRETE = ToiletType.register(Blocks.BLACK_CONCRETE, ToiletType.Category.HARD);
-    public static final ToiletType RAINBOW = ToiletType.register("rainbow", ToiletType.Category.HARD, Component.translatable("block.poopsky.rainbow_toilet")).texture("rainbow_concrete").golden().nameKey("block.poopsky.toilet.rainbow");
+    public static final ToiletType RAINBOW = ToiletType.register("rainbow", ToiletType.Category.HARD, Component.translatable("block.poopsky.rainbow_toilet"))
+            .texture("rainbow_concrete")
+            .poopItem(PoItems.GOLDEN_POOP::get)
+            .nameKey("block.poopsky.toilet.rainbow");
     // ——— 金属厕所 ———
     public static final ToiletType IRON = ToiletType.register(Blocks.IRON_BLOCK, ToiletType.Category.HARD).nameKey("block.poopsky.toilet.iron");
-    public static final ToiletType GOLD = ToiletType.register(Blocks.GOLD_BLOCK, ToiletType.Category.HARD).golden().nameKey("block.poopsky.toilet.gold");
+    public static final ToiletType GOLD = ToiletType.register(Blocks.GOLD_BLOCK, ToiletType.Category.HARD)
+            .poopItem(PoItems.GOLDEN_POOP::get)
+            .nameKey("block.poopsky.toilet.gold");
     public static final ToiletType COPPER = ToiletType.register(Blocks.COPPER_BLOCK, ToiletType.Category.HARD).nameKey("block.poopsky.toilet.copper");
     public static final ToiletType EXPOSED_COPPER = ToiletType.register(Blocks.EXPOSED_COPPER, ToiletType.Category.HARD).nameKey("block.poopsky.toilet.exposed_copper");
     public static final ToiletType WEATHERED_COPPER = ToiletType.register(Blocks.WEATHERED_COPPER, ToiletType.Category.HARD).nameKey("block.poopsky.toilet.weathered_copper");

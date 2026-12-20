@@ -3,26 +3,26 @@
   "icon": "poopsky:spall",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 7,
+  "sortnum": 8,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "A Tree with Grit",
+      "title": "Passing Stones",
       "item": "poopsky:spall",
       "link_recipe": true,
-      "text": "Break Poop Logs or Poop Wood for Spalls. On this island, your first quarry has leaves."
+      "text": "Break Poop Logs to collect Spall."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "poopsky:mossy_cobblestone_from_compacting",
-      "text": "Press nine Spalls into one Mossy Cobblestone. They’ve finally made something of themselves."
+      "text": "Nine Spall make one Mossy Cobblestone."
     },
     {
       "type": "patchouli:crafting",
-      "title": "Two Ways to Cut It",
+      "title": "Why Mossy Stone?",
       "recipe": "minecraft:mossy_cobblestone_slab",
       "recipe2": "minecraft:mossy_cobblestone_wall",
-      "text": "Use Mossy Cobblestone Slabs for a Compooper, or Walls for a Sieve Stable. One stone, two very different jobs."
+      "text": "Use Mossy Cobblestone Slabs for a Compooper and Mossy Cobblestone Walls for a Sieve Stable."
     },
     {
       "type": "patchouli:relations",

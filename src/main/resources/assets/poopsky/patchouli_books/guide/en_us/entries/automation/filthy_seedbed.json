@@ -3,12 +3,12 @@
   "icon": "poopsky:filthy_seedbed",
   "category": "poopsky:automation",
   "read_by_default": false,
-  "sortnum": 6,
+  "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "Help Wanted After Dark",
-      "text": "Put the Filthy Seedbed in a dark room with space above it. It can spawn one mob per round, directly on top. Build it at any height. The local spawn list and each mob’s usual height, light, and space rules still apply."
+      "title": "Easy Spawns",
+      "text": "Natural mob spawns can occur on top of the bed whenever light and space allow."
     },
     {
       "type": "patchouli:crafting",
@@ -16,13 +16,13 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Give Them a Way In",
-      "text": "Lay leaves or flooring at Seedbed level, up to four blocks out along both axes. A random walk that reaches the top of the Seedbed makes a spawn attempt.$(br2)A bare Seedbed tries 12.5% of rounds. With all starts available, it tries about 22%."
+      "title": "Room to Roam",
+      "text": "Extend a level platform up to 4 blocks out along both axes. Even leaves work. If a spawn attempt starts on the platform and randomly shifts onto the bed, it gets a shot at spawning there."
     },
     {
       "type": "patchouli:text",
-      "title": "The Unsupervised Shift",
-      "text": "The chunk must be ticking, and mob spawning must be on. Each Seedbed rolls roughly every ten seconds, staggered by position.$(br2)Players can leave. The Seedbed has no population cap of its own."
+      "title": "No Vacancy Limit",
+      "text": "You’ve heard of the mob cap. Apparently, this bed hasn’t."
     },
     {
       "type": "patchouli:relations",

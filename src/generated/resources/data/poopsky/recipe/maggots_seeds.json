@@ -6,7 +6,7 @@
       "item": "poopsky:poop_ball"
     },
     "S": {
-      "item": "poopsky:maggots_seeds"
+      "tag": "poopsky:maggots"
     }
   },
   "pattern": [

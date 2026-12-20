@@ -1,0 +1,27 @@
+{
+  "name": "Urine Bucket",
+  "icon": "poopsky:urine_bucket",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 15,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "Liquid Gold",
+      "item": "poopsky:urine_bucket",
+      "text": "Right-click a regular toilet with an empty bucket to scoop up Urine.$(br2)The supply never runs dry."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Put It to Work",
+      "text": "Use a Compooper to $(l:poopsky:first_steps/urine_compooper)distill water$().$(br2)Let Urine touch sand to make $(l:poopsky:first_steps/poop_sand)Poop Sand$()."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/urine_compooper",
+        "poopsky:second_steps/liquid_interactions"
+      ]
+    }
+  ]
+}

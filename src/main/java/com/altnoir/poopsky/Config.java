@@ -27,6 +27,8 @@ public class Config {
 
     public static boolean setPoopSkyDefault;
     public static boolean voidNetherGeneration;
+    private static final ModConfigSpec.BooleanValue GENERATE_POOP_ISLANDS = booleanOption("world", "generatePoopIslands", true,
+            "Whether to generate poop islands, including the guaranteed spawn island.");
     public static SpawnToiletMode spawnToiletMode;
     public static boolean desperateWorld;
     public static boolean lavaFluid;
@@ -66,6 +68,7 @@ public class Config {
             "Whether the dedicated server level-type default should be set to poopsky");
     private static final ModConfigSpec.BooleanValue VOID_NETHER_GENERATION = booleanOption("world", "voidNetherGeneration", true,
             "Whether the custom void generator should also keep the nether empty");
+    public static boolean generatePoopIslands;
     private static final ModConfigSpec.EnumValue<SpawnToiletMode> SPAWN_TOILET_MODE = enumOption("world", "spawnToiletMode", SpawnToiletMode.WOODEN_TOILET,
             "Which toilet to generate at the PoopSky spawn point.",
             "Allowed values: WOODEN_TOILET, SKY_FLUSH_TOILET, RANDOM_TOILET");
@@ -109,6 +112,7 @@ public class Config {
         if (config.getSpec() == SPEC) {
             setPoopSkyDefault = SET_POOPSKY_DEFAULT.get();
             voidNetherGeneration = VOID_NETHER_GENERATION.get();
+            generatePoopIslands = GENERATE_POOP_ISLANDS.get();
             spawnToiletMode = SPAWN_TOILET_MODE.get();
             desperateWorld = DESPERATE_WORLD.get();
             lavaFluid = LAVA_FLUID_BLOCK.get();

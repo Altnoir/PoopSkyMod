@@ -123,13 +123,15 @@ public class SieveBlockEntity extends BlockEntity implements Overclockable {
 
     public static void tick(Level level, BlockPos pos, BlockState state, SieveBlockEntity be) {
         if (level.isClientSide) return;
-        int speed = be.updateOverclock(level, pos);
-
         boolean powered = state.getValue(SieveBlock.POWERED);
         be.autoMode = powered;
         if (!powered) return;
+        if (!be.hasRecipe(be.itemHandler.getStackInSlot(INPUT_SLOT))) {
+            be.advanceProgress(1, true);
+            return;
+        }
 
-        be.advanceProgress(speed, true);
+        be.advanceProgress(be.updateOverclock(level, pos), true);
     }
 
     private void completeRecipe() {

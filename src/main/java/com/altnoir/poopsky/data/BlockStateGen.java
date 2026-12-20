@@ -7,13 +7,16 @@ import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.ChiliVines;
 import com.altnoir.poopsky.content.block.PigstyPart;
+import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.p.*;
 import com.altnoir.poopsky.init.PoBlocks;
+import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.BlockModel.GuiLight;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -26,108 +29,25 @@ import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import org.joml.Vector3f;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.*;
 import java.util.function.Consumer;
 
 public class BlockStateGen extends ReginthBlockstateProvider {
     public static final String PARTICLE = "particle";
+    private final ExistingFileHelper resources;
 
     public BlockStateGen(PackOutput packOutput, ExistingFileHelper exFileHelper) {
         super(PoopSky.registrate(), packOutput, exFileHelper);
+        this.resources = exFileHelper;
     }
 
-    @Override
-    protected void registerStatesAndModels() {
-        var port = models().withExistingParent("anus", mcLoc("block/block"))
-                .texture("skin", modLoc("block/anus"))
-                .texture(PARTICLE, "#skin")
-                .element().from(4, 0, 4).to(12, AnusBlock.DEPTH, 12)
-                .allFaces((direction, face) -> face.texture("#skin"))
-                .end();
-        directionalBlock(PoBlocks.ANUS.get(), port);
-        itemModels().withExistingParent(getItemPath(PoBlocks.ANUS.get()), port.getLocation())
-                .transforms()
-                .transform(ItemDisplayContext.GUI)
-                .rotation(50, 225, 0)
-                .translation(0, 5, 0)
-                .scale(1.25F)
-                .end()
-                .end();
-        poopBlock();
-        poopWoodSet();
-        poopDecoSet();
-        poopPiece();
-        poopFarmland();
-        poopCraftingTable();
-        poolimeMaggotsBlock();
-        registerPoopCake();
-        blockWithTranslucentRenderType(PoBlocks.POOLIME_BLOCK.get());
-        cubeBottomTop(PoBlocks.FILTHY_SEEDBED.get());
-        PoBlocks.SIMPLE_MODEL_FAMILIES.forEach(this::blockFamily);
-        blockWithItem(PoBlocks.CRACKED_POOP_BRICKS.get());
-        blockWithItem(PoBlocks.POOP_SAND.get());
-        blockWithItem(PoBlocks.DRIED_CHILI_POOP_BLOCK.get());
-        blockWithItem(PoBlocks.DRIED_GOLDEN_POOP_BLOCK.get());
-
-        randomBlockWithItem(PoBlocks.RAW_POOP_BLOCK.get(), 3, 1);
-        blockWithItem(PoBlocks.RAW_SAPLING_POOP_BLOCK.get());
-        blockWithItem(PoBlocks.RAW_SEA_POOP_BLOCK.get());
-        blockWithItem(PoBlocks.RAW_WITHER_POOP_BLOCK.get());
-        rotationYblockWithItem(PoBlocks.MYCELIUM_BLOCK.get());
-        multifaceBlock(PoBlocks.MYCELIUM_MAT.get());
-        flowerbedModels(PoBlocks.MUSHROOM_BED.get());
-
-        blockWithTranslucentRenderType(PoBlocks.POOPSKY_BLOCK.get());
-        blockWithItem(PoBlocks.POOP_LEAVES.get());
-        blockWithItem(PoBlocks.POOP_LEAVES_GOLD.get());
-        blockWithItem(PoBlocks.POOP_LEAVES_IRON.get());
-        ginkgoWoodSet();
-        primoFunguset();
-        blockWithItem(PoBlocks.SALTPETER_BLOCK.get());
-        clusterBlock(PoBlocks.SALTPETER_CLUSTER.get());
-        clusterBlock(PoBlocks.LARGE_SALTPETER_BUD.get());
-        clusterBlock(PoBlocks.MEDIUM_SALTPETER_BUD.get());
-        clusterBlock(PoBlocks.SMALL_SALTPETER_BUD.get());
-        cubeBottomTop(PoBlocks.POP.get());
-        cubeBottomTopFace(PoBlocks.FLY_BARREL.get());
-        pigsty();
-        overclockUnit();
-        simpleBlockWithItem(PoBlocks.IGNEOUS_EXTRUDER.get(), models().getExistingFile(modLoc("block/igneous_extruder")));
-        simpleBlockWithItem(PoBlocks.OMINOUS_ALTAR.get(), models().getExistingFile(modLoc("block/ominous_altar")));
-        regenerationChamber();
-        simpleBlock(PoBlocks.BLACK_HOLE.get(), models().getBuilder("black_hole").texture("particle", modLoc("item/black_hole")));
-        simpleBlockWithItem(PoBlocks.PEDESTAL.get(), models().getExistingFile(modLoc("block/pedestal")));
-        simpleBlockWithItem(PoBlocks.GLASS_JAR.get(), models().getExistingFile(modLoc("block/glass_jar")));
-        cubeBottomTop(PoBlocks.BREEDING_CHEST.get(), PoBlocks.CUT_POOP_BLOCK.get());
-        orientable(PoBlocks.PLACER.get());
-        maggotsChunkLoader();
-        cubeBottomTop(PoBlocks.MAGGOTS_BLOCK.get());
-        blockWithItem(PoBlocks.ROUNDWORM_BLOCK.get());
-        foliumSennae(PoBlocks.FOLIUM_SENNAE_PLANT.get());
-        pottedPlantBlock(PoBlocks.POTTED_FOLIUM_SENNAE_PLANT.get(), PoBlocks.FOLIUM_SENNAE_PLANT.get());
-        chiliVines(PoBlocks.CHILI_VINES.get());
-        chiliVines(PoBlocks.CHILI_VINES_PLANT.get());
-
-        registerToilet(PoBlocks.WOODEN_TOILET, ToiletType.Category.WOOD, false);
-        registerToilet(PoBlocks.HARD_TOILET, ToiletType.Category.HARD, true);
-        flushToilet(PoBlocks.FLUSH_TOILET.get());
-        flushToilet(PoBlocks.GOLDEN_FLUSH_TOILET.get());
-        portableToilet(PoBlocks.GINKGO_TOILET.get());
-        portableToilet(PoBlocks.PORTABLE_TOILET.get());
-        PoBlocks.getArcadeBlocks().forEach(entry -> arcade(entry.get()));
-        gachaMachine(PoBlocks.GACHA_MACHINE.get());
-        shitBlock(PoBlocks.SHIT.get(), PoBlocks.POOP_BLOCK.get());
-        shitBlock(PoBlocks.CHILI_SHIT.get(), PoBlocks.CHILI_POOP_BLOCK.get());
-        shitBlock(PoBlocks.GOLDEN_SHIT.get(), PoBlocks.GOLDEN_POOP_BLOCK.get());
-        simpleBlockWithItem(PoBlocks.FECES.get(), models().getExistingFile(modLoc("block/feces")));
-        simpleBlockWithItem(PoBlocks.CHILI_FECES.get(), models().getExistingFile(modLoc("block/chili_feces")));
-        simpleBlockWithItem(PoBlocks.GOLDEN_FECES.get(), models().getExistingFile(modLoc("block/golden_feces")));
-        PoBlocks.getPottedShits().forEach(entry -> pottedShitBlock(entry.get()));
-
-        fluidBlockWithItem(PoBlocks.URINE_LIQUID.get());
-        makeCropBlock(PoBlocks.MAGGOTS.get(), "maggots_stage", "maggots_stage");
-        roundwormVines();
+    private static Vector3f portalPoint(Vector3f point, Direction x, Direction z) {
+        return new Vector3f(8 + (point.x - 8) * x.getStepX() + (point.z - 8) * z.getStepX(),
+                point.y, 8 + (point.x - 8) * x.getStepZ() + (point.z - 8) * z.getStepZ());
     }
 
     private void poopWoodSet() {
@@ -877,6 +797,101 @@ public class BlockStateGen extends ReginthBlockstateProvider {
         registerVariantToilet(block.get(), textures, hasLava);
     }
 
+    @Override
+    protected void registerStatesAndModels() {
+        var port = models().withExistingParent("anus", mcLoc("block/block"))
+                .texture("skin", modLoc("block/anus"))
+                .texture(PARTICLE, "#skin")
+                .element().from(4, 0, 4).to(12, AnusBlock.DEPTH, 12)
+                .allFaces((direction, face) -> face.texture("#skin"))
+                .end();
+        directionalBlock(PoBlocks.ANUS.get(), port);
+        itemModels().withExistingParent(getItemPath(PoBlocks.ANUS.get()), port.getLocation())
+                .transforms()
+                .transform(ItemDisplayContext.GUI)
+                .rotation(50, 225, 0)
+                .translation(0, 5, 0)
+                .scale(1.25F)
+                .end()
+                .end();
+        regenerationChamber();
+        simpleBlock(PoBlocks.BLACK_HOLE.get(), models().getBuilder("black_hole").texture("particle", modLoc("item/black_hole")));
+        poopBlock();
+        poopWoodSet();
+        poopDecoSet();
+        poopPiece();
+        poopFarmland();
+        poopCraftingTable();
+        poolimeMaggotsBlock();
+        registerPoopCake();
+        blockWithTranslucentRenderType(PoBlocks.POOLIME_BLOCK.get());
+        cubeBottomTop(PoBlocks.FILTHY_SEEDBED.get());
+        PoBlocks.SIMPLE_MODEL_FAMILIES.forEach(this::blockFamily);
+        blockWithItem(PoBlocks.CRACKED_POOP_BRICKS.get());
+        blockWithItem(PoBlocks.POOP_SAND.get());
+        blockWithItem(PoBlocks.DRIED_CHILI_POOP_BLOCK.get());
+        blockWithItem(PoBlocks.DRIED_GOLDEN_POOP_BLOCK.get());
+
+        randomBlockWithItem(PoBlocks.RAW_POOP_BLOCK.get(), 3, 1);
+        blockWithItem(PoBlocks.RAW_SAPLING_POOP_BLOCK.get());
+        blockWithItem(PoBlocks.RAW_SEA_POOP_BLOCK.get());
+        blockWithItem(PoBlocks.RAW_WITHER_POOP_BLOCK.get());
+        rotationYblockWithItem(PoBlocks.MYCELIUM_BLOCK.get());
+        multifaceBlock(PoBlocks.MYCELIUM_MAT.get());
+        flowerbedModels(PoBlocks.MUSHROOM_BED.get());
+
+        blockWithItem(PoBlocks.SHADOW_BLOCK.get());
+        blockWithTranslucentRenderType(PoBlocks.POOPSKY_BLOCK.get());
+        blockWithItem(PoBlocks.POOP_LEAVES.get());
+        blockWithItem(PoBlocks.POOP_LEAVES_GOLD.get());
+        blockWithItem(PoBlocks.POOP_LEAVES_IRON.get());
+        ginkgoWoodSet();
+        primoFunguset();
+        blockWithItem(PoBlocks.SALTPETER_BLOCK.get());
+        clusterBlock(PoBlocks.SALTPETER_CLUSTER.get());
+        clusterBlock(PoBlocks.LARGE_SALTPETER_BUD.get());
+        clusterBlock(PoBlocks.MEDIUM_SALTPETER_BUD.get());
+        clusterBlock(PoBlocks.SMALL_SALTPETER_BUD.get());
+        cubeBottomTop(PoBlocks.POP.get());
+        cubeBottomTopFace(PoBlocks.FLY_BARREL.get());
+        pigsty();
+        overclockUnit();
+        simpleBlockWithItem(PoBlocks.COBBLESTONER.get(), models().getExistingFile(modLoc("block/cobblestoner")));
+        simpleBlockWithItem(PoBlocks.OMINOUS_ALTAR.get(), models().getExistingFile(modLoc("block/ominous_altar")));
+        simpleBlockWithItem(PoBlocks.PEDESTAL.get(), models().getExistingFile(modLoc("block/pedestal")));
+        simpleBlockWithItem(PoBlocks.GLASS_JAR.get(), models().getExistingFile(modLoc("block/glass_jar")));
+        cubeBottomTop(PoBlocks.BREEDING_CHEST.get(), PoBlocks.CUT_POOP_BLOCK.get());
+        orientable(PoBlocks.PLACER.get());
+        maggotsChunkLoader();
+        cubeBottomTop(PoBlocks.MAGGOTS_BLOCK.get());
+        blockWithItem(PoBlocks.ROUNDWORM_BLOCK.get());
+        foliumSennae(PoBlocks.FOLIUM_SENNAE_PLANT.get());
+        pottedPlantBlock(PoBlocks.POTTED_FOLIUM_SENNAE_PLANT.get(), PoBlocks.FOLIUM_SENNAE_PLANT.get());
+        chiliVines(PoBlocks.CHILI_VINES.get());
+        chiliVines(PoBlocks.CHILI_VINES_PLANT.get());
+
+        registerToilet(PoBlocks.WOODEN_TOILET, ToiletType.Category.WOOD, false);
+        registerToilet(PoBlocks.HARD_TOILET, ToiletType.Category.HARD, true);
+        flushToilet(PoBlocks.FLUSH_TOILET.get());
+        flushToilet(PoBlocks.GOLDEN_FLUSH_TOILET.get());
+        portableToilet(PoBlocks.GINKGO_TOILET.get());
+        portableToilet(PoBlocks.PORTABLE_TOILET.get());
+        PoBlocks.getArcadeBlocks().forEach(entry -> arcade(entry.get()));
+        gachaMachine(PoBlocks.GACHA_MACHINE.get());
+        shitBlock(PoBlocks.SHIT.get(), PoBlocks.POOP_BLOCK.get());
+        shitBlock(PoBlocks.CHILI_SHIT.get(), PoBlocks.CHILI_POOP_BLOCK.get());
+        shitBlock(PoBlocks.GOLDEN_SHIT.get(), PoBlocks.GOLDEN_POOP_BLOCK.get());
+        simpleBlockWithItem(PoBlocks.FECES.get(), models().getExistingFile(modLoc("block/feces")));
+        simpleBlockWithItem(PoBlocks.CHILI_FECES.get(), models().getExistingFile(modLoc("block/chili_feces")));
+        simpleBlockWithItem(PoBlocks.GOLDEN_FECES.get(), models().getExistingFile(modLoc("block/golden_feces")));
+        PoBlocks.getPottedShits().forEach(entry -> pottedShitBlock(entry.get()));
+
+        fluidBlockWithItem(PoBlocks.URINE_LIQUID.get());
+        fluidBlockWithItem(PoBlocks.END_MATTER.get());
+        makeCropBlock(PoBlocks.MAGGOTS.get(), "maggots_stage", "maggots_stage");
+        roundwormVines();
+    }
+
     private void registerVariantToilet(Block toilet, Map<ToiletType, ResourceLocation> textures, boolean hasLava) {
         ToiletType firstType = textures.keySet().iterator().next();
         ResourceLocation firstTex = textures.get(firstType);
@@ -909,7 +924,12 @@ public class BlockStateGen extends ReginthBlockstateProvider {
             }
         }
 
-        getVariantBuilder(toilet).forAllStates(state -> {
+        var variants = getVariantBuilder(toilet);
+        if (hasLava) {
+            registerPortalModels(toilet, blockPath);
+        }
+        for (var state : toilet.getStateDefinition().getPossibleStates()) {
+            if (ToiletPortal.isEndPortal(state) || hasLava && state.getValue(HardToiletBlock.TOILET_MODE) != HardToiletBlock.ToiletMode.DEFAULT) continue;
             var facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
             var connection = state.getValue(AbstractToiletBlock.CONNECTION);
 
@@ -923,12 +943,19 @@ public class BlockStateGen extends ReginthBlockstateProvider {
                 case BOTH -> templateModels[offset + 2];
             };
 
-            return ConfiguredModel.builder()
+            var variant = variants.partialState()
+                    .with(AbstractToiletBlock.FACING, facing)
+                    .with(AbstractToiletBlock.CONNECTION, connection);
+            if (hasLava) {
+                variant = variant.with(ToiletPortal.PART, ToiletPortal.Part.NONE)
+                        .with(BaseToiletLavaBlock.LAVA, state.getValue(BaseToiletLavaBlock.LAVA));
+            }
+            variant.modelForState()
                     .modelFile(chosenModel)
                     .rotationY((yRot + extraYRot) % 360)
                     .uvLock(true)
-                    .build();
-        });
+                    .addModel();
+        }
 
         var itemBuilder = itemModels().getBuilder(getBlockPath(toilet)).parent(templateModels[0]);
         var sortedEntries = new ArrayList<>(textures.entrySet());
@@ -941,6 +968,73 @@ public class BlockStateGen extends ReginthBlockstateProvider {
                     .predicate(PoopSky.loc("toilet_type"), (float) i)
                     .model(overrideModel)
                     .end();
+        }
+    }
+
+    private void registerPortalModels(Block toilet, String blockPath) {
+        Map<String, ModelFile> variants = new HashMap<>();
+        for (var part : ToiletPortal.Part.values()) {
+            if (part == ToiletPortal.Part.NONE) continue;
+            String suffix = switch (part) {
+                case LEFT, RIGHT -> "_t";
+                case FRONT, BACK -> "_h";
+                case CENTER -> "_c";
+                default -> "_l";
+            };
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                Direction x = switch (part) {
+                    case RIGHT, FRONT_RIGHT, BACK_RIGHT -> facing.getCounterClockWise();
+                    default -> facing.getClockWise();
+                };
+                Direction z = switch (part) {
+                    case FRONT, FRONT_LEFT, FRONT_RIGHT -> facing;
+                    default -> facing.getOpposite();
+                };
+                String name = blockPath + suffix + switch (suffix) {
+                    case "_t" -> "_" + x.getOpposite();
+                    case "_h" -> "_" + z;
+                    case "_l" -> "_" + x.getOpposite() + "_" + z;
+                    default -> "";
+                };
+                var model = variants.computeIfAbsent(name, key -> portalModel(key, suffix, x, z));
+                getVariantBuilder(toilet).partialState()
+                        .with(ToiletPortal.PART, part)
+                        .with(AbstractToiletBlock.FACING, facing)
+                        .modelForState()
+                        .modelFile(model)
+                        .addModel();
+            }
+        }
+    }
+
+    // 只变换模板的几何和面朝向。由原版按最终坐标投影 UV，角块镜像时纹理仍与相邻方块同向。
+    private ModelFile portalModel(String name, String suffix, Direction x, Direction z) {
+        var path = modLoc("models/block/toilet" + suffix + ".json");
+        try (var reader = resources.getResource(path, PackType.CLIENT_RESOURCES).openAsReader()) {
+            var model = models().withExistingParent(name, mcLoc("block/block"))
+                    .texture(PARTICLE, "#toilet")
+                    .texture("toilet", blockTexture(Blocks.END_STONE));
+            for (var element : BlockModel.fromStream(reader).getElements()) {
+                var a = portalPoint(element.from, x, z);
+                var b = portalPoint(element.to, x, z);
+                var box = model.element()
+                        .from(Math.min(a.x, b.x), a.y, Math.min(a.z, b.z))
+                        .to(Math.max(a.x, b.x), b.y, Math.max(a.z, b.z));
+                for (var face : element.faces.keySet()) {
+                    Direction side = switch (face) {
+                        case EAST -> x;
+                        case WEST -> x.getOpposite();
+                        case SOUTH -> z;
+                        case NORTH -> z.getOpposite();
+                        default -> face;
+                    };
+                    box.face(side).texture("#toilet").end();
+                }
+                box.end();
+            }
+            return model;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot load " + path, e);
         }
     }
 

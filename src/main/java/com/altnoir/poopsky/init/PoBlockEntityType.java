@@ -4,10 +4,7 @@ import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.util.entry.BlockEntityEntry;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.entity.*;
-import com.altnoir.poopsky.content.block.renderer.ArcadeBlockEntityRenderer;
-import com.altnoir.poopsky.content.block.renderer.FecesBlockEntityRenderer;
-import com.altnoir.poopsky.content.block.renderer.MaggotsChunkLoaderBlockEntityRenderer;
-import com.altnoir.poopsky.content.block.renderer.SieveBlockEntityRenderer;
+import com.altnoir.poopsky.content.block.renderer.*;
 
 public class PoBlockEntityType {
     private static final Reginth REGISTRATE = PoopSky.registrate();
@@ -15,6 +12,7 @@ public class PoBlockEntityType {
     public static final BlockEntityEntry<ToiletBlockEntity> TOILET_BLOCK_ENTITY = REGISTRATE
             .<ToiletBlockEntity>blockEntity("toilet_block_entity", (type, pos, state) -> new ToiletBlockEntity(pos, state))
             .validBlocks(PoBlocks.WOODEN_TOILET, PoBlocks.HARD_TOILET)
+            .renderer(() -> ToiletPortalRenderer::new)
             .register();
 
     public static final BlockEntityEntry<SieveBlockEntity> SIEVE_BLOCK_ENTITY = REGISTRATE
@@ -28,9 +26,9 @@ public class PoBlockEntityType {
             .validBlock(PoBlocks.PLACER)
             .register();
 
-    public static final BlockEntityEntry<IgneousExtruderBlockEntity> IGNEOUS_EXTRUDER = REGISTRATE
-            .<IgneousExtruderBlockEntity>blockEntity("igneous_extruder", (type, pos, state) -> new IgneousExtruderBlockEntity(pos, state))
-            .validBlock(PoBlocks.IGNEOUS_EXTRUDER)
+    public static final BlockEntityEntry<CobblestonerBlockEntity> COBBLESTONER = REGISTRATE
+            .<CobblestonerBlockEntity>blockEntity("cobblestoner", (type, pos, state) -> new CobblestonerBlockEntity(pos, state))
+            .validBlock(PoBlocks.COBBLESTONER)
             .register();
 
     public static final BlockEntityEntry<GlassJarBlockEntity> GLASS_JAR = REGISTRATE

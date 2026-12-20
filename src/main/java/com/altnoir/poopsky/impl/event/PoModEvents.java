@@ -125,7 +125,7 @@ public class PoModEvents {
         event.registerBlockEntity(
                 Capabilities.FluidHandler.BLOCK,
                 PoBlockEntityType.TOILET_BLOCK_ENTITY.get(),
-                (blockEntity, side) -> blockEntity.fluidTank
+                (blockEntity, side) -> blockEntity.getFluidHandler()
         );
         event.registerBlockEntity(
                 Capabilities.FluidHandler.BLOCK,

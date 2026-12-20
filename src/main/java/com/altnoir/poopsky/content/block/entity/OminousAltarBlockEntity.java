@@ -34,13 +34,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class OminousAltarBlockEntity extends BlockEntity {
+public class OminousAltarBlockEntity extends BlockEntity implements Overclockable {
     public static final List<BlockPos> PEDESTAL_OFFSETS = List.of(
             new BlockPos(0, 0, -3), new BlockPos(2, 0, -2), new BlockPos(3, 0, 0), new BlockPos(2, 0, 2),
             new BlockPos(0, 0, 3), new BlockPos(-2, 0, 2), new BlockPos(-3, 0, 0), new BlockPos(-2, 0, -2)
     );
-    private static final int SCAN_BUDGET = 7;
-    private static final int SCAN_INTERVAL = 20;
+    private static final int START_RETRY_INTERVAL = 20;
     private static final int INPUT = 0;
     private static final int OUTPUT = 1;
     private final ItemStackHandler inventory = new ItemStackHandler(2) {
@@ -51,7 +50,10 @@ public class OminousAltarBlockEntity extends BlockEntity {
 
         @Override
         protected void onContentsChanged(int slot) {
-            if (slot == INPUT) inputVersion++;
+            if (slot == INPUT) {
+                inputVersion++;
+                startRetryCooldown = 0;
+            }
             setChanged();
             BlockEntityUtil.syncToClient(OminousAltarBlockEntity.this, Block.UPDATE_CLIENTS);
         }
@@ -104,13 +106,12 @@ public class OminousAltarBlockEntity extends BlockEntity {
             return slot == INPUT;
         }
     };
-    private final Map<BlockPos, GlassJarBlockEntity> jars = new LinkedHashMap<>();
+    private final OverclockState overclockState = new OverclockState();
     private final Map<BlockPos, GlassJarBlockEntity> supplying = new LinkedHashMap<>();
     private final Map<BlockPos, PedestalBlockEntity> participants = new LinkedHashMap<>();
     private final Map<BlockPos, Long> participantVersions = new LinkedHashMap<>();
     private long inputVersion;
-    private int scanIndex;
-    private int scanCooldown;
+    private int startRetryCooldown;
     private @Nullable RecipeHolder<AltarRecipe> active;
     private List<ItemStack> snapshot = List.of();
     private long startInputVersion;
@@ -140,6 +141,11 @@ public class OminousAltarBlockEntity extends BlockEntity {
         return side;
     }
 
+    @Override
+    public OverclockState getOverclockState() {
+        return overclockState;
+    }
+
     public ItemStack getInput() {
         return inventory.getStackInSlot(INPUT);
     }
@@ -153,7 +159,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
     }
 
     public float getClientProgress(float partialTick) {
-        return Math.min(1.0F, clientProgress + clientProgressStep * partialTick);
+        return Math.min(1.0F, Math.max(0.0F, clientProgress + clientProgressStep * partialTick));
     }
 
     public List<BlockPos> getClientJars() {
@@ -218,30 +224,8 @@ public class OminousAltarBlockEntity extends BlockEntity {
                 && consumed == 0 && sources.isEmpty();
     }
 
-    private void scanJars() {
-        if (scanCooldown > 0) {
-            scanCooldown--;
-            return;
-        }
-        for (int n = 0; n < SCAN_BUDGET && scanIndex < 49; n++, scanIndex++) {
-            BlockPos pos = worldPosition.offset(scanIndex / 7 - 3, 0, scanIndex % 7 - 3);
-            if (!level.hasChunkAt(pos)) {
-                jars.remove(pos);
-            } else if (level.getBlockEntity(pos) instanceof GlassJarBlockEntity jar) {
-                jars.put(pos.immutable(), jar);
-            } else {
-                jars.remove(pos);
-            }
-        }
-        if (scanIndex == 49) {
-            scanIndex = 0;
-            scanCooldown = SCAN_INTERVAL;
-        }
-    }
-
     private void tickServer() {
         if (pendingRitual != null && !restoreRitual()) return;
-        scanJars();
         if (active != null) {
             if (level.getRecipeManager().byKey(active.id()).orElse(null) != active || !inputsUnchanged()
                     || inputVersion != startInputVersion
@@ -256,17 +240,30 @@ public class OminousAltarBlockEntity extends BlockEntity {
             advance();
             return;
         }
-        if (getInput().isEmpty() || scanIndex != 0 || scanCooldown == 0) return;
+        if (startRetryCooldown > 0) startRetryCooldown--;
+        if (getInput().isEmpty() || startRetryCooldown > 0) return;
         var input = captureInput();
-        if (input == null) return;
+        if (input == null) {
+            startRetryCooldown = START_RETRY_INTERVAL;
+            return;
+        }
         var match = level.getRecipeManager().getAllRecipesFor(PoRecipes.ALTAR.type().get()).stream()
                 .filter(holder -> holder.value().matches(input, level))
                 .sorted(Comparator.comparing(holder -> holder.id().toString()))
                 .findFirst().orElse(null);
-        if (match == null || !canOutput(match.value().result())) return;
-        List<GlassJarBlockEntity> sources = matchingJars(match.value().fluid());
-        long total = sources.stream().mapToLong(jar -> jar.getTank().getFluidAmount()).sum();
-        if (total < match.value().fluid().getAmount()) return;
+        if (match == null || !canOutput(match.value().result())) {
+            startRetryCooldown = START_RETRY_INTERVAL;
+            return;
+        }
+        List<GlassJarBlockEntity> sources = List.of();
+        if (match.value().requiresFluid()) {
+            sources = findMatchingJars(match.value().fluid());
+            long total = sources.stream().mapToLong(jar -> jar.getTank().getFluidAmount()).sum();
+            if (total < match.value().fluid().getAmount()) {
+                startRetryCooldown = START_RETRY_INTERVAL;
+                return;
+            }
+        }
         active = match;
         snapshot = currentStacks();
         participants.clear();
@@ -292,10 +289,26 @@ public class OminousAltarBlockEntity extends BlockEntity {
         BlockEntityUtil.syncToClient(this, Block.UPDATE_CLIENTS);
     }
 
-    private List<GlassJarBlockEntity> matchingJars(FluidStack required) {
+    private List<GlassJarBlockEntity> findMatchingJars(FluidStack required) {
+        if (required.isEmpty() || level == null) return List.of();
+        List<GlassJarBlockEntity> found = new ArrayList<>();
+        for (int i = 0; i < 49; i++) {
+            BlockPos pos = worldPosition.offset(i / 7 - 3, 0, i % 7 - 3);
+            if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof GlassJarBlockEntity jar
+                    && !jar.getTank().isEmpty()
+                    && FluidStack.isSameFluidSameComponents(jar.getTank().getFluid(), required)) {
+                found.add(jar);
+            }
+        }
+        found.sort(Comparator.comparingLong(jar -> jar.getBlockPos().asLong()));
+        return found;
+    }
+
+    private List<GlassJarBlockEntity> supplyingJars(FluidStack required) {
         if (required.isEmpty()) return List.of();
-        return jars.entrySet().stream()
-                .filter(entry -> level.hasChunkAt(entry.getKey()) && level.getBlockEntity(entry.getKey()) == entry.getValue())
+        return supplying.entrySet().stream()
+                .filter(entry -> level != null && level.hasChunkAt(entry.getKey())
+                        && level.getBlockEntity(entry.getKey()) == entry.getValue())
                 .map(Map.Entry::getValue)
                 .filter(jar -> FluidStack.isSameFluidSameComponents(jar.getTank().getFluid(), required)
                         && !jar.getTank().isEmpty())
@@ -307,7 +320,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
         AltarRecipe recipe = active.value();
         boolean finished;
         if (recipe.requiresFluid()) {
-            List<GlassJarBlockEntity> available = matchingJars(recipe.fluid());
+            List<GlassJarBlockEntity> available = supplyingJars(recipe.fluid());
             if (available.isEmpty()) {
                 cancel();
                 return;
@@ -315,7 +328,9 @@ public class OminousAltarBlockEntity extends BlockEntity {
             drainFluid(recipe, available);
             finished = consumed >= recipe.fluid().getAmount();
         } else {
-            finished = ++elapsedTicks >= recipe.duration();
+            long elapsed = (long) elapsedTicks + updateOverclock(level, worldPosition);
+            elapsedTicks = (int) Math.min(elapsed, recipe.duration());
+            finished = elapsed >= recipe.duration();
         }
         if (finished) {
             complete(recipe);
@@ -387,7 +402,7 @@ public class OminousAltarBlockEntity extends BlockEntity {
     }
 
     private void drainFluid(AltarRecipe recipe, List<GlassJarBlockEntity> available) {
-        rateRemainder += (long) available.size() * recipe.fluid().getAmount();
+        rateRemainder += (long) updateOverclock(level, worldPosition) * recipe.fluid().getAmount();
         int budget = (int) Math.min(recipe.fluid().getAmount() - consumed, rateRemainder / recipe.duration());
         rateRemainder %= recipe.duration();
         supplying.clear();
@@ -565,7 +580,6 @@ public class OminousAltarBlockEntity extends BlockEntity {
                 return true;
             }
             supplying.put(pos, jar);
-            jars.put(pos, jar);
         }
         active = (RecipeHolder<AltarRecipe>) holder;
         snapshot = List.copyOf(items);

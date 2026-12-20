@@ -5,7 +5,7 @@
   "experience": 0.35,
   "group": "maggots_seeds",
   "ingredient": {
-    "item": "poopsky:maggots_seeds"
+    "tag": "poopsky:maggots"
   },
   "result": {
     "count": 1,

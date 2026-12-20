@@ -1,0 +1,23 @@
+{
+  "name": "村民职业",
+  "icon": "minecraft:villager_spawn_egg",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 18,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "全新工种",
+      "item": "minecraft:villager_spawn_egg",
+      "text": "给没职业的村民安排个工作。$(li)放置堆粪桶可以让村民可以成为养粪人。$(li)放置厕所可以村民可以成为美食家。$(br2)想买$(l:poopsky:first_steps/dragon_breath_chili)龙息辣椒$()则需要养粪人。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/compooper",
+        "poopsky:first_steps/toilet",
+        "poopsky:first_steps/dragon_breath_chili"
+      ]
+    }
+  ]
+}

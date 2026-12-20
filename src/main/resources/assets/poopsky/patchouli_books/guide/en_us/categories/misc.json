@@ -1,6 +1,6 @@
 {
-  "name": "Rituals & Tools",
-  "description": "The gods asked for eight pedestals and a few empty jars.",
-  "icon": "poopsky:ominous_altar",
-  "sortnum": 5
+  "name": "Miscellaneous",
+  "description": "Suit up, stop time, then hit the arcade. Save your tokens for the Gacha Machine!",
+  "icon": "poopsky:gacha_machine",
+  "sortnum": 8
 }

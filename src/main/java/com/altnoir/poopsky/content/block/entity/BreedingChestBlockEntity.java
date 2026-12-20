@@ -143,7 +143,6 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
 
     public static void tick(Level level, BlockPos pos, BlockState state, BreedingChestBlockEntity be) {
         if (level.isClientSide) return;
-        int speed = be.updateOverclock(level, pos);
 
         ItemStack fly1 = be.itemHandler.getStackInSlot(SLOT_FLY_1);
         ItemStack fly2 = be.itemHandler.getStackInSlot(SLOT_FLY_2);
@@ -195,14 +194,17 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
         }
 
         be.currentInterval = Math.max(20, BASE_TICK_INTERVAL - be.currentPoopBonus * 10);
-        be.progress += speed;
+        be.progress += be.updateOverclock(level, pos);
 
         while (be.progress >= be.currentInterval) {
             if (feces.getCount() < neededFeces || be.areOutputsFull()) {
                 be.progress = 0;
                 break;
             }
-            be.breed(type1, type2, match);
+            if (!be.breed(type1, type2, match, neededFeces)) {
+                be.progress = 0;
+                break;
+            }
             be.progress -= be.currentInterval;
         }
 
@@ -210,7 +212,7 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
             level.playSound(null, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, PoSoundEvents.BLOCK_BREEDING_CHEST_WORK.get(), SoundSource.BLOCKS, 1.0F, 1.2F);
         }
 
-        be.setChanged();
+        level.blockEntityChanged(pos);
     }
 
     private void startScan() {
@@ -221,12 +223,13 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
 
     private void continueScan(Level level, BlockPos pos) {
         int checked = 0;
+        BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
         while (checked < SCAN_BLOCKS_PER_TICK && scanIndex < TOTAL_SCAN_BLOCKS) {
             int index = scanIndex++;
             int dz = index % SCAN_EDGE - SCAN_RANGE;
             int dy = (index / SCAN_EDGE) % SCAN_EDGE - SCAN_RANGE;
             int dx = index / (SCAN_EDGE * SCAN_EDGE) - SCAN_RANGE;
-            BlockPos checkPos = pos.offset(dx, dy, dz);
+            checkPos.setWithOffset(pos, dx, dy, dz);
             if (!checkPos.equals(pos)) {
                 BlockState state = level.getBlockState(checkPos);
                 if (state.is(PoTags.Blocks.BREEDING_CHEST_ACCELERATOR)) {
@@ -249,54 +252,47 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
     private boolean areOutputsFull() {
         for (int i = SLOT_OUTPUT_1; i <= SLOT_OUTPUT_3; i++) {
             ItemStack stack = itemHandler.getStackInSlot(i);
-            if (stack.getCount() < stack.getMaxStackSize()) return false;
+            if (stack.isEmpty() || stack.getCount() < Math.min(stack.getMaxStackSize(), itemHandler.getSlotLimit(i))) return false;
         }
         return true;
     }
 
-    private void breed(FlyType.Type type1, FlyType.Type type2, PFlyRecipes.BreedingMatch match) {
-        // 产卵数量：基础1个 + 每个蛆块+1
-        int count = 1 + currentMaggotsBonus;
-
-        // 消耗对应数量的粪便
-        ItemStack feces = itemHandler.getStackInSlot(SLOT_FECES);
-        feces.shrink(count);
-        if (feces.isEmpty()) {
-            itemHandler.setStackInSlot(SLOT_FECES, ItemStack.EMPTY);
+    private boolean breed(FlyType.Type first, FlyType.Type second, PFlyRecipes.BreedingMatch match, int count) {
+        // Stage the complete batch before consuming food. Partly filled slots may hold incompatible fly types.
+        ItemStack[] outputs = new ItemStack[SLOT_OUTPUT_3 - SLOT_OUTPUT_1 + 1];
+        for (int i = 0; i < outputs.length; i++) {
+            outputs[i] = itemHandler.getStackInSlot(SLOT_OUTPUT_1 + i).copy();
+        }
+        for (int i = 0; i < count; i++) {
+            ItemStack child = FlyItem.withType(match.roll(level, first, second));
+            if (!insertChild(outputs, child)) return false;
         }
 
-        // 每个产物独立进行变异判定
-        for (int j = 0; j < count; j++) {
-            ItemStack flyProduct = FlyItem.withType(match.roll(level, type1, type2));
-            flyProduct.setCount(1);
-
-            // 尝试放入输出槽
-            for (int i = SLOT_OUTPUT_1; i <= SLOT_OUTPUT_3; i++) {
-                ItemStack remainder = tryInsert(i, flyProduct.copy());
-                if (remainder.isEmpty()) {
-                    break;
-                }
-                flyProduct = remainder;
+        ItemStack food = itemHandler.getStackInSlot(SLOT_FECES);
+        itemHandler.setStackInSlot(SLOT_FECES, food.copyWithCount(food.getCount() - count));
+        for (int i = 0; i < outputs.length; i++) {
+            int slot = SLOT_OUTPUT_1 + i;
+            if (!ItemStack.matches(itemHandler.getStackInSlot(slot), outputs[i])) {
+                itemHandler.setStackInSlot(slot, outputs[i]);
             }
         }
+        return true;
     }
 
-    private ItemStack tryInsert(int slot, ItemStack stack) {
-        ItemStack current = itemHandler.getStackInSlot(slot);
-        if (current.isEmpty()) {
-            itemHandler.setStackInSlot(slot, stack.copy());
-            return ItemStack.EMPTY;
-        }
-        if (ItemStack.isSameItemSameComponents(current, stack)) {
-            int space = current.getMaxStackSize() - current.getCount();
-            int toAdd = Math.min(space, stack.getCount());
-            if (toAdd > 0) {
-                current.grow(toAdd);
-                itemHandler.setStackInSlot(slot, current);
-                stack.shrink(toAdd);
+    private boolean insertChild(ItemStack[] outputs, ItemStack child) {
+        for (int i = 0; i < outputs.length; i++) {
+            ItemStack stack = outputs[i];
+            if (stack.isEmpty()) {
+                outputs[i] = child;
+                return true;
+            }
+            int limit = Math.min(stack.getMaxStackSize(), itemHandler.getSlotLimit(SLOT_OUTPUT_1 + i));
+            if (stack.getCount() < limit && ItemStack.isSameItemSameComponents(stack, child)) {
+                stack.grow(1);
+                return true;
             }
         }
-        return stack;
+        return false;
     }
 
     @Override

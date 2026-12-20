@@ -43,6 +43,7 @@ public class SnailRenderer extends EntityRenderer<SnailEntity> {
 
     private final WeakHashMap<SnailEntity, AnimationState> instances = new WeakHashMap<>();
     private BakedBedrockModel model;
+    private BakedModelInstance powerLayer;
     private BedrockAnimation walkAnimation;
 
     public SnailRenderer(EntityRendererProvider.Context context) {
@@ -66,6 +67,10 @@ public class SnailRenderer extends EntityRenderer<SnailEntity> {
         AnimationState animationState = this.instances.computeIfAbsent(entity, ignored -> new AnimationState(this.model.createInstance()));
         BakedModelInstance instance = animationState.instance;
         instance.resetPose();
+        BakedModelInstance power = entity.isPowered() ? this.powerLayer : null;
+        if (power != null) {
+            power.resetPose();
+        }
         BoneState head = instance.getBone("head");
         Quaternionf restingHeadRotation = head == null ? null : new Quaternionf(head.rotation);
         double movedX = entity.getX() - entity.xo;
@@ -79,13 +84,20 @@ public class SnailRenderer extends EntityRenderer<SnailEntity> {
             float length = this.walkAnimation.getSpecifiedEndTimeS();
             float elapsed = animationState.update(entity.tickCount, partialTick, movedSqr > 1.0E-6D, length);
             Pose pose = this.walkAnimation.evaluate(elapsed);
-            instance.applyPose(BLENDER.blend(instance.getBindPose(), pose));
+            Pose blended = BLENDER.blend(instance.getBindPose(), pose);
+            instance.applyPose(blended);
+            if (power != null) {
+                power.applyPose(blended);
+            }
         }
         float climbProgress = animationState.updateClimb(entity, partialTick);
         if (head != null) {
             head.rotation.slerp(restingHeadRotation, climbProgress);
             float pitch = Mth.clamp(Mth.lerp(partialTick, entity.xRotO, entity.getXRot()), -22.5F, 22.5F);
             head.rotation.rotateX(-pitch * (1.0F - climbProgress) * Mth.DEG_TO_RAD);
+            if (power != null && power.getBone("head") != null) {
+                power.getBone("head").rotation.set(head.rotation);
+            }
         }
 
         poseStack.pushPose();
@@ -106,12 +118,12 @@ public class SnailRenderer extends EntityRenderer<SnailEntity> {
         poseStack.scale(ageScale, ageScale, ageScale);
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutout(this.getTextureLocation(entity)));
         instance.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.pack(0.0F, entity.hurtTime > 0 || entity.deathTime > 0));
-        if (entity.isPowered()) {
+        if (power != null) {
             float swirl = (float) entity.tickCount + partialTick;
             VertexConsumer powerConsumer = bufferSource.getBuffer(RenderType.energySwirl(
                     POWER_TEXTURE, swirl * 0.01F % 1.0F, swirl * 0.01F % 1.0F));
-            poseStack.scale(1.06F, 1.06F, 1.06F);
-            instance.renderToBuffer(poseStack, powerConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+            // Inflate individual cubes in the model. Scaling around the feet leaves the belly coplanar.
+            power.renderToBuffer(poseStack, powerConsumer, packedLight, OverlayTexture.NO_OVERLAY);
         }
         poseStack.popPose();
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
@@ -127,6 +139,8 @@ public class SnailRenderer extends EntityRenderer<SnailEntity> {
             return;
         }
         this.model = loadedModel;
+        BakedBedrockModel powerModel = resources.getBakedModel(PoBedrockModelResources.SNAIL_POWER_MODEL);
+        this.powerLayer = powerModel == null ? null : powerModel.createInstance();
         this.instances.clear();
         List<BedrockAnimation> animations = resources.getAnimations(
                 PoBedrockModelResources.SNAIL_MODEL, PoBedrockModelResources.SNAIL_ANIMATION);

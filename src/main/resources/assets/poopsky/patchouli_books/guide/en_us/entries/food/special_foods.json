@@ -3,18 +3,19 @@
   "icon": "poopsky:dragon_breath_chili",
   "category": "poopsky:food",
   "read_by_default": false,
-  "sortnum": 4,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Dinner with Side Effects",
+      "title": "Piping Hot",
       "item": "poopsky:dragon_breath_chili",
-      "text": "Dragon Breath Chili gives Intestinal Spasm and briefly sets you on fire. The King of Dragon Fruit and the Fasting Pill have uses of their own. Work out what you’re doing after dinner before taking a bite."
+      "text": "$(br2)Intestinal Spasm lasts 8 minutes. Poop on a Hard Toilet while it’s active to pass lava.$(br2)Pair it with a King of Dragon Fruit for a 10-second window to try Anal Pressing!"
     },
     {
-      "type": "patchouli:text",
-      "title": "Beverage Service",
-      "text": "You can drink a Urine Bottle. The scripture recommends one big gulp. Save the tasting notes for your next life."
+      "type": "patchouli:spotlight",
+      "title": "Green Gunpowder",
+      "item": "poopsky:king_of_dragon_fruit",
+      "text": "$(br2)While On the Verge is active, sneak to trigger a POP explosion. Wait it out and it’ll go off when the effect expires."
     }
   ]
 }

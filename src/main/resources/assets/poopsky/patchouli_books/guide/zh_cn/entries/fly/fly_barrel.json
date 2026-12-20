@@ -8,7 +8,7 @@
     {
       "type": "patchouli:text",
       "title": "给桶里那位办入职",
-      "text": "$(li)输入槽放苍蝇。$(li)储罐最多 8000 mB。$(li)默认配方每轮喝 800 mB 粪水。$(br2)产物和配方所需液体见 JEI。"
+      "text": "$(li)输入槽只能放苍蝇，另外还需要额外输入液体。$(li)默认配方每轮喝 800 mB 粪水。$(br2)产物和配方所需液体见 JEI。"
     },
     {
       "type": "patchouli:crafting",
@@ -17,18 +17,18 @@
     {
       "type": "patchouli:text",
       "title": "厕所包饮",
-      "text": "厕所紧挨桶的底部或侧面时，桶会自动吸液。$(br2)默认配方喝粪水，厕所连熔岩也敢供。接桶前先看一眼，别把饮水机接成火锅。"
+      "text": "苍蝇桶紧挨厕所的底部或侧面时，桶会自动吸取粪水。$(br2)虽然默认配方只消耗粪水，但实际上苍蝇桶可以兼容所有流体。"
     },
     {
       "type": "patchouli:text",
       "title": "嗡不动了？",
-      "text": "先查品种、液量和输出。多放同品种苍蝇能提速，成品从底部取。$(li)原苍蝇出蛆种子。$(li)钻石苍蝇出钻石。"
+      "text": "先查品种、液量和输出。多放同种苍蝇能提速。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:fly/breeding_chest",
-        "poopsky:second_steps/urine_bucket",
+        "poopsky:first_steps/urine_bucket",
         "poopsky:automation/overclock_unit"
       ]
     }

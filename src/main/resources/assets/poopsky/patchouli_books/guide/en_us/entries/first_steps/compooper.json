@@ -3,12 +3,12 @@
   "icon": "poopsky:compooper",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 13,
+  "sortnum": 12,
   "pages": [
     {
       "type": "patchouli:text",
-      "title": "A Heap of Ambition",
-      "text": "Craft a Compooper from Mossy Cobblestone Slabs. Add compostables such as Poop, Poop Blocks, or leaves. Once full, right-click to collect a Sapling Poop Ball."
+      "title": "A Normal Sapling!",
+      "text": "Craft a Compooper from Mossy Cobblestone Slabs.$(br2)Right-click with Poop, Poop Blocks or other compostables. Once full, collect a Sapling Poop Ball."
     },
     {
       "type": "patchouli:crafting",
@@ -16,14 +16,14 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Side Work",
-      "text": "An empty Compooper can collect Urine or Lava from a toilet. Put a urine-filled Compooper above a lit Campfire to distill Water. Check what’s in the pot first."
+      "title": "One Handy Bucket",
+      "text": "An empty Compooper draws Urine or lava straight from a toilet. Set one full of Urine above a lit campfire to distill water."
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:first_steps/sapling_poop_ball",
-        "poopsky:second_steps/urine_compooper",
+        "poopsky:first_steps/urine_compooper",
         "poopsky:first_steps/maggots"
       ]
     }

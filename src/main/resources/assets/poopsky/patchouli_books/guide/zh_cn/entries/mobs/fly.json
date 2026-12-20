@@ -1,0 +1,53 @@
+{
+  "name": "苍蝇",
+  "icon": "poopsky:fly",
+  "category": "poopsky:mobs",
+  "read_by_default": false,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:fly",
+      "scale": 0.7,
+      "text": "别急着拍，这位可是生产主力。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "秽壤生产工",
+      "text": "$(li)在蛆块上放雕刻南瓜就能获得苍蝇。$(li)用捕蝇网抓苍蝇。$(li)带去繁育箱或苍蝇桶。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "缤纷苍蝇",
+      "text": "可以用染料右击苍蝇，也可通过几个基础颜色的苍蝇杂交。用白染料会变回原苍蝇。下面是关于基础颜色苍蝇的获取。$(li)溺水受伤变蓝，喂龙息辣椒变红。$(li)仙人掌扎绿，雷劈变黑。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "缤纷彩蛆",
+      "text": "同色亲本生同色蛆虫。亲本异色时，会先尝试染料混色。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "迷你乐魂？！",
+      "text": "可给苍蝇安装上鞍。并且当玩家体型 ≤ 0.5 时，空手右键即可骑乘。$(br2)标准体型下吃两个$(l:poopsky:food/scale_pellets)迷你菇$()即可。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:poop_on_a_stick"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "看哪儿飞哪儿",
+      "text": "$(li)主手或副手持粪便钓竿，沿视线飞。$(li)切走钓竿会悬停，潜行下坐骑。$(li)右键加速扣 7 点耐久。$(br2)耐久耗尽，钓竿变回普通钓竿。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:fly/fly_catcher",
+        "poopsky:fly/breeding_chest",
+        "poopsky:first_steps/maggots",
+        "poopsky:food/scale_pellets"
+      ]
+    }
+  ]
+}

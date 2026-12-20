@@ -3,19 +3,19 @@
   "icon": "minecraft:iron_ingot",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 0,
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Iron Stomach",
+      "title": "Iron in the Rough",
       "item": "minecraft:iron_ingot",
-      "text": "Sifting Poop Blocks gives Iron Nuggets or sometimes Raw Iron. Craft the nuggets into Ingots for a Bucket.$(br2)$(l:poopsky:second_steps/urine_bucket)Take your Bucket to the toilet$()."
+      "text": "Sift Poop Blocks in a Sieve Stable for Iron Nuggets and the occasional Raw Iron.$(br2)Spend your first 3 Iron Ingots on a bucket so you can $(l:poopsky:first_steps/urine_bucket)scoop Urine from a toilet$()."
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:second_steps/urine_bucket",
-        "poopsky:second_steps/igneous_extruder"
+        "poopsky:first_steps/urine_bucket",
+        "poopsky:automation/cobblestoner"
       ]
     }
   ]

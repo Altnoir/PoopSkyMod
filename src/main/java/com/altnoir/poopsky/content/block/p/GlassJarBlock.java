@@ -59,6 +59,17 @@ public class GlassJarBlock extends AbstractWaterloggedEntityBlock {
     }
 
     @Override
+    public boolean hasDynamicLightEmission(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
+        var lightManager = level.getAuxLightManager(pos);
+        return lightManager == null ? super.getLightEmission(state, level, pos) : lightManager.getLightAt(pos);
+    }
+
+    @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection())) {

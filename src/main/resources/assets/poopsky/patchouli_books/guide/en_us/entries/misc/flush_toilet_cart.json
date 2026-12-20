@@ -1,0 +1,25 @@
+{
+  "name": "Flush Toilet Cart",
+  "icon": "poopsky:flush_toilet_cart",
+  "category": "poopsky:misc",
+  "read_by_default": false,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:flush_toilet_cart",
+      "text": "Put an iron ingot on either side of a Flush Toilet. Now your seat has wheels!$(br2)With $(thing)Omener$(), you can double-jump."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:golden_flush_toilet_cart",
+      "text": "Swap the middle seat for a Golden Flush Toilet to make a Golden Flush Toilet Cart."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/omen_armor"
+      ]
+    }
+  ]
+}

@@ -1,10 +1,11 @@
 package com.altnoir.poopsky.compat.farmersdelight;
 
 import com.altnoir.abysslib.AbyssLib;
+import com.altnoir.abysslib.reginth.providers.ReginthRecipeProvider;
 import com.altnoir.poopsky.compat.PoMods;
+import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoItems;
-import com.altnoir.abysslib.reginth.providers.ReginthRecipeProvider;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -33,7 +34,7 @@ public class FarmersDelightRecipeGen {
 
         CookingPotRecipeBuilder.cookingPotRecipe(PoItems.POOP_SOUP.get(), 1, 200, 1.0F, Items.BOWL)
                 .addIngredient(PoItems.POOP.get())
-                .addIngredient(PoItems.MAGGOTS_SEEDS.get())
+                .addIngredient(PoTags.Items.MAGGOTS)
                 .addIngredient(PoItems.URINE_BOTTLE.get())
                 .setRecipeBookTab(CookingPotRecipeBookTab.MEALS)
                 .unlockedBy(getItemName(PoItems.POOP.get()), has(PoItems.POOP.get()))

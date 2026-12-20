@@ -12,7 +12,7 @@
       "item": "minecraft:snowball"
     },
     {
-      "item": "poopsky:maggots_seeds"
+      "tag": "poopsky:maggots"
     }
   ],
   "result": {

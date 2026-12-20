@@ -275,6 +275,7 @@ public final class LangGen {
         addSubtitle("dung_beetle.hurt", "Dung Beetle hurts");
         addSubtitle("dung_beetle.death", "Dung Beetle dies");
         addSubtitle("fly.capture", "Fly captured");
+        addSubtitle("block.pigsty.capture", "Pig captured");
         addSubtitle("pop.primed", "POP fizzes");
         addSubtitle("item.toilet_linker.boop", "Toilet Plug Wand links");
         addSubtitle("item.toilet_linker.success", "Toilet Plug Wand binds");
@@ -393,6 +394,8 @@ public final class LangGen {
         provider.add("gamedisks.roundworm", "Roundworm");
         provider.add("gamedisks.blocktris", "Blocktris");
         provider.add("gamedisks.pong", "Pong");
+        provider.add("gamedisks.800", "800");
+        provider.add("gamedisks.pop_sweep", "POP Sweeper");
         provider.add("gamedisks.touhou", "Block Dung Beetle Record");
         provider.add("message.gamedisks.light_arcade.no_cartridge", "No game disk");
         provider.add("message.poopsky.arcade.reward_full", "Reward capacity is full");
@@ -405,6 +408,9 @@ public final class LangGen {
         provider.add("gui.gamingconsole.won", "You won!");
         provider.add("gui.gamingconsole.died", "You lost!");
         provider.add("gui.gamingconsole.next", "Next");
+        provider.add("gui.gamingconsole.token_points", "Token pts");
+        provider.add("gui.gamingconsole.pop_sweep.reveal", "Press [%s] to reveal");
+        provider.add("gui.gamingconsole.pop_sweep.flag", "Press [%s] to flag");
         provider.add("gui.gamingconsole.blocktris.botton_1", "Press [%s] to fall");
         provider.add("gui.gamingconsole.blocktris.botton_2", "Press [%s] to rotate");
         provider.add("gui.gamingconsole.touhou.shoot", "Press %s to fire danmaku");
@@ -459,6 +465,34 @@ public final class LangGen {
     private static void addTags() {
         provider.add("tag.item.poopsky.compooper_saplings", "Compooper can produce saplings");
         provider.add("tag.item.poopsky.can_compooper", "Can be composted");
+        provider.add("tag.item.poopsky.arcades", "Arcades");
+        provider.add("tag.item.poopsky.breeding_chest_accelerator", "Breeding Accelerators");
+        provider.add("tag.item.poopsky.breeding_chest_parallelism", "Breeding Yield Boosters");
+        provider.add("tag.item.poopsky.feces", "Feces");
+        provider.add("tag.item.poopsky.flush_toilet_blocks", "Flush Toilets");
+        provider.add("tag.item.poopsky.flush_toilet_save", "Flush Toilet Contents");
+        provider.add("tag.item.poopsky.fly_like", "Fly Food");
+        provider.add("tag.item.poopsky.game_disks", "Game Disks");
+        provider.add("tag.item.poopsky.ginkgo_logs", "Ginkgo Logs");
+        provider.add("tag.item.poopsky.maggots", "Maggots");
+        provider.add("tag.item.poopsky.poop_blocks", "Poop Blocks");
+        provider.add("tag.item.poopsky.poop_mooncakes", "Poop Mooncakes");
+        provider.add("tag.item.poopsky.poops", "Poop");
+        provider.add("tag.item.poopsky.pop_chicken_like", "POP Chicken Food");
+        provider.add("tag.item.poopsky.primo_fungi", "Primo Fungi");
+        provider.add("tag.item.poopsky.primo_stems", "Primo Stems");
+        provider.add("tag.item.poopsky.shits", "Shit");
+        provider.add("tag.item.poopsky.snail_like", "Snail Food");
+        provider.add("tag.item.poopsky.snail_shells", "Snail Shells");
+        provider.add("tag.item.poopsky.tile_blocks", "Tile Blocks");
+        provider.add("tag.item.poopsky.tile_slabs", "Tile Slabs");
+        provider.add("tag.item.poopsky.tile_stairs", "Tile Stairs");
+        provider.add("tag.item.poopsky.tile_vertical_slabs", "Vertical Tile Slabs");
+        provider.add("tag.item.poopsky.tile_walls", "Tile Walls");
+        provider.add("tag.item.poopsky.toilet_blocks", "Toilets");
+        provider.add("tag.item.poopsky.villager_like", "Villager Food");
+        provider.add("tag.fluid.poopsky.fan_processing_catalysts.digesting", "Fan Digestion Fluids");
+        provider.add("tag.block.poopsky.fan_processing_catalysts.digesting", "Fan Digestion Blocks");
     }
 
     private static void addTooltips() {
@@ -495,7 +529,7 @@ public final class LangGen {
         provider.add("jei.poopsky.liquid_interaction.source_flowing", "Source and flowing fluids produce different results");
         provider.add("jei.poopsky.liquid_interaction.replace_left", "The result replaces the left fluid");
         provider.add("jei.poopsky.liquid_interaction.below", "The block below must be: %s");
-        provider.add("jei.poopsky.igneous_extruder.source", "Requires a fluid source");
+        provider.add("jei.poopsky.cobblestoner.source", "Requires a fluid source");
         provider.add("jei.poopsky.altar.description.rain", "Summon Rain");
         provider.add("jei.poopsky.altar.description.thunder", "Summon Thunderstorm");
         provider.add("jei.poopsky.altar_duration", "%s ticks");
@@ -503,6 +537,8 @@ public final class LangGen {
         provider.add("jei.poopsky.arcade_chance", "Chance: %s");
         provider.add("jei.poopsky.pop_explosion_radius", "Radius > %s");
         provider.add("jei.poopsky.anal_pressing_replace", "Max Press %s");
+        provider.add("jei.poopsky.anal_pressing_portal", "Press the center of a 3×3 grid of hard toilets facing the same way.");
+        provider.add("jei.poopsky.toilet_end_portal", "Portal to the End");
         provider.add("jei.poopsky.digesting_chance", "Chance: %.2f%%");
         provider.add("jei.poopsky.breeding_chest_chance", "Mutation Chance: %.0f%%");
         provider.add("jei.poopsky.breeding_chest_desc", "The Breeding Box is a workstation for fly mutations. Place two different flies and consume poop to mutate them. Poop blocks within a 5x5x5 area around the Breeding Box accelerate work efficiency, and Maggot Blocks increase output.");
@@ -534,13 +570,15 @@ public final class LangGen {
 
     private static void addConfigs() {
         provider.add("config.jade.plugin_poopsky.penrose_receiver", "Penrose Receiver");
-        provider.add("config.jade.plugin_poopsky.igneous_extruder_output", "Extruder Output");
+        provider.add("config.jade.plugin_poopsky.cobblestoner_output", "Cobblestoner Output");
         addConfig("title", "%s Options");
         addConfig("world", "World");
         addConfig("setPoopskyDefault", "Default Dedicated Server World Type");
         addConfig("setPoopskyDefault.tooltip", "Makes dedicated servers use the PoopSky world preset by default");
         addConfig("voidNetherGeneration", "Void Nether Generation");
         addConfig("voidNetherGeneration.tooltip", "Keeps the Nether empty when using the Poopsky custom void generator");
+        addConfig("generatePoopIslands", "Poop Island Generation");
+        addConfig("generatePoopIslands.tooltip", "Whether to generate poop islands, including the guaranteed spawn island");
         addConfig("spawnToiletMode", "Spawn Toilet Mode");
         addConfig("spawnToiletMode.tooltip", "Which toilet to generate at the PoopSky world spawn. RANDOM_TOILET selects a random HARD toilet variant");
         addConfig("spawnToiletMode.wooden_toilet", "Wooden Toilet");

@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 public class ClientGame extends Game {
+    protected static final ResourceLocation SCORE_BOARD = PoopSky.loc("textures/gui/score_board.png");
     private static final int RESULT_TEXT_OFFSET = 30;
 
     @Nullable
@@ -47,10 +48,15 @@ public class ClientGame extends Game {
         render(graphics, posX, posY, 1.0F);
     }
 
-    public void render(GuiGraphics graphics, int posX, int posY, float partialTick) {
-        renderBackground(graphics, posX, posY);
-        renderGame(graphics, posX, posY, partialTick);
-        renderOverlay(graphics, posX, posY);
+    protected static void label(GuiGraphics graphics, Component text, int center, int y, int width, int color) {
+        Font font = Minecraft.getInstance().font;
+        int length = font.width(text);
+        float scale = Math.min(1.0F, (float) width / Math.max(1, length));
+        graphics.pose().pushPose();
+        graphics.pose().translate(center, y, 0);
+        graphics.pose().scale(scale, scale, 1);
+        graphics.drawString(font, text, -length / 2, 0, color, false);
+        graphics.pose().popPose();
     }
 
     protected void renderBackground(GuiGraphics graphics, int posX, int posY) {
@@ -64,6 +70,18 @@ public class ClientGame extends Game {
 
     protected void renderGame(GuiGraphics graphics, int posX, int posY, float partialTick) {
         renderGame(graphics, posX, posY);
+    }
+
+    public void render(GuiGraphics graphics, int posX, int posY, float partialTick) {
+        if (stage == GameStage.START && definition != null) {
+            ResourceLocation cover = PoopSky.loc("textures/games/cover/" + definition.id() + ".png");
+            graphics.blit(cover, posX, posY, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
+            label(graphics, Component.translatable("gamedisks." + definition.id()), posX + WIDTH / 2, posY + 129, 170, 0xFFF0C7);
+        } else {
+            renderBackground(graphics, posX, posY);
+            renderGame(graphics, posX, posY, partialTick);
+        }
+        renderOverlay(graphics, posX, posY);
     }
 
     public void renderOverlay(GuiGraphics graphics, int posX, int posY) {
@@ -90,20 +108,26 @@ public class ClientGame extends Game {
             return;
         }
 
-        graphics.blit(PoopSky.loc("textures/gui/score_board.png"), posX + (WIDTH - 140) / 2, posY + (HEIGHT - 100) / 2, 0, 0, 140, 100, 140, 100);
+        graphics.blit(SCORE_BOARD, posX + (WIDTH - 140) / 2, posY + (HEIGHT - 100) / 2, 0, 0, 140, 100, 140, 100);
 
         boolean died = stage == GameStage.DIED;
         drawResult(graphics, font, posX, posY, died);
 
-        Component score = Component.translatable("gui.gamingconsole.score").append(": ").append(String.valueOf(getScore())).withStyle(ChatFormatting.YELLOW);
+        Component score = resultScore();
         drawCentered(graphics, font, score, posX, posY + RESULT_TEXT_OFFSET + 35 + font.lineHeight, getColor(score));
 
-        int bestScore = isArcadeGame() ? GameUtils.getArcadeBestScore(arcadeMachinePos, getGameName()) : 0;
-        Component best = Component.translatable(getScore() >= bestScore ? "gui.gamingconsole.new_best_score" : "gui.gamingconsole.best_score")
+        int bestScore = Math.max(getScore(), arcadeBestScore());
+        boolean record = getScore() > 0 && getScore() == bestScore;
+        Component best = Component.translatable(record ? "gui.gamingconsole.new_best_score" : "gui.gamingconsole.best_score")
                 .append(": ").append(String.valueOf(bestScore))
-                .withStyle(getScore() >= bestScore ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
+                .withStyle(record ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
 
         drawCentered(graphics, font, best, posX, posY + RESULT_TEXT_OFFSET + 50 + font.lineHeight, getColor(best));
+    }
+
+    protected Component resultScore() {
+        return Component.translatable("gui.gamingconsole.score").append(": ").append(String.valueOf(getScore()))
+                .withStyle(ChatFormatting.YELLOW);
     }
 
     private void drawResult(GuiGraphics graphics, Font font, int x, int y, boolean died) {
@@ -121,6 +145,10 @@ public class ClientGame extends Game {
                 .withStyle(ChatFormatting.BOLD, died ? ChatFormatting.RED : ChatFormatting.GREEN);
 
         drawCentered(graphics, font, text, x, y + RESULT_TEXT_OFFSET + 30, getColor(text));
+    }
+
+    protected int arcadeBestScore() {
+        return isArcadeGame() ? GameUtils.getArcadeBestScore(arcadeMachinePos, getGameName()) : 0;
     }
 
     private void drawCentered(GuiGraphics graphics, Font font, Component component, int x, int y, int color) {

@@ -11,12 +11,7 @@ public class FlyType {
             .map(FlyTypes::id).toList();
 
     public static Map<String, Type> getAll() {
-        List<String> ids = FlyTypeManager.INSTANCE.getFlyTypes();
-        LinkedHashMap<String, Type> map = new LinkedHashMap<>();
-        for (String id : ids) {
-            map.put(id, byId(id));
-        }
-        return Collections.unmodifiableMap(map);
+        return FlyTypeManager.INSTANCE.types();
     }
 
     public static int size() {
@@ -28,8 +23,8 @@ public class FlyType {
     }
 
     public static Type byId(String id) {
-        if (id == null || !FlyTypeManager.INSTANCE.isValid(id)) return FlyTypes.NORMAL.get();
-        return new Type(id);
+        Type type = FlyTypeManager.INSTANCE.types().get(id);
+        return type != null ? type : FlyTypes.NORMAL.get();
     }
 
     public record Type(String id) {
