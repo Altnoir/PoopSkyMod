@@ -1,5 +1,6 @@
 {
   "type": "poopsky:ominous_altar",
+  "duration": 6400,
   "input": {
     "item": "minecraft:sculk"
   },

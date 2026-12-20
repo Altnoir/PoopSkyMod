@@ -3,7 +3,13 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "poopsky:pooburger"
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "poopsky:pooburger_meat"
+    },
+    {
+      "item": "poopsky:seedbed_curse"
     },
     {
       "item": "poopsky:wither_poop_ball"

@@ -437,6 +437,34 @@ public final class LangGen {
     private static void addTags() {
         provider.add("tag.item.poopsky.compooper_saplings", "Compooper can produce saplings");
         provider.add("tag.item.poopsky.can_compooper", "Can be composted");
+        provider.add("tag.item.poopsky.arcades", "Arcades");
+        provider.add("tag.item.poopsky.breeding_chest_accelerator", "Breeding Accelerators");
+        provider.add("tag.item.poopsky.breeding_chest_parallelism", "Breeding Yield Boosters");
+        provider.add("tag.item.poopsky.feces", "Feces");
+        provider.add("tag.item.poopsky.flush_toilet_blocks", "Flush Toilets");
+        provider.add("tag.item.poopsky.flush_toilet_save", "Flush Toilet Contents");
+        provider.add("tag.item.poopsky.fly_like", "Fly Food");
+        provider.add("tag.item.poopsky.game_disks", "Game Disks");
+        provider.add("tag.item.poopsky.ginkgo_logs", "Ginkgo Logs");
+        provider.add("tag.item.poopsky.maggots", "Maggots");
+        provider.add("tag.item.poopsky.poop_blocks", "Poop Blocks");
+        provider.add("tag.item.poopsky.poop_mooncakes", "Poop Mooncakes");
+        provider.add("tag.item.poopsky.poops", "Poop");
+        provider.add("tag.item.poopsky.pop_chicken_like", "POP Chicken Food");
+        provider.add("tag.item.poopsky.primo_fungi", "Primo Fungi");
+        provider.add("tag.item.poopsky.primo_stems", "Primo Stems");
+        provider.add("tag.item.poopsky.shits", "Shit");
+        provider.add("tag.item.poopsky.snail_like", "Snail Food");
+        provider.add("tag.item.poopsky.snail_shells", "Snail Shells");
+        provider.add("tag.item.poopsky.tile_blocks", "Tile Blocks");
+        provider.add("tag.item.poopsky.tile_slabs", "Tile Slabs");
+        provider.add("tag.item.poopsky.tile_stairs", "Tile Stairs");
+        provider.add("tag.item.poopsky.tile_vertical_slabs", "Vertical Tile Slabs");
+        provider.add("tag.item.poopsky.tile_walls", "Tile Walls");
+        provider.add("tag.item.poopsky.toilet_blocks", "Toilets");
+        provider.add("tag.item.poopsky.villager_like", "Villager Food");
+        provider.add("tag.fluid.poopsky.fan_processing_catalysts.digesting", "Fan Digestion Fluids");
+        provider.add("tag.block.poopsky.fan_processing_catalysts.digesting", "Fan Digestion Blocks");
     }
 
     private static void addTooltips() {

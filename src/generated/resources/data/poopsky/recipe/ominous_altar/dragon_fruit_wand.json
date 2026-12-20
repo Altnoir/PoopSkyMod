@@ -1,8 +1,8 @@
 {
   "type": "poopsky:ominous_altar",
-  "duration": 800,
+  "duration": 1600,
   "fluid": {
-    "amount": 4000,
+    "amount": 8000,
     "id": "poopsky:urine"
   },
   "input": {
@@ -13,25 +13,25 @@
       "item": "poopsky:king_of_dragon_fruit"
     },
     {
-      "item": "poopsky:dragon_breath_chili"
+      "item": "poopsky:ominous_filthy_ingot"
     },
     {
-      "item": "poopsky:dragon_breath_chili"
+      "item": "poopsky:king_of_dragon_fruit"
     },
     {
-      "item": "poopsky:dragon_breath_chili"
+      "item": "poopsky:ominous_filthy_ingot"
     },
     {
-      "item": "poopsky:dragon_breath_chili"
+      "item": "poopsky:king_of_dragon_fruit"
     },
     {
-      "item": "minecraft:breeze_rod"
+      "item": "poopsky:ominous_filthy_ingot"
     },
     {
-      "item": "minecraft:breeze_rod"
+      "item": "poopsky:king_of_dragon_fruit"
     },
     {
-      "item": "minecraft:breeze_rod"
+      "item": "poopsky:ominous_filthy_ingot"
     }
   ],
   "result": {
