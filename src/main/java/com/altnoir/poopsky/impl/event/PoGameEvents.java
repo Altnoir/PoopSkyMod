@@ -64,6 +64,7 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.FungusBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
@@ -349,6 +350,7 @@ public class PoGameEvents {
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
+        TimeBellItem.onLogin(player);
         ServerLevel overworld = Objects.requireNonNull(player.getServer()).overworld();
         if (!(overworld.getChunkSource().getGenerator() instanceof PoVoidChunkGenerator)) return;
 
@@ -369,6 +371,7 @@ public class PoGameEvents {
 
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            TimeBellItem.onLogout(player);
             ToiletUtil.clearPendingEndToiletTeleport(player);
         }
     }
@@ -488,7 +491,6 @@ public class PoGameEvents {
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
-        TimeBellItem.tickPending(event.getServer());
         TimeBellItem.freezeTick(event.getServer());
         resyncBoundaryOverclocks(event.getServer());
     }
@@ -503,37 +505,40 @@ public class PoGameEvents {
 
     private static void scheduleBoundaryResync(ChunkEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getChunk() instanceof LevelChunk chunk)) return;
-        ChunkPos chunkPos = chunk.getPos();
-        int minX = chunkPos.getMinBlockX();
-        int maxX = chunkPos.getMaxBlockX();
-        int minZ = chunkPos.getMinBlockZ();
-        int maxZ = chunkPos.getMaxBlockZ();
-        for (int x = minX; x <= maxX; x++) {
-            collectBoundaryResyncs(level, chunk, chunkPos, new BlockPos(x, 0, minZ));
-            collectBoundaryResyncs(level, chunk, chunkPos, new BlockPos(x, 0, maxZ));
-        }
-        for (int z = minZ + 1; z < maxZ; z++) {
-            collectBoundaryResyncs(level, chunk, chunkPos, new BlockPos(minX, 0, z));
-            collectBoundaryResyncs(level, chunk, chunkPos, new BlockPos(maxX, 0, z));
+        // Most chunks contain no overclock units. Reject whole sections from their palettes first.
+        var sections = chunk.getSections();
+        for (int i = 0; i < sections.length; i++) {
+            LevelChunkSection section = sections[i];
+            if (section.hasOnlyAir() || !section.maybeHas(state -> state.is(PoBlocks.OVERCLOCK_UNIT.get()))) continue;
+
+            int baseY = chunk.getSectionYFromSectionIndex(i) << 4;
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    checkBoundary(level, chunk.getPos(), section, baseY, x, y, 0);
+                    checkBoundary(level, chunk.getPos(), section, baseY, x, y, 15);
+                }
+                for (int z = 1; z < 15; z++) {
+                    checkBoundary(level, chunk.getPos(), section, baseY, 0, y, z);
+                    checkBoundary(level, chunk.getPos(), section, baseY, 15, y, z);
+                }
+            }
         }
     }
 
-    private static void collectBoundaryResyncs(ServerLevel level, LevelChunk chunk, ChunkPos chunkPos, BlockPos column) {
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int y = level.getMinBuildHeight(); y < level.getMaxBuildHeight(); y++) {
-            cursor.set(column.getX(), y, column.getZ());
-            if (!chunk.getBlockState(cursor).is(PoBlocks.OVERCLOCK_UNIT.get())) continue;
-            for (int dx = -1; dx <= 1; dx++) {
+    private static void checkBoundary(ServerLevel level, ChunkPos chunk, LevelChunkSection section,
+                                      int baseY, int x, int y, int z) {
+        if (!section.getBlockState(x, y, z).is(PoBlocks.OVERCLOCK_UNIT.get())) return;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                int localX = x + dx;
+                int localZ = z + dz;
+                if (localX >= 0 && localX < 16 && localZ >= 0 && localZ < 16) continue;
+                int worldX = chunk.getMinBlockX() + localX;
+                int worldZ = chunk.getMinBlockZ() + localZ;
+                if (!level.hasChunk(worldX >> 4, worldZ >> 4)) continue;
+                Set<BlockPos> targets = OVERCLOCK_RESYNCS.computeIfAbsent(level.dimension(), key -> new HashSet<>());
                 for (int dy = -1; dy <= 1; dy++) {
-                    for (int dz = -1; dz <= 1; dz++) {
-                        int x = cursor.getX() + dx;
-                        int z = cursor.getZ() + dz;
-                        if ((dx == 0 && dy == 0 && dz == 0)
-                                || ((x >> 4) == chunkPos.x && (z >> 4) == chunkPos.z)) continue;
-                        BlockPos target = new BlockPos(x, y + dy, z);
-                        if (!level.hasChunkAt(target)) continue;
-                        OVERCLOCK_RESYNCS.computeIfAbsent(level.dimension(), key -> new HashSet<>()).add(target);
-                    }
+                    targets.add(new BlockPos(worldX, baseY + y + dy, worldZ));
                 }
             }
         }

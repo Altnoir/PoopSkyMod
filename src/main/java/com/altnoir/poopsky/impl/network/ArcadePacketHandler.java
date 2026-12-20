@@ -17,11 +17,8 @@ public final class ArcadePacketHandler {
                 return;
             }
 
-            if (ArcadeAccess.canAccess(player, pos)) {
-                return;
-            }
-
-            if (player.level().getBlockEntity(pos) instanceof ArcadeBlockEntity arcade) {
+            ArcadeBlockEntity arcade = ArcadeAccess.findAccessible(player, pos);
+            if (arcade != null) {
                 action.accept(arcade);
             }
         });

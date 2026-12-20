@@ -23,6 +23,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
 public class PoopTntUtil {
     public static void triggerExplosion(Entity entity, int radius) {
         triggerExplosion(entity, radius, null);
@@ -35,6 +39,7 @@ public class PoopTntUtil {
         RandomSource random = level.getRandom();
         Explosion explosion = level.explode(entity, entity.getX(), entity.getY(0.0625), entity.getZ(), radius, Level.ExplosionInteraction.NONE);
 
+        var transforms = new ExplosionTransforms(level.getRecipeManager().getAllRecipesFor(PoRecipes.POP_EXPLOSION.type().get()), radius);
         double radiusSq = (double) radius * radius;
         double innerRadiusSq = radiusSq * 0.64;
 
@@ -57,7 +62,7 @@ public class PoopTntUtil {
 
                     if (state.isAir() || state.getBlock() == Blocks.BEDROCK) continue;
 
-                    handleExplosionBlock(level, pos, state, explosion, radius, distSq <= innerRadiusSq);
+                    handleExplosionBlock(level, pos, state, explosion, transforms, distSq <= innerRadiusSq);
                 }
             }
         }
@@ -72,14 +77,14 @@ public class PoopTntUtil {
         return random.nextDouble() < edgeFactor * 0.6;
     }
 
-    private static void handleExplosionBlock(ServerLevel level, BlockPos pos, BlockState state, Explosion explosion, int radius, boolean inner) {
+    private static void handleExplosionBlock(ServerLevel level, BlockPos pos, BlockState state, Explosion explosion, ExplosionTransforms transforms, boolean inner) {
         if (state.getBlock() instanceof PoopTntBlock poopTntBlock) {
             level.removeBlock(pos, false);
             poopTntBlock.wasExploded(level, pos, explosion);
             return;
         }
 
-        POPExplosionRecipe.Output recipeOutput = findExplosionTransformOutput(level, state.getBlock(), radius);
+        POPExplosionRecipe.Output recipeOutput = transforms.lookup(state.getBlock());
         if (recipeOutput != null) {
             applyRecipeOutput(level, pos, recipeOutput);
             return;
@@ -117,17 +122,30 @@ public class PoopTntUtil {
         }
     }
 
-    private static POPExplosionRecipe.@Nullable Output findExplosionTransformOutput(Level level, Block block, int explosionRadius) {
-        if (level.isClientSide) return null;
-        ItemStack itemStack = new ItemStack(block.asItem());
-        SingleRecipeInput input = new SingleRecipeInput(itemStack);
+    // Matching depends only on the block item and this explosion's radius. Cache misses too.
+    private static final class ExplosionTransforms {
+        private final List<RecipeHolder<POPExplosionRecipe>> recipes;
+        private final int radius;
+        private final Map<Block, POPExplosionRecipe.Output> cache = new IdentityHashMap<>();
 
-        for (RecipeHolder<POPExplosionRecipe> holder : level.getRecipeManager().getAllRecipesFor(PoRecipes.POP_EXPLOSION.type().get())) {
-            if (holder.value().matches(input, explosionRadius)) {
-                return holder.value().output();
-            }
+        private ExplosionTransforms(List<RecipeHolder<POPExplosionRecipe>> recipes, int radius) {
+            this.recipes = recipes;
+            this.radius = radius;
         }
-        return null;
+
+        private POPExplosionRecipe.@Nullable Output lookup(Block block) {
+            if (cache.containsKey(block)) return cache.get(block);
+            var input = new SingleRecipeInput(new ItemStack(block.asItem()));
+            for (var holder : recipes) {
+                if (holder.value().matches(input, radius)) {
+                    var output = holder.value().output();
+                    cache.put(block, output);
+                    return output;
+                }
+            }
+            cache.put(block, null);
+            return null;
+        }
     }
 
     private static void spawnPoopParticle(
