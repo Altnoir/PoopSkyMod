@@ -86,6 +86,25 @@ public final class LangGen {
         addAdvancement("fly", "!? Fly?!", "Place a Carved Pumpkin on a Maggot Block");
         addAdvancement("coal_block", "Carbonized Poop", "Encase a Poop Log in solid blocks and wait for it to turn into a Block of Coal");
         addAdvancement("cocoa", "\"Chocolate\"", "Roast Poop on a Campfire to obtain Cocoa Beans");
+        addAdvancement("ominous_altar", "Hocus Poocus", "Craft an Ominous Altar with 3 Ominous Filthy Ingots and 4 Mossy Cobblestone");
+        addAdvancement("poopsky_wand", "Heaven Sent", "Combine a Toilet Plunger and a Poopsky Block to craft a Poopsky Wand");
+        addAdvancement("toilet_portal", "All Roads Lead to the Loo", "Arrange nine lava-free hard toilets in a 3×3 square facing the same way. Hold a Shadow Block offhand and use a Dragon Fruit Wand on the center toilet");
+        addAdvancement("end_matter_bucket", "Into the Void", "Scoop End Matter from an active toilet portal with an empty bucket");
+        addAdvancement("glass_jar", "Jars Everywhere", "Craft a Glass Jar with 7 glass panes and a Roundworm Block");
+        addAdvancement("cobblestoner", "Industrial Revolution", "Craft a Cobblestoner with 5 Mossy Cobblestone Slabs and Redstone Dust");
+        addAdvancement("meal_plate", "Three Square Meals", "Craft a Meal Plate with two planks and a bowl");
+        addAdvancement("flush_toilet_cart", "Toilet Drift", "Place an iron ingot on either side of a Flush Toilet to craft a Toilet Cart");
+        addAdvancement("golden_flush_toilet_cart", "Royal Ride", "Place an iron ingot on either side of a Golden Toilet to craft a Golden Toilet Cart");
+        addAdvancement("first_gacha", "Just One More Spin", "Hold use on a Gacha Machine with a token to win a capsule");
+        addAdvancement("arcade", "Ready Player One", "Craft a brown arcade with Ominous Filthy Ingots, Shit, a Glow Primo Cap and a dropper. Red and blue work too");
+        addAdvancement("game_disk", "Pro Gamer", "Kill a tiny Poop Slime with a Toilet Plunger and hold a game disk");
+        addAdvancement("all_game_disks", "One More Round!", "Collect all six game disks over time");
+        addAdvancement("bottled_void", "Bottled Void", "Bottle a little starlight from an active toilet portal");
+        addAdvancement("toilet_sink", "Kitchen Sink", "Pour a water bucket into an empty toilet. Finally, a normal toilet!");
+        addAdvancement("single_meal", "Return to Sender", "Pour urine into an empty toilet. Back where it belongs");
+        addAdvancement("full_meal", "Group Order", "Finish a handheld meal with just one serving. Where did everyone go?");
+        addAdvancement("refill_toilet", "Buffet Bonus", "Finish all 64 servings in one sitting. Your prize is an empty plate");
+        addAdvancement("golden_pair", "Rich People Problems", "Carry a Golden Toilet Cart and a gold-block toilet together. Which seat today?");
 
 
     }

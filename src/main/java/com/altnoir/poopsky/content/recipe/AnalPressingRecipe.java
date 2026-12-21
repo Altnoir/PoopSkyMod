@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.recipe;
 
+import com.altnoir.poopsky.impl.PoAdvancements;
 import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.p.HardToiletBlock;
 import com.altnoir.poopsky.init.PoRecipes;
@@ -17,6 +18,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
@@ -58,9 +60,11 @@ public record AnalPressingRecipe(Ingredient input, Conversion conversion) implem
         return conversion instanceof BlockConversion blocks ? new ItemStack(blocks.output()) : ItemStack.EMPTY;
     }
 
-    public boolean applyConversion(Level level, BlockPos centerPos, Direction.Axis normal, Predicate<BlockPos> canReplace) {
+    public boolean applyConversion(Level level, Player player, BlockPos centerPos, Direction.Axis normal, Predicate<BlockPos> canReplace) {
         if (conversion == Structure.HARD_TOILET) {
-            return level instanceof ServerLevel server && ToiletPortal.activate(server, centerPos, canReplace);
+            if (!(level instanceof ServerLevel server) || !ToiletPortal.activate(server, centerPos, canReplace)) return false;
+            PoAdvancements.TOILET_PORTAL.award(player);
+            return true;
         }
         BlockConversion blocks = (BlockConversion) conversion;
         boolean changed = false;

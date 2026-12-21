@@ -1,0 +1,99 @@
+{
+  "parent": "poopsky:game_disk",
+  "criteria": {
+    "game_disk_800": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:game_disk_800"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "game_disk_blocktris": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:game_disk_blocktris"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "game_disk_pong": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:game_disk_pong"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "game_disk_pop_sweep": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:game_disk_pop_sweep"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "game_disk_roundworm": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:game_disk_roundworm"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "game_disk_touhou": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:game_disk_touhou"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.all_game_disks.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "poopsky:game_disk_800"
+    },
+    "title": {
+      "translate": "advancements.poopsky.all_game_disks.title"
+    }
+  },
+  "requirements": [
+    [
+      "game_disk_roundworm"
+    ],
+    [
+      "game_disk_blocktris"
+    ],
+    [
+      "game_disk_touhou"
+    ],
+    [
+      "game_disk_pong"
+    ],
+    [
+      "game_disk_800"
+    ],
+    [
+      "game_disk_pop_sweep"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

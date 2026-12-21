@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.item.p;
 
+import com.altnoir.poopsky.impl.PoAdvancements;
 import com.altnoir.poopsky.content.block.Meal;
 import com.altnoir.poopsky.init.PoComponents;
 import net.minecraft.network.chat.Component;
@@ -90,6 +91,8 @@ public class MealPlateItem extends BlockItem {
             var meal = Meal.of(stack);
             if (!player.hasInfiniteMaterials()) stack.remove(PoComponents.MEAL.get());
             meal.eatAll(player);
+            if (meal.size() == 1) PoAdvancements.SINGLE_MEAL.award(player);
+            if (meal.size() == Meal.CAPACITY) PoAdvancements.FULL_MEAL.award(player);
         }
         return stack;
     }

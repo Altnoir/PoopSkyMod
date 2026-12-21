@@ -1,0 +1,33 @@
+{
+  "parent": "poopsky:poop_crafting_table",
+  "criteria": {
+    "meal_plate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:meal_plate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.meal_plate.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "poopsky:meal_plate"
+    },
+    "title": {
+      "translate": "advancements.poopsky.meal_plate.title"
+    }
+  },
+  "requirements": [
+    [
+      "meal_plate"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

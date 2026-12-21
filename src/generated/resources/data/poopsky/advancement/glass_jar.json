@@ -1,0 +1,33 @@
+{
+  "parent": "poopsky:compooper",
+  "criteria": {
+    "glass_jar": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:glass_jar"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.glass_jar.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "poopsky:glass_jar"
+    },
+    "title": {
+      "translate": "advancements.poopsky.glass_jar.title"
+    }
+  },
+  "requirements": [
+    [
+      "glass_jar"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

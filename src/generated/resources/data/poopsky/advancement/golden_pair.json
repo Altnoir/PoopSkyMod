@@ -1,0 +1,41 @@
+{
+  "parent": "poopsky:golden_flush_toilet_cart",
+  "criteria": {
+    "both": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:golden_flush_toilet_cart"
+          },
+          {
+            "components": {
+              "poopsky:toilet_type": "gold_block"
+            },
+            "items": "poopsky:hard_toilet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.golden_pair.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "minecraft:gold_block"
+    },
+    "title": {
+      "translate": "advancements.poopsky.golden_pair.title"
+    }
+  },
+  "requirements": [
+    [
+      "both"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "poopsky:toilet_plug",
+  "criteria": {
+    "arcade": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#poopsky:arcades"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.arcade.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "poopsky:red_arcade"
+    },
+    "title": {
+      "translate": "advancements.poopsky.arcade.title"
+    }
+  },
+  "requirements": [
+    [
+      "arcade"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

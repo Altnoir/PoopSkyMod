@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.impl.event;
 
+import com.altnoir.poopsky.impl.PoAdvancements;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.client.inventory.PoopCraftingMenu;
 import com.altnoir.poopsky.content.ToiletType;
@@ -73,6 +74,8 @@ import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import com.altnoir.poopsky.impl.PoTags;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -111,6 +114,7 @@ public class PoGameEvents {
         gameEventBus.addListener(PoGameEvents::onPlayerClone);
         gameEventBus.addListener(PoGameEvents::onPlayerRespawn);
         gameEventBus.addListener(PoGameEvents::onPlayerTick);
+        gameEventBus.addListener(PoGameEvents::onDiskEquipped);
         gameEventBus.addListener(PoGameEvents::onServerTick);
         gameEventBus.addListener(PoGameEvents::onChunkLoad);
         gameEventBus.addListener(PoGameEvents::onChunkUnload);
@@ -332,6 +336,14 @@ public class PoGameEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             TimeBellItem.onLogout(player);
             ToiletUtil.clearPendingEndToiletTeleport(player);
+        }
+    }
+
+    private static void onDiskEquipped(LivingEquipmentChangeEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && (event.getSlot() == EquipmentSlot.MAINHAND || event.getSlot() == EquipmentSlot.OFFHAND)
+                && event.getTo().is(PoTags.Items.GAME_DISKS)) {
+            PoAdvancements.GAME_DISK.award(player);
         }
     }
 

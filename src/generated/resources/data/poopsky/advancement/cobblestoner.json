@@ -1,0 +1,34 @@
+{
+  "parent": "poopsky:glass_jar",
+  "criteria": {
+    "cobblestoner": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:cobblestoner"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.cobblestoner.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "poopsky:cobblestoner"
+    },
+    "title": {
+      "translate": "advancements.poopsky.cobblestoner.title"
+    }
+  },
+  "requirements": [
+    [
+      "cobblestoner"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.item.p;
 
+import com.altnoir.poopsky.impl.PoAdvancements;
 import com.altnoir.poopsky.content.block.p.GachaBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -77,8 +78,10 @@ public class TokenItem extends Item {
             return;
         }
         if (gacha.advanceTokenSpin(serverLevel, pos)) {
-            stack.consume(1, player);
-            gacha.completeTokenSpin(serverLevel, pos);
+            if (gacha.completeTokenSpin(serverLevel, pos)) {
+                stack.consume(1, player);
+                PoAdvancements.FIRST_GACHA.award(player);
+            }
             livingEntity.releaseUsingItem();
         }
     }

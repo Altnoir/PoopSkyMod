@@ -1,0 +1,27 @@
+{
+  "parent": "poopsky:urine_compooper",
+  "criteria": {
+    "action": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.refill_toilet.description"
+    },
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "poopsky:urine_bucket"
+    },
+    "title": {
+      "translate": "advancements.poopsky.refill_toilet.title"
+    }
+  },
+  "requirements": [
+    [
+      "action"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

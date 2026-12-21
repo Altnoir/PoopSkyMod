@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.block;
 
+import com.altnoir.poopsky.impl.PoAdvancements;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.entity.GlassJarBlockEntity;
 import com.altnoir.poopsky.content.item.p.GlassJarBlockItem;
@@ -50,6 +51,13 @@ public final class ToiletContainers {
             return ItemInteractionResult.FAIL;
         }
         boolean filling = current == ToiletFluid.EMPTY;
+        if (filling && transfer.next == ToiletFluid.URINE) PoAdvancements.REFILL_TOILET.award(player);
+        if (filling && transfer.next == ToiletFluid.WATER && held.is(Items.WATER_BUCKET)) {
+            PoAdvancements.TOILET_SINK.award(player);
+        }
+        if (current == ToiletFluid.END_MATTER && held.is(Items.GLASS_BOTTLE)) {
+            PoAdvancements.BOTTLED_VOID.award(player);
+        }
         boolean urineBucket = filling ? held.is(PoItems.URINE_BUCKET.get())
                 : current == ToiletFluid.URINE && held.is(Items.BUCKET);
         if (!filling || !player.hasInfiniteMaterials()) {

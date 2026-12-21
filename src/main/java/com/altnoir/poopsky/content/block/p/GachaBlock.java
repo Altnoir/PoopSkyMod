@@ -56,14 +56,14 @@ public class GachaBlock extends AbsHorDirBlock {
         return step + 1 == 7;
     }
 
-    public void completeTokenSpin(ServerLevel level, BlockPos pos) {
+    public boolean completeTokenSpin(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!state.is(this)) {
-            return;
+            return false;
         }
 
         level.setBlock(pos, state.setValue(STEP, 0), 3);
-        dispense(level, state, pos, level.random);
+        return dispense(level, state, pos, level.random);
     }
 
     public void resetTokenSpin(Level level, BlockPos pos) {
@@ -73,24 +73,24 @@ public class GachaBlock extends AbsHorDirBlock {
         }
     }
 
-    private void dispense(ServerLevel level, BlockState state, BlockPos pos, RandomSource random) {
+    private boolean dispense(ServerLevel level, BlockState state, BlockPos pos, RandomSource random) {
         Direction facing = state.getValue(FACING);
         var registry = level.registryAccess().registryOrThrow(Registries.ENTITY_TYPE);
         var mobs = registry.getTag(PoTags.EntityTypes.GACHAPON_MOB).orElse(null);
         if (mobs == null) {
-            return;
+            return false;
         }
 
         var holder = mobs.getRandomElement(random).orElse(null);
         if (holder == null) {
-            return;
+            return false;
         }
 
         EntityType<?> entityType = holder.value();
         String color = GachaponItem.COLORS[random.nextInt(GachaponItem.COLORS.length)];
         ItemStack stack = GachaponItem.withColorAndMob(color, registry.getKey(entityType).toString());
 
-        DispenseUtil.spawnItem(level, stack, 0.1, facing, pos, PoSoundEvents.BLOCK_GACHA_MACHINE_DISPENSE.get());
+        return DispenseUtil.spawnItem(level, stack, 0.1, facing, pos, PoSoundEvents.BLOCK_GACHA_MACHINE_DISPENSE.get());
     }
 
     @Override

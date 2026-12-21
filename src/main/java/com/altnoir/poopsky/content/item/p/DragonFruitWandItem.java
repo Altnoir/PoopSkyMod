@@ -121,7 +121,7 @@ public class DragonFruitWandItem extends DiggerItem {
         }
 
         var face = context.getClickedFace();
-        boolean changed = match.applyConversion(level, center, face.getAxis(),
+        boolean changed = match.applyConversion(level, player, center, face.getAxis(),
                 pos -> level.getWorldBorder().isWithinBounds(pos) && level.mayInteract(player, pos)
                         && player.mayUseItemAt(pos, face, stack));
         if (!changed) {

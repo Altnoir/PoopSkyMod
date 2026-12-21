@@ -1,0 +1,34 @@
+{
+  "parent": "poopsky:toilet_plug",
+  "criteria": {
+    "poopsky_wand": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:poopsky_wand"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.poopsky_wand.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "poopsky:poopsky_wand"
+    },
+    "title": {
+      "translate": "advancements.poopsky.poopsky_wand.title"
+    }
+  },
+  "requirements": [
+    [
+      "poopsky_wand"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

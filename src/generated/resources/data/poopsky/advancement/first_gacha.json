@@ -1,0 +1,26 @@
+{
+  "parent": "poopsky:arcade",
+  "criteria": {
+    "action": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.first_gacha.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "poopsky:gachapon"
+    },
+    "title": {
+      "translate": "advancements.poopsky.first_gacha.title"
+    }
+  },
+  "requirements": [
+    [
+      "action"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
