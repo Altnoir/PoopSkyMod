@@ -8,6 +8,7 @@ import java.util.Locale;
 
 public enum PoMods {
     SABLE,
+    SABLECOMPANION,
     JEI,
     CREATE,
     FARMERSDELIGHT,

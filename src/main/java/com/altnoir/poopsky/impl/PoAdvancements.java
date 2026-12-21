@@ -12,8 +12,7 @@ public enum PoAdvancements {
     BOTTLED_VOID("bottled_void"),
     TOILET_SINK("toilet_sink"),
     SINGLE_MEAL("single_meal"),
-    FULL_MEAL("full_meal"),
-    REFILL_TOILET("refill_toilet");
+    FULL_MEAL("full_meal");
 
     public static final String ACTION = "action";
     private final ResourceLocation id;

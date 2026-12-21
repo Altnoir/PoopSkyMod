@@ -16,6 +16,10 @@ version = mod_version
 group = mod_group_id
 
 repositories {
+    exclusiveContent {
+        forRepository { maven { url = "https://maven.ryanhcode.dev/releases" } }
+        filter { includeGroup("dev.ryanhcode.sable-companion") }
+    }
     mavenLocal()
     maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
     maven { url = "https://mvn.devos.one/snapshots" } // Registrate
@@ -190,6 +194,8 @@ configurations {
 }
 
 dependencies {
+    // Sable supplies Companion at runtime. Keep the base mod independent of both.
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:1.6.0") { transitive = false }
     // JEI
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
@@ -206,7 +212,7 @@ dependencies {
     compileOnly files("libs/touhou_little_mad-0.1.2-alpha.jar")
     // Create
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
-    implementation("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")
+    implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
     // AbyssLib 是需要单独下载安装的必需前置，不随模组打包。

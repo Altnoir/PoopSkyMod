@@ -1,0 +1,33 @@
+{
+  "parent": "poopsky:compooper",
+  "criteria": {
+    "ominous_filthy_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:ominous_filthy_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.ominous_filthy_ingot.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "poopsky:ominous_filthy_ingot"
+    },
+    "title": {
+      "translate": "advancements.poopsky.ominous_filthy_ingot.title"
+    }
+  },
+  "requirements": [
+    [
+      "ominous_filthy_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

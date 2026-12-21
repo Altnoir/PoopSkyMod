@@ -1,10 +1,11 @@
 package com.altnoir.poopsky.content.entity.p;
 
+import com.altnoir.poopsky.compat.PoMods;
+import com.altnoir.poopsky.compat.sable.SableCompat;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.impl.util.PoopTntUtil;
 import com.altnoir.poopsky.init.PoEntityType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -72,82 +73,75 @@ public class PoopTntEntity extends Entity implements TraceableEntity {
     public void tick() {
         this.handlePortal();
 
-        Direction logFacing = this.getLogFacing();
-        if (logFacing == null || logFacing == Direction.DOWN) {
+        Vec3 thrust = getStaticLogThrust();
+        boolean checkStructure = thrust == null;
+        if (checkStructure) thrust = getStructureLogThrust();
+        if (thrust == null || thrust.y < -0.999999) {
             this.applyGravity();
         }
 
         Vec3 movement = this.getDeltaMovement();
         double impactSpeed = movement.length();
+        Vec3 start = position();
         this.move(MoverType.SELF, movement);
         int radius = calculateExplosionRadius(impactSpeed);
 
-        if (!this.level().isClientSide) {
-            var state = this.level().getBlockState(this.getOnPos());
-
-            if (impactSpeed > INSTANT_EXPLOSION_THRESHOLD && !state.is(PoTags.Blocks.EMPTY_LOGS) && (this.horizontalCollision || this.verticalCollision)) {
-                this.setDeltaMovement(movement);
-                this.discard();
-                PoopTntUtil.triggerExplosion(this, radius + 1);
-                return;
-            }
+        // A rotated bore can touch the world-aligned hitbox even on a clean exit.
+        // Preserve axial momentum only when the shot completed its forward travel.
+        double forward = checkStructure && thrust != null ? movement.dot(thrust) : 0;
+        boolean clearBore = forward > 0 && position().subtract(start).dot(thrust) >= forward - 1.0E-5;
+        boolean impact = !clearBore && impactSpeed > INSTANT_EXPLOSION_THRESHOLD
+                && (horizontalCollision || verticalCollision);
+        // Only recheck the destination when a detonation is possible, including entry on the last fuse tick.
+        boolean insideLog = !level().isClientSide && (impact || (thrust == null && getFuse() <= 1))
+                && (getStaticLogThrust() != null || getStructureLogThrust() != null);
+        if (!level().isClientSide && impact && !insideLog
+                && !level().getBlockState(getOnPos()).is(PoTags.Blocks.EMPTY_LOGS)) {
+            setDeltaMovement(movement);
+            discard();
+            PoopTntUtil.triggerExplosion(this, radius + 1);
+            return;
         }
 
         this.setDeltaMovement(this.getDeltaMovement().scale(0.98));
         if (this.onGround()) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.7, -0.5, 0.7));
         }
-        this.applyLogPushing(logFacing);
-        int fuse = this.getFuse() - 1;
-        this.setFuse(fuse);
-        if (fuse <= 0) {
-            this.discard();
-            if (!this.level().isClientSide) {
+        if (thrust != null) {
+            Vec3 velocity = getDeltaMovement();
+            double lost = clearBore ? Math.max(0, forward * 0.98 - velocity.dot(thrust)) : 0;
+            setDeltaMovement(velocity.add(thrust.scale(MOMENTUM_PER_TICK + lost)));
+        }
+        // The server owns the fuse. Pause through the launch tick, but allow a real impact outside.
+        if (!level().isClientSide && thrust == null && !insideLog) {
+            setFuse(getFuse() - 1);
+            if (getFuse() <= 0) {
+                discard();
                 PoopTntUtil.triggerExplosion(this, radius + 1);
+                return;
             }
-        } else {
-            this.updateInWaterStateAndDoFluidPushing();
-            if (this.level().isClientSide) {
-                this.level().addParticle(ParticleTypes.SMOKE,
-                        this.getX(), this.getY() + 0.5, this.getZ(),
-                        0.0, 0.0, 0.0);
-            }
+        }
+        updateInWaterStateAndDoFluidPushing();
+        if (level().isClientSide) {
+            level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 0.5, getZ(), 0.0, 0.0, 0.0);
         }
     }
 
     @Nullable
-    private Direction getLogFacing() {
-        if (this.level().isClientSide) return null;
+    private Vec3 getStructureLogThrust() {
+        if (level().isClientSide || !PoMods.SABLE.isLoaded() || !PoMods.SABLECOMPANION.isLoaded()) return null;
+        return SableCompat.logThrust(level(), getBoundingBox().getCenter());
+    }
 
-        double midY = this.getY() + this.getBbHeight() / 2.0;
-        Vec3 midPos = new Vec3(this.getX(), midY, this.getZ());
-        BlockPos checkPos = BlockPos.containing(midPos.x, midPos.y, midPos.z);
-        BlockState state = this.level().getBlockState(checkPos);
-
+    @Nullable
+    private Vec3 getStaticLogThrust() {
+        if (level().isClientSide) return null;
+        Vec3 center = getBoundingBox().getCenter();
+        BlockState state = level().getBlockState(BlockPos.containing(center));
         if (state.is(PoTags.Blocks.EMPTY_LOGS) && state.hasProperty(DirectionalBlock.FACING)) {
-            return state.getValue(DirectionalBlock.FACING);
+            return Vec3.atLowerCornerOf(state.getValue(DirectionalBlock.FACING).getNormal());
         }
         return null;
-    }
-
-    private void applyLogPushing(@Nullable Direction logFacing) {
-        if (logFacing == null) return;
-
-        Vec3 motion = getMotion(logFacing);
-        this.setDeltaMovement(motion);
-    }
-
-    private Vec3 getMotion(Direction axis) {
-        Vec3 motion = this.getDeltaMovement();
-        switch (axis) {
-            case NORTH -> motion = motion.add(0.0, 0.0, -MOMENTUM_PER_TICK);
-            case SOUTH -> motion = motion.add(0.0, 0.0, MOMENTUM_PER_TICK);
-            case WEST -> motion = motion.add(-MOMENTUM_PER_TICK, 0.0, 0.0);
-            case EAST -> motion = motion.add(MOMENTUM_PER_TICK, 0.0, 0.0);
-            case UP -> motion = motion.add(0.0, MOMENTUM_PER_TICK, 0.0);
-            case DOWN -> motion = motion.add(0.0, -MOMENTUM_PER_TICK, 0.0);
-        }
-        return motion;
     }
 
     private static int calculateExplosionRadius(double velocity) {
