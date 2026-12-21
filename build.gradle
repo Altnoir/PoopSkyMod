@@ -84,6 +84,8 @@ neoForge {
 
         data {
             data()
+            // Keep client rendering mods in run/mods out of data generation.
+            gameDirectory.set(layout.buildDirectory.dir('run-data'))
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
