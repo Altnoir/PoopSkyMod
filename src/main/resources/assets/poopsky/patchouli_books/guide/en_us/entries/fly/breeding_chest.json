@@ -8,7 +8,7 @@
     {
       "type": "patchouli:text",
       "title": "Fly Breeding",
-      "text": "Add two flies and food by tier.$(li)1. Poop$(li)2. Shit$(li)3. Feces$(br2)$(l:poopsky:fly/breeding_recipes)See breeding chart$()$(br2)Within 5×5×5, each Poop Block saves 0.5 seconds. Each Maggots Block adds one offspring and costs one extra food."
+      "text": "Add two flies and food by tier.$(li)1. Poop$(li)2. Shit$(li)3. Feces$(br2)$(l:poopsky:fly/breeding_recipes)See breeding chart$()$(br2)Within 5×5×5, each Poop Block saves 0.5 seconds. Each Maggots Block lets the chest process one extra serving at a time."
     },
     {
       "type": "patchouli:crafting",
@@ -17,7 +17,7 @@
     {
       "type": "patchouli:text",
       "title": "Like Parent, Like Fly",
-      "text": "If mutation fails, the offspring takes after a random parent. Pairs without a recipe can breed on tier 1 Poop."
+      "text": "If mutation fails, the offspring takes after a random parent.$(br2)No recipe for this pair? Each serving produces:$(li)Poop: 1 fly$(li)Shit: 2 flies$(li)Feces: 3 flies$(br2)Each fly takes after a random parent. Extra servings from Maggots Blocks give the same yield."
     },
     {
       "type": "patchouli:text",

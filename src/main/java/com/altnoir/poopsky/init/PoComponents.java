@@ -2,6 +2,7 @@ package com.altnoir.poopsky.init;
 
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.Meal;
 import com.altnoir.poopsky.content.block.ToiletComponent;
 import com.altnoir.poopsky.content.item.p.ClayFigureItem.Owner;
 import net.minecraft.core.component.DataComponentType;
@@ -20,6 +21,10 @@ public final class PoComponents {
             COMPONENTS.registerComponentType("clone_owner", builder -> builder
                     .persistent(Owner.CODEC)
                     .networkSynchronized(Owner.STREAM_CODEC));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Meal>> MEAL =
+            COMPONENTS.registerComponentType("meal", builder -> builder
+                    .persistent(Meal.CODEC)
+                    .networkSynchronized(Meal.STREAM_CODEC));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ToiletComponent>> TOILET_COMPONENT =
             COMPONENTS.registerComponentType("toilet_component", builder -> builder

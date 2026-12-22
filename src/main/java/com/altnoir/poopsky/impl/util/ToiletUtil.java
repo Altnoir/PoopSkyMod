@@ -2,12 +2,13 @@ package com.altnoir.poopsky.impl.util;
 
 import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.entity.FlushToiletBlockEntity;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
-import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import com.altnoir.poopsky.content.block.p.FlushToiletBlock;
+import com.altnoir.poopsky.content.block.p.HardToiletBlock;
 import com.altnoir.poopsky.content.block.p.PortableToiletBlock;
 import com.altnoir.poopsky.impl.PoAnimationSavedData;
 import com.altnoir.poopsky.impl.PoTags;
@@ -112,20 +113,19 @@ public class ToiletUtil {
                 && modelZ >= 6.0 && modelZ <= 15.0;
     }
 
-    public static void lavaToiletStepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-        if (!level.isClientSide && entity instanceof Player player && player.isShiftKeyDown() && !state.getValue(BaseToiletLavaBlock.LAVA) && isEntityCentered(pos, player)) {
-            if (player.hasEffect(PoEffects.INTESTINAL_SPASM)) {
-                level.setBlock(pos, state.setValue(BaseToiletLavaBlock.LAVA, true), 3);
-                level.playSound(null, pos, PoSoundEvents.BLOCK_TOILET_LAVA_EMPTY.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-                player.removeEffect(PoEffects.INTESTINAL_SPASM);
-                player.causeFoodExhaustion(1.0F);
-            } else {
-                playerToiletPoop(level, pos, state, player);
+    public static void playerToiletPoop(Level level, BlockPos pos, BlockState state, Player player) {
+        if (state.getBlock() instanceof HardToiletBlock toilet) {
+            ToiletFluid fluid = ToiletFluid.of(state);
+            if (fluid == ToiletFluid.LAVA || fluid == ToiletFluid.END_MATTER) return;
+            if (fluid != ToiletFluid.WATER && player.hasEffect(PoEffects.INTESTINAL_SPASM)) {
+                if (toilet.changeFluid(level, pos, state, ToiletFluid.LAVA)) {
+                    level.playSound(null, pos, PoSoundEvents.BLOCK_TOILET_LAVA_EMPTY.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                    player.removeEffect(PoEffects.INTESTINAL_SPASM);
+                    player.causeFoodExhaustion(1.0F);
+                }
+                return;
             }
         }
-    }
-
-    public static void playerToiletPoop(Level level, BlockPos pos, BlockState state, Player player) {
         boolean incontinent = player.hasEffect(PoEffects.FECAL_INCONTINENCE);
         long now = level.getGameTime();
         if (!incontinent) {
@@ -133,9 +133,14 @@ public class ToiletUtil {
             if (last != 0 && now - last < 20) return;
         }
 
+        if (state.getBlock() instanceof AbstractToiletBlock toilet && ToiletFluid.of(state) == ToiletFluid.EMPTY
+                && player.getFoodData().getFoodLevel() > 0) {
+            toilet.changeFluid(level, pos, state, ToiletFluid.URINE);
+        }
+
         // 通过冷却检查后才读取方块实体。移动厕所没有材质变体。
         Item item = state.getBlock() instanceof AbstractToiletBlock ? toiletPoopItem(level, pos) : PoItems.POOP.get();
-        boolean spicy = state.getBlock() instanceof BaseToiletLavaBlock
+        boolean spicy = state.getBlock() instanceof HardToiletBlock
                 ? incontinent && item == PoItems.POOP.get()
                 : player.hasEffect(PoEffects.INTESTINAL_SPASM);
         if (spicy) item = PoItems.CHILI_POOP.get();

@@ -1,14 +1,17 @@
 package com.altnoir.poopsky.content.block.abs;
 
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletContainers;
+import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
-import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
+import com.altnoir.poopsky.content.block.p.HardToiletBlock;
 import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.impl.util.ToiletUtil;
 import com.altnoir.poopsky.init.PFluidTypes;
 import com.altnoir.poopsky.init.PoEntityType;
+import com.altnoir.poopsky.init.PoFluidInteractions;
 import com.altnoir.poopsky.init.ToiletTypes;
 import com.altnoir.poopsky.worldgen.PoConfigureFeatures;
 import net.minecraft.core.BlockPos;
@@ -109,6 +112,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
         this.registerDefaultState(
                 this.defaultBlockState()
                         .setValue(FACING, Direction.NORTH)
+                        .setValue(ToiletFluid.property(defaultBlockState()), ToiletFluid.URINE)
                         .setValue(CONNECTION, ToiletState.DEFAULT)
         );
     }
@@ -165,6 +169,8 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!stack.canPerformAction(ItemAbilities.FIRESTARTER_LIGHT)) {
+            var result = ToiletContainers.interact(level, pos, state, player, hand);
+            if (result != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return result;
             return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
         }
 
@@ -345,7 +351,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getBlock() instanceof BaseToiletLavaBlock && state.getValue(BaseToiletLavaBlock.LAVA)) {
+        if (ToiletFluid.of(state) != ToiletFluid.URINE) {
             return;
         }
         var below = level.getBlockState(pos.below());
@@ -362,7 +368,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, CONNECTION);
+        builder.add(FACING, CONNECTION, this instanceof HardToiletBlock ? ToiletFluid.HARD : ToiletFluid.WOOD);
     }
 
     @Nullable
@@ -476,6 +482,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean moved) {
         if (level instanceof ServerLevel serverLevel) {
+            if (ToiletPortal.isEndPortal(state)) PoFluidInteractions.solidifyNeighbor(level, pos, neighborPos);
             if (neighborPos.equals(pos.above()) && hasHot(serverLevel, pos)) {
                 level.scheduleTick(pos, this, 1);
             }
@@ -505,6 +512,13 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
         }
     }
 
+    public boolean changeFluid(Level level, BlockPos pos, BlockState state, ToiletFluid fluid) {
+        var property = ToiletFluid.property(state);
+        if (ToiletPortal.isEndPortal(state) || !property.getPossibleValues().contains(fluid)) return false;
+        BlockState next = state.setValue(property, fluid);
+        return level.setBlockAndUpdate(pos, next.setValue(CONNECTION, calculateConnection(level, pos, next)));
+    }
+
     private ToiletState calculateConnection(LevelReader level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
         boolean forwardConnected = isValidNeighbor(level, pos.relative(facing), state, facing);
@@ -529,9 +543,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
             return false;
         }
 
-        boolean selfHasLava = state.hasProperty(BaseToiletLavaBlock.LAVA) && state.getValue(BaseToiletLavaBlock.LAVA);
-        boolean neighborHasLava = neighbor.hasProperty(BaseToiletLavaBlock.LAVA) && neighbor.getValue(BaseToiletLavaBlock.LAVA);
-        return selfHasLava == neighborHasLava;
+        return ToiletFluid.of(state) == ToiletFluid.of(neighbor);
     }
 
     private boolean isFaceConnected(BlockState state, Direction facing) {

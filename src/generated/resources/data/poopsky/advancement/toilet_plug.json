@@ -1,5 +1,5 @@
 {
-  "parent": "poopsky:compooper",
+  "parent": "poopsky:ominous_altar",
   "criteria": {
     "toilet_plug": {
       "conditions": {

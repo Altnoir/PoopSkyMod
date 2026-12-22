@@ -1,0 +1,16 @@
+{
+  "type": "poopsky:cobblestoner",
+  "inputs": [
+    {
+      "fluid": "poopsky:end_matter"
+    },
+    {
+      "except": true,
+      "fluid": "poopsky:end_matter"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:obsidian"
+  }
+}

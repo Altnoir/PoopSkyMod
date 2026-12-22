@@ -1,0 +1,19 @@
+{
+  "name": "Meal Plate",
+  "icon": "poopsky:meal_plate",
+  "category": "poopsky:food",
+  "read_by_default": false,
+  "sortnum": 20,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:meal_plate",
+      "text": "Three square meals a day? Stack them all on one square plate!$(br2)Place the plate and use food on it to add one serving. Stack up to 16 layers of four servings each, 64 in all. Sneak and use an empty hand to take the last one back."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Eat Here or Take Away?",
+      "text": "$(l)Eat here$()　Hold use with an empty hand to share. Each bite takes a random serving from the top layer. Stop to leave the rest.$(br2)$(l)Take away$()　Break the plate to pack it. The two most common foods name the meal. Ties go to the first added.$(br2)Hold use to finish the whole meal and keep the plate. Release early to keep it intact. Sneak and use to set it down again."
+    }
+  ]
+}

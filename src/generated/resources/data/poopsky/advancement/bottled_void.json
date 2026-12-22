@@ -1,0 +1,27 @@
+{
+  "parent": "poopsky:toilet_portal",
+  "criteria": {
+    "action": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.bottled_void.description"
+    },
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "poopsky:end_matter_bottle"
+    },
+    "title": {
+      "translate": "advancements.poopsky.bottled_void.title"
+    }
+  },
+  "requirements": [
+    [
+      "action"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

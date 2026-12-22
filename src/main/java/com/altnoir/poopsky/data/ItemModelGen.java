@@ -49,6 +49,14 @@ public class ItemModelGen extends ReginthItemModelProvider {
                 .texture("layer0", mcLoc("item/glass_bottle"))
                 .texture("layer1", modLoc("item/roundworm"));
         clayFigure();
+        var filledPlate = withExistingParent("meal_plate_filled", "item/generated")
+                .texture("layer0", modLoc("item/meal_plate_filled"));
+        withExistingParent("meal_plate", "item/generated")
+                .texture("layer0", modLoc("item/meal_plate"))
+                .override()
+                .predicate(PoopSky.loc("filled"), 1F)
+                .model(filledPlate)
+                .end();
         flyItem();
         gachaponItem();
         toiletPlugItem();

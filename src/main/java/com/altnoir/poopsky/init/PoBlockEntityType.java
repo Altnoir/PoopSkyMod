@@ -31,6 +31,11 @@ public class PoBlockEntityType {
             .validBlock(PoBlocks.COBBLESTONER)
             .register();
 
+    public static final BlockEntityEntry<MealPlateBlockEntity> MEAL_PLATE = REGISTRATE
+            .<MealPlateBlockEntity>blockEntity("meal_plate", (type, pos, state) -> new MealPlateBlockEntity(pos, state))
+            .validBlock(PoBlocks.MEAL_PLATE)
+            .register();
+
     public static final BlockEntityEntry<GlassJarBlockEntity> GLASS_JAR = REGISTRATE
             .<GlassJarBlockEntity>blockEntity("glass_jar", (type, pos, state) -> new GlassJarBlockEntity(pos, state))
             .validBlock(PoBlocks.GLASS_JAR)

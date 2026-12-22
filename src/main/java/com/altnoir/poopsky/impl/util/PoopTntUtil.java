@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.impl.util;
 
+import com.altnoir.poopsky.compat.PoMods;
+import com.altnoir.poopsky.compat.sable.SableCompat;
 import com.altnoir.poopsky.content.block.p.PoopTntBlock;
 import com.altnoir.poopsky.content.recipe.POPExplosionRecipe;
 import com.altnoir.poopsky.impl.PoTags;
@@ -26,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 public class PoopTntUtil {
     public static void triggerExplosion(Entity entity, int radius) {
@@ -36,10 +39,20 @@ public class PoopTntUtil {
         if (!(entity.level() instanceof ServerLevel level)) return;
 
         BlockPos center = entity.blockPosition();
-        RandomSource random = level.getRandom();
         Explosion explosion = level.explode(entity, entity.getX(), entity.getY(0.0625), entity.getZ(), radius, Level.ExplosionInteraction.NONE);
 
         var transforms = new ExplosionTransforms(level.getRecipeManager().getAllRecipesFor(PoRecipes.POP_EXPLOSION.type().get()), radius);
+        scanBlocks(level, center, radius, explosion, transforms, null);
+        if (PoMods.SABLE.isLoaded() && PoMods.SABLECOMPANION.isLoaded()) {
+            SableCompat.forEachBlastCenter(level, entity.position(), radius,
+                    (local, filter) -> scanBlocks(level, local, radius, explosion, transforms, filter));
+        }
+        spawnPoopParticle(level, entity.getX(), entity.getY(), entity.getZ(), radius, hiddenPlayer);
+    }
+
+    private static void scanBlocks(ServerLevel level, BlockPos center, int radius, Explosion explosion,
+                                   ExplosionTransforms transforms, @Nullable Predicate<BlockPos> filter) {
+        RandomSource random = level.getRandom();
         double radiusSq = (double) radius * radius;
         double innerRadiusSq = radiusSq * 0.64;
 
@@ -58,6 +71,7 @@ public class PoopTntUtil {
                     if (shouldSkipEdgeBlock(random, distSq, innerRadiusSq, radiusSq)) continue;
 
                     BlockPos pos = center.offset(x, y, z);
+                    if (filter != null && !filter.test(pos)) continue;
                     BlockState state = level.getBlockState(pos);
 
                     if (state.isAir() || state.getBlock() == Blocks.BEDROCK) continue;
@@ -66,8 +80,6 @@ public class PoopTntUtil {
                 }
             }
         }
-
-        spawnPoopParticle(level, entity.getX(), entity.getY(), entity.getZ(), radius, hiddenPlayer);
     }
 
     private static boolean shouldSkipEdgeBlock(RandomSource random, double distSq, double innerRadiusSq, double radiusSq) {

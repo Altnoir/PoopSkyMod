@@ -23,6 +23,8 @@ public final class LangGen {
     }
 
     private static void generateEnUs(ReginthLangProvider provider) {
+        provider.add("item.poopsky.meal.single", "%s Meal");
+        provider.add("item.poopsky.meal.pair", "%1$s and %2$s Meal");
         LangGen.provider = provider;
         provider.add("gui.poopsky.worm.hint", "Right-click the output port, then sneak-right-click the input port");
         provider.add("gui.poopsky.worm.start", "Start %s · Sneak right-click to link, aim at air to cancel");
@@ -72,7 +74,7 @@ public final class LangGen {
         addAdvancement("sapling", "Going Green", "Obtain a Sapling Poop Ball from composting, then use it");
         addAdvancement("maggots", "Maggotchain", "Obtain Maggots from a Compooper filled with poop\nMaggots can be planted as crops and crafted into blocks");
         addAdvancement("summon_villager", "Playing God", "Place a Carved Pumpkin on a Poop Block");
-        addAdvancement("toilet_plug", "\"Magical Girl\"", "Buy a Toilet Plug from a Poopmaker");
+        addAdvancement("toilet_plug", "\"Magical Girl\"", "Craft a Toilet Plug at an Ominous Altar");
         addAdvancement("placer", "Midas Touch", "Craft a Placer using a Toilet Plug");
         addAdvancement("omen_armor", "Avatar of Omen", "Upgrade Golden Equipment into Omen Armor");
         addAdvancement("chili", "Gunpowder Fruit", "Sieve a Cactus on a Sieve to obtain a King of Dragon Fruit");
@@ -102,6 +104,24 @@ public final class LangGen {
         addAdvancement("fly", "!? Fly?!", "Place a Carved Pumpkin on a Maggot Block");
         addAdvancement("coal_block", "Carbonized Poop", "Encase a Poop Log in solid blocks and wait for it to turn into a Block of Coal");
         addAdvancement("cocoa", "\"Chocolate\"", "Roast Poop on a Campfire to obtain Cocoa Beans");
+        addAdvancement("ominous_filthy_ingot", "A Bad Omen", "Craft an Ominous Filthy Ingot with 4 Seedbed Curses and 4 Iron Ingots");
+        addAdvancement("ominous_altar", "Hocus Poocus", "Craft an Ominous Altar with 3 Ominous Filthy Ingots and 4 Mossy Cobblestone");
+        addAdvancement("poopsky_wand", "Heaven Sent", "Combine a Toilet Plunger and a Poopsky Block to craft a Poopsky Wand");
+        addAdvancement("toilet_portal", "All Roads Lead to the Loo", "Arrange nine lava-free hard toilets in a 3×3 square facing the same way. Hold a Shadow Block offhand and use a Dragon Fruit Wand on the center toilet");
+        addAdvancement("end_matter_bucket", "Into the Void", "Scoop End Matter from an active toilet portal with an empty bucket");
+        addAdvancement("glass_jar", "Jars Everywhere", "Craft a Glass Jar with 7 glass panes and a Roundworm Block");
+        addAdvancement("cobblestoner", "Industrial Revolution", "Craft a Cobblestoner with 5 Mossy Cobblestone Slabs and Redstone Dust");
+        addAdvancement("meal_plate", "Three Square Meals", "Craft a Meal Plate with two planks and a bowl");
+        addAdvancement("flush_toilet_cart", "Toilet Drift", "Place an iron ingot on either side of a Flush Toilet to craft a Toilet Cart");
+        addAdvancement("golden_flush_toilet_cart", "Royal Ride", "Place an iron ingot on either side of a Golden Toilet to craft a Golden Toilet Cart");
+        addAdvancement("first_gacha", "Just One More Spin", "Hold use on a Gacha Machine with a token to win a capsule");
+        addAdvancement("arcade", "Ready Player One", "Craft a brown arcade with Ominous Filthy Ingots, Shit, a Glow Primo Cap and a dropper. Red and blue work too");
+        addAdvancement("game_disk", "Pro Gamer", "Kill a tiny Poop Slime with a Toilet Plunger and hold a game disk");
+        addAdvancement("all_game_disks", "One More Round!", "Collect all six game disks over time");
+        addAdvancement("bottled_void", "Bottled Void", "Bottle a little starlight from an active toilet portal");
+        addAdvancement("toilet_sink", "Kitchen Sink", "Pour a water bucket into an empty toilet. Finally, a normal toilet!");
+        addAdvancement("single_meal", "Group Order", "Finish a handheld meal with just one serving. Where did everyone go?");
+        addAdvancement("full_meal", "Buffet Bonus", "Finish all 64 servings in one sitting. Your prize is an empty plate");
 
 
     }
@@ -491,8 +511,8 @@ public final class LangGen {
         provider.add("tag.item.poopsky.tile_walls", "Tile Walls");
         provider.add("tag.item.poopsky.toilet_blocks", "Toilets");
         provider.add("tag.item.poopsky.villager_like", "Villager Food");
-        provider.add("tag.fluid.poopsky.fan_processing_catalysts.digesting", "Fan Digestion Fluids");
-        provider.add("tag.block.poopsky.fan_processing_catalysts.digesting", "Fan Digestion Blocks");
+        provider.add("tag.fluid.poopsky.fan_processing_catalysts.digesting", "Fan Processing Fluids");
+        provider.add("tag.block.poopsky.fan_processing_catalysts.digesting", "Fan Processing Blocks");
     }
 
     private static void addTooltips() {
@@ -519,7 +539,7 @@ public final class LangGen {
         provider.add("jei.category.poopsky.compooper", "Compooper");
         provider.add("jei.category.poopsky.sieve", "Sieve");
         provider.add("jei.category.poopsky.digesting", "Digesting");
-        provider.add("jei.category.poopsky.digesting.fan", "Place Digesting Fan After Urine Liquid");
+        provider.add("jei.category.poopsky.digesting.fan", "Fan behind Urine Liquid");
         provider.add("jei.category.poopsky.pop_explosion", "POP Explosion");
         provider.add("jei.category.poopsky.anal_pressing", "Anal Pressing");
         provider.add("jei.category.poopsky.fly_barrel", "Fly Barrel");
@@ -560,7 +580,7 @@ public final class LangGen {
     }
 
     private static void addCreate() {
-        provider.add("create.item_attributes.can_be_digested", "Can be digested");
+        provider.add("create.item_attributes.can_be_digested", "Can be processed by an Encased Fan");
     }
 
     private static void addTasks() {
@@ -571,6 +591,7 @@ public final class LangGen {
     private static void addConfigs() {
         provider.add("config.jade.plugin_poopsky.penrose_receiver", "Penrose Receiver");
         provider.add("config.jade.plugin_poopsky.cobblestoner_output", "Cobblestoner Output");
+        provider.add("config.jade.plugin_poopsky.meal_plate_contents", "Meal Plate Contents");
         addConfig("title", "%s Options");
         addConfig("world", "World");
         addConfig("setPoopskyDefault", "Default Dedicated Server World Type");
@@ -594,8 +615,6 @@ public final class LangGen {
         addConfig("compooperCrafting.tooltip", "Prevents liquid in the compooper from being consumed when crafting sticks");
 
         addConfig("trades", "Trades");
-        addConfig("plugTrades", "Disable Toilet Plug Trades");
-        addConfig("plugTrades.tooltip", "Whether to disable Toilet Plug trading with villagers");
         addConfig("upgradeTemplate", "Disable Upgrade Template Trades");
         addConfig("upgradeTemplate.tooltip", "Whether to disable upgrade template trading");
 

@@ -12,6 +12,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -69,7 +70,14 @@ public class CobblestonerRecipeCategory implements IRecipeCategory<RecipeHolder<
 
     private void addSide(IRecipeLayoutBuilder builder, int x, CobblestonerRecipe.SideInput input) {
         var ingredient = builder.addSlot(RecipeIngredientRole.INPUT, x, LiquidRecipeLayout.INPUT_Y);
-        if (input.fluid().isPresent()) {
+        if (input.except()) {
+            ingredient.setFluidRenderer(bucketVolume, false, 16, 16);
+            for (var fluid : BuiltInRegistries.FLUID) {
+                if (fluid.defaultFluidState().isSource() && input.matchesFluid(fluid)) {
+                    ingredient.addFluidStack(fluid, bucketVolume);
+                }
+            }
+        } else if (input.fluid().isPresent()) {
             ingredient.setFluidRenderer(bucketVolume, false, 16, 16)
                     .addFluidStack(input.fluid().get(), bucketVolume)
                     .addRichTooltipCallback((view, tooltip) -> tooltip.add(SOURCE));

@@ -1,13 +1,11 @@
 package com.altnoir.poopsky.impl.event;
 
+import com.altnoir.poopsky.impl.PoAdvancements;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.client.inventory.PoopCraftingMenu;
 import com.altnoir.poopsky.content.ToiletType;
-import com.altnoir.poopsky.content.block.ToiletPortal;
-import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.entity.Overclockable;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
-import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import com.altnoir.poopsky.content.block.p.PigstyBlock;
 import com.altnoir.poopsky.content.block.p.PortableToiletBlock;
 import com.altnoir.poopsky.content.entity.p.DungBeetleEntity;
@@ -38,7 +36,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -75,12 +72,13 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import com.altnoir.poopsky.impl.PoTags;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -100,7 +98,6 @@ public class PoGameEvents {
 
     public static void registerGame(IEventBus gameEventBus) {
         gameEventBus.addListener(PoGameEvents::onItemCrafted);
-        gameEventBus.addListener(PoGameEvents::onRightClickBlock);
         gameEventBus.addListener(PoGameEvents::onRightClickItem);
         gameEventBus.addListener(PoGameEvents::onPigstyInteract);
         gameEventBus.addListener(PoGameEvents::onPigstyInteractSpecific);
@@ -121,6 +118,7 @@ public class PoGameEvents {
         gameEventBus.addListener(PoGameEvents::onPlayerClone);
         gameEventBus.addListener(PoGameEvents::onPlayerRespawn);
         gameEventBus.addListener(PoGameEvents::onPlayerTick);
+        gameEventBus.addListener(PoGameEvents::onDiskEquipped);
         gameEventBus.addListener(PoGameEvents::onServerTick);
         gameEventBus.addListener(PenroseReceiverCleanup::cleanLoadedParts);
         gameEventBus.addListener(PoGameEvents::onChunkLoad);
@@ -152,41 +150,6 @@ public class PoGameEvents {
         if (!body.contains(start) && body.clip(start, unobstructedEnd).isEmpty()) {
             event.setCanceled(true);
         }
-    }
-
-    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        var level = event.getLevel();
-        var player = event.getEntity();
-        var pos = event.getPos();
-        var hand = event.getHand();
-        var heldItem = player.getItemInHand(hand);
-
-        if (!(heldItem.getItem() instanceof BottleItem) && !heldItem.is(Tags.Items.BUCKETS_EMPTY)) return;
-        var state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof AbstractToiletBlock)) return;
-        if (state.getBlock() instanceof BaseToiletLavaBlock && state.getValue(BaseToiletLavaBlock.LAVA)) return;
-
-        if (!level.isClientSide) {
-            SoundEvent sound;
-            Item item;
-            boolean portal = ToiletPortal.isEndPortal(state);
-            if (heldItem.is(Tags.Items.BUCKETS_EMPTY)) {
-                sound = SoundEvents.BUCKET_FILL;
-                item = portal ? PoItems.END_MATTER_BUCKET.get() : PoItems.URINE_BUCKET.get();
-            } else {
-                sound = SoundEvents.BOTTLE_FILL;
-                item = portal ? PoItems.END_MATTER_BOTTLE.get() : PoItems.URINE_BOTTLE.get();
-            }
-            level.playSound(null, pos, sound, SoundSource.PLAYERS, 1.0F, 0.6F);
-            level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
-
-            var result = ItemUtils.createFilledResult(heldItem, player, new ItemStack(item));
-
-            player.setItemInHand(hand, result);
-        }
-
-        event.setCancellationResult(InteractionResult.SUCCESS);
-        event.setCanceled(true);
     }
 
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
@@ -392,6 +355,14 @@ public class PoGameEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             TimeBellItem.onLogout(player);
             ToiletUtil.clearPendingEndToiletTeleport(player);
+        }
+    }
+
+    private static void onDiskEquipped(LivingEquipmentChangeEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && (event.getSlot() == EquipmentSlot.MAINHAND || event.getSlot() == EquipmentSlot.OFFHAND)
+                && event.getTo().is(PoTags.Items.GAME_DISKS)) {
+            PoAdvancements.GAME_DISK.award(player);
         }
     }
 

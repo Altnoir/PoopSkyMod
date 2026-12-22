@@ -30,7 +30,7 @@ public class OnTheVergeEffect extends MobEffect {
         BlockPos center = pos.below();
         ItemStack input = new ItemStack(level.getBlockState(pos).getBlock());
         var recipe = AnalPressingRecipe.find(level, input, level.getBlockState(center));
-        if (recipe == null || !recipe.applyConversion(level, center, Direction.Axis.Y,
+        if (recipe == null || !recipe.applyConversion(level, player, center, Direction.Axis.Y,
                 target -> level.getWorldBorder().isWithinBounds(target) && level.mayInteract(player, target))) {
             return false;
         }

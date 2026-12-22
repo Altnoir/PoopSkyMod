@@ -1,10 +1,10 @@
 package com.altnoir.poopsky.client.model;
 
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
-import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -18,6 +18,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
@@ -31,6 +32,10 @@ import java.util.Map;
 
 public class ToiletBakedModel extends BakedModelWrapper<BakedModel> {
     public static final ModelProperty<ToiletType> TOILET_TYPE_PROPERTY = new ModelProperty<>();
+
+    private static final ResourceLocation WATER_STILL = ResourceLocation.withDefaultNamespace("block/water_still");
+    private static final ChunkRenderTypeSet WATER_LAYER = ChunkRenderTypeSet.of(RenderType.translucent());
+    private static final ChunkRenderTypeSet SOLID_WITH_WATER = ChunkRenderTypeSet.of(RenderType.solid(), RenderType.translucent());
 
     private final BakedModel[] templateModels;
     private final boolean hasLava;
@@ -53,7 +58,7 @@ public class ToiletBakedModel extends BakedModelWrapper<BakedModel> {
 
     private int getStateIndex(BlockState state) {
         var connection = state.getValue(AbstractToiletBlock.CONNECTION);
-        boolean lava = hasLava && state.hasProperty(BaseToiletLavaBlock.LAVA) && state.getValue(BaseToiletLavaBlock.LAVA);
+        boolean lava = hasLava && ToiletFluid.of(state) == ToiletFluid.LAVA;
         int offset = lava ? 3 : 0;
         return offset + switch (connection) {
             case DEFAULT -> 0;
@@ -239,6 +244,14 @@ public class ToiletBakedModel extends BakedModelWrapper<BakedModel> {
     }
 
     @Override
+    public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
+        var layers = super.getRenderTypes(state, random, data);
+        if (ToiletFluid.of(state) != ToiletFluid.WATER || layers.contains(RenderType.translucent())) return layers;
+        return layers.contains(RenderType.solid()) && layers.asList().size() == 1
+                ? SOLID_WITH_WATER : ChunkRenderTypeSet.union(layers, WATER_LAYER);
+    }
+
+    @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction face, RandomSource random, ModelData modelData, @Nullable RenderType renderType) {
         if (state != null && ToiletPortal.isEndPortal(state)) {
             var quads = originalModel.getQuads(state, face, random, modelData, renderType);
@@ -247,9 +260,41 @@ public class ToiletBakedModel extends BakedModelWrapper<BakedModel> {
         BakedModel selected = selectModel(state, modelData);
         int yRot = getYRotation(state);
         Direction sourceFace = face == null ? null : unrotateDirection(face, yRot);
-        List<BakedQuad> quads = selected.getQuads(state, sourceFace, random, modelData, renderType);
-        ToiletType type = modelData.get(TOILET_TYPE_PROPERTY);
-        return rotateQuads(replaceToiletSprite(quads, selected, type), yRot);
+        ToiletFluid fluid = state == null ? ToiletFluid.URINE : ToiletFluid.of(state);
+        boolean waterPass = fluid == ToiletFluid.WATER && renderType == RenderType.translucent();
+        // The source template is solid. Read its unfiltered geometry for the extra water pass.
+        var quads = selected.getQuads(state, sourceFace, random, modelData, waterPass ? null : renderType);
+        if (fluid == ToiletFluid.EMPTY || fluid == ToiletFluid.WATER) {
+            boolean showWater = waterPass || (fluid == ToiletFluid.WATER && renderType == null);
+            boolean showBody = !waterPass || originalModel.getRenderTypes(state, random, modelData).contains(renderType);
+            quads = selectLayers(quads, showBody, showWater);
+            if (!showBody) return rotateQuads(quads, yRot);
+        }
+        return rotateQuads(replaceToiletSprite(quads, selected, modelData.get(TOILET_TYPE_PROPERTY)), yRot);
+    }
+
+    // Tint index 1 marks the liquid surface and the exposed ends of connected bowls.
+    private List<BakedQuad> selectLayers(List<BakedQuad> quads, boolean showBody, boolean showWater) {
+        if (quads.isEmpty()) return quads;
+        List<BakedQuad> result = null;
+        TextureAtlasSprite water = null;
+        for (int i = 0; i < quads.size(); i++) {
+            var quad = quads.get(i);
+            if (quad.getTintIndex() == 1) {
+                if (result == null) {
+                    result = new ArrayList<>(showBody ? quads.size() : 3);
+                    if (showBody) result.addAll(quads.subList(0, i));
+                }
+                if (showWater) {
+                    if (water == null) water = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(WATER_STILL);
+                    result.add(replaceQuadSprite(quad, quad.getSprite(), water));
+                }
+            } else if (showBody && result != null) {
+                result.add(quad);
+            }
+        }
+        if (result != null) return result;
+        return showBody ? quads : List.of();
     }
 
     @Override

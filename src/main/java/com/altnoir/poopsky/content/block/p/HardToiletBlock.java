@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.content.block.p;
 
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.impl.util.ToiletUtil;
@@ -29,7 +30,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 
-public class HardToiletBlock extends BaseToiletLavaBlock {
+public class HardToiletBlock extends AbstractToiletBlock {
     public static final MapCodec<HardToiletBlock> CODEC = simpleCodec(HardToiletBlock::new);
 
     public enum ToiletMode implements StringRepresentable {
@@ -55,7 +56,7 @@ public class HardToiletBlock extends BaseToiletLavaBlock {
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(CONNECTION, AbstractToiletBlock.ToiletState.DEFAULT)
-                .setValue(LAVA, false)
+                .setValue(ToiletFluid.HARD, ToiletFluid.URINE)
                 .setValue(ToiletPortal.PART, ToiletPortal.Part.NONE)
                 .setValue(TOILET_MODE, ToiletMode.DEFAULT));
     }
@@ -106,12 +107,6 @@ public class HardToiletBlock extends BaseToiletLavaBlock {
             BlockPos center = state.getValue(ToiletPortal.PART).center(pos, state.getValue(FACING));
             ToiletUtil.enterEndToilet(server, center, entity);
         }
-    }
-
-    @Override
-    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-        if (ToiletPortal.isEndPortal(state)) return;
-        super.stepOn(level, pos, state, entity);
     }
 
     @Override

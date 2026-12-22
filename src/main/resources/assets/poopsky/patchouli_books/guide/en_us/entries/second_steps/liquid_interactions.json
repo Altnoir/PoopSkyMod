@@ -8,7 +8,7 @@
     {
       "type": "patchouli:text",
       "title": "Love Triangle",
-      "text": "When water touches Urine, source blocks become Poolime Blocks and flowing water becomes Clay.$(li)Lava sources become Obsidian and flowing lava becomes Netherrack.$(br2)Urine sources turn into Coarse Dirt on contact with water or Magma Blocks on contact with lava. See JEI for more."
+      "text": "When water touches Urine, source blocks become Poolime Blocks and flowing water becomes Clay.$(li)Lava sources become Obsidian and flowing lava becomes Netherrack.$(br2)Urine sources turn into Coarse Dirt on contact with water or Magma Blocks on contact with lava.$(br2)End Matter turns any other fluid it touches into Obsidian, whether flowing or still. The End Matter stays put."
     },
     {
       "type": "patchouli:relations",

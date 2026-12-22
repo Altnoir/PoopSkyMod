@@ -35,7 +35,6 @@ public class Config {
 
     public static boolean compooperCrafting;
 
-    public static boolean plugTrades;
     public static boolean upgradeTemplate;
 
     public static boolean unlimitedFreeze;
@@ -84,8 +83,6 @@ public class Config {
     /**
      * 交易相关的配置
      */
-    private static final ModConfigSpec.BooleanValue PLUG_TRADES = booleanOption("trades", "plugTrades", false,
-            "Whether to Disable the plug trades");
     private static final ModConfigSpec.BooleanValue UPGRADE_TEMPLATE = booleanOption("trades", "upgradeTemplate", false,
             "Whether to Disable the upgrade template trades");
     /**
@@ -117,7 +114,6 @@ public class Config {
             desperateWorld = DESPERATE_WORLD.get();
             lavaFluid = LAVA_FLUID_BLOCK.get();
             compooperCrafting = COMPOOPER_CRAFTING.get();
-            plugTrades = PLUG_TRADES.get();
             upgradeTemplate = UPGRADE_TEMPLATE.get();
             unlimitedFreeze = UNLIMITED_FREEZE.get();
             freezeFilter = FREEZE_FILTER.get();

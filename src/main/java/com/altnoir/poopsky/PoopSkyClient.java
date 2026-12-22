@@ -7,12 +7,15 @@ import com.altnoir.poopsky.client.particle.*;
 import com.altnoir.poopsky.client.renderer.*;
 import com.altnoir.poopsky.client.sound.BlackHoleAmbientSound;
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.Meal;
+import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.abs.AbstractCompooperBlock;
 import com.altnoir.poopsky.content.block.entity.BlackHoleBlockEntity;
 import com.altnoir.poopsky.content.block.renderer.*;
 import com.altnoir.poopsky.content.entity.model.FlyModel;
 import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
 import com.altnoir.poopsky.content.entity.renderer.PoBoatRenderer;
+import com.altnoir.poopsky.content.item.p.MealPlateItem;
 import com.altnoir.poopsky.content.item.p.SnailShellItem;
 import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
 import com.altnoir.poopsky.content.item.renderer.GachaponItemRenderer;
@@ -48,6 +51,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -102,6 +106,8 @@ public class PoopSkyClient {
         modEventBus.addListener(ClientModEvents::registerBlockRenderBuffers);
         modEventBus.addListener(ClientModEvents::registerGuiOverlays);
         modEventBus.addListener(ClientModEvents::registerClientExtensions);
+        modEventBus.addListener((RegisterClientTooltipComponentFactoriesEvent event) ->
+                event.register(MealPlateItem.Preview.class, preview -> new MealTooltip(preview.meal().summary())));
     }
 
     public static void registerGame(IEventBus modEventBus) {
@@ -159,6 +165,7 @@ public class PoopSkyClient {
 
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(PoBlockEntityType.COBBLESTONER.get(), CobblestonerBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(PoBlockEntityType.MEAL_PLATE.get(), MealPlateRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.GLASS_JAR.get(), GlassJarBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.PEDESTAL.get(), PedestalBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(PoBlockEntityType.OMINOUS_ALTAR.get(), OminousAltarBlockEntityRenderer::new);
@@ -196,6 +203,8 @@ public class PoopSkyClient {
 
         public static void registerItemProperties(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
+                ItemProperties.register(PoBlocks.MEAL_PLATE.asItem(), PoopSky.loc("filled"),
+                        (stack, level, entity, seed) -> Meal.of(stack).isEmpty() ? 0F : 1F);
                 for (Item item : PoItems.getAllItems()) {
                     if (item instanceof ToiletBlockItem && item != Items.AIR) {
                         ItemProperties.register(item, PoopSky.loc("toilet_type"),
@@ -225,6 +234,11 @@ public class PoopSkyClient {
         }
 
         public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+            event.register((state, world, pos, tint) -> {
+                if (tint != 1 || ToiletFluid.of(state) != ToiletFluid.WATER) return -1;
+                if (world == null || pos == null) return 0xFF3F76E4;
+                return IClientFluidTypeExtensions.of(Fluids.WATER).getTintColor(Fluids.WATER.defaultFluidState(), world, pos);
+            }, PoBlocks.WOODEN_TOILET.get(), PoBlocks.HARD_TOILET.get());
             event.register((state, world, pos, tintIndex) -> {
                 if (tintIndex == 1) {
                     if (state.getValue(AbstractCompooperBlock.LEVEL) != AbstractCompooperBlock.MIN_LEVEL) {

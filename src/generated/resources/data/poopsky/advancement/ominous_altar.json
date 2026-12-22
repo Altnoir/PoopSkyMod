@@ -1,0 +1,33 @@
+{
+  "parent": "poopsky:ominous_filthy_ingot",
+  "criteria": {
+    "ominous_altar": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:ominous_altar"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.ominous_altar.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "poopsky:ominous_altar"
+    },
+    "title": {
+      "translate": "advancements.poopsky.ominous_altar.title"
+    }
+  },
+  "requirements": [
+    [
+      "ominous_altar"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

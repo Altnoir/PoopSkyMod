@@ -5,6 +5,7 @@ import com.altnoir.poopsky.content.block.entity.PenroseReceiverBlockEntity;
 import com.altnoir.poopsky.content.block.p.PenroseReceiverBlock;
 import com.altnoir.poopsky.content.block.entity.CobblestonerBlockEntity;
 import com.altnoir.poopsky.content.block.p.CobblestonerBlock;
+import com.altnoir.poopsky.content.block.p.MealPlateBlock;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import snownee.jade.api.*;
@@ -26,6 +27,9 @@ public final class PoJadePlugin implements IWailaPlugin, IBlockComponentProvider
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(PenroseJadeProvider.INSTANCE, PenroseReceiverBlock.class);
         registration.registerBlockComponent(this, CobblestonerBlock.class);
+        var mealPlate = new MealPlateProvider();
+        registration.registerBlockComponent(mealPlate, MealPlateBlock.class);
+        registration.registerBlockIcon(mealPlate, MealPlateBlock.class);
     }
 
     @Override

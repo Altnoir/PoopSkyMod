@@ -778,6 +778,8 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
         SideInput urine = SideInput.of(PoFluids.URINE.get());
         SideInput blueIce = SideInput.of(Blocks.BLUE_ICE);
 
+        cobblestonerRecipe(recipeOutput, "obsidian_from_end_matter", SideInput.of(PoFluids.END_MATTER.get()),
+                SideInput.anyFluidExcept(PoFluids.END_MATTER.get()), null, Blocks.OBSIDIAN);
         cobblestonerRecipe(recipeOutput, "cobblestone", lava, water, null, Blocks.COBBLESTONE);
         cobblestonerRecipe(recipeOutput, "stone", lava, water, Blocks.STONE, Blocks.STONE);
         cobblestonerRecipe(recipeOutput, "obsidian_from_water", lava, water, Blocks.OBSIDIAN, Blocks.OBSIDIAN);
@@ -1608,6 +1610,14 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                 .define('P', PoItems.SPALL)
                 .unlockedBy(getItemName(PoItems.SPALL), has(PoItems.SPALL))
                 .save(recipeOutput);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PoBlocks.MEAL_PLATE)
+                .pattern("P P")
+                .pattern(" B ")
+                .define('P', ItemTags.PLANKS)
+                .define('B', Items.BOWL)
+                .unlockedBy("has_bowl", has(Items.BOWL))
+                .save(recipeOutput);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.GLASS_JAR)
                 .pattern("GRG")
                 .pattern("G G")

@@ -6,6 +6,7 @@ import com.altnoir.abysslib.reginth.util.nullness.NonNullSupplier;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.ChiliVines;
 import com.altnoir.poopsky.content.block.PoTreeGrower;
+import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.p.*;
 import com.altnoir.poopsky.content.block.p.MyceliumBlock;
@@ -246,6 +247,14 @@ public class PoBlocks {
             props -> new ChairBlock(poopProperties().pushReaction(PushReaction.DESTROY).noOcclusion()));
     public static final BlockEntry<PoopCraftingTableBlock> POOP_CRAFTING_TABLE = registerBlock("poop_crafting_table", 88,
             props -> new PoopCraftingTableBlock(poopProperties().noOcclusion()));
+    public static final BlockEntry<MealPlateBlock> MEAL_PLATE = registerBlockWithItem("meal_plate", 1,
+            props -> new MealPlateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(0.4F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()),
+            ReginthBlockLootTables::dropSelf, MealPlateItem::new);
+
     public static final BlockEntry<GlassJarBlock> GLASS_JAR = registerBlockWithItem("glass_jar", DEFAULT_STACK_SIZE,
             props -> new GlassJarBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.NONE)
@@ -259,7 +268,7 @@ public class PoBlocks {
                     .instrument(NoteBlockInstrument.BASS)
                     .requiresCorrectToolForDrops()),
             PoBlockLoot::createCompooperDrops,
-            CompooperBlockItem::new);
+            BlockItem::new);
     public static final BlockEntry<WaterCompooperBlock> WATER_COMPOOPER = registerBlockWithHiddenItem("water_compooper", 64,
             props -> new WaterCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get())),
             (loot, block) -> loot.dropOther(block, COMPOOPER.get()));
@@ -624,7 +633,7 @@ public class PoBlocks {
             PoBlockLoot::createToiletDrops, ToiletBlockItem::new);
     public static final BlockEntry<HardToiletBlock> HARD_TOILET = registerBlockWithItem("hard_toilet", POOP_STACK_SIZE,
             props -> new HardToiletBlock(toiletProperties(MapColor.STONE, HARD_STRENGTH, SoundType.STONE, NoteBlockInstrument.BASEDRUM)
-                    .lightLevel(state -> state.getValue(BaseToiletLavaBlock.LAVA) || ToiletPortal.isEndPortal(state)
+                    .lightLevel(state -> state.getValue(ToiletFluid.HARD) == ToiletFluid.LAVA || ToiletPortal.isEndPortal(state)
                             ? LightEngine.MAX_LEVEL : 0)
                     .requiresCorrectToolForDrops()
                     .randomTicks()

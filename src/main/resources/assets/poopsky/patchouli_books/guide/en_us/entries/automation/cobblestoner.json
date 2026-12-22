@@ -8,7 +8,7 @@
     {
       "type": "patchouli:text",
       "title": "Easy Stone",
-      "text": "Place fluid sources on two sides. Water and lava make cobblestone by default.$(br2)Put Stone directly underneath to produce Stone, or Obsidian to produce Obsidian.$(br2)See JEI for other fluid and base combinations."
+      "text": "Place fluid sources on two sides. Water and lava make cobblestone by default.$(br2)Put Stone directly underneath to produce Stone, or Obsidian to produce Obsidian.$(br2)End Matter plus any other fluid, even flowing water, makes Obsidian without a base. See JEI for more."
     },
     {
       "type": "patchouli:crafting",

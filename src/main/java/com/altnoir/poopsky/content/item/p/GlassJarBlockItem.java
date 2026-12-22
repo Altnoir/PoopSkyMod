@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.content.block.abs.AbstractCompooperBlock;
+import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.entity.GlassJarBlockEntity;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
@@ -89,8 +90,12 @@ public class GlassJarBlockItem extends BlockItem {
         return sound;
     }
 
-    private static ItemStack withFluid(ItemStack stack, FluidStack fluid, HolderLookup.Provider registries) {
+    public static ItemStack withFluid(ItemStack stack, FluidStack fluid, HolderLookup.Provider registries) {
         ItemStack result = stack.copyWithCount(1);
+        if (fluid.isEmpty()) {
+            result.remove(DataComponents.BLOCK_ENTITY_DATA);
+            return result;
+        }
         CompoundTag tank = new CompoundTag();
         tank.put("Fluid", fluid.save(registries));
         CompoundTag contents = new CompoundTag();
@@ -126,6 +131,7 @@ public class GlassJarBlockItem extends BlockItem {
         } else {
             BlockPos pos = context.getClickedPos();
             Direction face = context.getClickedFace();
+            if (level.getBlockState(pos).getBlock() instanceof AbstractToiletBlock) return InteractionResult.PASS;
             var handler = FluidUtil.getFluidHandler(level, pos, face)
                     .orElseGet(() -> AbstractCompooperBlock.bucketFluidHandler(level, pos));
             if (handler == null) {

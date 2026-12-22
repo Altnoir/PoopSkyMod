@@ -1,0 +1,28 @@
+{
+  "parent": "poopsky:meal_plate",
+  "criteria": {
+    "action": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.full_meal.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "poopsky:meal_plate"
+    },
+    "title": {
+      "translate": "advancements.poopsky.full_meal.title"
+    }
+  },
+  "requirements": [
+    [
+      "action"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
