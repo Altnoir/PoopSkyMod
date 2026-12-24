@@ -9,7 +9,7 @@
       "type": "patchouli:spotlight",
       "title": "Liquid Gold",
       "item": "poopsky:urine_bucket",
-      "text": "A new toilet comes full of Urine. Scoop once with a bucket, bottle or jar and the bowl empties. Crouch on it and poop once to refill it.$(br2)Pipes can draw endlessly while the bowl has fluid."
+      "text": "A new toilet comes full of Urine. Scoop once with a bucket or jar and the bowl empties. A glass bottle does not drain the bowl: it can be filled repeatedly while fluid remains. Crouch on it and poop once to refill it.$(br2)Pipes can draw endlessly while the bowl has fluid."
     },
     {
       "type": "patchouli:text",

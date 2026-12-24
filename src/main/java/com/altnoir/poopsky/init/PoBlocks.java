@@ -108,7 +108,6 @@ public class PoBlocks {
     public static final BlockEntry<PoopPieceBlock> POOP_PIECE = registerDecoMaterialBlock("poop_piece", 88,
             props -> new PoopPieceBlock(poopProperties(0.1F)
                     .replaceable()
-                    .randomTicks()
                     .requiresCorrectToolForDrops()
                     .isViewBlocking((state, getter, pos) -> state.getValue(PoopPieceBlock.LAYERS) >= 8)
                     .pushReaction(PushReaction.DESTROY)),

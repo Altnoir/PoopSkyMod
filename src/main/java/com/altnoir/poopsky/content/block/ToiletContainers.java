@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 
 import static net.neoforged.neoforge.fluids.FluidType.BUCKET_VOLUME;
 
-/** Hand transfers change the block once. Automation only sees the block entity's renewable source. */
+/** Hand transfers change the block at most once; glass bottles sample fluids without draining them. Automation only sees the block entity's renewable source. */
 public final class ToiletContainers {
     private ToiletContainers() {}
 
@@ -47,7 +47,8 @@ public final class ToiletContainers {
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
 
         var toilet = (AbstractToiletBlock) state.getBlock();
-        if (current != ToiletFluid.END_MATTER && !toilet.changeFluid(level, pos, state, transfer.next)) {
+        if (transfer.next != current && current != ToiletFluid.END_MATTER
+                && !toilet.changeFluid(level, pos, state, transfer.next)) {
             return ItemInteractionResult.FAIL;
         }
         boolean filling = current == ToiletFluid.EMPTY;
@@ -88,7 +89,7 @@ public final class ToiletContainers {
                 case WATER -> PotionContents.createItemStack(Items.POTION, Potions.WATER);
                 default -> ItemStack.EMPTY;
             };
-            return new Transfer(ToiletFluid.EMPTY, bottle, SoundEvents.BOTTLE_FILL);
+            return new Transfer(current, bottle, SoundEvents.BOTTLE_FILL);
         }
         if (held.is(PoItems.URINE_BOTTLE.get())) return bottle(ToiletFluid.URINE, current);
         if (held.is(Items.POTION) && held.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER)) {
