@@ -27,11 +27,10 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import org.apache.commons.lang3.StringUtils;
 
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class PoItems {
     private static final Reginth REGISTRATE = PoopSky.registrate();
@@ -267,8 +266,11 @@ public class PoItems {
         Map<DyeColor, ItemEntry<Item>> items = new EnumMap<>(DyeColor.class);
         for (DyeColor color : DyeColor.values()) {
             if (color != DyeColor.WHITE) {
+                String colorName = Arrays.stream(color.getName().split("_"))
+                        .map(StringUtils::capitalize)
+                        .collect(Collectors.joining(" "));
                 ItemEntry<Item> entry = REGISTRATE.item("maggots_seeds_" + color.getName(), Item::new)
-                        .lang(color.getName().replace('_', ' ') + " maggots")
+                        .lang(colorName + " Maggots")
                         .register();
                 items.put(color, PoCreativeItems.place(entry, Placement.HIDDEN));
             }
