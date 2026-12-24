@@ -95,11 +95,6 @@ public class PoModEvents {
                 (blockEntity, direction) -> blockEntity.getOutputHandler()
         );
         event.registerBlockEntity(
-                Capabilities.FluidHandler.BLOCK,
-                PoBlockEntityType.PIGSTY.get(),
-                (blockEntity, direction) -> blockEntity.getFluidHandler()
-        );
-        event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 PoBlockEntityType.SIEVE_BLOCK_ENTITY.get(),
                 (blockEntity, direction) -> {

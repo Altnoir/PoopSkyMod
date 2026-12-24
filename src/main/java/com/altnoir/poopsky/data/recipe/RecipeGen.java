@@ -1326,10 +1326,10 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
     }
 
     private void buildMaggotDyeRecipes(RecipeOutput output) {
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.BONE_MEAL)
-                .requires(PoTags.Items.MAGGOTS)
-                .unlockedBy(getHasName(PoItems.MAGGOTS_SEEDS), has(PoTags.Items.MAGGOTS))
-                .save(output, PoopSky.loc("bone_meal_from_maggots"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHITE_DYE)
+                .requires(PoItems.MAGGOTS_SEEDS)
+                .unlockedBy(getHasName(PoItems.MAGGOTS_SEEDS), has(PoItems.MAGGOTS_SEEDS))
+                .save(output, PoopSky.loc("white_dye_from_maggots"));
         for (DyeColor color : DyeColor.values()) {
             if (color == DyeColor.WHITE) continue;
             ItemLike maggots = PoItems.COLORED_MAGGOTS.get(color);

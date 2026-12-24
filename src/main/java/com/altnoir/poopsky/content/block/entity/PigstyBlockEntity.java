@@ -14,9 +14,6 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
@@ -68,46 +65,6 @@ public class PigstyBlockEntity extends BlockEntity {
         }
     };
 
-    private static final int TANK_CAPACITY = Integer.MAX_VALUE;
-
-    private final IFluidHandler waterSource = new IFluidHandler() {
-        @Override
-        public int getTanks() {
-            return 1;
-        }
-
-        @Override
-        public FluidStack getFluidInTank(int tank) {
-            return isInfiniteWater() ? new FluidStack(Fluids.WATER, TANK_CAPACITY) : FluidStack.EMPTY;
-        }
-
-        @Override
-        public int getTankCapacity(int tank) {
-            return TANK_CAPACITY;
-        }
-
-        @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
-            return false;
-        }
-
-        @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            return 0;
-        }
-
-        @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            if (resource.isEmpty() || resource.getFluid() != Fluids.WATER) return FluidStack.EMPTY;
-            return drain(resource.getAmount(), action);
-        }
-
-        @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            return isInfiniteWater() && maxDrain > 0 ? new FluidStack(Fluids.WATER, maxDrain) : FluidStack.EMPTY;
-        }
-    };
-
     public PigstyBlockEntity(BlockPos pos, BlockState state) {
         super(PoBlockEntityType.PIGSTY.get(), pos, state);
     }
@@ -122,11 +79,6 @@ public class PigstyBlockEntity extends BlockEntity {
             }
         }
         return false;
-    }
-
-    private static boolean isWaterlogged(PigstyBlockEntity pigsty) {
-        BlockState state = pigsty.getBlockState();
-        return state.getBlock() instanceof PigstyBlock && state.getValue(PigstyBlock.WATERLOGGED);
     }
 
     private static @Nullable PairPositions resolvePairPositions(Level level, BlockPos pos) {
@@ -149,19 +101,10 @@ public class PigstyBlockEntity extends BlockEntity {
         return output;
     }
 
-    public IFluidHandler getFluidHandler() {
-        return waterSource;
-    }
-
     private @Nullable PigstyBlockEntity getTarget(int slot) {
         if (slot < 0 || slot >= 2) throw new IndexOutOfBoundsException("Pigsty slot: " + slot);
         PigstyBlockEntity[] pair = getPair();
         return pair == null ? null : pair[slot];
-    }
-
-    private boolean isInfiniteWater() {
-        PigstyBlockEntity[] pair = getPair();
-        return pair != null && isWaterlogged(pair[0]) && isWaterlogged(pair[1]);
     }
 
     public @Nullable PigstyBlockEntity[] getPair() {
