@@ -15,7 +15,7 @@
       "type": "patchouli:spotlight",
       "title": "绿色火药",
       "item": "poopsky:king_of_dragon_fruit",
-      "text": "$(br2)效果：一触即发效果期间按下潜行或效果时间自然结束时会触发一次POP爆炸。"
+      "text": "$(br2)效果：在“一触即发”效果持续期间按下潜行键，或等到效果自然结束，就会触发一次 POP 爆炸。"
     }
   ]
 }

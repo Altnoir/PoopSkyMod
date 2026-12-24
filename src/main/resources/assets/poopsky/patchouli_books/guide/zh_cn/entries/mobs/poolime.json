@@ -14,12 +14,12 @@
     {
       "type": "patchouli:text",
       "title": "屎从何来",
-      "text": "摆下$(thing)屎莱姆蛆块$()，周围留点空地，等随机刻就有机会刷出屎莱姆。$(br2)被它打伤会中毒6秒。想让它认你当自己人？把大便戴头上试试。"
+      "text": "放置$(thing)屎莱姆蛆块$()，并在周围留出空地，等到随机刻就有机会刷出屎莱姆。$(br2)被它打伤会中毒 6 秒。想让它认你当自己人？把大便戴头上试试。"
     },
     {
       "type": "patchouli:text",
       "title": "一搋子出盘",
-      "text": "大个儿的先打散，最小的留给搋子。$(br2)主手拿$(l:poopsky:altar/toilet_plug)马桶搋子$()亲手击杀最小体型的屎莱姆，就能随机掉一张$(l:poopsky:misc/game_disks)游戏盘$()。"
+      "text": "大个儿的先打散，最小的留给搋子。$(br2)手持$(l:poopsky:altar/toilet_plug)马桶搋子$()击杀最小体型的屎莱姆，就能随机掉落一张$(l:poopsky:misc/game_disks)游戏盘$()。"
     },
     {
       "type": "patchouli:relations",

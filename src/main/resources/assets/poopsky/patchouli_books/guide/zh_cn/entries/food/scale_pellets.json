@@ -8,17 +8,17 @@
     {
       "type": "patchouli:spotlight",
       "item": "poopsky:shrinking_pellet",
-      "text": "每个迷你菇会玩家体型减 0.25，降到 0.5 就能$(l:poopsky:mobs/fly)骑苍蝇$()。"
+      "text": "每个迷你菇会使玩家体型减小 0.25，降到 0.5 就能$(l:poopsky:mobs/fly)骑苍蝇$()。"
     },
     {
       "type": "patchouli:spotlight",
       "item": "poopsky:growing_pellet",
-      "text": "巨大菇每个加 0.25 体型，最高 2。$(br2)死亡重生后会回到 1。"
+      "text": "每个巨大菇增加 0.25 体型，最高为 2。$(br2)死亡重生后会恢复到 1。"
     },
     {
       "type": "patchouli:text",
       "title": "居然是菇",
-      "text": "$(l:poopsky:altar/ominous_altar)噩兆祭坛$()中央放 1 个太初菌或发光太初菌。$(li)八个置物台摆满海带是迷你菇。$(li)摆满下界疣是巨大菇。"
+      "text": "$(l:poopsky:altar/ominous_altar)恶兆祭坛$()中央放 1 个太初菌或发光太初菌。$(li)八个置物台摆满海带是迷你菇。$(li)摆满下界疣是巨大菇。"
     },
     {
       "type": "patchouli:relations",

@@ -9,7 +9,7 @@
       "type": "patchouli:spotlight",
       "item": "poopsky:game_disk_800",
       "title": "是新游戏哦？",
-      "text": "主手拿$(l:poopsky:altar/toilet_plug)马桶搋子$()击杀最小体型的屎莱姆时会随机掉一张游戏盘。$(br2)拿到盘，找台$(l:poopsky:misc/arcade)街机$()试试手气吧！"
+      "text": "手持$(l:poopsky:altar/toilet_plug)马桶搋子$()击杀最小体型的屎莱姆时，会随机掉落一张游戏盘。$(br2)拿到盘，找台$(l:poopsky:misc/arcade)街机$()试试手气吧！"
     },
     {
       "type": "patchouli:relations",

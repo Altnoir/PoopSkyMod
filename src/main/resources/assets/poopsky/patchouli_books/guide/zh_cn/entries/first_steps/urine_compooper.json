@@ -9,7 +9,7 @@
       "type": "patchouli:spotlight",
       "title": "没桶也能舀粪水",
       "item": "poopsky:urine_compooper",
-      "text": "拿空堆粪桶右击普通厕所就能直接舀取粪水。"
+      "text": "手持空堆粪桶右击装有粪水的厕所，即可直接舀取粪水。"
     },
     {
       "type": "patchouli:text",

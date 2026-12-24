@@ -9,7 +9,7 @@
       "type": "patchouli:spotlight",
       "title": "桶里来小宠物",
       "item": "poopsky:maggots_seeds",
-      "text": "装满粪水的堆粪桶等一阵就会产蛆，可右键收取也可从底部抽取。"
+      "text": "装满粪水的堆粪桶等一阵就会产蛆，可右击收取，也可从底部抽取。"
     },
     {
       "type": "patchouli:text",
