@@ -27,6 +27,12 @@ public class PSJEIInfo {
                 PoItems.MAGGOTS_SEEDS.get(),
                 Component.translatable("jei.poopsky.maggots_seeds")
         );
+        for (var maggot : PoItems.COLORED_MAGGOTS.values()) {
+            registration.addIngredientInfo(
+                    maggot.get(),
+                    Component.translatable("jei.poopsky.colored_maggots")
+            );
+        }
         registration.addIngredientInfo(
                 Items.CACTUS,
                 Component.translatable("jei.poopsky.cactus")
@@ -79,6 +85,74 @@ public class PSJEIInfo {
         registration.addIngredientInfo(
                 PoBlocks.SALTPETER_CLUSTER.get(),
                 Component.translatable("jei.poopsky.saltpeter_cluster")
+        );
+        registration.addIngredientInfo(
+                PoItems.SLUG.get(),
+                Component.translatable("jei.poopsky.slug")
+        );
+        registration.addIngredientInfo(
+                PoItems.POWER_SLUG.get(),
+                Component.translatable("jei.poopsky.power_slug")
+        );
+        registration.addIngredientInfo(
+                PoItems.SNAIL_SHELL.get(),
+                Component.translatable("jei.poopsky.snail_shell")
+        );
+        registration.addIngredientInfo(
+                PoItems.RED_SNAIL_SHELL.get(),
+                Component.translatable("jei.poopsky.snail_shell")
+        );
+        registration.addIngredientInfo(
+                PoItems.BROWN_SNAIL_SHELL.get(),
+                Component.translatable("jei.poopsky.snail_shell")
+        );
+        registration.addIngredientInfo(
+                PoItems.BLACK_SNAIL_SHELL.get(),
+                Component.translatable("jei.poopsky.snail_shell")
+        );
+        registration.addIngredientInfo(
+                PoItems.SHRINKING_PELLET.get(),
+                Component.translatable("jei.poopsky.shrinking_pellet")
+        );
+        registration.addIngredientInfo(
+                PoItems.GROWING_PELLET.get(),
+                Component.translatable("jei.poopsky.growing_pellet")
+        );
+        registration.addIngredientInfo(
+                PoItems.FLY_CATCHER.get(),
+                Component.translatable("jei.poopsky.fly_catcher")
+        );
+        registration.addIngredientInfo(
+                PoItems.POOPSKY_WAND.get(),
+                Component.translatable("jei.poopsky.poopsky_wand")
+        );
+        registration.addIngredientInfo(
+                PoItems.DRAGON_FRUIT_WAND.get(),
+                Component.translatable("jei.poopsky.dragon_fruit_wand")
+        );
+        registration.addIngredientInfo(
+                PoBlocks.GLASS_JAR.get(),
+                Component.translatable("jei.poopsky.glass_jar")
+        );
+        registration.addIngredientInfo(
+                PoBlocks.OMINOUS_ALTAR.get(),
+                Component.translatable("jei.poopsky.ominous_altar")
+        );
+        registration.addIngredientInfo(
+                PoBlocks.PEDESTAL.get(),
+                Component.translatable("jei.poopsky.pedestal")
+        );
+        registration.addIngredientInfo(
+                PoBlocks.OVERCLOCK_UNIT.get(),
+                Component.translatable("jei.poopsky.overclock_unit")
+        );
+        registration.addIngredientInfo(
+                PoBlocks.PIGSTY.get(),
+                Component.translatable("jei.poopsky.pigsty")
+        );
+        registration.addIngredientInfo(
+                PoBlocks.FILTHY_SEEDBED.get(),
+                Component.translatable("jei.poopsky.filthy_seedbed")
         );
     }
 }

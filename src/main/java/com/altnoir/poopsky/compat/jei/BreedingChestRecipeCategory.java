@@ -25,7 +25,7 @@ public class BreedingChestRecipeCategory implements IRecipeCategory<RecipeHolder
 
     private static final int HEIGHT = 36;
     private static final int MATERIAL_X = 1;
-    private static final int INPUT_X = MATERIAL_X + 22;
+    private static final int INPUT_X = MATERIAL_X + 19;
     private static final int INPUT_Y = 1;
     private static final int INPUT2_Y = INPUT_Y + 18;
     private static final int ARROW_X = INPUT_X + 23;

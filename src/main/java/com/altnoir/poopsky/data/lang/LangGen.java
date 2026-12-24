@@ -538,6 +538,7 @@ public final class LangGen {
         provider.add("jei.poopsky.sea_poop_ball", "Obtained by fishing in Poop Liquid with a chance");
         provider.add("jei.poopsky.sapling_poop_ball", "Sapling Poop Balls are obtained from the Compooper. Eating one grants a sapling.");
         provider.add("jei.poopsky.maggots_seeds", "A Compooper filled with poop can produce Maggots");
+        provider.add("jei.poopsky.colored_maggots", "Dropped by flies of the corresponding color. Can be crafted into dye of the same color.");
         provider.add("jei.poopsky.poop_farmland", "Right-click a Poop Block with a hoe to create it; it does not require water.\nRight-click it with a shovel to automatically harvest the crop above.\nRight-click it with Jinkela to accelerate the growth of the crop above.");
         provider.add("jei.poopsky.cactus", "Cactus");
         provider.add("jei.poopsky.sugar_cane", "Sugar Cane");
@@ -549,6 +550,20 @@ public final class LangGen {
         provider.add("jei.poopsky.urea", "Place a urine-filled Compooper on a campfire and wait for it to turn into a water-filled Compooper");
         provider.add("jei.poopsky.saltpeter_shard", "Obtained by mining saltpeter clusters.\nPlacing a poop block below a toilet has a chance to spawn saltpeter clusters nearby");
         provider.add("jei.poopsky.saltpeter_cluster", "When waterlogged, it turns into ice. When attached to ice and waterlogged, it turns into Powder Snow");
+        provider.add("jei.poopsky.slug", "Dropped when a normal snail is killed. Affected by Looting.");
+        provider.add("jei.poopsky.power_slug", "Dropped when a lightning-powered snail is killed. Used to craft the Overclock Unit.");
+        provider.add("jei.poopsky.snail_shell", "Dropped by snails in four colors. Can be worn in the chestplate slot, providing armor and changing the wearer's crawling pose.");
+        provider.add("jei.poopsky.shrinking_pellet", "Reduces your size by 0.25 when eaten. Made at the Ominous Altar with Primo Fungus or Glow Primo Fungus, Kelp, and Urine.");
+        provider.add("jei.poopsky.growing_pellet", "Increases your size by 0.25 when eaten, up to a maximum of 2. Made at the Ominous Altar with Primo Fungus or Glow Primo Fungus, Nether Wart, and Urine.");
+        provider.add("jei.poopsky.fly_catcher", "Use on an adult, unridden fly to catch it as an item of the same type. Costs 1 durability each time.");
+        provider.add("jei.poopsky.poopsky_wand", "Hold right-click toward where you want to place blocks to place them at a distance of up to 88 blocks. Blocks in the offhand are placed first.");
+        provider.add("jei.poopsky.dragon_fruit_wand", "Hold in your main hand to mine a 3×3 area on the targeted face in survival mode. Right-click a target while holding a material in your offhand to press it, consuming 1 material on success.");
+        provider.add("jei.poopsky.glass_jar", "Stores up to 4000 mB of fluid. Place around the Ominous Altar to supply rituals. Does not benefit from overclocking.");
+        provider.add("jei.poopsky.ominous_altar", "Place Pedestals around it for items and Glass Jars for fluids, then perform ritual crafting recipes. Can be accelerated by Overclock Units.");
+        provider.add("jei.poopsky.pedestal", "Place around the Ominous Altar to hold one ritual ingredient. Right-click with an empty hand to insert or remove it.");
+        provider.add("jei.poopsky.overclock_unit", "Place within the 3×3×3 area around a machine to speed it up. Each unit doubles its speed, with multiple units stacking as powers of 2. Works only on the Cobblestoner, Sieve Stable, Fly Barrel, Breeding Chest, and Ominous Altar.");
+        provider.add("jei.poopsky.pigsty", "Right-click an adult pig with an empty Pigsty to capture it. Once placed, it produces poop that can be extracted with a hopper from below. Feed it chili to produce Chili Poop.");
+        provider.add("jei.poopsky.filthy_seedbed", "Spawns hostile mobs when light and space requirements are met, without requiring the player to be nearby.");
     }
 
     private static void addCreate() {
