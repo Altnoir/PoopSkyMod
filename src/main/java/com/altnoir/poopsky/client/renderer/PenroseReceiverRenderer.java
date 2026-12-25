@@ -14,14 +14,17 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.Font;
-import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -30,9 +33,9 @@ import org.joml.Vector3f;
 
 import java.util.Locale;
 
-public final class PenroseReceiverRenderer implements BlockEntityRenderer<PenroseReceiverBlockEntity> {
+public final class PenroseReceiverRenderer implements BlockEntityRenderer<PenroseReceiverBlockEntity, PenroseReceiverRenderer.State> {
     private static final String KEY = "gui.poopsky.penrose_receiver.";
-    private static final RenderType RING = RenderType.entityCutoutNoCull(PoopSky.loc("textures/models/penrose_ring.png"));
+    private static final RenderType RING = RenderTypes.entityCutout(PoopSky.loc("textures/models/penrose_ring.png"));
     private static final int GOLD = 0xFFFFCE59;
     private static final int BRIGHT = LightCoordsUtil.FULL_BRIGHT;
     // The recessed face in penrose_receiver.json is at Z = -6, measured from the block's Z = 8 center.
@@ -43,7 +46,7 @@ public final class PenroseReceiverRenderer implements BlockEntityRenderer<Penros
     private TreeModelInstance ring;
 
     public PenroseReceiverRenderer(BlockEntityRendererProvider.Context context) {
-        font = context.getFont();
+        font = context.font();
     }
 
     private static void background(Matrix4f matrix, VertexConsumer out) {
@@ -113,32 +116,47 @@ public final class PenroseReceiverRenderer implements BlockEntityRenderer<Penros
     }
 
     @Override
-    public void render(PenroseReceiverBlockEntity block, float partial, PoseStack pose, MultiBufferSource buffers,
-                       int light, int overlay) {
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(PenroseReceiverBlockEntity block, State state, float partial, Vec3 camera,
+                                   ModelFeatureRenderer.CrumblingOverlay overlay) {
+        BlockEntityRenderer.super.extractRenderState(block, state, partial, camera, overlay);
         if (block.getLevel() == null) return;
-        var data = block.display();
+        state.data = block.display();
+        state.yaw = block.facing().toYRot();
+        state.stage = VoidBlackHoleRenderer.penroseStage();
+        state.time = block.getLevel().getGameTime();
+        state.partial = partial;
+    }
+
+    @Override
+    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        var data = state.data;
+        if (data == null) return;
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(-block.facing().toYRot()));
+        pose.mulPose(Axis.YP.rotationDegrees(-state.yaw));
         // 200 screen units span the two-block window. Positive Z points toward the viewer.
         pose.translate(-1, 1, BACK_PANEL_Z + PANEL_CLEARANCE);
         pose.scale(0.01F, -0.01F, 0.001F);
-        background(pose.last().pose(), buffers.getBuffer(PoRenderTypes.receiverSky()));
+        collector.submitCustomGeometry(pose, PoRenderTypes.receiverSky(), (point, out) -> background(point.pose(), out));
         // Leave room for the back half of the projected ring in front of the sky.
         pose.translate(0, 0, 9);
         if (!data.complete() || !data.active()) {
             Component message = Component.translatable(data.complete() ? KEY + "black_hole_missing"
                     : "message.poopsky.penrose_receiver.incomplete");
-            text(pose, buffers, message, 100, 95, 180, 0.5F);
+            text(pose, collector, message, 100, 95, 180, 0.5F);
         } else {
-            int stage = VoidBlackHoleRenderer.penroseStage();
-            renderRing(pose, buffers, stage, block.getLevel().getGameTime(), partial);
-            readings(pose, buffers, data, stage);
+            renderRing(pose, collector, state.stage, state.time, state.partial);
+            readings(pose, collector, data, state.stage);
         }
         pose.popPose();
     }
 
-    private void renderRing(PoseStack pose, MultiBufferSource buffers, int stage, long gameTime, float partialTick) {
+    private void renderRing(PoseStack pose, SubmitNodeCollector collector, int stage, long gameTime, float partialTick) {
         var resources = BedrockModelResources.getInstance();
         var loaded = resources == null ? null : resources.getTreeModel(PoBedrockModelResources.PENROSE_RING);
         if (loaded == null) return;
@@ -164,13 +182,17 @@ public final class PenroseReceiverRenderer implements BlockEntityRenderer<Penros
                 .scale(size, -size, 0.065F * size).rotateX(0.54F).rotateY(yaw);
         pose.pushPose();
         pose.mulPose(new Matrix4f(projection).scale(16).translate(0, -0.5F, 0));
-        ring.renderToBuffer(pose, buffers.getBuffer(RING), BRIGHT, OverlayTexture.NO_OVERLAY,
-                1, stage == 0 ? 0.76F : 1, stage == 0 ? 0.3F : 1, 1, true);
+        collector.submitCustomGeometry(pose, RING, (point, out) -> {
+            var modelPose = new PoseStack();
+            modelPose.last().set(point);
+            ring.renderToBuffer(modelPose, out, BRIGHT, OverlayTexture.NO_OVERLAY,
+                    1, stage == 0 ? 0.76F : 1, stage == 0 ? 0.3F : 1, 1, true);
+        });
         pose.popPose();
         if (done) return;
 
-        var out = buffers.getBuffer(RenderTypes.debugQuads());
-        var matrix = pose.last().pose();
+        collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (point, out) -> {
+        var matrix = point.pose();
         int amber = 0xFFFFAD32 + ((int) (35 + 34 * Mth.sin(time * 60)) << 8);
         Vector3f target;
         if (outer) {
@@ -198,27 +220,28 @@ public final class PenroseReceiverRenderer implements BlockEntityRenderer<Penros
             line(out, matrix, x, y - 1.8F, x + sign * 1.8F, y, 0.65F, GOLD);
             line(out, matrix, x, y + 1.8F, x + sign * 1.8F, y, 0.65F, GOLD);
         }
+        });
     }
 
-    private void readings(PoseStack pose, MultiBufferSource buffers, PenroseReceiverBlockEntity.Display data, int stage) {
+    private void readings(PoseStack pose, SubmitNodeCollector collector, PenroseReceiverBlockEntity.Display data, int stage) {
         // Milestones reach the sky before the receiver's next five-tick meter sample.
         int installed = PenroseProgress.stageForMaterials(data.materials()) == stage
                 ? data.materials() : PenroseProgress.materialsForStage(stage);
-        text(pose, buffers, label("progress", percent(installed, PenroseProgress.MAX_MATERIALS), GOLD), 6, 6, 88, 0);
+        text(pose, collector, label("progress", percent(installed, PenroseProgress.MAX_MATERIALS), GOLD), 6, 6, 88, 0);
         Component next = switch (stage) {
             case 0 -> Component.translatable(KEY + "part.frame");
             case PenroseProgress.MAX_STAGE - 1 -> Component.translatable(KEY + "part.ring");
             case PenroseProgress.MAX_STAGE -> Component.translatable(KEY + "complete");
             default -> Component.translatable(KEY + "part.membrane", stage, PenroseProgress.MEMBRANES);
         };
-        text(pose, buffers, next.copy().withColor(GOLD), 194, 6, 91, 1);
+        text(pose, collector, next.copy().withColor(GOLD), 194, 6, 91, 1);
         if (stage < PenroseProgress.MAX_STAGE) {
             int start = PenroseProgress.materialsForStage(stage);
             int span = PenroseProgress.materialsForStage(stage + 1) - start;
             Component phase = label("stage_progress", percent(installed - start, span), GOLD);
-            float left = 10 + text(pose, buffers, phase, 6, 170, 92, 0);
-            var out = buffers.getBuffer(RenderTypes.debugQuads());
-            var matrix = pose.last().pose();
+            float left = 10 + text(pose, collector, phase, 6, 170, 92, 0);
+            collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (point, out) -> {
+            var matrix = point.pose();
             // Coplanar layers flicker at a distance. Tile the border and the two spans edge to edge.
             frame(out, matrix, left, 170, 194, 178, 0xFFE5C078);
             frame(out, matrix, left + 0.8F, 170.8F, 193.2F, 177.2F, 0xFF180F26);
@@ -226,21 +249,28 @@ public final class PenroseReceiverRenderer implements BlockEntityRenderer<Penros
             float filled = Mth.lerp((float) (installed - start) / span, startX, 192.4F);
             if (filled > startX) rect(out, matrix, startX, 171.6F, filled, 176.4F, GOLD);
             rect(out, matrix, filled, 171.6F, 192.4F, 176.4F, 0xFF493060);
+            });
         }
         long power = PenroseProgress.powerForMaterials(installed);
         String rate = power == Integer.MAX_VALUE ? "∞ FE/t" : power(power);
-        text(pose, buffers, label("generation", rate, 0xFF75F5C8), 6, 185, 93, 0);
-        text(pose, buffers, label("output", power(data.output()), 0xFFFFAE51), 194, 185, 93, 1);
+        text(pose, collector, label("generation", rate, 0xFF75F5C8), 6, 185, 93, 0);
+        text(pose, collector, label("output", power(data.output()), 0xFFFFAE51), 194, 185, 93, 1);
     }
 
-    private float text(PoseStack pose, MultiBufferSource buffers, Component message, float x, float y, float max, float align) {
+    private float text(PoseStack pose, SubmitNodeCollector collector, Component message, float x, float y, float max, float align) {
         int width = font.width(message);
         float scale = Math.min(1, max / Math.max(1, width));
         pose.pushPose();
         pose.translate(x - width * scale * align, y, 9);
         pose.scale(scale, scale, 1);
-        font.drawInBatch(message, 0, 0, 0xFFFFF5DF, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, BRIGHT);
+        collector.submitText(pose, 0, 0, message.getVisualOrderText(), false, Font.DisplayMode.NORMAL, BRIGHT, 0xFFFFF5DF, 0, 0);
         pose.popPose();
         return width * scale;
+    }
+    public static final class State extends BlockEntityRenderState {
+        private PenroseReceiverBlockEntity.Display data;
+        private long time;
+        private float partial, yaw;
+        private int stage;
     }
 }

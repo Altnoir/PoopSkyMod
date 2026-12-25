@@ -12,7 +12,7 @@ public record MealTooltip(List<ItemStack> foods) implements ClientTooltipCompone
     private static final int CELL = 18;
 
     @Override
-    public int getHeight() {
+    public int getHeight(Font font) {
         return Math.ceilDiv(foods.size(), COLUMNS) * CELL;
     }
 
@@ -22,7 +22,7 @@ public record MealTooltip(List<ItemStack> foods) implements ClientTooltipCompone
     }
 
     @Override
-    public void renderImage(Font font, int x, int y, GuiGraphicsExtractor graphics) {
+    public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
         for (int i = 0; i < foods.size(); i++) {
             var stack = foods.get(i);
             int left = x + i % COLUMNS * CELL;

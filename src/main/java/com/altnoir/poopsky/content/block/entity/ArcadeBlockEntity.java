@@ -10,10 +10,9 @@ import com.altnoir.poopsky.game.operation.ServerTouhouGame;
 import com.altnoir.poopsky.impl.network.ArcadeGameSnapshotPacket;
 import com.altnoir.poopsky.impl.util.DispenseUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 import com.altnoir.poopsky.init.PoItems;
 import com.altnoir.poopsky.init.PoSoundEvents;
+import com.google.gson.Gson;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -454,7 +453,7 @@ public class ArcadeBlockEntity extends BlockEntity {
         if (!(level instanceof ServerLevel serverLevel) || game == null || !game.consumeSnapshotDirty()) {
             return;
         }
-        List<ServerPlayer> viewers = serverLevel.getChunkSource().chunkMap.getPlayers(new ChunkPos(getBlockPos()), false);
+        List<ServerPlayer> viewers = serverLevel.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(getBlockPos()), false);
         if (viewers.isEmpty()) {
             return;
         }
@@ -502,7 +501,11 @@ public class ArcadeBlockEntity extends BlockEntity {
         inventory.serialize(output.child("cartridge"));
         output.putInt("reward_count", rewardCount);
         if (activePlayer != null) output.putString("active_player", activePlayer.toString());
-        output.putString("best_scores", GSON.toJson(bestScores));
+        var scores = output.child("best_scores");
+        bestScores.forEach((id, games) -> {
+            var values = scores.child(id.toString());
+            games.forEach(values::putInt);
+        });
     }
 
     @Override
@@ -511,27 +514,28 @@ public class ArcadeBlockEntity extends BlockEntity {
         input.child("cartridge").ifPresent(inventory::deserialize);
         rewardCount = input.getIntOr("reward_count", 0);
         bestScores.clear();
-        activePlayer = tag.contains("active_player") ? UUID.fromString(tag.getString("active_player")) : null;
-        if (tag.contains("cartridge_session")) {
-            long session = tag.getLong("cartridge_session");
+        activePlayer = input.getString("active_player").map(UUID::fromString).orElse(null);
+        if (input.getLong("cartridge_session").isPresent()) {
+            long session = input.getLongOr("cartridge_session", 0L);
             if (session != cartridgeSession) {
                 cartridgeSession = session;
                 clientSnapshot = null;
             }
-            if (clientSnapshot == null && tag.contains("game_snapshot")) {
-                clientSnapshot = tag.getCompoundOrEmpty("game_snapshot");
+            if (clientSnapshot == null) {
+                clientSnapshot = input.read("game_snapshot", CompoundTag.CODEC).orElse(null);
             }
         }
 
-        CompoundTag scores = tag.getCompoundOrEmpty("best_scores");
-        for (String playerId : scores.getAllKeys()) {
-            CompoundTag playerScores = scores.getCompoundOrEmpty(playerId);
-            Map<String, Integer> scoresByGame = new HashMap<>();
-            for (String game : playerScores.getAllKeys()) {
-                scoresByGame.put(game, playerScores.getInt(game));
+        input.child("best_scores").ifPresent(scores -> {
+            for (String playerId : scores.keySet()) {
+                var playerScores = scores.childOrEmpty(playerId);
+                Map<String, Integer> scoresByGame = new HashMap<>();
+                for (String game : playerScores.keySet()) {
+                    scoresByGame.put(game, playerScores.getIntOr(game, 0));
+                }
+                bestScores.put(UUID.fromString(playerId), scoresByGame);
             }
-            bestScores.put(UUID.fromString(playerId), scoresByGame);
-        }
+        });
         initializeServer();
     }
 }

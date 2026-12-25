@@ -1,13 +1,10 @@
 package com.altnoir.poopsky.content.entity.p;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import com.mojang.serialization.MapCodec;
-import net.minecraft.world.entity.EntitySpawnReason;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.impl.util.PoopTntUtil;
 import com.altnoir.poopsky.init.PoEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -19,10 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -33,9 +27,10 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -64,7 +59,7 @@ public class ExplosiveChickenEntity extends Chicken {
 
     @Override
     public Fallsounds getFallSounds() {
-        return new Fallsounds(SoundEvents.GENERIC_SMALL_FALL, SoundEvents.CHICKEN_HURT);
+        return new Fallsounds(SoundEvents.GENERIC_SMALL_FALL, getHurtSound(damageSources().fall()));
     }
 
     @Override
@@ -128,8 +123,8 @@ public class ExplosiveChickenEntity extends Chicken {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean hurt = super.hurt(source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && !this.level().isClientSide() && source.getEntity() instanceof Player player) {
             this.setTarget(player);
         }
@@ -137,7 +132,7 @@ public class ExplosiveChickenEntity extends Chicken {
     }
 
     @Override
-    public boolean doHurtTarget(Entity target) {
+    public boolean doHurtTarget(ServerLevel level, Entity target) {
         return !this.isBaby();
     }
 
@@ -147,7 +142,7 @@ public class ExplosiveChickenEntity extends Chicken {
         if (!this.isBaby() && stack.is(Items.FLINT_AND_STEEL)) {
             if (!this.level().isClientSide()) {
                 this.ignite();
-                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
             }
             return InteractionResult.SUCCESS;
         }
@@ -173,8 +168,8 @@ public class ExplosiveChickenEntity extends Chicken {
     }
 
     @Override
-    public @Nullable ItemEntity spawnAtLocation(ItemLike item) {
-        return super.spawnAtLocation(item == Items.EGG ? Items.GUNPOWDER : item);
+    public @Nullable ItemEntity spawnAtLocation(ServerLevel level, ItemStack item) {
+        return super.spawnAtLocation(level, item.is(Items.EGG) ? new ItemStack(Items.GUNPOWDER, item.getCount()) : item);
     }
 
     @Override

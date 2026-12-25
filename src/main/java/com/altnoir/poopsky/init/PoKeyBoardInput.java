@@ -26,27 +26,27 @@ public class PoKeyBoardInput {
             ArcadeKeyConflictContext.INSTANCE,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_W,
-            "key.category.poopsky");
+            POOPSKY_CATEGORY);
     public static final KeyMapping ARCADE_DOWN = new ArcadeKeyMapping("key.poopsky.arcade.down",
             ArcadeKeyConflictContext.INSTANCE,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_S,
-            "key.category.poopsky");
+            POOPSKY_CATEGORY);
     public static final KeyMapping ARCADE_LEFT = new ArcadeKeyMapping("key.poopsky.arcade.left",
             ArcadeKeyConflictContext.INSTANCE,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_A,
-            "key.category.poopsky");
+            POOPSKY_CATEGORY);
     public static final KeyMapping ARCADE_RIGHT = new ArcadeKeyMapping("key.poopsky.arcade.right",
             ArcadeKeyConflictContext.INSTANCE,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_D,
-            "key.category.poopsky");
+            POOPSKY_CATEGORY);
     public static final KeyMapping ARCADE_BUTTON1 = new ArcadeKeyMapping("key.poopsky.arcade.button1",
             ArcadeKeyConflictContext.INSTANCE,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_J,
-            "key.category.poopsky");
+            POOPSKY_CATEGORY);
     public static final KeyMapping ARCADE_BUTTON2 = new ArcadeKeyMapping("key.poopsky.arcade.button2",
             ArcadeKeyConflictContext.INSTANCE,
             InputConstants.Type.KEYSYM,

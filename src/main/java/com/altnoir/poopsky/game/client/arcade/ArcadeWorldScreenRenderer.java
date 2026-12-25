@@ -1,7 +1,5 @@
 package com.altnoir.poopsky.game.client.arcade;
 
-import com.mojang.blaze3d.vertex.VertexSorting;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.entity.ArcadeBlockEntity;
 import com.altnoir.poopsky.content.item.p.GameDiskItem;
@@ -15,27 +13,27 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.OutlineBufferSource;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
-import org.lwjgl.opengl.GL11;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -44,8 +42,6 @@ public final class ArcadeWorldScreenRenderer {
     private static final int TEXTURE_WIDTH = 448;
     private static final int TEXTURE_HEIGHT = 320;
     private static final long TEXTURE_IDLE_NANOS = TimeUnit.SECONDS.toNanos(5);
-    private static final Matrix4f PROJECTION = new Matrix4f()
-            .setOrtho(0.0F, ClientGame.WIDTH, ClientGame.HEIGHT, 0.0F, 1000.0F, 3000.0F);
 
     private static final Map<BlockPos, ScreenState> SCREENS = new HashMap<>();
     private static final Set<ScreenState> VISIBLE_SCREENS = new LinkedHashSet<>();
@@ -54,7 +50,13 @@ public final class ArcadeWorldScreenRenderer {
     private static InputConstants.Key button1;
     private static InputConstants.Key button2;
     private static ByteBufferBuilder bufferBuilder;
-    private static MultiBufferSource.BufferSource bufferSource;
+    private static GuiRenderer renderer;
+    private static GuiRenderState renderState;
+    private static RenderTarget drawTarget;
+
+    public static RenderTarget currentDrawTarget() {
+        return drawTarget;
+    }
 
     private ArcadeWorldScreenRenderer() {
     }
@@ -98,8 +100,8 @@ public final class ArcadeWorldScreenRenderer {
         }
     }
 
-    public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((ResourceManagerReloadListener) manager -> displayRevision++);
+    public static void onRegisterReloadListeners(AddClientReloadListenersEvent event) {
+        event.addListener(PoopSky.loc("arcade_screens"), (ResourceManagerReloadListener) manager -> displayRevision++);
     }
 
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
@@ -138,7 +140,9 @@ public final class ArcadeWorldScreenRenderer {
         if (bufferBuilder != null) {
             bufferBuilder.close();
             bufferBuilder = null;
-            bufferSource = null;
+            renderer.close();
+            renderer = null;
+            renderState = null;
         }
     }
 
@@ -173,39 +177,43 @@ public final class ArcadeWorldScreenRenderer {
     }
 
     private static void renderState(Minecraft minecraft, ScreenState state) {
-        if (bufferSource == null) {
+        if (renderer == null) {
             bufferBuilder = new ByteBufferBuilder(786432);
-            bufferSource = MultiBufferSource.immediate(bufferBuilder);
+            var buffers = MultiBufferSource.immediate(bufferBuilder);
+            var nodes = new SubmitNodeStorage();
+            var features = new FeatureRenderDispatcher(nodes, minecraft.getModelManager(), buffers, minecraft.getAtlasManager(),
+                    new OutlineBufferSource(), buffers, minecraft.font, minecraft.gameRenderer.getGameRenderState());
+            renderState = new GuiRenderState();
+            renderer = new GuiRenderer(renderState, buffers, nodes, features, List.of());
         }
 
+        state.ensureTexture(minecraft);
+        var window = minecraft.gameRenderer.getGameRenderState().windowRenderState;
+        var oldWidth = window.width;
+        var oldHeight = window.height;
+        var oldScale = window.guiScale;
+        var modelView = RenderSystem.getModelViewStack();
+        drawTarget = state.target;
+        window.width = TEXTURE_WIDTH;
+        window.height = TEXTURE_HEIGHT;
+        window.guiScale = 2;
         RenderSystem.backupProjectionMatrix();
-        Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
-        modelViewStack.pushMatrix();
+        modelView.pushMatrix().identity();
         try {
-            modelViewStack.translation(0.0F, 0.0F, -2000.0F);
-            RenderSystem.applyModelViewMatrix();
-            RenderSystem.setProjectionMatrix(PROJECTION, VertexSorting.ORTHOGRAPHIC_Z);
-
-            state.ensureTexture(minecraft);
-            state.target.clear(false);
-            state.target.bindWrite(true);
-            RenderSystem.disableDepthTest();
-
-            GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(minecraft, bufferSource);
-            state.cartridgeClientGame.render(graphics, 0, 0);
-            graphics.flush();
-
-            // The world quad uses a cutout shader. Only the composited RGB should affect it.
-            RenderSystem.colorMask(false, false, false, true);
-            RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
-            RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT, false);
+            RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
+                    drawTarget.getColorTexture(), 0xFF000000, drawTarget.getDepthTexture(), 1);
+            renderState.reset();
+            GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(minecraft, renderState, 0, 0);
+            state.cartridgeClientGame.extractRenderState(graphics, 0, 0);
+            renderer.render(RenderSystem.getShaderFog());
+            renderer.endFrame();
         } finally {
-            RenderSystem.colorMask(true, true, true, true);
-            RenderSystem.enableDepthTest();
-            modelViewStack.popMatrix();
-            RenderSystem.applyModelViewMatrix();
+            modelView.popMatrix();
             RenderSystem.restoreProjectionMatrix();
-            minecraft.getMainRenderTarget().bindWrite(true);
+            drawTarget = null;
+            window.width = oldWidth;
+            window.height = oldHeight;
+            window.guiScale = oldScale;
         }
     }
 
@@ -260,8 +268,7 @@ public final class ArcadeWorldScreenRenderer {
 
         private void ensureTexture(Minecraft minecraft) {
             if (target == null) {
-                target = new TextureTarget(TEXTURE_WIDTH, TEXTURE_HEIGHT, false, false);
-                target.setClearColor(0.0F, 0.0F, 0.0F, 1.0F);
+                target = new TextureTarget("PoopSky arcade", TEXTURE_WIDTH, TEXTURE_HEIGHT, true);
                 minecraft.getTextureManager().register(textureLocation, new ScreenTexture(target));
                 renderType = PoRenderTypes.arcadeScreen(textureLocation);
             }
@@ -294,17 +301,18 @@ public final class ArcadeWorldScreenRenderer {
         }
 
         @Override
-        public int getId() {
-            return target.getColorTextureId();
+        public com.mojang.blaze3d.textures.GpuTexture getTexture() {
+            return target.getColorTexture();
         }
 
         @Override
-        public void load(ResourceManager manager) {
+        public com.mojang.blaze3d.textures.GpuTextureView getTextureView() {
+            return target.getColorTextureView();
         }
 
         @Override
-        public void releaseId() {
-            // The render target owns the attachment and deletes it with the framebuffer.
+        public com.mojang.blaze3d.textures.GpuSampler getSampler() {
+            return RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.NEAREST);
         }
     }
 }

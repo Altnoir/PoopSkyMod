@@ -1,27 +1,13 @@
 package com.altnoir.poopsky;
 
-import java.util.Set;
-import java.util.List;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.util.ARGB;
-import net.minecraft.client.color.item.ItemTintSource;
-import net.minecraft.client.color.block.BlockTintSources;
-import com.altnoir.poopsky.compat.jei.PSJeiRecipeCache;
-import com.mojang.serialization.MapCodec;
-import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.color.block.BlockTintSource;
-import net.minecraft.world.entity.ItemOwner;
-import net.minecraft.client.multiplayer.ClientLevel;
 import com.altnoir.poopsky.client.*;
 import com.altnoir.poopsky.client.model.BakedModelEventHandler;
-import com.altnoir.poopsky.client.model.SnailShellArmorModel;
 import com.altnoir.poopsky.client.particle.*;
 import com.altnoir.poopsky.client.renderer.*;
 import com.altnoir.poopsky.client.sound.BlackHoleAmbientSound;
+import com.altnoir.poopsky.compat.jei.PSJeiRecipeCache;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.Meal;
-import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.abs.AbstractCompooperBlock;
 import com.altnoir.poopsky.content.block.entity.BlackHoleBlockEntity;
 import com.altnoir.poopsky.content.block.renderer.*;
@@ -30,39 +16,37 @@ import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
 import com.altnoir.poopsky.content.entity.renderer.PoBoatRenderer;
 import com.altnoir.poopsky.content.item.p.MealPlateItem;
 import com.altnoir.poopsky.content.item.p.SnailShellItem;
-import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
-import com.altnoir.poopsky.client.renderer.GachaponItemRenderer;
-import com.altnoir.poopsky.content.item.renderer.GlassJarItemRenderer;
-import com.altnoir.poopsky.content.item.renderer.ToiletPlugItemRenderer;
 import com.altnoir.poopsky.game.client.ArcadeControlSession;
 import com.altnoir.poopsky.game.client.arcade.ArcadeWorldScreenRenderer;
 import com.altnoir.poopsky.impl.network.PlugActionPayload;
 import com.altnoir.poopsky.impl.network.PlugDismountPayload;
 import com.altnoir.poopsky.init.*;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.color.block.BlockTintSources;
+import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.model.object.boat.BoatModel;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -77,9 +61,9 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.client.event.PlayerHeartTypeEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
-import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+import java.util.Set;
 
 @Mod(value = PoopSky.MOD_ID, dist = Dist.CLIENT)
 public class PoopSkyClient {
@@ -303,7 +287,7 @@ public class PoopSkyClient {
     public static class ClientGameEvents {
         public static Holder<WorldPreset> originalDefaultWorldPreset;
 
-        public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
+        public static void onRenderPlayer(RenderPlayerEvent.Pre<?> event) {
             if (!(event.getRenderState().chestEquipment.getItem() instanceof SnailShellItem)) {
                 return;
             }

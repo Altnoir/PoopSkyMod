@@ -1,12 +1,10 @@
 package com.altnoir.poopsky.content.entity.p;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoParticles;
 import com.altnoir.poopsky.init.PoSoundEvents;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -33,8 +31,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
@@ -104,8 +103,8 @@ public class DungBeetleEntity extends PathfinderMob {
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
-        return this.getLootTier().lootTable();
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+        dropFromLootTable(level, source, playerKilled, getLootTier().lootTable());
     }
 
     @Override
@@ -122,7 +121,7 @@ public class DungBeetleEntity extends PathfinderMob {
         super.readAdditionalSaveData(input);
         CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
         this.entityData.set(VARIANT, Variant.byName(tag.getStringOr("Variant", "")).getSerializedName());
-        this.entityData.set(EPIC_LOOT, LootTier.EPIC.getSerializedName().equals(tag.getString("LootTier")));
+        this.entityData.set(EPIC_LOOT, LootTier.EPIC.getSerializedName().equals(tag.getStringOr("LootTier", "")));
     }
 
     @Override
@@ -154,17 +153,12 @@ public class DungBeetleEntity extends PathfinderMob {
     }
 
     @Override
-    public AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(1.5, 0.5, 1.5);
-    }
-
-    @Override
-    public void moveTo(double x, double y, double z, float yRot, float xRot) {
+    public void snapTo(double x, double y, double z, float yRot, float xRot) {
         if (!this.level().isClientSide() && this.tickCount > 0 && this.distanceToSqr(x, y, z) > 1.0E-6) {
             // Remote clients interpolate even short teleports, so distance alone cannot distinguish them from walking.
             this.entityData.set(POSITION_REVISION, this.entityData.get(POSITION_REVISION) + 1);
         }
-        super.moveTo(x, y, z, yRot, xRot);
+        super.snapTo(x, y, z, yRot, xRot);
     }
 
     @Override
@@ -186,7 +180,7 @@ public class DungBeetleEntity extends PathfinderMob {
     }
 
     private void leavePoopTrail() {
-        Level level = this.level();
+        if (!(this.level() instanceof ServerLevel level)) return;
         BlockPos pos = this.blockPosition();
         BlockState piece = PoBlocks.POOP_PIECE.get().defaultBlockState();
         if (level.getBlockState(pos).isAir() && piece.canSurvive(level, pos)
@@ -226,7 +220,7 @@ public class DungBeetleEntity extends PathfinderMob {
         int positionRevision = this.entityData.get(POSITION_REVISION);
         if (positionRevision != this.lastPositionRevision) {
             this.lastPositionRevision = positionRevision;
-            this.skippedMotionTicks = this.lerpSteps + 1;
+            this.skippedMotionTicks = net.minecraft.world.entity.InterpolationHandler.DEFAULT_INTERPOLATION_STEPS + 1;
         }
 
         float distance = (float) Math.hypot(dx, dz);
@@ -283,7 +277,7 @@ public class DungBeetleEntity extends PathfinderMob {
         TRICORN("tricorn");
 
         private static final Variant[] VALUES = values();
-        private static final Function<String, Variant> BY_NAME = StringRepresentable.createNameLookup(VALUES, Function.identity());
+        private static final Function<String, Variant> BY_NAME = StringRepresentable.createNameLookup(VALUES, Variant::getSerializedName, Function.identity());
         private final String name;
 
         Variant(String name) {

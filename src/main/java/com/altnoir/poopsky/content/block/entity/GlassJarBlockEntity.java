@@ -1,34 +1,27 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.UUIDUtil;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.impl.util.BlockEntityUtil;
+import com.altnoir.poopsky.impl.util.PoFluidTank;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import java.util.UUID;
 
 public class GlassJarBlockEntity extends BlockEntity {
     public static final int CAPACITY = 4000;
-    private final FluidTank tank = new FluidTank(CAPACITY) {
+    private final PoFluidTank tank = new PoFluidTank(CAPACITY) {
         @Override
-        public void setFluid(FluidStack stack) {
-            super.setFluid(stack);
-            onContentsChanged();
-        }
-
-        @Override
-        protected void onContentsChanged() {
+        protected void onContentsChanged(int slot, FluidStack previous) {
             setChanged();
             updateLightIfPresenceChanged();
             BlockEntityUtil.syncToClient(GlassJarBlockEntity.this, Block.UPDATE_CLIENTS);
@@ -41,7 +34,7 @@ public class GlassJarBlockEntity extends BlockEntity {
         super(PoBlockEntityType.GLASS_JAR.get(), pos, state);
     }
 
-    public FluidTank getTank() {
+    public PoFluidTank getTank() {
         return tank;
     }
 
@@ -74,20 +67,15 @@ public class GlassJarBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        CompoundTag tag = new CompoundTag();
-        HolderLookup.Provider registries = level.registryAccess();
-        tag.put("tank", tank.writeToNBT(registries, new CompoundTag()));
-        tag.store("identity", UUIDUtil.CODEC, identity);
-        output.store(tag);
+        output.putChild("tank", tank);
+        output.store("identity", UUIDUtil.CODEC, identity);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
-        tank.readFromNBT(registries, tag.getCompoundOrEmpty("tank"));
-        if (tag.read("identity", UUIDUtil.CODEC).isPresent()) identity = tag.read("identity", UUIDUtil.CODEC).orElseThrow();
+        input.readChild("tank", tank);
+        input.read("identity", UUIDUtil.CODEC).ifPresent(id -> identity = id);
         updateLightIfPresenceChanged();
     }
 

@@ -4,25 +4,28 @@ import com.altnoir.poopsky.content.block.entity.GlassJarBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.lighting.LightEngine;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 
-public class GlassJarBlockEntityRenderer implements BlockEntityRenderer<GlassJarBlockEntity> {
+public class GlassJarBlockEntityRenderer implements BlockEntityRenderer<GlassJarBlockEntity, GlassJarBlockEntityRenderer.State> {
     private static final float MIN = 3.5F / 16.0F;
     private static final float MAX = 12.5F / 16.0F;
     private static final float BOTTOM = 0.25F / 16.0F;
@@ -32,15 +35,20 @@ public class GlassJarBlockEntityRenderer implements BlockEntityRenderer<GlassJar
     public GlassJarBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    public static void renderFluid(FluidStack fluid, PoseStack poses, MultiBufferSource buffers, int light) {
+    public static void submitFluid(FluidStack fluid, PoseStack poses, SubmitNodeCollector collector, int light) {
         if (fluid.isEmpty()) return;
-        IClientFluidTypeExtensions extension = IClientFluidTypeExtensions.of(fluid.getFluid());
-        TextureAtlasSprite sprite = getFluidSprite(fluid, extension);
-        if (sprite == null) return;
+        var model = fluidModel(fluid);
+        var sprite = model.stillMaterial().sprite();
         int fluidLight = Mth.clamp(fluid.getFluidType().getLightLevel(fluid), 0, LightEngine.MAX_LEVEL);
-        light = LightCoordsUtil.pack(Math.max(LightCoordsUtil.block(light), fluidLight), LightCoordsUtil.sky(light));
-        int color = extension.getTintColor(fluid);
-        float fill = Mth.clamp((float) fluid.getAmount() / GlassJarBlockEntity.CAPACITY, 0.0F, 1.0F);
+        int packed = LightCoordsUtil.pack(Math.max(LightCoordsUtil.block(light), fluidLight), LightCoordsUtil.sky(light));
+        int color = tint(model, fluid);
+        float fill = Mth.clamp((float) fluid.getAmount() / GlassJarBlockEntity.CAPACITY, 0, 1);
+        collector.submitCustomGeometry(poses, RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS),
+                (pose, out) -> fluidVolume(out, pose, sprite, color, packed, fill));
+    }
+
+    private static void fluidVolume(VertexConsumer consumer, PoseStack.Pose pose, TextureAtlasSprite sprite,
+                                    int color, int light, float fill) {
         float top = Mth.lerp(fill, BOTTOM, FULL_TOP);
         float textureWidth = sprite.getU1() - sprite.getU0();
         float textureHeight = sprite.getV1() - sprite.getV0();
@@ -50,8 +58,6 @@ public class GlassJarBlockEntityRenderer implements BlockEntityRenderer<GlassJar
         float vMax = sprite.getV0() + MAX * textureHeight;
         float vBottom = sprite.getV1() - BOTTOM * textureHeight;
         float vTop = sprite.getV1() - top * textureHeight;
-        VertexConsumer consumer = buffers.getBuffer(RenderTypes.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
-        PoseStack.Pose pose = poses.last();
 
         fluidQuad(consumer, pose, sprite, color, light,
                 MIN, top, MIN, MIN, top, MAX, MAX, top, MAX, MAX, top, MIN,
@@ -74,21 +80,23 @@ public class GlassJarBlockEntityRenderer implements BlockEntityRenderer<GlassJar
     }
 
     public static int getFluidColor(FluidStack fluid) {
-        var extension = IClientFluidTypeExtensions.of(fluid.getFluid());
-        int tint = extension.getTintColor(fluid);
-        var sprite = getFluidSprite(fluid, extension);
-        return sprite == null ? tint : ARGB.multiply(tint,
-                SPRITE_COLORS.computeIfAbsent(sprite, GlassJarBlockEntityRenderer::averageSpriteColor));
+        var model = fluidModel(fluid);
+        int color = tint(model, fluid);
+        var sprite = model.stillMaterial().sprite();
+        return ARGB.multiply(color, SPRITE_COLORS.computeIfAbsent(sprite, GlassJarBlockEntityRenderer::averageSpriteColor));
     }
 
-    private static TextureAtlasSprite getFluidSprite(FluidStack fluid, IClientFluidTypeExtensions extension) {
-        var texture = extension.getStillTexture(fluid);
-        return texture == null ? null : Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
+    private static FluidModel fluidModel(FluidStack fluid) {
+        return Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.getFluid().defaultFluidState());
+    }
+
+    private static int tint(FluidModel model, FluidStack fluid) {
+        return model.fluidTintSource() == null ? -1 : model.fluidTintSource().colorAsStack(fluid);
     }
 
     private static int averageSpriteColor(TextureAtlasSprite sprite) {
         var contents = sprite.contents();
-        int frame = contents.getUniqueFrames().findFirst().orElse(0);
+        int frame = contents.getUniqueFrames().isEmpty() ? 0 : contents.getUniqueFrames().getInt(0);
         int alpha = 0;
         int red = 0;
         int green = 0;
@@ -131,8 +139,23 @@ public class GlassJarBlockEntityRenderer implements BlockEntityRenderer<GlassJar
     }
 
     @Override
-    public void render(GlassJarBlockEntity jar, float partialTick, PoseStack poses, MultiBufferSource buffers,
-                       int light, int overlay) {
-        renderFluid(jar.getTank().getFluid(), poses, buffers, light);
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(GlassJarBlockEntity jar, State state, float partial, Vec3 camera,
+                                   ModelFeatureRenderer.CrumblingOverlay overlay) {
+        BlockEntityRenderer.super.extractRenderState(jar, state, partial, camera, overlay);
+        state.fluid = jar.getTank().getFluid();
+    }
+
+    @Override
+    public void submit(State state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
+        submitFluid(state.fluid, poses, collector, state.lightCoords);
+    }
+
+    public static final class State extends BlockEntityRenderState {
+        private FluidStack fluid = FluidStack.EMPTY;
     }
 }

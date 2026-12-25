@@ -1,21 +1,15 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import com.altnoir.poopsky.impl.util.PoItemStorage;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import net.neoforged.neoforge.transfer.RangedResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.client.inventory.FlyBarrelMenu;
 import com.altnoir.poopsky.content.item.p.FlyItem;
 import com.altnoir.poopsky.content.recipe.FlyBarrelRecipe;
 import com.altnoir.poopsky.content.recipe.PFlyRecipes;
 import com.altnoir.poopsky.impl.util.BlockEntityUtil;
+import com.altnoir.poopsky.impl.util.PoFluidTank;
+import com.altnoir.poopsky.impl.util.PoItemStorage;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -38,9 +32,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, Overclockable {
@@ -66,9 +67,9 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
     private static final Direction[] TOILET_DIRECTIONS = {
             Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST
     };
-    private final FluidTank fluidTank = new FluidTank(FLUID_CAPACITY) {
+    private final PoFluidTank fluidTank = new PoFluidTank(FLUID_CAPACITY) {
         @Override
-        protected void onContentsChanged() {
+        protected void onContentsChanged(int index, FluidStack previous) {
             setChanged();
             BlockEntityUtil.syncToClient(FlyBarrelBlockEntity.this, Block.UPDATE_ALL);
         }
@@ -240,12 +241,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
             }
 
             var source = toilet.getFluidHandler();
-            FluidStack available = source.drain(space, IFluidHandler.FluidAction.SIMULATE);
-            int accepted = fluidTank.fill(available, IFluidHandler.FluidAction.SIMULATE);
-            if (accepted > 0) {
-                FluidStack extracted = source.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
-                fluidTank.fill(extracted, IFluidHandler.FluidAction.EXECUTE);
-            }
+            ResourceHandlerUtil.move(source, fluidTank, resource -> true, space, null);
         }
     }
 
@@ -273,7 +269,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
     }
 
     private ItemStack tryInsert(int slot, ItemStack stack) {
-        ItemStack current = getStackInSlot(slot);
+        ItemStack current = itemHandler.getStackInSlot(slot);
         if (current.isEmpty()) {
             int amount = Math.min(stack.getCount(), Math.min(itemHandler.getSlotLimit(slot), stack.getMaxStackSize()));
             itemHandler.setStackInSlot(slot, stack.copyWithCount(amount));
@@ -285,7 +281,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
             int toAdd = Math.min(space, stack.getCount());
             if (toAdd > 0) {
                 current.grow(toAdd);
-                setStackInSlot(slot, current);
+                itemHandler.setStackInSlot(slot, current);
                 stack.shrink(toAdd);
             }
         }
@@ -306,29 +302,29 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
         return new SimpleContainer(TOTAL_SLOTS) {
             @Override
             public ItemStack getItem(int slot) {
-                return getStackInSlot(slot);
+                return itemHandler.getStackInSlot(slot);
             }
 
             @Override
             public void setItem(int slot, ItemStack stack) {
-                setStackInSlot(slot, stack);
+                itemHandler.setStackInSlot(slot, stack);
             }
 
             @Override
             public ItemStack removeItem(int slot, int amount) {
-                return extractItem(slot, amount, false);
+                return itemHandler.extractItem(slot, amount, false);
             }
 
             @Override
             public ItemStack removeItemNoUpdate(int slot) {
-                ItemStack stack = getStackInSlot(slot);
-                setStackInSlot(slot, ItemStack.EMPTY);
+                ItemStack stack = itemHandler.getStackInSlot(slot);
+                itemHandler.setStackInSlot(slot, ItemStack.EMPTY);
                 return stack;
             }
 
             @Override
             public boolean canPlaceItem(int slot, ItemStack stack) {
-                return isItemValid(slot, stack);
+                return itemHandler.isItemValid(slot, stack);
             }
 
             @Override
@@ -357,7 +353,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
             @Override
             public boolean isEmpty() {
                 for (int i = 0; i < TOTAL_SLOTS; i++) {
-                    if (!getStackInSlot(i).isEmpty()) return false;
+                    if (!itemHandler.getStackInSlot(i).isEmpty()) return false;
                 }
                 return true;
             }
@@ -368,7 +364,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
         return itemHandler;
     }
 
-    public IFluidHandler getFluidHandler() {
+    public PoFluidTank getFluidHandler() {
         return fluidTank;
     }
 

@@ -46,18 +46,18 @@ public class ClientGame extends Game {
     }
 
     public void extractRenderState(GuiGraphicsExtractor graphics, int posX, int posY) {
-        render(graphics, posX, posY, 1.0F);
+        extractRenderState(graphics, posX, posY, 1.0F);
     }
 
     protected static void label(GuiGraphicsExtractor graphics, Component text, int center, int y, int width, int color) {
         Font font = Minecraft.getInstance().font;
         int length = font.width(text);
         float scale = Math.min(1.0F, (float) width / Math.max(1, length));
-        graphics.pose().pushPose();
-        graphics.pose().translate(center, y, 0);
-        graphics.pose().scale(scale, scale, 1);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(center, y);
+        graphics.pose().scale(scale);
         graphics.text(font, text, -length / 2, 0, color, false);
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     protected void extractBackground(GuiGraphicsExtractor graphics, int posX, int posY) {
@@ -77,10 +77,10 @@ public class ClientGame extends Game {
     public void extractRenderState(GuiGraphicsExtractor graphics, int posX, int posY, float partialTick) {
         if (stage == GameStage.START && definition != null) {
             Identifier cover = PoopSky.loc("textures/games/cover/" + definition.id() + ".png");
-            graphics.blit(cover, posX, posY, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, cover, posX, posY, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
             label(graphics, Component.translatable("gamedisks." + definition.id()), posX + WIDTH / 2, posY + 129, 170, 0xFFF0C7);
         } else {
-            renderBackground(graphics, posX, posY);
+            extractBackground(graphics, posX, posY);
             renderGame(graphics, posX, posY, partialTick);
         }
         renderOverlay(graphics, posX, posY);

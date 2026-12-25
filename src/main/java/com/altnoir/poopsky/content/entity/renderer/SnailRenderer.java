@@ -3,7 +3,7 @@ package com.altnoir.poopsky.content.entity.renderer;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.client.PoBedrockModelResources;
 import com.altnoir.poopsky.content.entity.p.SnailEntity;
-import com.github.mcmodderanchor.simplebedrockmodel.v1.common.animation.BedrockAnimation;
+import com.github.mcmodderanchor.simplebedrockmodel.v2.common.animation.BedrockAnimation;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.baked.BakedBedrockModel;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BakedModelInstance;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState;
@@ -14,13 +14,13 @@ import com.maydaymemory.mae.basic.ZYXBoneTransformFactory;
 import com.maydaymemory.mae.blend.EulerAdditiveBlender;
 import com.maydaymemory.mae.blend.SimpleEulerAdditiveBlender;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-public class SnailRenderer extends EntityRenderer<SnailEntity> {
+public class SnailRenderer extends EntityRenderer<SnailEntity, SnailRenderer.State> {
     private static final EulerAdditiveBlender BLENDER = new SimpleEulerAdditiveBlender(new ZYXBoneTransformFactory(), ArrayPoseBuilder::new);
     private static final Map<SnailEntity.Color, Identifier> TEXTURES = new EnumMap<>(SnailEntity.Color.class);
     private static final Identifier POWER_TEXTURE = Identifier.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
@@ -44,6 +44,7 @@ public class SnailRenderer extends EntityRenderer<SnailEntity> {
 
     private final WeakHashMap<SnailEntity, AnimationState> instances = new WeakHashMap<>();
     private BakedBedrockModel model;
+    private BakedModelInstance baseLayer;
     private BakedModelInstance powerLayer;
     private BedrockAnimation walkAnimation;
 
@@ -53,81 +54,80 @@ public class SnailRenderer extends EntityRenderer<SnailEntity> {
     }
 
     @Override
-    public Identifier getTextureLocation(SnailEntity entity) {
-        return TEXTURES.get(entity.getColor());
+    public State createRenderState() {
+        return new State();
     }
 
     @Override
-    public void render(SnailEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
-                       MultiBufferSource bufferSource, int packedLight) {
+    public void extractRenderState(SnailEntity entity, State state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.texture = TEXTURES.get(entity.getColor());
+        state.powered = entity.isPowered();
+        state.ageScale = entity.getAgeScale();
+        state.width = entity.getBbWidth();
+        state.tick = entity.tickCount;
+        state.partial = partialTick;
+        state.pitch = Mth.clamp(Mth.lerp(partialTick, entity.xRotO, entity.getXRot()), -22.5F, 22.5F);
+        state.yaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+        state.wallYaw = entity.getWallDirection().toYRot();
+        state.deathTime = entity.deathTime;
+        state.hurt = entity.hurtTime > 0;
+        state.climbing = entity.isClimbing();
+        double dx = entity.getX() - entity.xo, dy = entity.getY() - entity.yo, dz = entity.getZ() - entity.zo;
+        state.moving = dx * dx + dz * dz + (state.climbing ? dy * dy : 0) > 1.0E-6;
+        state.animation = instances.computeIfAbsent(entity, ignored -> new AnimationState());
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         this.refreshResources();
         if (this.model == null) {
             return;
         }
 
-        AnimationState animationState = this.instances.computeIfAbsent(entity, ignored -> new AnimationState(this.model.createInstance()));
-        BakedModelInstance instance = animationState.instance;
-        instance.resetPose();
-        BakedModelInstance power = entity.isPowered() ? this.powerLayer : null;
-        if (power != null) {
-            power.resetPose();
-        }
-        BoneState head = instance.getBone("head");
-        Quaternionf restingHeadRotation = head == null ? null : new Quaternionf(head.rotation);
-        double movedX = entity.getX() - entity.xo;
-        double movedY = entity.getY() - entity.yo;
-        double movedZ = entity.getZ() - entity.zo;
-        double movedSqr = movedX * movedX + movedZ * movedZ;
-        if (entity.isClimbing()) {
-            movedSqr += movedY * movedY;
-        }
-        if (this.walkAnimation != null) {
-            float length = this.walkAnimation.getSpecifiedEndTimeS();
-            float elapsed = animationState.update(entity.tickCount, partialTick, movedSqr > 1.0E-6D, length);
-            Pose pose = this.walkAnimation.evaluate(elapsed);
-            Pose blended = BLENDER.blend(instance.getBindPose(), pose);
-            instance.applyPose(blended);
-            if (power != null) {
-                power.applyPose(blended);
-            }
-        }
-        float climbProgress = animationState.updateClimb(entity, partialTick);
-        if (head != null) {
-            head.rotation.slerp(restingHeadRotation, climbProgress);
-            float pitch = Mth.clamp(Mth.lerp(partialTick, entity.xRotO, entity.getXRot()), -22.5F, 22.5F);
-            head.rotation.rotateX(-pitch * (1.0F - climbProgress) * Mth.DEG_TO_RAD);
-            if (power != null && power.getBone("head") != null) {
-                power.getBone("head").rotation.set(head.rotation);
-            }
-        }
-
+        AnimationState animationState = state.animation;
+        float climb = animationState.updateClimb(state.tick, state.partial, state.climbing);
+        float elapsed = walkAnimation == null ? 0
+                : animationState.update(state.tick, state.partial, state.moving, walkAnimation.getSpecifiedEndTimeS());
         poseStack.pushPose();
-        float ageScale = entity.getAgeScale();
-        float groundYaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        float bodyYaw = Mth.rotLerp(climbProgress, groundYaw, entity.getWallDirection().toYRot());
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
-        poseStack.translate(0.0F, entity.getBbWidth() * climbProgress, -entity.getBbWidth() * 0.5F * climbProgress);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F * climbProgress));
-        if (entity.deathTime > 0) {
-            float fall = ((float) entity.deathTime + partialTick - 1.0F) / 20.0F * 1.6F;
-            fall = Mth.sqrt(fall);
-            if (fall > 1.0F) {
-                fall = 1.0F;
-            }
-            poseStack.mulPose(Axis.ZP.rotationDegrees(fall * 90.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180F - Mth.rotLerp(climb, state.yaw, state.wallYaw)));
+        poseStack.translate(0, state.width * climb, -state.width * 0.5F * climb);
+        poseStack.mulPose(Axis.XP.rotationDegrees(90F * climb));
+        if (state.deathTime > 0) {
+            float fall = Mth.sqrt((state.deathTime + state.partial - 1F) / 20F * 1.6F);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(Math.min(fall, 1F) * 90F));
         }
-        poseStack.scale(ageScale, ageScale, ageScale);
-        VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.entityCutout(this.getTextureLocation(entity)));
-        instance.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.pack(0.0F, entity.hurtTime > 0 || entity.deathTime > 0));
-        if (power != null) {
-            float swirl = (float) entity.tickCount + partialTick;
-            VertexConsumer powerConsumer = bufferSource.getBuffer(RenderTypes.energySwirl(
-                    POWER_TEXTURE, swirl * 0.01F % 1.0F, swirl * 0.01F % 1.0F));
-            // Inflate individual cubes in the model. Scaling around the feet leaves the belly coplanar.
-            power.renderToBuffer(poseStack, powerConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+        poseStack.scale(state.ageScale, state.ageScale, state.ageScale);
+        if (!state.isInvisible) {
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.texture),
+                    (pose, out) -> renderInstance(baseLayer, pose, out, state, climb, elapsed,
+                            OverlayTexture.pack(0F, state.hurt || state.deathTime > 0)));
+            if (state.powered && powerLayer != null) {
+                float swirl = (state.tick + state.partial) * 0.01F % 1F;
+                collector.submitCustomGeometry(poseStack, RenderTypes.energySwirl(POWER_TEXTURE, swirl, swirl),
+                        (pose, out) -> renderInstance(powerLayer, pose, out, state, climb, elapsed, OverlayTexture.NO_OVERLAY));
+            }
         }
         poseStack.popPose();
-        super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        super.submit(state, poseStack, collector, camera);
+    }
+
+    private void renderInstance(BakedModelInstance instance, PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer out,
+                                State state, float climb, float elapsed, int overlay) {
+        instance.resetPose();
+        BoneState head = instance.getBone("head");
+        Quaternionf resting = head == null ? null : new Quaternionf(head.rotation);
+        if (walkAnimation != null) {
+            Pose animated = walkAnimation.evaluate(elapsed);
+            instance.applyPose(BLENDER.blend(instance.getBindPose(), animated));
+        }
+        if (head != null) {
+            head.rotation.slerp(resting, climb);
+            head.rotation.rotateX(-state.pitch * (1F - climb) * Mth.DEG_TO_RAD);
+        }
+        var local = new PoseStack();
+        local.last().set(pose);
+        instance.renderToBuffer(local, out, state.lightCoords, overlay);
     }
 
     private void refreshResources() {
@@ -140,9 +140,9 @@ public class SnailRenderer extends EntityRenderer<SnailEntity> {
             return;
         }
         this.model = loadedModel;
+        this.baseLayer = loadedModel == null ? null : loadedModel.createInstance();
         BakedBedrockModel powerModel = resources.getBakedModel(PoBedrockModelResources.SNAIL_POWER_MODEL);
         this.powerLayer = powerModel == null ? null : powerModel.createInstance();
-        this.instances.clear();
         List<BedrockAnimation> animations = resources.getAnimations(
                 PoBedrockModelResources.SNAIL_MODEL, PoBedrockModelResources.SNAIL_ANIMATION);
         this.walkAnimation = animations == null ? null : animations.stream()
@@ -152,7 +152,6 @@ public class SnailRenderer extends EntityRenderer<SnailEntity> {
     }
 
     private static class AnimationState {
-        private final BakedModelInstance instance;
         private int lastTick = -1;
         private int lastMovingTick = Integer.MIN_VALUE / 2;
         private float previousTime;
@@ -160,13 +159,10 @@ public class SnailRenderer extends EntityRenderer<SnailEntity> {
         private float lastRenderTick = -1.0F;
         private float climbProgress;
 
-        private AnimationState(BakedModelInstance instance) {
-            this.instance = instance;
-        }
 
-        private float updateClimb(SnailEntity entity, float partialTick) {
-            float renderTick = entity.tickCount + partialTick;
-            float target = entity.isClimbing() ? 1.0F : 0.0F;
+        private float updateClimb(int tick, float partialTick, boolean climbing) {
+            float renderTick = tick + partialTick;
+            float target = climbing ? 1.0F : 0.0F;
             if (this.lastRenderTick < 0.0F) {
                 this.climbProgress = target;
             } else {
@@ -197,7 +193,14 @@ public class SnailRenderer extends EntityRenderer<SnailEntity> {
     }
 
     @Override
-    protected float getShadowRadius(SnailEntity entity) {
-        return super.getShadowRadius(entity) * entity.getAgeScale();
+    protected float getShadowRadius(State state) {
+        return super.getShadowRadius(state) * state.ageScale;
+    }
+    public static class State extends EntityRenderState {
+        private Identifier texture;
+        private boolean powered, hurt, climbing, moving;
+        private int tick, deathTime;
+        private float ageScale, width, partial, pitch, yaw, wallYaw;
+        private AnimationState animation;
     }
 }

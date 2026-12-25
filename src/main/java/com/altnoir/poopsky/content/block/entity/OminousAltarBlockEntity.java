@@ -1,28 +1,21 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.RangedResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import com.altnoir.poopsky.impl.util.PoItemStorage;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.UUIDUtil;
-import com.mojang.serialization.MapCodec;
-import com.altnoir.poopsky.content.recipe.PoRecipeLookup;
 import com.altnoir.poopsky.content.block.AltarRitualAnimation;
 import com.altnoir.poopsky.content.recipe.AltarRecipe;
+import com.altnoir.poopsky.content.recipe.PoRecipeLookup;
 import com.altnoir.poopsky.impl.util.BlockEntityUtil;
+import com.altnoir.poopsky.impl.util.PoItemStorage;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoRecipes;
 import com.altnoir.poopsky.init.PoSoundEvents;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -34,9 +27,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -172,7 +171,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
 
     public void dropContents() {
         if (level == null || level.isClientSide()) return;
-        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+        for (int slot = 0; slot < inventory.size(); slot++) {
             ItemStack stack = inventory.extractItem(slot, Integer.MAX_VALUE, false);
             if (!stack.isEmpty()) {
                 Containers.dropItemStack(level, worldPosition.getX() + 0.5D, worldPosition.getY() + 0.8D,
@@ -442,11 +441,11 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
                 clientProgress = 0.0F;
                 clientProgressStep = 0.0F;
             }
-            long[] positions = tag.getLongArray("ritual_jars");
+            long[] positions = tag.getLongArray("ritual_jars").orElseGet(() -> new long[0]);
             List<BlockPos> jarPositions = new ArrayList<>(positions.length);
             for (long pos : positions) jarPositions.add(BlockPos.of(pos));
             clientJars = List.copyOf(jarPositions);
-            long[] pedestals = tag.getLongArray("ritual_pedestals");
+            long[] pedestals = tag.getLongArray("ritual_pedestals").orElseGet(() -> new long[0]);
             List<BlockPos> pedestalPositions = new ArrayList<>(pedestals.length);
             for (long pos : pedestals) pedestalPositions.add(BlockPos.of(pos));
             clientPedestals = List.copyOf(pedestalPositions);
@@ -473,7 +472,10 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
                     || participants.entrySet().stream().anyMatch(entry ->
                     entry.getValue().getContentsVersion() != participantVersions.get(entry.getKey())));
             ListTag items = new ListTag();
-            for (ItemStack stack : snapshot) items.add(stack.saveOptional(registries));
+            for (ItemStack stack : snapshot) {
+            var ops = registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+            items.add(stack.isEmpty() ? new CompoundTag() : ItemStack.CODEC.encodeStart(ops, stack).getOrThrow());
+        }
             ritual.put("items", items);
             ListTag pedestals = new ListTag();
             for (var entry : participants.entrySet()) {
@@ -527,12 +529,12 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         }
         for (ListTag list : List.of(pedestals, sources)) {
             for (int i = 0; i < list.size(); i++) {
-                BlockPos pos = BlockPos.of(list.getCompoundOrEmpty(i).getLong("pos"));
+                BlockPos pos = BlockPos.of(list.getCompoundOrEmpty(i).getLongOr("pos", 0));
                 if (!level.hasChunkAt(pos)) return false;
             }
         }
         Identifier id = Identifier.tryParse(saved.getStringOr("recipe", ""));
-        RecipeHolder<?> holder = id == null ? null : level.getServer().getRecipeManager().byKey(id).orElse(null);
+        RecipeHolder<?> holder = id == null ? null : level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id)).orElse(null);
         if (saved.getBooleanOr("invalidated", false) || holder == null || !(holder.value() instanceof AltarRecipe recipe)
                 || !isSavedProgressValid(saved, sources, recipe)) {
             cancel();
@@ -541,7 +543,8 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         List<ItemStack> items = new ArrayList<>();
         ListTag savedItems = saved.getListOrEmpty("items");
         for (int i = 0; i < savedItems.size(); i++) {
-            items.add(ItemStack.parseOptional(level.registryAccess(), savedItems.getCompoundOrEmpty(i)));
+            items.add(ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
+                    savedItems.getCompoundOrEmpty(i)).result().orElse(ItemStack.EMPTY));
         }
         if (items.size() != 9 || !ItemStack.listMatches(items, currentStacks())
                 || !recipe.matches(new AltarRecipe.Input(items.getFirst(),

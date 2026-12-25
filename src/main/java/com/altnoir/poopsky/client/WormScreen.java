@@ -12,12 +12,14 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import static com.altnoir.poopsky.impl.network.WormActionPayload.*;
 
@@ -51,7 +53,7 @@ public final class WormScreen extends Screen {
 
     private void send(int action) {
         Link link = current();
-        if (link != null) PacketDistributor.sendToServer(new WormActionPayload(port.getBlockPos(), link.id, action));
+        if (link != null) ClientPacketDistributor.sendToServer(new WormActionPayload(port.getBlockPos(), link.id, action));
     }
 
     private static WidgetSprites sprites(String path) {
@@ -62,7 +64,7 @@ public final class WormScreen extends Screen {
     private static ItemStack filterStack(Link link, int index) {
         if (index >= link.filters.size()) return ItemStack.EMPTY;
         var id = Identifier.parse(link.filters.get(index));
-        var item = link.kind == 0 ? BuiltInRegistries.ITEM.get(id) : BuiltInRegistries.FLUID.get(id).getBucket();
+        var item = link.kind == 0 ? BuiltInRegistries.ITEM.getValue(id) : BuiltInRegistries.FLUID.getValue(id).getBucket();
         return item == null ? ItemStack.EMPTY : item.getDefaultInstance();
     }
 
@@ -115,22 +117,22 @@ public final class WormScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (minecraft.options.keyInventory.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode))) {
+    public boolean keyPressed(KeyEvent event) {
+        if (minecraft.options.keyInventory.isActiveAndMatches(InputConstants.getKey(event))) {
             onClose();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
         super.extractBackground(g, mouseX, mouseY, partial);
         if (mode.visible) {
-            g.blit(BACKGROUND, x, y, 0, 0, WIDTH, HEIGHT);
+            g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, 0, 0, WIDTH, HEIGHT, 256, 256);
         } else {
-            g.blit(BACKGROUND, x, y, 0, 0, WIDTH, COMPACT_HEIGHT - 7);
-            g.blit(BACKGROUND, x, y + COMPACT_HEIGHT - 7, 0, HEIGHT - 7, WIDTH, 7);
+            g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, 0, 0, WIDTH, COMPACT_HEIGHT - 7, 256, 256);
+            g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y + COMPACT_HEIGHT - 7, 0, HEIGHT - 7, WIDTH, 7, 256, 256);
         }
     }
 
@@ -164,7 +166,7 @@ public final class WormScreen extends Screen {
             g.item(stack, sx, sy);
             if (i < 36) g.itemDecorations(font, stack, sx, sy);
             if (i == hovered) {
-                AbstractContainerScreen.renderSlotHighlight(g, sx, sy, 0);
+                g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("container/slot_highlight_front"), sx - 4, sy - 4, 24, 24);
                 tooltip = stack;
             }
         }
@@ -182,15 +184,15 @@ public final class WormScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         Link link = current();
-        if (button == 0 && link != null && link.kind != 2) {
-            int slot = slotAt(mx, my);
+        if (event.button() == 0 && link != null && link.kind != 2) {
+            int slot = slotAt(event.x(), event.y());
             if (slot >= 0) {
                 send(slot);
                 return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(event, doubleClick);
     }
 }

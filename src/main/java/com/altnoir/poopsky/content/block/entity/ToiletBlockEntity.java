@@ -1,17 +1,14 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.abs.AbstractLinkedToiletBlockEntity;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
-import com.altnoir.poopsky.content.block.p.HardToiletBlock;
+import com.altnoir.poopsky.impl.util.PoFluidTank;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.ToiletTypes;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -26,14 +23,12 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
     private ToiletType toiletType;
 
-    private IFluidHandler fluidHandler;
+    private PoFluidTank fluidHandler;
 
     public ToiletBlockEntity(BlockPos pos, BlockState state) {
         super(PoBlockEntityType.TOILET_BLOCK_ENTITY.get(), pos, state);
@@ -55,7 +50,7 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
         return ToiletPortal.isEndPortal(getBlockState());
     }
 
-    public IFluidHandler getFluidHandler() {
+    public PoFluidTank getFluidHandler() {
         if (fluidHandler == null) {
             fluidHandler = new ToiletTank();
         }
@@ -130,7 +125,7 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
     }
 
     // 管道会缓存能力实例。液体由当前方块状态决定，只在访问时补满，保留同一刻内的抽取上限。
-    private final class ToiletTank extends FluidTank {
+    private final class ToiletTank extends PoFluidTank {
         private Fluid lastSource;
         private long lastChange;
 
@@ -138,53 +133,25 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
             super(8_888_000);
         }
 
-        private void refresh() {
+        @Override
+        protected void refresh() {
             Fluid source = sourceFluid(getBlockState());
             if (source != lastSource) {
                 lastSource = source;
-                setFluid(source == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(source, capacity));
-            } else if (source != Fluids.EMPTY && fluid.getAmount() < capacity && level != null && lastChange != level.getGameTime()) {
-                setFluid(new FluidStack(source, capacity));
+                stacks.set(0, source == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(source, capacity));
+            } else if (source != Fluids.EMPTY && stacks.get(0).getAmount() < capacity && level != null && lastChange != level.getGameTime()) {
+                stacks.set(0, new FluidStack(source, capacity));
             }
         }
 
         @Override
-        protected void onContentsChanged() {
+        protected void onContentsChanged(int slot, FluidStack previous) {
             if (level != null) lastChange = level.getGameTime();
         }
 
         @Override
-        public FluidStack getFluid() {
-            refresh();
-            return super.getFluid();
-        }
-
-        @Override
-        public int getFluidAmount() {
-            return getFluid().getAmount();
-        }
-
-        @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            refresh();
-            return super.drain(resource, action);
-        }
-
-        @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            refresh();
-            return super.drain(maxDrain, action);
-        }
-
-        @Override
-        public boolean isFluidValid(FluidStack stack) {
-            return !stack.isEmpty() && stack.is(sourceFluid(getBlockState())) && stack.getComponentsPatch().isEmpty();
-        }
-
-        @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            refresh();
-            return super.fill(resource, action);
+        public boolean isValid(int slot, FluidResource resource) {
+            return resource.getFluid() == sourceFluid(getBlockState()) && resource.isComponentsPatchEmpty();
         }
     }
 }

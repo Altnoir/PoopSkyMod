@@ -17,6 +17,7 @@
   "client": [
     "ClientInputMixin",
     "ClientPacketListenerMixin",
+    "GuiRendererMixin",
     "HumanoidArmorLayerMixin",
     "LocalPlayerMixin",
     "TransferCameraMixin"

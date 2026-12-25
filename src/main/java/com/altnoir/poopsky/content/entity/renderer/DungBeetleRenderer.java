@@ -8,23 +8,23 @@ import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.baked.BakedB
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BakedModelInstance;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.resource.BedrockModelResources;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
-public class DungBeetleRenderer extends MobRenderer<DungBeetleEntity, DungBeetleRenderer.DungBeetleModel> {
+public class DungBeetleRenderer extends MobRenderer<DungBeetleEntity, DungBeetleRenderer.BeetleState, DungBeetleRenderer.DungBeetleModel> {
     private static final Map<DungBeetleEntity.Variant, Identifier> TEXTURES = new EnumMap<>(DungBeetleEntity.Variant.class);
 
     static {
@@ -35,45 +35,58 @@ public class DungBeetleRenderer extends MobRenderer<DungBeetleEntity, DungBeetle
 
     public DungBeetleRenderer(EntityRendererProvider.Context context) {
         super(context, new DungBeetleModel(), 0.35F);
-        this.addLayer(new DungBallLayer(this, context.getBlockRenderDispatcher()));
+        this.addLayer(new DungBallLayer(this, context.blockModelResolver()));
+        this.addLayer(new BedrockLayer(this));
     }
 
     @Override
-    public Identifier getTextureLocation(DungBeetleEntity entity) {
-        return TEXTURES.get(entity.getVariant());
+    public BeetleState createRenderState() {
+        return new BeetleState();
     }
 
-    private static class DungBallLayer extends RenderLayer<DungBeetleEntity, DungBeetleModel> {
-        private final BlockRenderDispatcher blockRenderer;
+    @Override
+    public void extractRenderState(DungBeetleEntity entity, BeetleState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.variant = entity.getVariant();
+        state.stride = entity.getStrideSwing(partialTick);
+        state.roll = entity.getBallRoll(partialTick);
+    }
 
-        private DungBallLayer(DungBeetleRenderer renderer, BlockRenderDispatcher blockRenderer) {
-            super(renderer);
-            this.blockRenderer = blockRenderer;
+    @Override
+    public Identifier getTextureLocation(BeetleState state) {
+        return TEXTURES.get(state.variant);
+    }
+
+    @Override
+    protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(DungBeetleEntity entity) {
+        return super.getBoundingBoxForCulling(entity).inflate(1.5, 0.5, 1.5);
+    }
+
+    private static class DungBallLayer extends RenderLayer<BeetleState, DungBeetleModel> {
+        private final net.minecraft.client.renderer.block.BlockModelResolver blocks;
+
+        private DungBallLayer(DungBeetleRenderer parent, net.minecraft.client.renderer.block.BlockModelResolver blocks) {
+            super(parent);
+            this.blocks = blocks;
         }
 
         @Override
-        public void render(PoseStack poseStack, MultiBufferSource buffers, int packedLight, DungBeetleEntity entity,
-                           float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
-                           float netHeadYaw, float headPitch) {
-            if (entity.isInvisible()) {
-                return;
-            }
-
-            float diameter = DungBeetleEntity.BALL_RADIUS * 2.0F;
-            poseStack.pushPose();
-            float roll = entity.getBallRoll(partialTick);
-            // Undo the living renderer's origin shift before placing the block above the feet.
-            poseStack.translate(0.0F, 1.501F - DungBeetleEntity.getBallCenterHeight(roll), -DungBeetleEntity.BALL_DISTANCE);
-            poseStack.mulPose(Axis.XP.rotation(Mth.PI + roll));
-            poseStack.scale(diameter, diameter, diameter);
-            poseStack.translate(-0.5F, -0.5F, -0.5F);
-            this.blockRenderer.renderSingleBlock(PoBlocks.POOP_BLOCK.getDefaultState(), poseStack, buffers,
-                    packedLight, OverlayTexture.NO_OVERLAY);
-            poseStack.popPose();
+        public void submit(PoseStack poses, SubmitNodeCollector collector, int light, BeetleState state, float yaw, float pitch) {
+            if (state.isInvisible) return;
+            float scale = DungBeetleEntity.BALL_RADIUS * 2;
+            poses.pushPose();
+            poses.translate(0, 1.501F - DungBeetleEntity.getBallCenterHeight(state.roll), -DungBeetleEntity.BALL_DISTANCE);
+            poses.mulPose(Axis.XP.rotation(Mth.PI + state.roll));
+            poses.scale(scale, scale, scale);
+            poses.translate(-0.5F, -0.5F, -0.5F);
+            var ball = new net.minecraft.client.renderer.block.BlockModelRenderState();
+            blocks.update(ball, PoBlocks.POOP_BLOCK.getDefaultState(), net.minecraft.client.renderer.block.BlockDisplayContext.create());
+            ball.submit(poses, collector, light, OverlayTexture.NO_OVERLAY, 0);
+            poses.popPose();
         }
     }
 
-    static class DungBeetleModel extends EntityModel<DungBeetleEntity> {
+    private static class BedrockLayer extends RenderLayer<BeetleState, DungBeetleModel> {
         private static final float LEG_SWING = 18.0F * Mth.DEG_TO_RAD;
         private BakedBedrockModel model;
         private BakedModelInstance instance;
@@ -91,9 +104,8 @@ public class DungBeetleRenderer extends MobRenderer<DungBeetleEntity, DungBeetle
                 return;
             }
 
-            float partialTick = Mth.clamp(ageInTicks - entity.tickCount, 0.0F, 1.0F);
             this.instance.resetPose();
-            float swing = entity.getStrideSwing(partialTick) * LEG_SWING;
+            float swing = state.stride * LEG_SWING;
             // Mirrored legs need opposite yaw to travel in the same direction.
             this.swingLeg("left_1", swing);
             this.swingLeg("right_2", -swing);
@@ -111,19 +123,35 @@ public class DungBeetleRenderer extends MobRenderer<DungBeetleEntity, DungBeetle
         }
 
         @Override
-        public void renderToBuffer(PoseStack poseStack, VertexConsumer consumer, int packedLight, int packedOverlay, int color) {
-            if (this.instance == null) {
-                return;
-            }
-            poseStack.pushPose();
-            poseStack.translate(0.0F, 1.501F, 0.0F);
-            poseStack.scale(-1.0F, -1.0F, 1.0F);
-            // Bedrock model south points along +Z, opposite to the vanilla model's front.
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-            this.instance.renderToBuffer(poseStack, consumer, packedLight, packedOverlay,
-                    ARGB.red(color) / 255.0F, ARGB.green(color) / 255.0F,
-                    ARGB.blue(color) / 255.0F, ARGB.alpha(color) / 255.0F);
-            poseStack.popPose();
+        public void submit(PoseStack poses, SubmitNodeCollector collector, int light, BeetleState state, float yaw, float pitch) {
+            boolean transparent = state.isInvisible && !state.isInvisibleToPlayer;
+            var layer = parent.getRenderType(state, !state.isInvisible, transparent, state.appearsGlowing());
+            if (layer == null) return;
+            int overlay = OverlayTexture.pack(0.0F, state.hasRedOverlay);
+            poses.pushPose();
+            poses.translate(0, 1.501F, 0);
+            poses.scale(-1, -1, 1);
+            poses.mulPose(Axis.YP.rotationDegrees(180));
+            collector.submitCustomGeometry(poses, layer, (pose, out) -> {
+                updatePose(state);
+                if (instance == null) return;
+                var local = new PoseStack();
+                local.last().set(pose);
+                instance.renderToBuffer(local, out, light, overlay, 1, 1, 1, transparent ? 0.15F : 1F);
+            });
+            poses.popPose();
+        }
+    }
+
+    public static class BeetleState extends LivingEntityRenderState {
+        DungBeetleEntity.Variant variant;
+        float stride;
+        float roll;
+    }
+
+    static class DungBeetleModel extends EntityModel<BeetleState> {
+        private DungBeetleModel() {
+            super(new ModelPart(List.of(), Map.of()));
         }
     }
 }
