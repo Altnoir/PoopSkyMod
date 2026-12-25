@@ -7,13 +7,13 @@ import com.altnoir.poopsky.content.item.p.FlyItem;
 import com.altnoir.poopsky.content.item.p.GachaponItem;
 import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
 import com.altnoir.poopsky.impl.PoTags;
-import com.altnoir.poopsky.impl.creative.PoCreativeTabSection;
-import com.altnoir.poopsky.impl.creative.PoSectionedCreativeModeTab;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
+import com.altnoir.abysslib.creative.CreativeTabSection;
+import com.altnoir.abysslib.creative.SectionedCreativeModeTab;
+import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.poopsky.init.FlyTypes;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoItems;
-import com.tterrag.registrate.util.entry.RegistryEntry;
+import com.altnoir.abysslib.reginth.util.entry.RegistryEntry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -27,23 +27,23 @@ import java.util.List;
 import java.util.Objects;
 
 public class PoItemGroups {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
+    private static final Reginth REGISTRATE = PoopSky.registrate();
 
     public static final String POOPSKY_TAB_KEY = "itemgroup.poopsky";
     public static final String POOPSKY_DECO_TAB_KEY = "itemgroup.poopsky_deco";
 
-    public static final PoCreativeTabSection TS_ITEMS = section("itemGroup.poopsky.section.items");
-    public static final PoCreativeTabSection TS_BLOCKS = section("itemGroup.poopsky.section.blocks");
-    public static final PoCreativeTabSection TS_MOBS = section("itemGroup.poopsky.section.mobs");
-    public static final PoCreativeTabSection TS_POTIONS = section("itemGroup.poopsky.section.potions");
+    public static final CreativeTabSection TS_ITEMS = section("itemGroup.poopsky.section.items");
+    public static final CreativeTabSection TS_BLOCKS = section("itemGroup.poopsky.section.blocks");
+    public static final CreativeTabSection TS_MOBS = section("itemGroup.poopsky.section.mobs");
+    public static final CreativeTabSection TS_POTIONS = section("itemGroup.poopsky.section.potions");
 
-    public static final PoCreativeTabSection TS_DECO_MATERIALS = section("itemGroup.poopsky_deco.section.materials");
-    public static final PoCreativeTabSection TS_DECO_TILES = section("itemGroup.poopsky_deco.section.tiles");
-    public static final PoCreativeTabSection TS_DECO_TOILETS = section("itemGroup.poopsky_deco.section.toilets");
+    public static final CreativeTabSection TS_DECO_MATERIALS = section("itemGroup.poopsky_deco.section.materials");
+    public static final CreativeTabSection TS_DECO_TILES = section("itemGroup.poopsky_deco.section.tiles");
+    public static final CreativeTabSection TS_DECO_TOILETS = section("itemGroup.poopsky_deco.section.toilets");
 
     public static final RegistryEntry<CreativeModeTab, CreativeModeTab> POOPSKY_TAB = REGISTRATE.generic("poopsky",
             Registries.CREATIVE_MODE_TAB, () ->
-                    PoSectionedCreativeModeTab.configure(
+                    SectionedCreativeModeTab.configure(
                             CreativeModeTab.builder()
                                     .title(Component.translatable(POOPSKY_TAB_KEY))
                                     .icon(PoBlocks.FLUSH_TOILET::asStack),
@@ -57,7 +57,7 @@ public class PoItemGroups {
 
     public static final RegistryEntry<CreativeModeTab, CreativeModeTab> POOPSKY_DECORATIVE = REGISTRATE.generic("poopsky_deco",
             Registries.CREATIVE_MODE_TAB, () ->
-                    PoSectionedCreativeModeTab.configure(
+                    SectionedCreativeModeTab.configure(
                             CreativeModeTab.builder()
                                     .title(Component.translatable(POOPSKY_DECO_TAB_KEY))
                                     .icon(PoBlocks.BROWN_TILE_BLOCK::asStack),
@@ -145,8 +145,8 @@ public class PoItemGroups {
         }
     }
 
-    private static PoCreativeTabSection section(String translationKey) {
-        return new PoCreativeTabSection(translationKey);
+    private static CreativeTabSection section(String translationKey) {
+        return new CreativeTabSection(translationKey);
     }
 
     public static List<String> translationKeys() {

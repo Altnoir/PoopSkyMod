@@ -2,20 +2,22 @@ package com.altnoir.poopsky.data;
 
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.impl.PoTags;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
+import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.poopsky.init.PoBlocks;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.RegistrateTagsProvider;
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.ReginthTagsProvider;
 import net.minecraft.data.tags.TagAppender;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 
 public final class BlockTagGen {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
-    private static RegistrateTagsProvider.IntrinsicImpl<Block> provider;
+    private static final Reginth REGISTRATE = PoopSky.registrate();
+    private static ReginthTagsProvider.IntrinsicImpl<Block> provider;
 
     private BlockTagGen() {
     }
@@ -24,7 +26,7 @@ public final class BlockTagGen {
         REGISTRATE.addDataGenerator(ProviderType.BLOCK_TAGS, BlockTagGen::generate);
     }
 
-    private static void generate(RegistrateTagsProvider.IntrinsicImpl<Block> provider) {
+    private static void generate(ReginthTagsProvider.IntrinsicImpl<Block> provider) {
         BlockTagGen.provider = provider;
 
         tag(PoTags.Blocks.POOP_PATCH).add(PoBlocks.POOP_BLOCK.get());
@@ -126,7 +128,8 @@ public final class BlockTagGen {
                 )
                 .addTag(PoTags.Blocks.TOILET_BLOCKS);
 
-        tag(PoTags.Blocks.POOP_FARMLAND_AUTO);
+        tag(PoTags.Blocks.POOP_FARMLAND_AUTO)
+                .add(TagEntry.optionalElement(Identifier.fromNamespaceAndPath("farmersdelight", "tomatoes_on_rope")));
 
         tag(PoTags.Blocks.MAGGOTS_CHUNK_LOADER_BASE_BLOCKS)
                 .add(PoBlocks.MAGGOTS_BLOCK.get());
@@ -321,6 +324,7 @@ public final class BlockTagGen {
         );
         mineableWithPickaxe.add(PoBlocks.POOP_BRICKS.get(), PoBlocks.CRACKED_POOP_BRICKS.get());
         PoBlocks.POOP_BRICK_FAMILY.blocks().stream().skip(1).forEach(block -> mineableWithPickaxe.add(block.get()));
+        PoBlocks.MOSSY_POOP_BRICK_FAMILY.blocks().forEach(block -> mineableWithPickaxe.add(block.get()));
         PoBlocks.HARDENED_POOP_FAMILIES.stream().skip(1).forEach(family -> family.blocks().forEach(block -> mineableWithPickaxe.add(block.get())));
 
         tag(BlockTags.MINEABLE_WITH_HOE)

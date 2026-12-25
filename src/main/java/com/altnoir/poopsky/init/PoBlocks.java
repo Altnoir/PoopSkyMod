@@ -10,13 +10,15 @@ import com.altnoir.poopsky.content.item.p.CompooperBlockItem;
 import com.altnoir.poopsky.content.item.p.PoopSkyBlockItem;
 import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
 import com.altnoir.poopsky.data.ItemModelGen;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.builders.BlockBuilder;
+import com.altnoir.abysslib.reginth.util.nullness.NonNullFunction;
 import com.altnoir.poopsky.impl.type.PoBlockSetType;
 import com.altnoir.poopsky.impl.type.PoWoodType;
-import com.tterrag.registrate.providers.loot.RegistrateBlockLootTables;
-import com.tterrag.registrate.util.entry.BlockEntry;
-import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
-import com.tterrag.registrate.util.nullness.NonNullFunction;
+import com.altnoir.abysslib.reginth.providers.loot.ReginthBlockLootTables;
+import com.altnoir.abysslib.reginth.util.entry.BlockEntry;
+import com.altnoir.abysslib.reginth.util.nullness.NonNullBiConsumer;
+import com.altnoir.abysslib.reginth.util.nullness.NonNullFunction;
 import net.minecraft.advancements.criterion.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -76,7 +78,13 @@ public class PoBlocks {
     protected static final float[] LEAVES_SAPLING_CHANCES = {0.1F, 0.125F, 0.25F, 0.5F};
     protected static final float[] LEAVES_STICK_CHANCES = {0.05F, 0.075F, 0.1F, 0.125F, 0.25F};
 
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
+    private static final Reginth REGISTRATE = PoopSky.registrate();
+
+    private static <T extends Block> BlockBuilder<T, Reginth> blockBuilder(
+            String name, NonNullFunction<BlockBehaviour.Properties, T> factory) {
+        // BlockStateGen generates the blockstates and models for these blocks together.
+        return REGISTRATE.block(name, factory).blockstate(() -> (context, generator) -> {});
+    }
 
     private enum BlockTab {
         BASIC_BLOCKS,
@@ -290,7 +298,7 @@ public class PoBlocks {
     public static final BlockEntry<PoopSkyBlock> POOPSKY_BLOCK = registerBlockWithItem("poopsky_block", 88,
             props -> new PoopSkyBlock(props.mapColor(MapColor.TERRACOTTA_WHITE)
                     .sound(SoundType.CORAL_BLOCK).strength(0.5F).noOcclusion().lightLevel(state -> 2)),
-            RegistrateBlockLootTables::dropSelf, PoopSkyBlockItem::new, BlockTab.BASIC_BLOCKS);
+            ReginthBlockLootTables::dropSelf, PoopSkyBlockItem::new, BlockTab.BASIC_BLOCKS);
 
     public static final BlockEntry<ChairBlock> STOOL = registerBlock("stool", 88,
             props -> new ChairBlock(poopProperties().pushReaction(PushReaction.DESTROY).noOcclusion()));
@@ -497,7 +505,7 @@ public class PoBlocks {
     public static final BlockEntry<FlowerPotBlock> POTTED_GINKGO_SAPLING = registerBlockNoItem("potted_ginkgo_sapling",
             props -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, GINKGO_SAPLING,
                     registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_OAK_SAPLING))),
-            RegistrateBlockLootTables::dropPottedContents);
+            ReginthBlockLootTables::dropPottedContents);
 
     public static final BlockEntry<SaltpeterBlock> SALTPETER_BLOCK = registerBlock("saltpeter_block",
             props -> new SaltpeterBlock(props
@@ -520,17 +528,17 @@ public class PoBlocks {
             props -> new SaltpeterClusterBlock(5.0F, 3.0F, registeredProperties(BlockBehaviour.Properties.ofFullCopy(SALTPETER_CLUSTER.get())
                     .sound(SoundType.MEDIUM_AMETHYST_BUD)
                     .lightLevel(p_152629_ -> 4))),
-            RegistrateBlockLootTables::dropWhenSilkTouch);
+            ReginthBlockLootTables::dropWhenSilkTouch);
     public static final BlockEntry<SaltpeterClusterBlock> MEDIUM_SALTPETER_BUD = registerFlatBlockItem("medium_saltpeter_bud", 64,
             props -> new SaltpeterClusterBlock(4.0F, 3.0F, registeredProperties(BlockBehaviour.Properties.ofFullCopy(SALTPETER_CLUSTER.get())
                     .sound(SoundType.LARGE_AMETHYST_BUD)
                     .lightLevel(p_152617_ -> 2))),
-            RegistrateBlockLootTables::dropWhenSilkTouch);
+            ReginthBlockLootTables::dropWhenSilkTouch);
     public static final BlockEntry<SaltpeterClusterBlock> SMALL_SALTPETER_BUD = registerFlatBlockItem("small_saltpeter_bud", 64,
             props -> new SaltpeterClusterBlock(3.0F, 4.0F, registeredProperties(BlockBehaviour.Properties.ofFullCopy(SALTPETER_CLUSTER.get())
                     .sound(SoundType.SMALL_AMETHYST_BUD)
                     .lightLevel(p_187409_ -> 1))),
-            RegistrateBlockLootTables::dropWhenSilkTouch);
+            ReginthBlockLootTables::dropWhenSilkTouch);
 
     public static final BlockEntry<FoliumSennaePlantBlock> FOLIUM_SENNAE_PLANT = registerBlockNoItem("folium_sennae_plant",
             props -> new FoliumSennaePlantBlock(props
@@ -546,7 +554,7 @@ public class PoBlocks {
     public static final BlockEntry<FlowerPotBlock> POTTED_FOLIUM_SENNAE_PLANT = registerBlockNoItem("potted_folium_sennae_plant",
             props -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, FOLIUM_SENNAE_PLANT,
                     registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_OAK_SAPLING))),
-            RegistrateBlockLootTables::dropPottedContents);
+            ReginthBlockLootTables::dropPottedContents);
 
     public static final BlockEntry<? extends LiquidBlock> URINE_LIQUID = PoFluids.URINE_LIQUID;
 
@@ -655,13 +663,13 @@ public class PoBlocks {
     }
 
     private static BlockEntry<ShitBlock> registerShitBlock(String name) {
-        BlockEntry<ShitBlock> entry = REGISTRATE.block(name, properties -> createBlock(name,
+        BlockEntry<ShitBlock> entry = blockBuilder(name, properties -> createBlock(name,
                         props -> new ShitBlock(props
                         .mapColor(MapColor.COLOR_BROWN)
                         .strength(0.1F)
                         .sound(SoundType.MUD)
                         .pushReaction(PushReaction.DESTROY)), properties))
-                .loot(RegistrateBlockLootTables::dropSelf)
+                .loot(ReginthBlockLootTables::dropSelf)
                 .item((block, properties) -> new BlockItem(block, properties.stacksTo(88).equippable(EquipmentSlot.HEAD)))
                 .model(() -> (context, provider) -> ItemModelGen.shitItem(provider, context.get(), name))
                 .build()
@@ -792,10 +800,10 @@ public class PoBlocks {
         String candleName = BuiltInRegistries.BLOCK.getKey(candle).getPath();
         String name = candle == Blocks.CANDLE ? "poop_candle_cake" : candleName.replace("_candle", "_poop_candle_cake");
 
-        return REGISTRATE.block(name,
+        return blockBuilder(name,
                         props -> new PoopCandleCakeBlock(candle, poopCakeProperties(props)
                                 .lightLevel(state -> state.getValue(PoopCandleCakeBlock.LIT) ? 3 : 0)))
-                .loot((loot, block) -> loot.add(block, RegistrateBlockLootTables.createCandleCakeDrops(candle)))
+                .loot((loot, block) -> loot.add(block, ReginthBlockLootTables.createCandleCakeDrops(candle)))
                 .register();
     }
 
@@ -814,56 +822,56 @@ public class PoBlocks {
 
     public static <T extends
             Block> BlockEntry<T> registerBlock(String name, NonNullFunction<BlockBehaviour.Properties, T> factory) {
-        return registerBlock(name, 64, factory, RegistrateBlockLootTables::dropSelf);
+        return registerBlock(name, 64, factory, ReginthBlockLootTables::dropSelf);
     }
 
     public static <T extends
-            Block> BlockEntry<T> registerBlock(String name, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<RegistrateBlockLootTables, T> loot) {
+            Block> BlockEntry<T> registerBlock(String name, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<ReginthBlockLootTables, T> loot) {
         return registerBlock(name, 64, factory, loot);
     }
 
     public static <T extends Block> BlockEntry<T> registerBlock(String name, int stackSize, NonNullFunction<
             BlockBehaviour.Properties, T> factory) {
-        return registerBlock(name, stackSize, factory, RegistrateBlockLootTables::dropSelf);
+        return registerBlock(name, stackSize, factory, ReginthBlockLootTables::dropSelf);
     }
 
     public static <T extends Block> BlockEntry<T> registerBlock(String name, int stackSize, NonNullFunction<
-            BlockBehaviour.Properties, T> factory, NonNullBiConsumer<RegistrateBlockLootTables, T> loot) {
+            BlockBehaviour.Properties, T> factory, NonNullBiConsumer<ReginthBlockLootTables, T> loot) {
         return registerBlockWithItem(name, stackSize, factory, loot, BlockItem::new, BlockTab.BASIC_BLOCKS);
     }
 
     public static <T extends Block> BlockEntry<T> registerDecoMaterialBlock(String name, int stackSize, NonNullFunction<BlockBehaviour.Properties, T> factory) {
-        return registerDecoMaterialBlock(name, stackSize, factory, RegistrateBlockLootTables::dropSelf);
+        return registerDecoMaterialBlock(name, stackSize, factory, ReginthBlockLootTables::dropSelf);
     }
 
-    public static <T extends Block> BlockEntry<T> registerDecoMaterialBlock(String name, int stackSize, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<RegistrateBlockLootTables, T> loot) {
+    public static <T extends Block> BlockEntry<T> registerDecoMaterialBlock(String name, int stackSize, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<ReginthBlockLootTables, T> loot) {
         return registerBlockWithItem(name, stackSize, factory, loot, BlockItem::new, BlockTab.DECO_MATERIALS);
     }
 
     public static <T extends Block> BlockEntry<T> registerPoopBlock(String name, NonNullFunction<BlockBehaviour.Properties, T> factory) {
-        return registerPoopBlock(name, factory, RegistrateBlockLootTables::dropSelf);
+        return registerPoopBlock(name, factory, ReginthBlockLootTables::dropSelf);
     }
 
-    public static <T extends Block> BlockEntry<T> registerPoopBlock(String name, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<RegistrateBlockLootTables, T> loot) {
+    public static <T extends Block> BlockEntry<T> registerPoopBlock(String name, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<ReginthBlockLootTables, T> loot) {
         return registerBlockWithItem(name, 88, factory, loot, BlockItem::new, BlockTab.BASIC_BLOCKS, BlockTab.DECO_MATERIALS);
     }
 
     public static <T extends Block> BlockEntry<T> registerTileBlock(String name, int stackSize, NonNullFunction<BlockBehaviour.Properties, T> factory) {
-        return registerTileBlock(name, stackSize, factory, RegistrateBlockLootTables::dropSelf);
+        return registerTileBlock(name, stackSize, factory, ReginthBlockLootTables::dropSelf);
     }
 
-    public static <T extends Block> BlockEntry<T> registerTileBlock(String name, int stackSize, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<RegistrateBlockLootTables, T> loot) {
+    public static <T extends Block> BlockEntry<T> registerTileBlock(String name, int stackSize, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<ReginthBlockLootTables, T> loot) {
         return registerBlockWithItem(name, stackSize, factory, loot, BlockItem::new, BlockTab.DECO_TILE);
     }
 
     public static <T extends
-            Block> BlockEntry<T> registerBlockNoItem(String name, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<RegistrateBlockLootTables, T> loot) {
-        return REGISTRATE.block(name, properties -> createBlock(name, factory, properties))
+            Block> BlockEntry<T> registerBlockNoItem(String name, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<ReginthBlockLootTables, T> loot) {
+        return blockBuilder(name, properties -> createBlock(name, factory, properties))
                 .loot(loot)
                 .register();
     }
 
-    public static <T extends Block> BlockEntry<T> registerBlockNoTab(String name, int stackSize, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<RegistrateBlockLootTables, T> loot) {
+    public static <T extends Block> BlockEntry<T> registerBlockNoTab(String name, int stackSize, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<ReginthBlockLootTables, T> loot) {
         return registerBlockWithItem(name, stackSize, factory, loot, BlockItem::new, BlockTab.NO_TAB);
     }
 
@@ -871,11 +879,11 @@ public class PoBlocks {
             String name,
             int stackSize,
             NonNullFunction<BlockBehaviour.Properties, T> factory,
-            NonNullBiConsumer<RegistrateBlockLootTables, T> loot,
+            NonNullBiConsumer<ReginthBlockLootTables, T> loot,
             BiFunction<Block, Item.Properties, ? extends BlockItem> itemFactory,
             BlockTab... tabs
     ) {
-        BlockEntry<T> entry = REGISTRATE.block(name, properties -> createBlock(name, factory, properties))
+        BlockEntry<T> entry = blockBuilder(name, properties -> createBlock(name, factory, properties))
                 .loot(loot)
                 .item((b, p) -> itemFactory.apply(b, p.stacksTo(stackSize)))
                 .build()
@@ -891,16 +899,16 @@ public class PoBlocks {
             int stackSize,
             NonNullFunction<BlockBehaviour.Properties, T> factory
     ) {
-        return registerFlatBlockItem(name, stackSize, factory, RegistrateBlockLootTables::dropSelf);
+        return registerFlatBlockItem(name, stackSize, factory, ReginthBlockLootTables::dropSelf);
     }
 
     private static <T extends Block> BlockEntry<T> registerFlatBlockItem(
             String name,
             int stackSize,
             NonNullFunction<BlockBehaviour.Properties, T> factory,
-            NonNullBiConsumer<RegistrateBlockLootTables, T> loot
+            NonNullBiConsumer<ReginthBlockLootTables, T> loot
     ) {
-        BlockEntry<T> entry = REGISTRATE.block(name, properties -> createBlock(name, factory, properties))
+        BlockEntry<T> entry = blockBuilder(name, properties -> createBlock(name, factory, properties))
                 .loot(loot)
                 .item((block, properties) -> new BlockItem(block, properties.stacksTo(stackSize)))
                 .model(() -> (context, provider) -> provider.createWithExistingModel(
@@ -937,7 +945,7 @@ public class PoBlocks {
         }
     }
 
-    public static <T extends Block> BlockEntry<T> registerCompooperBlock(String name, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<RegistrateBlockLootTables, T> loot) {
+    public static <T extends Block> BlockEntry<T> registerCompooperBlock(String name, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<ReginthBlockLootTables, T> loot) {
         return registerBlockWithItem(name, 64, factory, loot, CompooperBlockItem::new, BlockTab.BASIC_BLOCKS);
     }
 
@@ -960,9 +968,9 @@ public class PoBlocks {
             String name,
             ToiletType.Category category,
             NonNullFunction<BlockBehaviour.Properties, T> factory,
-            NonNullBiConsumer<RegistrateBlockLootTables, T> loot
+            NonNullBiConsumer<ReginthBlockLootTables, T> loot
     ) {
-        BlockEntry<T> entry = REGISTRATE.block(name, properties -> createBlock(name, factory, properties))
+        BlockEntry<T> entry = blockBuilder(name, properties -> createBlock(name, factory, properties))
                 .loot(loot)
                 .item((block, properties) -> new ToiletBlockItem(block, properties.stacksTo(88)))
                 .model(() -> (context, provider) -> ItemModelGen.toiletItem(provider, context.get(), name, category))
@@ -1042,7 +1050,7 @@ public class PoBlocks {
     }
 
     // Loot
-    private static void createMaggotsLoot(RegistrateBlockLootTables loot, MaggotsBlock block) {
+    private static void createMaggotsLoot(ReginthBlockLootTables loot, MaggotsBlock block) {
         LootItemCondition.Builder grownCondition = LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
                 .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CropBlock.AGE, CropBlock.MAX_AGE));
         var registrylookup = loot.getRegistries().lookupOrThrow(Registries.ENCHANTMENT);
@@ -1063,7 +1071,7 @@ public class PoBlocks {
     }
 
     private static void createRoundwormVinesPlantLoot
-            (RegistrateBlockLootTables loot, RoundwormVinesPlantBlock block) {
+            (ReginthBlockLootTables loot, RoundwormVinesPlantBlock block) {
         LootItemCondition.Builder seedsCondition = LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
                 .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(RoundwormVinesPlantBlock.SEEDS, true));
         var registrylookup = loot.getRegistries().lookupOrThrow(Registries.ENCHANTMENT);
@@ -1100,7 +1108,7 @@ public class PoBlocks {
                                 .apply(SetToiletTypeFunction.setType())));
     }
 
-    private static LootTable.Builder createPoopPieceDrop(RegistrateBlockLootTables loot, Block block, Item item) {
+    private static LootTable.Builder createPoopPieceDrop(ReginthBlockLootTables loot, Block block, Item item) {
         var registrylookup = loot.getRegistries().lookupOrThrow(Registries.ENCHANTMENT);
         LootItemCondition.Builder hasSilkTouch = hasSilkTouch(loot);
 
@@ -1133,7 +1141,7 @@ public class PoBlocks {
                 );
     }
 
-    private static LootTable.Builder createSpallOreDrops(RegistrateBlockLootTables loot, Block block) {
+    private static LootTable.Builder createSpallOreDrops(ReginthBlockLootTables loot, Block block) {
         var registrylookup = loot.getRegistries().lookupOrThrow(Registries.ENCHANTMENT);
         return loot.createSilkTouchDispatchTable(block,
                 loot.applyExplosionDecay(block,
@@ -1143,16 +1151,16 @@ public class PoBlocks {
         );
     }
 
-    private static LootTable.Builder createIronLeavesDrops(RegistrateBlockLootTables loot, Block block) {
+    private static LootTable.Builder createIronLeavesDrops(ReginthBlockLootTables loot, Block block) {
         return createNuggetLeavesDrops(loot, block, Items.IRON_NUGGET, 3.0F);
     }
 
-    private static LootTable.Builder createGoldLeavesDrops(RegistrateBlockLootTables loot, Block block) {
+    private static LootTable.Builder createGoldLeavesDrops(ReginthBlockLootTables loot, Block block) {
         return createNuggetLeavesDrops(loot, block, Items.GOLD_NUGGET, 2.0F);
     }
 
     private static LootTable.Builder createNuggetLeavesDrops
-            (RegistrateBlockLootTables loot, Block block, Item nugget, float maxCount) {
+            (ReginthBlockLootTables loot, Block block, Item nugget, float maxCount) {
         var registrylookup = loot.getRegistries().lookupOrThrow(Registries.ENCHANTMENT);
         return createShearsOrSilkTouchDispatchTable(loot, block,
                 LootItem.lootTableItem(nugget)
@@ -1160,7 +1168,7 @@ public class PoBlocks {
                         .apply(ApplyBonusCount.addUniformBonusCount(registrylookup.getOrThrow(Enchantments.FORTUNE))));
     }
 
-    private static LootTable.Builder createLeavesDrops(RegistrateBlockLootTables loot, Block block, Item dropItem) {
+    private static LootTable.Builder createLeavesDrops(ReginthBlockLootTables loot, Block block, Item dropItem) {
         var registrylookup = loot.getRegistries().lookupOrThrow(Registries.ENCHANTMENT);
         LootItemCondition.Builder hasShearsOrSilkTouch = hasShearsOrSilkTouch(loot);
         return createShearsOrSilkTouchDispatchTable(loot, block,
@@ -1178,12 +1186,12 @@ public class PoBlocks {
         );
     }
 
-    private static LootTable.Builder createGinkgoLeavesDrops(RegistrateBlockLootTables loot, Block block) {
+    private static LootTable.Builder createGinkgoLeavesDrops(ReginthBlockLootTables loot, Block block) {
         return createVanillaLeavesDrops(loot, block, PoBlocks.GINKGO_SAPLING.get());
     }
 
     private static LootTable.Builder createVanillaLeavesDrops
-            (RegistrateBlockLootTables loot, Block block, Block sapling) {
+            (ReginthBlockLootTables loot, Block block, Block sapling) {
         var registrylookup = loot.getRegistries().lookupOrThrow(Registries.ENCHANTMENT);
         LootItemCondition.Builder hasShearsOrSilkTouch = hasShearsOrSilkTouch(loot);
         return createShearsOrSilkTouchDispatchTable(loot, block,
@@ -1207,7 +1215,7 @@ public class PoBlocks {
     }
 
     private static LootTable.Builder createShearsOrSilkTouchDispatchTable
-            (RegistrateBlockLootTables loot, Block block, LootPoolSingletonContainer.Builder<?> fallback) {
+            (ReginthBlockLootTables loot, Block block, LootPoolSingletonContainer.Builder<?> fallback) {
         LootItemCondition.Builder hasShearsOrSilkTouch = hasShearsOrSilkTouch(loot);
         return LootTable.lootTable()
                 .withPool(LootPool.lootPool()
@@ -1218,12 +1226,12 @@ public class PoBlocks {
                         )));
     }
 
-    private static LootItemCondition.Builder hasShearsOrSilkTouch(RegistrateBlockLootTables loot) {
+    private static LootItemCondition.Builder hasShearsOrSilkTouch(ReginthBlockLootTables loot) {
         return MatchTool.toolMatches(ItemPredicate.Builder.item().of(loot.getRegistries().lookupOrThrow(Registries.ITEM), Items.SHEARS))
                 .or(hasSilkTouch(loot));
     }
 
-    private static LootItemCondition.Builder hasSilkTouch(RegistrateBlockLootTables loot) {
+    private static LootItemCondition.Builder hasSilkTouch(ReginthBlockLootTables loot) {
         var registrylookup = loot.getRegistries().lookupOrThrow(Registries.ENCHANTMENT);
         return MatchTool.toolMatches(
                 ItemPredicate.Builder.item()
@@ -1235,7 +1243,7 @@ public class PoBlocks {
                         ).build()));
     }
 
-    private static LootTable.Builder createSaltpeterClusterDrop(RegistrateBlockLootTables loot, Block block) {
+    private static LootTable.Builder createSaltpeterClusterDrop(ReginthBlockLootTables loot, Block block) {
         var registrylookup = loot.getRegistries().lookupOrThrow(Registries.ENCHANTMENT);
         return loot.createSilkTouchDispatchTable(block,
                 LootItem.lootTableItem(PoItems.SALTPETER_SHARD.get())
@@ -1246,7 +1254,7 @@ public class PoBlocks {
                                 LootItem.lootTableItem(PoItems.SALTPETER_SHARD.get()).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))))));
     }
 
-    private static void createVerticalSlabDrops(RegistrateBlockLootTables loot, VerticalSlabBlock block) {
+    private static void createVerticalSlabDrops(ReginthBlockLootTables loot, VerticalSlabBlock block) {
         loot.add(block, LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))

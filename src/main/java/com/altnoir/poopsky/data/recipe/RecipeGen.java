@@ -8,14 +8,14 @@ import com.altnoir.poopsky.content.block.CompooperType;
 import com.altnoir.poopsky.content.item.p.FlyItem;
 import com.altnoir.poopsky.content.recipe.*;
 import com.altnoir.poopsky.impl.PoTags;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
+import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.poopsky.init.FlyTypes;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoItems;
 import com.altnoir.poopsky.init.ToiletTypes;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.generators.RegistrateRecipeProvider;
-import com.tterrag.registrate.util.entry.BlockEntry;
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.generators.ReginthRecipeProvider;
+import com.altnoir.abysslib.reginth.util.entry.BlockEntry;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.criterion.InventoryChangeTrigger;
 import net.minecraft.core.Holder;
@@ -48,8 +48,8 @@ import java.util.List;
 //import com.simibubi.create.AllItems;
 
 public final class RecipeGen {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
-    private static RegistrateRecipeProvider provider;
+    private static final Reginth REGISTRATE = PoopSky.registrate();
+    private static ReginthRecipeProvider provider;
     private static HolderLookup.Provider registries;
 
     private RecipeGen() {
@@ -67,7 +67,7 @@ public final class RecipeGen {
         REGISTRATE.addDataGenerator(ProviderType.RECIPE, RecipeGen::generate);
     }
 
-    private static void generate(RegistrateRecipeProvider recipeProvider) {
+    private static void generate(ReginthRecipeProvider recipeProvider) {
         provider = recipeProvider;
         registries = recipeProvider.registries();
         buildCookingRecipes(recipeProvider);
@@ -97,11 +97,11 @@ public final class RecipeGen {
     }
 
     private static String getHasName(ItemLike item) {
-        return RegistrateRecipeProvider.getHasName(item);
+        return ReginthRecipeProvider.getHasName(item);
     }
 
     private static String getItemName(ItemLike item) {
-        return RegistrateRecipeProvider.getItemName(item);
+        return ReginthRecipeProvider.getItemName(item);
     }
 
     private static void buildCookingRecipes(RecipeOutput recipeOutput) {

@@ -4,7 +4,6 @@ import com.altnoir.poopsky.client.IntroController;
 import com.altnoir.poopsky.client.PoAnimationController;
 import com.altnoir.poopsky.client.PoBedrockModelResources;
 import com.altnoir.poopsky.client.ToiletClientBlockExtensions;
-import com.altnoir.poopsky.client.creative.PoSectionedCreativeTabRenderer;
 import com.altnoir.poopsky.client.model.BakedModelEventHandler;
 import com.altnoir.poopsky.client.particle.LeavesParticle;
 import com.altnoir.poopsky.client.particle.PoopParticle;
@@ -98,7 +97,6 @@ public class PoopSkyClient {
         modEventBus.addListener(ClientGameEvents::onScreenOpen);
         modEventBus.addListener(ClientGameEvents::onClientTick);
         modEventBus.addListener(ClientGameEvents::onComputeFov);
-        modEventBus.addListener(PoSectionedCreativeTabRenderer::onRenderForeground);
         modEventBus.addListener(ToiletHighlightRenderer::onRenderLevel);
         modEventBus.addListener(MaggotsChunkLoaderBlockEntityRenderer::onLevelUnload);
         modEventBus.addListener(IntroController::onLoggingOut);

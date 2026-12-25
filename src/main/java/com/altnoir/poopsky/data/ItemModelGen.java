@@ -15,8 +15,8 @@ import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoItems;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.generators.RegistrateItemModelGenerator;
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.generators.ReginthItemModelGenerator;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelInstance;
 import net.minecraft.client.data.models.model.ModelTemplates;
@@ -59,7 +59,7 @@ public final class ItemModelGen {
         PoopSky.registrate().addDataGenerator(ProviderType.ITEM_MODEL, ItemModelGen::generate);
     }
 
-    private static void generate(RegistrateItemModelGenerator prov) {
+    private static void generate(ReginthItemModelGenerator prov) {
         flyItem(prov);
         gachaponItem(prov);
         toiletPlugItem(prov);
@@ -75,7 +75,7 @@ public final class ItemModelGen {
         prov.generateFlatItem(PoItems.URINE_BUCKET.get(), prov.modItemTexture("urine_bucket"));
     }
 
-    private static void migratedBlockItems(RegistrateItemModelGenerator prov) {
+    private static void migratedBlockItems(ReginthItemModelGenerator prov) {
         existingItemModel(prov, PoBlocks.COMPOOPER.get().asItem());
         compooperItem(prov, PoBlocks.WATER_COMPOOPER.get().asItem(), true);
         compooperItem(prov, PoBlocks.LAVA_COMPOOPER.get().asItem(), false);
@@ -109,11 +109,11 @@ public final class ItemModelGen {
         prov.createWithExistingModel(PoBlocks.POOP_CAKE.get().asItem(), cakeModel);
     }
 
-    private static void existingItemModel(RegistrateItemModelGenerator prov, Item item) {
+    private static void existingItemModel(ReginthItemModelGenerator prov, Item item) {
         prov.createWithExistingModel(item, prov.modLoc("item/" + prov.name(() -> item)));
     }
 
-    private static void compooperItem(RegistrateItemModelGenerator prov, Item item, boolean waterTint) {
+    private static void compooperItem(ReginthItemModelGenerator prov, Item item, boolean waterTint) {
         Identifier model = prov.modLoc("block/" + prov.name(() -> item) + "_item");
         if (waterTint) {
             prov.itemModelOutput.accept(item, ItemModelUtils.tintedModel(
@@ -125,7 +125,7 @@ public final class ItemModelGen {
         }
     }
 
-    private static void flyItem(RegistrateItemModelGenerator prov) {
+    private static void flyItem(ReginthItemModelGenerator prov) {
         Identifier normalModel = flatModel(prov, "fly", PoopSky.loc("item/fly"));
         List<net.minecraft.client.renderer.item.SelectItemModel.SwitchCase<String>> cases = FlyType.FLY_TYPES.stream()
                 .filter(id -> !id.equals(FlyTypes.NORMAL.id()))
@@ -141,7 +141,7 @@ public final class ItemModelGen {
                 cases));
     }
 
-    private static void gachaponItem(RegistrateItemModelGenerator prov) {
+    private static void gachaponItem(ReginthItemModelGenerator prov) {
         Identifier pinkModel = flatModel(prov, "gachapon", PoopSky.loc("item/gachapon"));
         List<net.minecraft.client.renderer.item.SelectItemModel.SwitchCase<String>> cases = List.of(
                 ItemModelUtils.when(GachaponItem.YELLOW,
@@ -164,7 +164,7 @@ public final class ItemModelGen {
                 ItemModelUtils.when(List.of(ItemDisplayContext.GROUND), groundModel)));
     }
 
-    public static void toiletItem(RegistrateItemModelGenerator prov, Item item, String blockPath, ToiletType.Category category) {
+    public static void toiletItem(ReginthItemModelGenerator prov, Item item, String blockPath, ToiletType.Category category) {
         Identifier fallbackModel = prov.modLoc("block/" + blockPath);
         List<net.minecraft.client.renderer.item.SelectItemModel.SwitchCase<String>> cases = ToiletType.getByCategory(category)
                 .values()
@@ -179,7 +179,7 @@ public final class ItemModelGen {
                 cases));
     }
 
-    public static void shitItem(RegistrateItemModelGenerator prov, Item item, String name) {
+    public static void shitItem(ReginthItemModelGenerator prov, Item item, String name) {
         Identifier flatModel = flatModel(prov, name, PoopSky.loc("item/" + name));
         ItemModel.Unbaked blockModel = ItemModelUtils.plainModel(prov.modLoc("block/" + name));
         prov.itemModelOutput.accept(item, ItemModelUtils.select(
@@ -188,7 +188,7 @@ public final class ItemModelGen {
                 ItemModelUtils.when(List.of(ItemDisplayContext.GROUND, ItemDisplayContext.HEAD), blockModel)));
     }
 
-    private static void toiletPlugItem(RegistrateItemModelGenerator prov) {
+    private static void toiletPlugItem(ReginthItemModelGenerator prov) {
         Identifier specialBase = prov.modLoc("item/toilet_plug_special");
         emit(prov, specialBase, () -> parentModel(prov.mcLoc("builtin/entity")));
         Identifier guiModel = flatModel(prov, "toilet_plug_gui", PoopSky.loc("item/toilet_plug"));
@@ -201,18 +201,18 @@ public final class ItemModelGen {
                 ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), flat)));
     }
 
-    private static void parentedItem(RegistrateItemModelGenerator prov, Item item, Identifier parent) {
+    private static void parentedItem(ReginthItemModelGenerator prov, Item item, Identifier parent) {
         String name = prov.name(() -> item);
         Identifier model = prov.modLoc("item/" + name);
         emit(prov, model, () -> texturedModel(parent, Map.of("layer0", prov.modLoc("item/" + name))));
         prov.createWithExistingModel(item, model);
     }
 
-    private static void spawnEgg(RegistrateItemModelGenerator prov, Item item, Identifier vanillaModel) {
+    private static void spawnEgg(ReginthItemModelGenerator prov, Item item, Identifier vanillaModel) {
         prov.createWithExistingModel(item, vanillaModel);
     }
 
-    private static void trimmedArmorItem(RegistrateItemModelGenerator prov, Item item, ArmorType type) {
+    private static void trimmedArmorItem(ReginthItemModelGenerator prov, Item item, ArmorType type) {
         String name = prov.name(() -> item);
         String armorType = switch (type) {
             case HELMET -> "helmet";
@@ -250,7 +250,7 @@ public final class ItemModelGen {
                 prov.mcLoc("trims/items/" + armorType + "_trim")));
     }
 
-    private static Identifier flatModel(RegistrateItemModelGenerator prov, String name, Identifier texture) {
+    private static Identifier flatModel(ReginthItemModelGenerator prov, String name, Identifier texture) {
         Identifier model = prov.modLoc("item/" + name);
         ModelTemplates.FLAT_ITEM.create(model, TextureMapping.layer0(new net.minecraft.client.resources.model.sprite.Material(texture)), prov.modelOutput);
         return model;
@@ -270,7 +270,7 @@ public final class ItemModelGen {
         return result;
     }
 
-    private static void emit(RegistrateItemModelGenerator prov, Identifier id, ModelInstance model) {
+    private static void emit(ReginthItemModelGenerator prov, Identifier id, ModelInstance model) {
         prov.modelOutput.accept(id, model);
     }
 }

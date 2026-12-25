@@ -13,7 +13,7 @@ import com.altnoir.poopsky.data.lang.LangGen;
 import com.altnoir.poopsky.data.recipe.RecipeGen;
 import com.altnoir.poopsky.impl.event.PoGameEvents;
 import com.altnoir.poopsky.impl.event.PoModEvents;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
+import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.poopsky.init.*;
 import com.altnoir.poopsky.worldgen.PoChunkGenerators;
 import com.altnoir.poopsky.worldgen.PoFeatures;
@@ -51,7 +51,7 @@ import org.slf4j.Logger;
 public class PoopSky {
     public static final String MOD_ID = "poopsky";
     public static final Logger LOGGER = LogUtils.getLogger();
-    private static final PoRegistrate REGISTRATE = PoRegistrate.create(MOD_ID);
+    private static final Reginth REGISTRATE = Reginth.create(MOD_ID);
 
     static {
         REGISTRATE.defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
@@ -103,6 +103,7 @@ public class PoopSky {
         PoChunkGenerators.register();
 
         var gameEventBus = NeoForge.EVENT_BUS;
+        REGISTRATE.registerEventListeners(modEventBus);
         PoModEvents.registerMod(modEventBus);
         PoGameEvents.registerGame(gameEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -268,7 +269,7 @@ public class PoopSky {
         return BuiltInRegistries.BLOCK.getKey(block);
     }
 
-    public static PoRegistrate registrate() {
+    public static Reginth registrate() {
         return REGISTRATE;
     }
 }

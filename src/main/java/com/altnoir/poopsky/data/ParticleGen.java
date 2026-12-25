@@ -1,14 +1,14 @@
 package com.altnoir.poopsky.data;
 
 import com.altnoir.poopsky.PoopSky;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
+import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.poopsky.init.PoParticles;
-import com.tterrag.registrate.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.ProviderType;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.client.data.ParticleDescriptionProvider;
 
 public final class ParticleGen extends ParticleDescriptionProvider {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
+    private static final Reginth REGISTRATE = PoopSky.registrate();
 
     private ParticleGen(PackOutput output) {
         super(output);

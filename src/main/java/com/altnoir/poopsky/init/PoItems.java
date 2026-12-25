@@ -6,9 +6,9 @@ import com.altnoir.poopsky.content.block.ToiletComponent;
 import com.altnoir.poopsky.content.item.PArmorMaterials;
 import com.altnoir.poopsky.content.item.PFoods;
 import com.altnoir.poopsky.content.item.p.*;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
-import com.tterrag.registrate.util.entry.ItemEntry;
-import com.tterrag.registrate.util.nullness.NonNullFunction;
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.util.entry.ItemEntry;
+import com.altnoir.abysslib.reginth.util.nullness.NonNullFunction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,11 +26,7 @@ import java.util.Map;
 import java.util.stream.IntStream;
 
 public class PoItems {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
-
-    static {
-        REGISTRATE.defaultCreativeSection(PoItemGroups.TS_ITEMS);
-    }
+    private static final Reginth REGISTRATE = PoopSky.registrate();
 
     public static final ItemEntry<PoopItem> POOP = registerItem("poop",
             props -> new PoopItem(PFoods.apply(props, PFoods.POOP).stacksTo(88)));
@@ -140,13 +136,13 @@ public class PoItems {
     public static final ItemEntry<Item> LIGHT_DANCE_MUSIC_DISC = registerMusicDisc("music_disc_light_dance", PoSoundEvents.LIGHT_DANCE_KEY);
     public static final ItemEntry<Item> MOON_BOWL_MUSIC_DISC = registerMusicDisc("music_disc_moon_bowl", PoSoundEvents.MOON_BOWL_KEY);
     public static final ItemEntry<Item> THEME_MUSIC_DISC = registerMusicDisc("music_disc_theme", PoSoundEvents.THEME_KEY);
-    public static final ItemEntry<GameDiskItem> GAME_DISK_ROUNDWORM = registerItem("game_disk_roundworm",
+    public static final ItemEntry<GameDiskItem> GAME_DISK_ROUNDWORM = registerGameDisk("game_disk_roundworm",
             props -> new GameDiskItem(props.rarity(Rarity.RARE), Component.translatable("gamedisks.roundworm").withStyle(ChatFormatting.YELLOW)));
-    public static final ItemEntry<GameDiskItem> GAME_DISK_BLOCKTRIS = registerItem("game_disk_blocktris",
+    public static final ItemEntry<GameDiskItem> GAME_DISK_BLOCKTRIS = registerGameDisk("game_disk_blocktris",
             props -> new GameDiskItem(props.rarity(Rarity.RARE), Component.translatable("gamedisks.blocktris").withStyle(ChatFormatting.YELLOW)));
-    public static final ItemEntry<GameDiskItem> GAME_DISK_TOUHOU = registerItem("game_disk_touhou",
+    public static final ItemEntry<GameDiskItem> GAME_DISK_TOUHOU = registerGameDisk("game_disk_touhou",
             props -> new GameDiskItem(props.rarity(Rarity.RARE), Component.translatable("gamedisks.touhou").withStyle(ChatFormatting.RED)));
-    public static final ItemEntry<GameDiskItem> GAME_DISK_PONG = registerItem("game_disk_pong",
+    public static final ItemEntry<GameDiskItem> GAME_DISK_PONG = registerGameDisk("game_disk_pong",
             props -> new GameDiskItem(props.rarity(Rarity.RARE), Component.translatable("gamedisks.pong").withStyle(ChatFormatting.YELLOW)));
 
     public static final ItemEntry<FlushToiletCartItem> FLUSH_TOILET_CART = registerItem("flush_toilet_cart",
@@ -219,6 +215,10 @@ public class PoItems {
             }
         }
         return ordered;
+    }
+
+    private static ItemEntry<GameDiskItem> registerGameDisk(String name, NonNullFunction<Item.Properties, GameDiskItem> factory) {
+        return REGISTRATE.item(name, factory).lang("Game Disk").register();
     }
 
     private static <T extends Item> ItemEntry<T> registerItem(String name, NonNullFunction<Item.Properties, T> factory) {

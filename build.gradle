@@ -15,6 +15,10 @@ group = mod_group_id
 
 repositories {
     mavenLocal()
+    maven {
+        url = "https://maven.ringlo.im/releases"
+        content { includeGroup 'com.altnoir' }
+    }
     maven { url = "https://maven.ryanhcode.dev/releases" } // Sable
     maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
     maven { url = "https://maven.gegy.dev/releases" } // Registrate
@@ -183,7 +187,9 @@ dependencies {
     implementation("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")*/
-    implementation jarJar("com.tterrag.registrate:Registrate:${registrate_version}")
+    implementation "com.altnoir:abysslib-${minecraft_version}:${abysslib_version}"
+    compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
+    runtimeOnly "com.tterrag.registrate:Registrate:${registrate_version}"
     implementation "com.maydaymemory:mae:1.1.4"
     implementation(jarJar(files(prepareBundledSbm)))
 }
@@ -201,6 +207,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_version            : mod_version,
             mod_authors            : mod_authors,
             mod_description        : mod_description,
+            abysslib_version_range : abysslib_version_range,
             jei_version_range      : jei_version_range
     ]
     inputs.properties replaceProperties
