@@ -7,10 +7,10 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "First Craft",
+      "title": "Four of a Kind",
       "item": "poopsky:poop_block",
       "link_recipe": true,
-      "text": "Four poop arranged in a 2x2 square can be pressed into one poop block."
+      "text": "Arrange four Poop in a 2×2 square to craft a Poop Block."
     },
     {
       "type": "patchouli:crafting",
@@ -18,13 +18,14 @@
     },
     {
       "type": "patchouli:text",
-      "title": "Fertilizing",
-      "text": "Use poop on a poop block to spread the filth outward and sometimes grow a poop sapling.$(br2)Keep fertilizing new poop blocks to improve your chance of finding saplings."
+      "title": "Spread the Wealth",
+      "text": "Right-click a Poop Block with Poop to make it spread. You might even sprout a Poop Sapling."
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/poop_crafting_table"
+        "poopsky:first_steps/poop_crafting_table",
+        "poopsky:first_steps/poop_sapling"
       ]
     }
   ]

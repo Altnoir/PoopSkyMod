@@ -77,11 +77,13 @@ public class MaggotsChunkLoaderBlockEntity extends BlockEntity {
             return;
         }
 
-        if (serverLevel.getGameTime() % STRUCTURE_SCAN_INTERVAL == 0L && blockEntity.scanStage < 0) {
+        boolean due = (serverLevel.getGameTime() + Math.floorMod(blockEntity.worldPosition.hashCode(), STRUCTURE_SCAN_INTERVAL))
+                % STRUCTURE_SCAN_INTERVAL == 0L;
+        if (due && blockEntity.scanStage < 0) {
             blockEntity.startScan();
         }
 
-        if (serverLevel.getGameTime() % STRUCTURE_SCAN_INTERVAL == 0L && blockEntity.loadedRadius >= 0) {
+        if (due && blockEntity.loadedRadius >= 0) {
             float pitch = 0.6F + blockEntity.loadedRadius * 0.3F;
             serverLevel.playSound(null, blockEntity.worldPosition, PoSoundEvents.BLOCK_MAGGOTS_CHUNK_LOADER_AMBIENT.get(), SoundSource.BLOCKS, 1.0F, pitch);
         }
@@ -99,12 +101,15 @@ public class MaggotsChunkLoaderBlockEntity extends BlockEntity {
 
     private void continueScan(ServerLevel level, BlockState state) {
         int checked = 0;
+        BlockPos.MutableBlockPos target = new BlockPos.MutableBlockPos();
         while (checked < BLOCKS_PER_TICK && scanStage >= 0) {
             BlockPos[] shell = SHELL_OFFSETS[scanStage];
             while (checked < BLOCKS_PER_TICK && scanIndex < shell.length) {
                 BlockPos offset = shell[scanIndex++];
-                if (level.getBlockState(worldPosition.offset(offset)).is(PoTags.Blocks.MAGGOTS_CHUNK_LOADER_BASE_BLOCKS)) {
-                    scanCount++;
+                if (level.getBlockState(target.setWithOffset(worldPosition, offset)).is(PoTags.Blocks.MAGGOTS_CHUNK_LOADER_BASE_BLOCKS)) {
+                    if (++scanCount >= REQUIRED_COUNTS[scanStage]) {
+                        scanIndex = shell.length;
+                    }
                 }
                 checked++;
             }
@@ -155,33 +160,16 @@ public class MaggotsChunkLoaderBlockEntity extends BlockEntity {
     }
 
     public static int getStructureLevel(ServerLevel level, BlockPos loaderPos) {
-        int count3 = countShell(level, loaderPos, 0);
-        if (count3 < REQUIRED_COUNTS[0]) {
-            return 0;
-        }
-
-        int count5 = countShell(level, loaderPos, 1);
-        if (count5 < REQUIRED_COUNTS[1]) {
-            return 1;
-        }
-
-        int count7 = countShell(level, loaderPos, 2);
-        if (count7 < REQUIRED_COUNTS[2]) {
-            return 2;
-        }
-
-        int count9 = countShell(level, loaderPos, 3);
-        return count9 >= REQUIRED_COUNTS[3] ? 4 : 3;
-    }
-
-    private static int countShell(ServerLevel level, BlockPos loaderPos, int stage) {
-        int count = 0;
-        for (BlockPos offset : SHELL_OFFSETS[stage]) {
-            if (level.getBlockState(loaderPos.offset(offset)).is(PoTags.Blocks.MAGGOTS_CHUNK_LOADER_BASE_BLOCKS)) {
-                count++;
+        BlockPos.MutableBlockPos target = new BlockPos.MutableBlockPos();
+        for (int stage = 0; stage < SHELL_OFFSETS.length; stage++) {
+            int needed = REQUIRED_COUNTS[stage];
+            for (BlockPos offset : SHELL_OFFSETS[stage]) {
+                if (level.getBlockState(target.setWithOffset(loaderPos, offset)).is(PoTags.Blocks.MAGGOTS_CHUNK_LOADER_BASE_BLOCKS)
+                        && --needed == 0) break;
             }
+            if (needed > 0) return stage;
         }
-        return count;
+        return MAX_STRUCTURE_LEVEL;
     }
 
     public void releaseAllChunks(ServerLevel level) {

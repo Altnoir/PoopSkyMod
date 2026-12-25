@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.compat.kubejs;
 
+import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.FlyTypeDefinition;
 import net.minecraft.resources.Identifier;
@@ -54,7 +55,7 @@ public final class FlyTypeBuilder {
     }
 
     public FlyTypeBuilder texture(String texture) {
-        Identifier parsed = PoopSky.tryParse(texture);
+        Identifier parsed = AbyssLib.tryParse(texture);
         if (parsed == null) {
             throw new IllegalArgumentException("Invalid texture id: " + texture);
         }
@@ -75,7 +76,7 @@ public final class FlyTypeBuilder {
         if (count < 1 || count > 99) {
             throw new IllegalArgumentException("flyBarrel count must be between 1 and 99");
         }
-        Identifier parsed = PoopSky.tryParse(result);
+        Identifier parsed = AbyssLib.tryParse(result);
         if (parsed == null) {
             throw new IllegalArgumentException("Invalid item id: " + result);
         }
@@ -89,14 +90,21 @@ public final class FlyTypeBuilder {
     }
 
     public FlyTypeBuilder breeding(String parent1, String parent2, float chance) {
+        return breeding(parent1, parent2, chance, 1);
+    }
+
+    public FlyTypeBuilder breeding(String parent1, String parent2, float chance, int level) {
         if (chance < 0.0F || chance > 1.0F) {
             throw new IllegalArgumentException("breeding chance must be between 0.0 and 1.0");
         }
-        this.breedingRecipes.add(new BreedingRecipe(parent1.toLowerCase(Locale.ROOT), parent2.toLowerCase(Locale.ROOT), chance));
+        if (level < 1 || level > 3) {
+            throw new IllegalArgumentException("breeding level must be between 1 and 3");
+        }
+        this.breedingRecipes.add(new BreedingRecipe(parent1.toLowerCase(Locale.ROOT), parent2.toLowerCase(Locale.ROOT), chance, level));
         return this;
     }
 
-    public record BreedingRecipe(String parent1, String parent2, float chance) {
+    public record BreedingRecipe(String parent1, String parent2, float chance, int level) {
     }
 
     private static String formatName(String id) {

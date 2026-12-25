@@ -1,0 +1,22 @@
+{
+  "parent": "poopsky:block/anus",
+  "display": {
+    "gui": {
+      "rotation": [
+        50,
+        225,
+        0
+      ],
+      "scale": [
+        1.25,
+        1.25,
+        1.25
+      ],
+      "translation": [
+        0,
+        5,
+        0
+      ]
+    }
+  }
+}

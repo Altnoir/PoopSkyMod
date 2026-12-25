@@ -1,0 +1,24 @@
+{
+  "name": "放置器",
+  "icon": "poopsky:placer",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "马桶搋子的百般用法",
+      "text": "马桶搋子可以合成放置器。打开界面放入方块，再给一个红石脉冲。放置器会随机选取一个物品：如果正面有容器，就尝试送入容器；否则尝试在正面的目标格放置方块。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:placer"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/toilet_plug"
+      ]
+    }
+  ]
+}

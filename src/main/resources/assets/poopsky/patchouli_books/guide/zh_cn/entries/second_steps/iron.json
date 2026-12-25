@@ -3,19 +3,19 @@
   "icon": "minecraft:iron_ingot",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 5,
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "筛架的第一批收获",
+      "title": "粪里淘铁",
       "item": "minecraft:iron_ingot",
-      "text": "在筛架中筛粪便块，可以获得铁粒，也有概率得到粗铁。$(br2)把铁粒合成铁锭后，就能制作桶。"
+      "text": "把粪便块放进筛架可以筛出铁粒，还有小概率筛出粗铁。$(br2)凑够 3 个铁锭建议先做个桶，然后在$(l:poopsky:first_steps/urine_bucket)厕所舀取粪水$()。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/sieve_stable",
-        "poopsky:second_steps/urine_bucket"
+        "poopsky:first_steps/urine_bucket",
+        "poopsky:automation/cobblestoner"
       ]
     }
   ]

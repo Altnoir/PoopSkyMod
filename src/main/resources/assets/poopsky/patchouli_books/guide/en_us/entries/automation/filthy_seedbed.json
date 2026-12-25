@@ -1,0 +1,34 @@
+{
+  "name": "Filthy Seedbed",
+  "icon": "poopsky:filthy_seedbed",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Easy Spawns",
+      "text": "Natural mob spawns can occur on top of the bed whenever light and space allow."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:filthy_seedbed"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Room to Roam",
+      "text": "Extend a level platform up to 4 blocks out along both axes. Even leaves work. If a spawn attempt starts on the platform and randomly shifts onto the bed, it gets a shot at spawning there."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "No Vacancy Limit",
+      "text": "You’ve heard of the mob cap. Apparently, this bed hasn’t."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:automation/maggots_chunk_loader"
+      ]
+    }
+  ]
+}

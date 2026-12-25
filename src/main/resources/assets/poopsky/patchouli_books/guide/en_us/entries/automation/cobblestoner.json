@@ -1,0 +1,30 @@
+{
+  "name": "Cobblestoner",
+  "icon": "poopsky:cobblestoner",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Easy Stone",
+      "text": "Place fluid sources on two sides. Water and lava make cobblestone by default.$(br2)Put Stone directly underneath to produce Stone, or Obsidian to produce Obsidian.$(br2)End Matter plus any other fluid, even flowing water, makes Obsidian without a base. See JEI for more."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:cobblestoner"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Double Duty",
+      "text": "Add another water source and lava source on the two free sides to double production.$(br2)Blocks shoot out the top. Put a chest there to catch them."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/liquid_interactions",
+        "poopsky:automation/overclock_unit"
+      ]
+    }
+  ]
+}

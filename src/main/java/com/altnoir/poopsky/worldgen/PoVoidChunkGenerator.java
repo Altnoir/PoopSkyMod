@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.worldgen;
 
+import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.worldgen.structure.PoopIslandStructure;
@@ -45,8 +46,8 @@ import java.util.stream.Collectors;
 public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
     private static final int VIRTUAL_SURFACE_Y = 64;
     private static final int SPAWN_STRUCTURE_PROTECTION_RADIUS = 50;
-    private static final Identifier STRONGHOLDS_STRUCTURE_SET = PoopSky.mcloc("strongholds");
-    private static final Identifier STRONGHOLD_STRUCTURE = PoopSky.mcloc("stronghold");
+    private static final Identifier STRONGHOLDS_STRUCTURE_SET = AbyssLib.mcloc("strongholds");
+    private static final Identifier STRONGHOLD_STRUCTURE = AbyssLib.mcloc("stronghold");
 
     private static final Codec<List<ResourceKey<StructureSet>>> STRUCTURE_SET_KEYS_CODEC =
             Codec.either(Identifier.CODEC.listOf(), Identifier.CODEC).xmap(
@@ -90,12 +91,21 @@ public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
     @Nullable
     private final AllowedStructureSets allowedStructureSets;
     private final boolean generateNormal;
+    // Set during spawn initialization and read by chunk generation workers.
+    @Nullable
+    private volatile BlockPos guaranteedSpawnIslandCenter;
 
     public PoVoidChunkGenerator(BiomeSource biomeSource, Holder<NoiseGeneratorSettings> settings, @Nullable AllowedStructureSets allowedStructureSets) {
         super(biomeSource, settings);
         this.settings = settings;
         this.allowedStructureSets = allowedStructureSets;
-        this.generateNormal = settings.is(Identifier.parse("minecraft:nether")) && !Config.voidNetherGeneration;
+        this.generateNormal = settings.is(AbyssLib.parse("minecraft:nether")) && !Config.voidNetherGeneration;
+    }
+
+    public BlockPos registerGuaranteedSpawn(long seed, BlockPos spawn) {
+        BlockPos center = PoopIslandStructure.getGuaranteedSpawnIslandCenter(seed, spawn);
+        guaranteedSpawnIslandCenter = center;
+        return center;
     }
 
     @Override
@@ -191,8 +201,10 @@ public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
             filterStructureStarts(registries, structureState.getLevelSeed(), chunk);
         }
 
-        if (!generateNormal && settings.is(Identifier.parse("minecraft:overworld")) && isStructureAllowed(registries, PoopSky.loc("poop_island"))) {
-            PoopIslandStructure.addGuaranteedSpawnStart(registries, chunk, structureManager, templateManager, structureState.getLevelSeed());
+        if (Config.generatePoopIslands && !generateNormal && settings.is(AbyssLib.parse("minecraft:overworld"))
+                && isStructureAllowed(registries, PoopSky.loc("poop_island"))) {
+            PoopIslandStructure.addGuaranteedSpawnStart(registries, chunk, structureManager, templateManager,
+                    structureState.getLevelSeed(), guaranteedSpawnIslandCenter);
         }
     }
 
@@ -272,7 +284,8 @@ public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
 
     @Nullable
     private Pair<BlockPos, Holder<Structure>> findGuaranteedSpawnIsland(ServerLevel level, HolderSet<Structure> structures, BlockPos pos, int searchRadius, boolean skipKnownStructures) {
-        if (skipKnownStructures || generateNormal || !settings.is(Identifier.parse("minecraft:overworld")) || !isStructureAllowed(level.registryAccess(), PoopSky.loc("poop_island"))) {
+        if (!Config.generatePoopIslands || skipKnownStructures || generateNormal || !settings.is(AbyssLib.parse("minecraft:overworld"))
+                || !isStructureAllowed(level.registryAccess(), PoopSky.loc("poop_island"))) {
             return null;
         }
 
@@ -286,7 +299,10 @@ public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
             return null;
         }
 
-        BlockPos center = PoopIslandStructure.getGuaranteedSpawnIslandCenter(level);
+        BlockPos center = guaranteedSpawnIslandCenter;
+        if (center == null) {
+            center = PoopIslandStructure.getGuaranteedSpawnIslandCenter(level.getSeed(), level.getSharedSpawnPos());
+        }
         int chunkDistance = Math.max(
                 Math.abs(SectionPos.blockToSectionCoord(pos.getX()) - SectionPos.blockToSectionCoord(center.getX())),
                 Math.abs(SectionPos.blockToSectionCoord(pos.getZ()) - SectionPos.blockToSectionCoord(center.getZ()))
@@ -308,7 +324,7 @@ public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
 
     private void filterStructureStarts(RegistryAccess registries, long seed, ChunkAccess chunk) {
         Set<Structure> allowedStructures = resolveAllowedStructures(registries);
-        boolean protectSpawn = settings.is(Identifier.parse("minecraft:overworld"));
+        boolean protectSpawn = settings.is(AbyssLib.parse("minecraft:overworld"));
         BlockPos spawn = protectSpawn ? defaultSpawnPosition(seed) : BlockPos.ZERO;
 
         for (Map.Entry<Structure, StructureStart> entry : List.copyOf(chunk.getAllStarts().entrySet())) {

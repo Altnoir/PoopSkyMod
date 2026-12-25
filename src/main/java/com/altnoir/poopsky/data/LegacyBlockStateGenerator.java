@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
-import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
+import com.altnoir.abysslib.reginth.providers.generators.ReginthBlockModelGenerator;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.model.ModelInstance;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher;
@@ -24,12 +24,12 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 abstract class LegacyBlockStateGenerator {
-    protected final RegistrateBlockModelGenerator prov;
+    protected final ReginthBlockModelGenerator prov;
     private final ModelManager blockModels = new ModelManager("block");
     private final ItemModelManager itemModels = new ItemModelManager();
     private final Map<Block, VariantBuilder> variants = new IdentityHashMap<>();
 
-    protected LegacyBlockStateGenerator(RegistrateBlockModelGenerator prov) {
+    protected LegacyBlockStateGenerator(ReginthBlockModelGenerator prov) {
         this.prov = prov;
     }
 

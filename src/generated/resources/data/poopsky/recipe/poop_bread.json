@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "M": "poopsky:maggots_seeds",
-    "P": "poopsky:poop"
+    "M": {
+      "tag": "poopsky:maggots"
+    },
+    "P": {
+      "item": "poopsky:poop"
+    }
   },
   "pattern": [
     "PMP"

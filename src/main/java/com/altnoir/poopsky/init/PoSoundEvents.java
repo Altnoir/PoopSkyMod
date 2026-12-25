@@ -1,8 +1,8 @@
 package com.altnoir.poopsky.init;
 
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.util.entry.RegistryEntry;
 import com.altnoir.poopsky.PoopSky;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
-import com.tterrag.registrate.util.entry.RegistryEntry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.JukeboxSong;
 
 public class PoSoundEvents {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
+    private static final Reginth REGISTRATE = PoopSky.registrate();
 
     public static final RegistryEntry<SoundEvent, SoundEvent> FART = registerSoundEvent("fart");
     public static final RegistryEntry<SoundEvent, SoundEvent> POOPSKY_INTRO = registerSoundEvent("poopsky_intro");
@@ -26,6 +26,7 @@ public class PoSoundEvents {
 
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_POOP_BLOCK_SLIDE = registerSoundEvent("block.poop_block.slide");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_SALTPETER_CHIME = registerSoundEvent("block.saltpeter.chime");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_PIGSTY_CAPTURE = registerSoundEvent("block.pigsty.capture");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_COMPOOPER_MAGGOTS = registerSoundEvent("block.compooper.maggots");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_COMPOOPER_EMPTY = registerSoundEvent("block.compooper.empty");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_COMPOOPER_FILL = registerSoundEvent("block.compooper.fill");
@@ -38,6 +39,41 @@ public class PoSoundEvents {
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_FLY_BARREL_WORK = registerSoundEvent("block.fly_barrel.work");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_FLUSH_TOILET_OPEN = registerSoundEvent("block.flush_toilet.open");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_FLUSH_TOILET_CLOSE = registerSoundEvent("block.flush_toilet.close");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_FECES_INSERT = registerSoundEvent("block.feces.insert");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_FECES_INSERT_FAIL = registerSoundEvent("block.feces.insert_fail");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_ARCADE_CLICK = registerSoundEvent("block.arcade.click");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_ARCADE_REWARD_FAIL = registerSoundEvent("block.arcade.reward_fail");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_GACHA_MACHINE_CLICK = registerSoundEvent("block.gacha_machine.click");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_FLUSH_TOILET_FLUSH = registerSoundEvent("block.flush_toilet.flush");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_PORTABLE_TOILET_OPEN = registerSoundEvent("block.portable_toilet.open");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_PORTABLE_TOILET_CLOSE = registerSoundEvent("block.portable_toilet.close");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_OMINOUS_ALTAR_INSERT = registerSoundEvent("block.ominous_altar.insert");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_OMINOUS_ALTAR_REMOVE = registerSoundEvent("block.ominous_altar.remove");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_OMINOUS_ALTAR_COMPLETE = registerSoundEvent("block.ominous_altar.complete");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_PEDESTAL_INSERT = registerSoundEvent("block.pedestal.insert");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_PEDESTAL_REMOVE = registerSoundEvent("block.pedestal.remove");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_COMPOOPER_PROCESS = registerSoundEvent("block.compooper.process");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_COMPOOPER_BREW = registerSoundEvent("block.compooper.brew");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_CHILI_VINES_PICK = registerSoundEvent("block.chili_vines.pick");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_ROUNDWORM_VINES_PICK = registerSoundEvent("block.roundworm_vines.pick");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_POOP_CAKE_ADD_CANDLE = registerSoundEvent("block.poop_cake.add_candle");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_GLASS_JAR_FILL = registerSoundEvent("block.glass_jar.fill");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_GLASS_JAR_EMPTY = registerSoundEvent("block.glass_jar.empty");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_TOILET_PLUG_DEPLOY = registerSoundEvent("item.toilet_plug.deploy");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_GACHAPON_THROW = registerSoundEvent("item.gachapon.throw");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_SAPLING_POOP_BALL_GROW = registerSoundEvent("item.sapling_poop_ball.grow");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_TOTEM_OF_UNPOOPING_USE = registerSoundEvent("item.totem_of_unpooping.use");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_OMEN_ARMOR_EQUIP = registerSoundEvent("item.omen_armor.equip");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_SNAIL_SHELL_EQUIP = registerSoundEvent("item.snail_shell.equip");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_FLY_EGG = registerSoundEvent("entity.fly.egg");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_GACHAPON_OPEN = registerSoundEvent("entity.gachapon.open");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_GLASS_JAR_FILL_LAVA = registerSoundEvent("block.glass_jar.fill_lava");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_GLASS_JAR_EMPTY_LAVA = registerSoundEvent("block.glass_jar.empty_lava");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_ARCADE_NOTE = registerSoundEvent("block.arcade.note");
+    public static final RegistryEntry<SoundEvent, SoundEvent> GAME_ROUNDWORM_BUMP = registerSoundEvent("game.roundworm_bump");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_ARCADE_REWARD = registerSoundEvent("block.arcade.reward");
+    public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_GACHA_MACHINE_DISPENSE = registerSoundEvent("block.gacha_machine.dispense");
+    public static final RegistryEntry<SoundEvent, SoundEvent> GAME_PONG_BOUNCE = registerSoundEvent("game.pong_bounce");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_BREEDING_CHEST_WORK = registerSoundEvent("block.breeding_chest.work");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_TOILET_LAVA_EMPTY = registerSoundEvent("block.toilet.lava_empty");
     public static final RegistryEntry<SoundEvent, SoundEvent> BLOCK_MAGGOTS_CHUNK_LOADER_ACTIVATE = registerSoundEvent("block.maggots_chunk_loader.activate");
@@ -60,6 +96,9 @@ public class PoSoundEvents {
     public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_FLY_HURT = registerSoundEvent("entity.fly.hurt");
     public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_FLY_DEATH = registerSoundEvent("entity.fly.death");
     public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_FLY_CAPTURE = registerSoundEvent("entity.fly.capture");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_SNAIL_HURT = registerSoundEvent("entity.snail.hurt");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_DUNG_BEETLE_HURT = registerSoundEvent("entity.dung_beetle.hurt");
+    public static final RegistryEntry<SoundEvent, SoundEvent> ENTITY_DUNG_BEETLE_DEATH = registerSoundEvent("entity.dung_beetle.death");
 
     public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_TOILET_LINKER_BOOP = registerSoundEvent("item.toilet_linker.boop");
     public static final RegistryEntry<SoundEvent, SoundEvent> ITEM_TOILET_LINKER_SUCCESS = registerSoundEvent("item.toilet_linker.success");

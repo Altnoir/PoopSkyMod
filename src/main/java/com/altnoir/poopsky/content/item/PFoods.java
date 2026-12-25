@@ -16,17 +16,13 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class PFoods {
-    private static final Map<FoodProperties, FoodMetadata> METADATA = new IdentityHashMap<>();
+    public static final FoodProperties SCALE_PELLET = new FoodProperties.Builder()
+            .nutrition(2)
+            .saturationModifier(0.2F)
+            .alwaysEdible()
+            .build();
 
-    public static Item.Properties apply(Item.Properties properties, FoodProperties food) {
-        FoodMetadata metadata = METADATA.get(food);
-        properties.food(food, metadata == null ? Consumable.builder().build() : metadata.consumable());
-        if (metadata != null && metadata.remainder() != null) {
-            properties.usingConvertsTo(metadata.remainder());
-        }
-        return properties;
-    }
-    public static final FoodProperties POOP = new Builder()
+    public static final FoodProperties POOP = new FoodProperties.Builder()
             .nutrition(2)
             .saturationModifier(0.2F)
             .effect(() -> new MobEffectInstance(MobEffects.POISON, 100), 0.1F)
@@ -127,14 +123,26 @@ public class PFoods {
             .effect(() -> new MobEffectInstance(MobEffects.DARKNESS, 120), 1.0F)
             .build();
 
-    public static final FoodProperties POOBURGER = new Builder()
-            .nutrition(8).saturationModifier(0.8F)
-            .effect(() -> new MobEffectInstance(PoEffects.SEEDBED_CURSE, 3600), 1.0F)
-            .effect(() -> new MobEffectInstance(MobEffects.RESISTANCE, 2400), 1.0F)
-            .effect(() -> new MobEffectInstance(MobEffects.HUNGER, 1200, 1), 0.5F)
-            .effect(() -> new MobEffectInstance(MobEffects.BLINDNESS, 40), 1.0F)
-            .effect(() -> new MobEffectInstance(MobEffects.DARKNESS, 120), 1.0F)
+    public static final FoodProperties POOBURGER = burger().build();
+    public static final FoodProperties CHILI_POOBURGER = burger()
+            .effect(() -> new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 2400), 1.0F)
             .build();
+    public static final FoodProperties GOLDEN_POOBURGER = burger()
+            .effect(() -> new MobEffectInstance(MobEffects.ABSORPTION, 2400, 1), 1.0F)
+            .build();
+    public static final FoodProperties WITHER_POOBURGER = burger()
+            .effect(() -> new MobEffectInstance(MobEffects.DAMAGE_BOOST, 2400), 1.0F)
+            .build();
+
+    private static FoodProperties.Builder burger() {
+        return new FoodProperties.Builder()
+                .nutrition(8).saturationModifier(0.8F)
+                .effect(() -> new MobEffectInstance(PoEffects.SEEDBED_CURSE, 3600), 1.0F)
+                .effect(() -> new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2400), 1.0F)
+                .effect(() -> new MobEffectInstance(MobEffects.HUNGER, 1200, 1), 0.5F)
+                .effect(() -> new MobEffectInstance(MobEffects.BLINDNESS, 40), 1.0F)
+                .effect(() -> new MobEffectInstance(MobEffects.DARKNESS, 120), 1.0F);
+    }
 
     public static final FoodProperties POOPSICLE = new Builder()
             .nutrition(4).saturationModifier(0.6F)

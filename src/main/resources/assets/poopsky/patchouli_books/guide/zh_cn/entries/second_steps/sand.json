@@ -3,13 +3,13 @@
   "icon": "minecraft:sand",
   "category": "poopsky:second_steps",
   "read_by_default": false,
-  "sortnum": 8,
+  "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "熔炉烘烤",
+      "title": "有机沙",
       "item": "minecraft:sand",
-      "text": "把蛔虫块放进熔炉烧制，可以得到普通沙子。$(br2)沙子也是筛架的重要原料，筛沙子可以获得铁粒等资源。"
+      "text": "烧制蛔虫块可以得到沙子。"
     },
     {
       "type": "patchouli:smelting",
@@ -18,7 +18,7 @@
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:second_steps/roundworm_block",
+        "poopsky:first_steps/roundworm_block",
         "poopsky:second_steps/iron"
       ]
     }

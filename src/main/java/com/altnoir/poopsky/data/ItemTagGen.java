@@ -1,24 +1,25 @@
 package com.altnoir.poopsky.data;
 
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.ReginthItemTagsProvider;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.impl.PoTags;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoItems;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.RegistrateItemTagsProvider;
-import net.minecraft.data.tags.TagAppender;
+import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
 
 public final class ItemTagGen {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
-    private static RegistrateItemTagsProvider provider;
+    private static final Reginth REGISTRATE = PoopSky.registrate();
+    private static ReginthItemTagsProvider provider;
 
     private ItemTagGen() {
     }
@@ -27,8 +28,10 @@ public final class ItemTagGen {
         REGISTRATE.addDataGenerator(ProviderType.ITEM_TAGS, ItemTagGen::generate);
     }
 
-    private static void generate(RegistrateItemTagsProvider provider) {
+    private static void generate(ReginthItemTagsProvider provider) {
         ItemTagGen.provider = provider;
+        tag(PoTags.Items.SNAIL_SHELLS).add(PoItems.SNAIL_SHELL.get(), PoItems.RED_SNAIL_SHELL.get(),
+                PoItems.BROWN_SNAIL_SHELL.get(), PoItems.BLACK_SNAIL_SHELL.get());
         tag(PoTags.Items.POOPS)
                 .add(
                         PoItems.POOP.get(),
@@ -42,10 +45,12 @@ public final class ItemTagGen {
                         PoBlocks.CHILI_SHIT.asItem(),
                         PoBlocks.GOLDEN_SHIT.asItem()
                 );
+        tag(PoTags.Items.FECES).add(PoBlocks.FECES.asItem(), PoBlocks.CHILI_FECES.asItem(), PoBlocks.GOLDEN_FECES.asItem());
         copy(PoTags.Blocks.TOILET_BLOCKS, PoTags.Items.TOILET_BLOCKS);
         copy(PoTags.Blocks.FLUSH_TOILET_BLOCKS, PoTags.Items.FLUSH_TOILET_BLOCKS);
         copy(PoTags.Blocks.GINKGO_LOGS, PoTags.Items.GINKGO_LOGS);
         copy(PoTags.Blocks.PRIMO_STEMS, PoTags.Items.PRIMO_STEMS);
+        tag(PoTags.Items.PRIMO_FUNGI).add(PoBlocks.PRIMO_FUNGUS.asItem(), PoBlocks.GLOW_PRIMO_FUNGUS.asItem());
 
         var tileBlocks = tag(PoTags.Items.TILE_BLOCKS);
         var tileStairs = tag(PoTags.Items.TILE_STAIRS);
@@ -66,14 +71,34 @@ public final class ItemTagGen {
                         PoItems.GAME_DISK_ROUNDWORM.get(),
                         PoItems.GAME_DISK_BLOCKTRIS.get(),
                         PoItems.GAME_DISK_TOUHOU.get(),
-                        PoItems.GAME_DISK_PONG.get()
+                        PoItems.GAME_DISK_PONG.get(),
+                        PoItems.GAME_DISK_800.get(),
+                        PoItems.GAME_DISK_POP_SWEEP.get()
                 );
         tag(PoTags.Items.FLUSH_TOILET_SAVE).addTag(PoTags.Items.POOPS).addTag(PoTags.Items.SHITS);
         copy(PoTags.Blocks.BREEDING_CHEST_ACCELERATOR, PoTags.Items.BREEDING_CHEST_ACCELERATOR);
         copy(PoTags.Blocks.BREEDING_CHEST_PARALLELISM, PoTags.Items.BREEDING_CHEST_PARALLELISM);
-        tag(PoTags.Items.FLY_LIKE).addTag(PoTags.Items.FLUSH_TOILET_SAVE);
+        tag(PoTags.Items.FLY_LIKE)
+                .addTag(PoTags.Items.FLUSH_TOILET_SAVE);
         tag(PoTags.Items.VILLAGER_LIKE).addTag(PoTags.Items.FLUSH_TOILET_SAVE);
-        tag(PoTags.Items.REPAIRS_OMEN_ARMOR).add(PoItems.OMINOUS_FILTHY_INGOT.get());
+        tag(PoTags.Items.POP_CHICKEN_LIKE).addTag(PoTags.Items.FLY_LIKE);
+        tag(PoTags.Items.SNAIL_LIKE)
+                .addTag(PoTags.Items.POOPS)
+                .addTag(PoTags.Items.MAGGOTS)
+                .add(PoItems.ROUNDWORM.get());
+
+        var maggots = tag(PoTags.Items.MAGGOTS);
+        maggots.add(PoItems.MAGGOTS_SEEDS.get());
+        for (DyeColor color : DyeColor.values()) {
+            var entry = PoItems.COLORED_MAGGOTS.get(color);
+            if (entry != null) {
+                maggots.add(entry.get());
+            }
+        }
+
+        tag(ItemTags.DURABILITY_ENCHANTABLE).add(PoItems.POOP_ON_A_STICK.get(), PoItems.DRAGON_FRUIT_WAND.get());
+        tag(ItemTags.MINING_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_WAND.get());
+        tag(ItemTags.MINING_LOOT_ENCHANTABLE).add(PoItems.DRAGON_FRUIT_WAND.get());
 
         tag(PoTags.Items.CAN_COMPOSTABLE)
                 .add(
@@ -106,6 +131,9 @@ public final class ItemTagGen {
                         PoItems.POOP_VEGETABLE_STICKS.get(),
                         PoItems.POOBURGER_MEAT.get(),
                         PoItems.POOBURGER.get(),
+                        PoItems.CHILI_POOBURGER.get(),
+                        PoItems.GOLDEN_POOBURGER.get(),
+                        PoItems.WITHER_POOBURGER.get(),
                         PoItems.POOPSICLE.get(),
                         PoItems.POOP_PASTA.get(),
                         PoItems.POODDING.get(),
@@ -132,6 +160,9 @@ public final class ItemTagGen {
                         PoItems.POOP_VEGETABLE_STICKS.get(),
                         PoItems.POOBURGER_MEAT.get(),
                         PoItems.POOBURGER.get(),
+                        PoItems.CHILI_POOBURGER.get(),
+                        PoItems.GOLDEN_POOBURGER.get(),
+                        PoItems.WITHER_POOBURGER.get(),
                         PoItems.POOPSICLE.get(),
                         PoItems.POOP_PASTA.get(),
                         PoItems.POODDING.get(),
@@ -153,6 +184,9 @@ public final class ItemTagGen {
                 .add(PoItems.POOP_VEGETABLE_STICKS.get())
                 .add(PoItems.POOBURGER_MEAT.get())
                 .add(PoItems.POOBURGER.get())
+                .add(PoItems.CHILI_POOBURGER.get())
+                .add(PoItems.GOLDEN_POOBURGER.get())
+                .add(PoItems.WITHER_POOBURGER.get())
                 .add(PoItems.POOP_PASTA.get())
                 .add(PoItems.POODDING.get())
                 .add(PoItems.URINE_BOTTLE.get())
@@ -237,6 +271,9 @@ public final class ItemTagGen {
                         PoItems.POOP_VEGETABLE_STICKS.get(),
                         PoItems.POOBURGER_MEAT.get(),
                         PoItems.POOBURGER.get(),
+                        PoItems.CHILI_POOBURGER.get(),
+                        PoItems.GOLDEN_POOBURGER.get(),
+                        PoItems.WITHER_POOBURGER.get(),
                         PoItems.POOPSICLE.get(),
                         PoItems.POOP_PASTA.get(),
                         PoItems.POODDING.get(),

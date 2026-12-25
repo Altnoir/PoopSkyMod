@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "flow": "poopsky:block/end_matter",
+    "particle": "poopsky:block/end_matter",
+    "still": "poopsky:block/end_matter"
+  }
+}

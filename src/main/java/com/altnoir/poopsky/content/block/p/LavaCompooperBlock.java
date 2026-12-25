@@ -6,7 +6,6 @@ import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoSoundEvents;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -56,7 +55,7 @@ public class LavaCompooperBlock extends AbstractCompooperBlock {
                 ItemStack stack = itemEntity.getItem();
 
                 // Try recipe-based processing first
-                if (processRecipe(CompooperType.LAVA, itemEntity, state, level, pos, SoundEvents.FIREWORK_ROCKET_BLAST)) {
+                if (processRecipe(CompooperType.LAVA, itemEntity, state, level, pos, PoSoundEvents.BLOCK_COMPOOPER_PROCESS.get())) {
                     return;
                 }
 

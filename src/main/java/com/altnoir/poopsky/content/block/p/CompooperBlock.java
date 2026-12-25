@@ -99,6 +99,9 @@ public class CompooperBlock extends AbstractCompooperBlock implements WorldlyCon
         add(f08, PoItems.POOP_VEGETABLE_STICKS);
         add(f08, PoItems.POOBURGER_MEAT);
         add(f1, PoItems.POOBURGER);
+        add(f1, PoItems.CHILI_POOBURGER);
+        add(f1, PoItems.GOLDEN_POOBURGER);
+        add(f1, PoItems.WITHER_POOBURGER);
         add(f05, PoItems.POOPSICLE);
         add(f08, PoItems.POOP_PASTA);
         add(f08, PoItems.POODDING);

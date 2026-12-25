@@ -1,0 +1,27 @@
+{
+  "name": "King of Dragon Fruit",
+  "icon": "poopsky:king_of_dragon_fruit",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 22,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "A Short Fuse",
+      "item": "poopsky:king_of_dragon_fruit",
+      "text": "Each cactus you sift gives one King of Dragon Fruit with a 50% chance of a second.$(br2)Use it in place of Gunpowder when crafting $(l:poopsky:first_steps/poop_tnt)POP$()."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:gunpowder_from_king_of_dragon_fruit",
+      "text": "Need actual Gunpowder? Craft one fruit into one Gunpowder."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/cactus",
+        "poopsky:first_steps/poop_tnt"
+      ]
+    }
+  ]
+}

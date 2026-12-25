@@ -166,7 +166,7 @@ public class UrineCompooperBlock extends AbstractCompooperBlock implements World
                 0.3, 0.1, 0.3,
                 0.02
         );
-        level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, pos, PoSoundEvents.BLOCK_COMPOOPER_BREW.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
 
         var vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5, 0.5, 0.5).offsetRandom(level.getRandom(), 0.3F);
         var itemEntity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), new ItemStack(PoItems.UREA.get(), 8));

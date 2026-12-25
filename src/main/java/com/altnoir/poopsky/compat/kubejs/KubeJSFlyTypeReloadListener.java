@@ -4,7 +4,7 @@ import com.altnoir.poopsky.content.FlyTypeManager;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -15,7 +15,7 @@ public final class KubeJSFlyTypeReloadListener implements PreparableReloadListen
     private KubeJSFlyTypeReloadListener() {
     }
 
-    public static void onAddReloadListener(AddReloadListenerEvent event) {
+    public static void onAddReloadListener(AddServerReloadListenersEvent event) {
         event.addListener(INSTANCE);
     }
 

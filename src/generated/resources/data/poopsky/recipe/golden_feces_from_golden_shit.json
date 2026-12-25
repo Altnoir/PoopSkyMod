@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "poopsky:golden_shit"
+    },
+    {
+      "item": "poopsky:golden_shit"
+    },
+    {
+      "item": "poopsky:golden_shit"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "poopsky:golden_feces"
+  }
+}

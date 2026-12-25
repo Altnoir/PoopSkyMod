@@ -1,17 +1,17 @@
 package com.altnoir.poopsky.init;
 
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.util.entry.EntityEntry;
+import com.altnoir.abysslib.reginth.util.nullness.NonNullBiConsumer;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.entity.p.*;
 import com.altnoir.poopsky.content.entity.renderer.*;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.util.entry.EntityEntry;
-import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import net.minecraft.client.renderer.entity.TntMinecartRenderer;
 import net.minecraft.world.entity.MobCategory;
 
 public class PoEntityType {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
+    private static final Reginth REGISTRATE = PoopSky.registrate();
 
     public static final EntityEntry<ToiletPlugEntity> TOILET_PLUG = REGISTRATE
             .entity("toilet_plug", ToiletPlugEntity::new, MobCategory.MISC)
@@ -39,9 +39,41 @@ public class PoEntityType {
             .properties(properties -> properties
                     .sized(0.5F, 0.6F)
                     .eyeHeight(0.3F)
+                    .passengerAttachments(0.625F)
                     .clientTrackingRange(8))
             .renderer(() -> FlyRenderer::new)
             .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+            .register();
+
+    public static final EntityEntry<ExplosiveChickenEntity> POP_CHICKEN = REGISTRATE
+            .entity("pop_chicken", ExplosiveChickenEntity::new, MobCategory.CREATURE)
+            .properties(properties -> properties
+                    .sized(0.4F, 0.7F)
+                    .eyeHeight(0.644F)
+                    .clientTrackingRange(10))
+            .renderer(() -> PopChickenRenderer::new)
+            .lang("POP Chicken")
+            .register();
+
+    public static final EntityEntry<SnailEntity> SNAIL = REGISTRATE
+            .entity("snail", SnailEntity::new, MobCategory.CREATURE)
+            .properties(properties -> properties
+                    .sized(0.65F, 0.55F)
+                    .eyeHeight(0.35F)
+                    .clientTrackingRange(8))
+            .renderer(() -> SnailRenderer::new)
+            .lang("Snail")
+            .register();
+
+    public static final EntityEntry<DungBeetleEntity> DUNG_BEETLE = REGISTRATE
+            .entity("dung_beetle", DungBeetleEntity::new, MobCategory.CREATURE)
+            .properties(properties -> properties
+                    // Keep the box inside the gap to the rolling ball even at diagonal yaw.
+                    .sized(0.5F, 0.65F)
+                    .eyeHeight(0.35F)
+                    .clientTrackingRange(8))
+            .renderer(() -> DungBeetleRenderer::new)
+            .lang("Dung Beetle")
             .register();
 
     public static final EntityEntry<ChairEntity> STOOL = REGISTRATE
@@ -65,6 +97,7 @@ public class PoEntityType {
             .properties(properties -> properties
                     .sized(0.75F, 0.5F)
                     .eyeHeight(0.375F)
+                    .updateInterval(1)
                     .clientTrackingRange(10))
             .renderer(() -> FlushToiletCartRenderer::new)
             .lang("Flush Toilet Cart")
@@ -74,6 +107,7 @@ public class PoEntityType {
             .properties(properties -> properties
                     .sized(0.75F, 0.5F)
                     .eyeHeight(0.375F)
+                    .updateInterval(1)
                     .clientTrackingRange(10))
             .renderer(() -> FlushToiletCartRenderer::new)
             .lang("Golden Flush Toilet Cart")
@@ -149,6 +183,17 @@ public class PoEntityType {
                     .clientTrackingRange(10))
             .renderer(() -> GachaponRenderer::new)
             .lang("Gachapon")
+            .register();
+
+    public static final EntityEntry<BlackHoleEntity> BLACK_HOLE = REGISTRATE
+            .entity("black_hole", BlackHoleEntity::new, MobCategory.MISC)
+            .properties(properties -> properties
+                    .sized(0.45F, 0.45F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .fireImmune())
+            .renderer(() -> BlackHoleEntityRenderer::new)
+            .lang("Black Hole")
             .register();
 
     public static void register() {

@@ -3,30 +3,29 @@
   "icon": "poopsky:roundworm",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 11,
+  "sortnum": 9,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "树叶中的寄生者",
+      "title": "大抵是肠胃不太好",
       "item": "poopsky:roundworm",
-      "text": "破坏粪便树叶时，有一定概率掉落蛔虫。$(br2)蛔虫是烤制线的前置材料。"
+      "text": "破坏粪便树叶有概率掉出蛔虫。蛔虫可以在营火上烤。"
     },
     {
       "type": "patchouli:text",
-      "title": "可种植",
-      "text": "蛔虫可以种植，长成向上攀爬的蛔虫柱。$(br2)蛔虫柱本身也会对触碰它的生物造成少量伤害。"
+      "title": "你看他们像柱子一样",
+      "text": "蛔虫可以放置，也可催熟，并且还会打人。"
     },
     {
       "type": "patchouli:text",
-      "title": "结籽与掉落",
-      "text": "对蛔虫柱使用骨粉可以使其结籽。$(br2)结籽后采集或破坏蛔虫柱，会掉落 1-3 个蛔虫，并随机额外掉落以下物品之一：$(li)南瓜种子$(li)西瓜种子$(li)甜菜种子$(li)青蛙卵"
+      "title": "怀孕的蛔虫",
+      "text": "催熟蛔虫柱，使其结籽。空手右击可采到南瓜或西瓜种子。$(br2)破坏结籽段会掉落蛔虫和一种随机种子。$(li)南瓜种子$(li)西瓜种子$(li)甜菜种子"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/poop_tree",
-        "poopsky:first_steps/maggots",
-        "poopsky:first_steps/string"
+        "poopsky:second_steps/string",
+        "poopsky:first_steps/roundworm_block"
       ]
     }
   ]

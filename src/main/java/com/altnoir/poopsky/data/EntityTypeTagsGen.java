@@ -1,16 +1,16 @@
 package com.altnoir.poopsky.data;
 
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.ReginthTagsProvider;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.impl.PoTags;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
 import com.altnoir.poopsky.init.PoEntityType;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.RegistrateTagsProvider;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.EntityType;
 
 public final class EntityTypeTagsGen {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
+    private static final Reginth REGISTRATE = PoopSky.registrate();
 
     private EntityTypeTagsGen() {
     }
@@ -19,8 +19,8 @@ public final class EntityTypeTagsGen {
         REGISTRATE.addDataGenerator(ProviderType.ENTITY_TAGS, EntityTypeTagsGen::generate);
     }
 
-    private static void generate(RegistrateTagsProvider.IntrinsicImpl<EntityType<?>> provider) {
-        provider.tag(PoTags.EntityTypes.GACHAPON_MOB)
+    private static void generate(ReginthTagsProvider.IntrinsicImpl<EntityType<?>> provider) {
+        provider.addTag(PoTags.EntityTypes.GACHAPON_MOB)
                 .add(
                         EntityType.COW,
                         EntityType.MOOSHROOM,
@@ -61,10 +61,11 @@ public final class EntityTypeTagsGen {
         provider.tag(PoTags.EntityTypes.DESTROY_WITH_SUB_LEVEL)
                 .add(PoEntityType.STOOL.get(), PoEntityType.FLUSH_TOILET.get());
 
-        provider.tag(EntityTypeTags.IGNORES_POISON_AND_REGEN)
-                .add(PoEntityType.POOLIME.get(), PoEntityType.FLY.get());
+        provider.addTag(EntityTypeTags.IGNORES_POISON_AND_REGEN)
+                .add(PoEntityType.POOLIME.get(), PoEntityType.FLY.get(),
+                        PoEntityType.SNAIL.get(), PoEntityType.POP_CHICKEN.get(), PoEntityType.DUNG_BEETLE.get());
 
-        provider.tag(EntityTypeTags.ARTHROPOD)
-                .add(PoEntityType.FLY.get());
+        provider.addTag(EntityTypeTags.ARTHROPOD)
+                .add(PoEntityType.FLY.get(), PoEntityType.DUNG_BEETLE.get());
     }
 }

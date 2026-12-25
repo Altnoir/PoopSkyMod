@@ -3,19 +3,26 @@
   "icon": "poopsky:spall",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 7,
+  "sortnum": 8,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Trunk Shards",
+      "title": "Passing Stones",
       "item": "poopsky:spall",
       "link_recipe": true,
-      "text": "A material left behind by broken poop tree trunks, and a key early-game resource."
+      "text": "Break Poop Logs to collect Spall."
     },
     {
       "type": "patchouli:crafting",
       "recipe": "poopsky:mossy_cobblestone_from_compacting",
-      "text": "Nine spall can be compacted into one mossy cobblestone."
+      "text": "Nine Spall make one Mossy Cobblestone."
+    },
+    {
+      "type": "patchouli:crafting",
+      "title": "Why Mossy Stone?",
+      "recipe": "minecraft:mossy_cobblestone_slab",
+      "recipe2": "minecraft:mossy_cobblestone_wall",
+      "text": "Use Mossy Cobblestone Slabs for a Compooper and Mossy Cobblestone Walls for a Sieve Stable."
     },
     {
       "type": "patchouli:relations",

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "poopsky:overclock_unit"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "power_slug": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:power_slug"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "power_slug"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "poopsky:overclock_unit"
+    ]
+  }
+}

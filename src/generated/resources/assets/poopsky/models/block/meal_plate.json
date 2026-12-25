@@ -1,0 +1,313 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            0.0,
+            7.0,
+            7.0
+          ]
+        },
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.5,
+            7.0,
+            8.0
+          ]
+        },
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.5,
+            7.0,
+            8.0
+          ]
+        },
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.5,
+            7.0,
+            8.0
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            0.0,
+            7.0,
+            7.0
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.5,
+            7.0,
+            8.0
+          ]
+        }
+      },
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        1,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            6.5,
+            7.0,
+            7.0,
+            7.5
+          ]
+        },
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.0,
+            7.0,
+            7.5
+          ]
+        },
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.0,
+            7.0,
+            7.5
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            7.0,
+            0.0,
+            14.0,
+            0.5
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.0,
+            0.5,
+            7.5
+          ]
+        }
+      },
+      "from": [
+        1,
+        1,
+        1
+      ],
+      "to": [
+        15,
+        2,
+        2
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.0,
+            0.5,
+            7.5
+          ]
+        },
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.0,
+            7.0,
+            7.5
+          ]
+        },
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.0,
+            7.0,
+            7.5
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            7.0,
+            6.5,
+            14.0,
+            7.0
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            6.5,
+            7.0,
+            7.0,
+            7.5
+          ]
+        }
+      },
+      "from": [
+        1,
+        1,
+        14
+      ],
+      "to": [
+        15,
+        2,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            0.5,
+            7.0,
+            6.5,
+            7.5
+          ]
+        },
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            6.5,
+            7.0,
+            7.0,
+            7.5
+          ]
+        },
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.0,
+            0.5,
+            7.5
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            7.0,
+            0.5,
+            7.5,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            0.5,
+            7.0,
+            6.5,
+            7.5
+          ]
+        }
+      },
+      "from": [
+        1,
+        1,
+        2
+      ],
+      "to": [
+        2,
+        2,
+        14
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            0.5,
+            7.0,
+            6.5,
+            7.5
+          ]
+        },
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            0.0,
+            7.0,
+            0.5,
+            7.5
+          ]
+        },
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            6.5,
+            7.0,
+            7.0,
+            7.5
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            13.5,
+            0.5,
+            14.0,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            0.5,
+            7.0,
+            6.5,
+            7.5
+          ]
+        }
+      },
+      "from": [
+        14,
+        1,
+        2
+      ],
+      "to": [
+        15,
+        2,
+        14
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "poopsky:block/meal_plate_particle",
+    "plate": "poopsky:block/meal_plate"
+  }
+}

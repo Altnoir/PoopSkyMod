@@ -27,13 +27,14 @@ public class Config {
 
     public static boolean setPoopSkyDefault;
     public static boolean voidNetherGeneration;
+    private static final ModConfigSpec.BooleanValue GENERATE_POOP_ISLANDS = booleanOption("world", "generatePoopIslands", true,
+            "Whether to generate poop islands, including the guaranteed spawn island.");
     public static SpawnToiletMode spawnToiletMode;
     public static boolean desperateWorld;
     public static boolean lavaFluid;
 
     public static boolean compooperCrafting;
 
-    public static boolean plugTrades;
     public static boolean upgradeTemplate;
 
     public static boolean unlimitedFreeze;
@@ -66,6 +67,7 @@ public class Config {
             "Whether the dedicated server level-type default should be set to poopsky");
     private static final ModConfigSpec.BooleanValue VOID_NETHER_GENERATION = booleanOption("world", "voidNetherGeneration", true,
             "Whether the custom void generator should also keep the nether empty");
+    public static boolean generatePoopIslands;
     private static final ModConfigSpec.EnumValue<SpawnToiletMode> SPAWN_TOILET_MODE = enumOption("world", "spawnToiletMode", SpawnToiletMode.WOODEN_TOILET,
             "Which toilet to generate at the PoopSky spawn point.",
             "Allowed values: WOODEN_TOILET, SKY_FLUSH_TOILET, RANDOM_TOILET");
@@ -81,8 +83,6 @@ public class Config {
     /**
      * 交易相关的配置
      */
-    private static final ModConfigSpec.BooleanValue PLUG_TRADES = booleanOption("trades", "plugTrades", false,
-            "Whether to Disable the plug trades");
     private static final ModConfigSpec.BooleanValue UPGRADE_TEMPLATE = booleanOption("trades", "upgradeTemplate", false,
             "Whether to Disable the upgrade template trades");
     /**
@@ -93,17 +93,27 @@ public class Config {
     private static final ModConfigSpec.BooleanValue FREEZE_FILTER = booleanOption("timeStop", "freezeFilter", true,
             "Whether to Disable the freeze filter");
 
+    public static final ModConfigSpec.IntValue CLONE_ENERGY = BUILDER
+            .translation("poopsky.configuration.regenerationChamberEnergy")
+            .defineInRange("regenerationChamberEnergy", 1_536_000, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.BooleanValue CLONE_HARDCORE = BUILDER
+            .translation("poopsky.configuration.regenerationChamberAllowHardcore")
+            .define("regenerationChamberAllowHardcore", true);
+    public static final ModConfigSpec.BooleanValue CLONE_DIMENSIONS = BUILDER
+            .translation("poopsky.configuration.regenerationChamberCrossDimension")
+            .define("regenerationChamberCrossDimension", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     public static void onLoad(ModConfig config) {
         if (config.getSpec() == SPEC) {
             setPoopSkyDefault = SET_POOPSKY_DEFAULT.get();
             voidNetherGeneration = VOID_NETHER_GENERATION.get();
+            generatePoopIslands = GENERATE_POOP_ISLANDS.get();
             spawnToiletMode = SPAWN_TOILET_MODE.get();
             desperateWorld = DESPERATE_WORLD.get();
             lavaFluid = LAVA_FLUID_BLOCK.get();
             compooperCrafting = COMPOOPER_CRAFTING.get();
-            plugTrades = PLUG_TRADES.get();
             upgradeTemplate = UPGRADE_TEMPLATE.get();
             unlimitedFreeze = UNLIMITED_FREEZE.get();
             freezeFilter = FREEZE_FILTER.get();

@@ -12,11 +12,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.ArrayList;
+
 public class PoolimeMaggotsBlock extends Block {
+    private static final int LOCAL_LIMIT = 40;
     public static final MapCodec<PoolimeMaggotsBlock> CODEC = simpleCodec(PoolimeMaggotsBlock::new);
     protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 14.0, 16.0);
 
@@ -47,26 +51,22 @@ public class PoolimeMaggotsBlock extends Block {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         super.randomTick(state, level, pos, random);
-        PoolimeEntity poolime = PoEntityType.POOLIME.get().create(level, EntitySpawnReason.NATURAL);
+        if (!random.nextBoolean()) return;
+        BlockPos spawnPos = pos.above();
+        if (!level.getBlockState(spawnPos).canBeReplaced() || !checkRange(level, pos)) return;
 
-        if (poolime != null) {
-            int count = level.getEntitiesOfClass(PoolimeEntity.class, poolime.getBoundingBox().inflate(64.0D)).size();
+        // A newly created mob is still at the world origin. Count around the spawning block instead.
+        var type = PoEntityType.POOLIME.get();
+        var nearby = new ArrayList<PoolimeEntity>();
+        level.getEntities(type, new AABB(spawnPos).inflate(64.0D), mob -> true, nearby, LOCAL_LIMIT);
+        if (nearby.size() >= LOCAL_LIMIT) return;
 
-            if (count < 40 && random.nextInt(2) == 0) {
-                BlockPos spawnPos = pos.above();
-                if (level.getBlockState(spawnPos).canBeReplaced() && checkRange(level, pos)) {
-
-                    int size = random.nextInt(4) + 1;
-                    poolime.setSize(size, true);
-
-                    poolime.snapTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, 0, 0);
-
-                    if (poolime.checkSpawnRules(level, EntitySpawnReason.NATURAL) && level.noCollision(poolime, poolime.getBoundingBox())) {
-                        level.addFreshEntity(poolime);
-                    }
-
-                }
-            }
+        PoolimeEntity poolime = type.create(level);
+        if (poolime == null) return;
+        poolime.setSize(random.nextInt(4) + 1, true);
+        poolime.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, 0, 0);
+        if (poolime.checkSpawnRules(level, EntitySpawnReason.NATURAL) && level.noCollision(poolime, poolime.getBoundingBox())) {
+            level.addFreshEntity(poolime);
         }
     }
 

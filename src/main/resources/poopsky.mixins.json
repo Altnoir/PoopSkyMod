@@ -7,18 +7,18 @@
     "BaseCoralPlantTypeBlockMixin",
     "CarvedPumpkinBlockMixin",
     "FishingHookMixin",
-    "FungusBlockMixin",
     "LivingEntityMixin",
     "NoiseBasedChunkGeneratorMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerPlayerMixin",
     "TradeWithVillagerMixin",
     "VillagerMixin"
   ],
   "client": [
     "ClientPacketListenerMixin",
-    "CreateWorldScreenWorldTabMixin",
-    "KeyBindsListKeyEntryMixin",
-    "MinecraftMixin",
-    "WorldCreationUiStateMixin"
+    "HumanoidArmorLayerMixin",
+    "LocalPlayerMixin",
+    "TransferCameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1

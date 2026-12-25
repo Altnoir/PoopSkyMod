@@ -1,0 +1,27 @@
+{
+  "name": "装有熔岩的堆粪桶",
+  "icon": "poopsky:lava_compooper",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 20,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "更方便的酿药锅",
+      "item": "poopsky:lava_compooper",
+      "text": "拿空堆粪桶右击熔岩厕所可直接舀取熔岩。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "木棍上火",
+      "text": "把木棍丢进装有熔岩的堆粪桶，可以加工成烈焰棒。$(br2)其他加工配方可以在 JEI 里查看。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/lava",
+        "poopsky:first_steps/water_compooper"
+      ]
+    }
+  ]
+}

@@ -22,6 +22,10 @@ public abstract class Game {
         return ticks;
     }
 
+    protected final boolean isPromptRaised() {
+        return ticks % 40 > 20;
+    }
+
     public void prepare() {
         score = 0;
         stage = GameStage.START;

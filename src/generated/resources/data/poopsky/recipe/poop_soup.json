@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:bowl",
-    "poopsky:poop",
-    "poopsky:maggots_seeds",
-    "poopsky:urine_bottle"
+    {
+      "item": "minecraft:bowl"
+    },
+    {
+      "item": "poopsky:poop"
+    },
+    {
+      "tag": "poopsky:maggots"
+    },
+    {
+      "item": "poopsky:urine_bottle"
+    }
   ],
   "result": {
     "id": "poopsky:poop_soup"

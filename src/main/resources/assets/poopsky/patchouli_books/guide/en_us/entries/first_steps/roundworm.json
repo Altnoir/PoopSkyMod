@@ -3,30 +3,29 @@
   "icon": "poopsky:roundworm",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 11,
+  "sortnum": 9,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Parasite from Leaves",
+      "title": "Gut Feeling",
       "item": "poopsky:roundworm",
-      "text": "Breaking poop leaves has a chance to drop roundworms.$(br2)Roundworms are the ingredient used to roast string."
+      "text": "Break Poop Leaves for a chance to find a Roundworm. You can roast it on a campfire."
     },
     {
       "type": "patchouli:text",
-      "title": "Plantable",
-      "text": "Roundworms can be planted and grow into upward-climbing roundworm vines.$(br2)The vines also deal a small amount of damage to creatures that touch them."
+      "title": "Living Pillars",
+      "text": "Place Roundworms and fertilize them to grow tall columns. Watch out, they hit back!"
     },
     {
       "type": "patchouli:text",
-      "title": "Seeds and Drops",
-      "text": "Use bone meal on roundworm vines to make them bear seeds.$(br2)Harvesting or breaking seeded vines drops 1-3 roundworms and randomly drops one of the following:$(li)Pumpkin Seeds$(li)Melon Seeds$(li)Frogspawn$(li)Beetroot Seeds"
+      "title": "Expecting Worms",
+      "text": "Fertilize a column until it goes to seed. Right-click empty-handed to pick Pumpkin or Melon Seeds.$(br2)Break a seeded segment for a Roundworm and one random seed type.$(li)Pumpkin Seeds$(li)Melon Seeds$(li)Beetroot Seeds"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/poop_tree",
-        "poopsky:first_steps/maggots",
-        "poopsky:first_steps/string"
+        "poopsky:second_steps/string",
+        "poopsky:first_steps/roundworm_block"
       ]
     }
   ]

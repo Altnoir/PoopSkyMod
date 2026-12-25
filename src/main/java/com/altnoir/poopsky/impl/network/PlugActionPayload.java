@@ -2,8 +2,10 @@ package com.altnoir.poopsky.impl.network;
 
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
+import com.altnoir.poopsky.impl.util.ItemStackUtil;
 import com.altnoir.poopsky.init.PoEntityType;
 import com.altnoir.poopsky.init.PoItems;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -48,7 +50,7 @@ public record PlugActionPayload() implements CustomPacketPayload {
         level.addFreshEntity(entity);
         player.startRiding(entity);
 
-        level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.PLAYERS, 0.5F, 1.0F);
+        level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), PoSoundEvents.ITEM_TOILET_PLUG_DEPLOY.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
     }
 
     private static void removePlug(ServerPlayer player, ToiletPlugEntity plug) {
@@ -56,13 +58,7 @@ public record PlugActionPayload() implements CustomPacketPayload {
         Level level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 1.0F);
         if (!player.isCreative()) {
-            giveOrDropItem(player, new ItemStack(PoItems.TOILET_PLUG.get()));
-        }
-    }
-
-    private static void giveOrDropItem(ServerPlayer player, ItemStack stack) {
-        if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
+            ItemStackUtil.giveOrDrop(player, new ItemStack(PoItems.TOILET_PLUG.get()));
         }
     }
 

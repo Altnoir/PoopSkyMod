@@ -2,6 +2,7 @@ package com.altnoir.poopsky.impl.type;
 
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.init.PoItems;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -67,11 +68,10 @@ public class ToiletTypeData implements DataProvider {
         // is_redstone
         json.addProperty("is_redstone", type.isRedstone());
 
-        // is_golden
-        json.addProperty("is_golden", type.isGolden());
-
-        // is_end
-        json.addProperty("is_end", type.isEnd());
+        var poopItem = type.poopItem();
+        if (poopItem != PoItems.POOP.get()) {
+            json.addProperty("is_poop", BuiltInRegistries.ITEM.getKey(poopItem).toString());
+        }
 
         // name_key (始终写出，用于自定义名称或默认指向源方块翻译键)
         json.addProperty("name_key", type.nameKey());

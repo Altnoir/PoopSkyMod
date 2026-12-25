@@ -1,19 +1,19 @@
 package com.altnoir.poopsky.data.lang;
 
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.ReginthLangProvider;
 import com.altnoir.poopsky.PoItemGroups;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.FlyType;
 import com.altnoir.poopsky.content.ToiletType;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
 import com.altnoir.poopsky.init.PoPotions;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.RegistrateLangProvider;
 
 import java.util.Map;
 
 public final class LangGen {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
-    private static RegistrateLangProvider provider;
+    private static final Reginth REGISTRATE = PoopSky.registrate();
+    private static ReginthLangProvider provider; // 静态字段
 
     private LangGen() {
     }
@@ -22,8 +22,28 @@ public final class LangGen {
         REGISTRATE.addDataGenerator(ProviderType.LANG, LangGen::generateEnUs);
     }
 
-    private static void generateEnUs(RegistrateLangProvider provider) {
+    private static void generateEnUs(ReginthLangProvider provider) {
+        provider.add("item.poopsky.meal.single", "%s Meal");
+        provider.add("item.poopsky.meal.pair", "%1$s and %2$s Meal");
         LangGen.provider = provider;
+        provider.add("gui.poopsky.worm.hint", "Right-click the output port, then sneak-right-click the input port");
+        provider.add("gui.poopsky.worm.start", "Start %s · Sneak right-click to link, aim at air to cancel");
+        provider.add("gui.poopsky.worm.invalid", "Check ports, duplicate links and range (%s blocks max.)");
+        provider.add("gui.poopsky.worm.allow", "Allow list");
+        provider.add("gui.poopsky.worm.deny", "Deny list");
+        provider.add("gui.poopsky.worm.reverse", "Reverse");
+        provider.add("gui.poopsky.worm.clear", "Clear filters");
+        provider.add("tooltip.poopsky.clay_figure.bound", "Bound to: %s");
+        provider.add("container.poopsky.clone", "%s's body");
+        provider.add("message.poopsky.chamber.empty", "No bodies available.");
+        provider.add("message.poopsky.chamber.unavailable", "Check the target body and the space outside its chamber.");
+        provider.add("message.poopsky.chamber.insert", "Right-click with a Clay Figure to insert it.");
+        provider.add("message.poopsky.chamber.cancel", "Clay Figure returned. Charge lost.");
+        provider.add("message.poopsky.chamber.status", "%s · Charge %s/%s FE · %s%%");
+        provider.add("message.poopsky.chamber.return", "Consciousness transferred. Clones remaining: %s");
+        provider.add("poopsky.configuration.regenerationChamberEnergy", "Energy per clone (FE)");
+        provider.add("poopsky.configuration.regenerationChamberAllowHardcore", "Allow clones in Hardcore");
+        provider.add("poopsky.configuration.regenerationChamberCrossDimension", "Allow cross-dimensional recovery");
         addAdvancements();
         addToiletTypes();
         addFlyTypes();
@@ -54,7 +74,7 @@ public final class LangGen {
         addAdvancement("sapling", "Going Green", "Obtain a Sapling Poop Ball from composting, then use it");
         addAdvancement("maggots", "Maggotchain", "Obtain Maggots from a Compooper filled with poop\nMaggots can be planted as crops and crafted into blocks");
         addAdvancement("summon_villager", "Playing God", "Place a Carved Pumpkin on a Poop Block");
-        addAdvancement("toilet_plug", "\"Magical Girl\"", "Buy a Toilet Plug from a Poopmaker");
+        addAdvancement("toilet_plug", "\"Magical Girl\"", "Craft a Toilet Plug at an Ominous Altar");
         addAdvancement("placer", "Midas Touch", "Craft a Placer using a Toilet Plug");
         addAdvancement("omen_armor", "Avatar of Omen", "Upgrade Golden Equipment into Omen Armor");
         addAdvancement("chili", "Gunpowder Fruit", "Sieve a Cactus on a Sieve to obtain a King of Dragon Fruit");
@@ -84,6 +104,24 @@ public final class LangGen {
         addAdvancement("fly", "!? Fly?!", "Place a Carved Pumpkin on a Maggot Block");
         addAdvancement("coal_block", "Carbonized Poop", "Encase a Poop Log in solid blocks and wait for it to turn into a Block of Coal");
         addAdvancement("cocoa", "\"Chocolate\"", "Roast Poop on a Campfire to obtain Cocoa Beans");
+        addAdvancement("ominous_filthy_ingot", "A Bad Omen", "Craft an Ominous Filthy Ingot with 4 Seedbed Curses and 4 Iron Ingots");
+        addAdvancement("ominous_altar", "Hocus Poocus", "Craft an Ominous Altar with 3 Ominous Filthy Ingots and 4 Mossy Cobblestone");
+        addAdvancement("poopsky_wand", "Heaven Sent", "Combine a Toilet Plunger and a Poopsky Block to craft a Poopsky Wand");
+        addAdvancement("toilet_portal", "All Roads Lead to the Loo", "Arrange nine lava-free hard toilets in a 3×3 square facing the same way. Hold a Shadow Block offhand and use a Dragon Fruit Wand on the center toilet");
+        addAdvancement("end_matter_bucket", "Into the Void", "Scoop End Matter from an active toilet portal with an empty bucket");
+        addAdvancement("glass_jar", "Jars Everywhere", "Craft a Glass Jar with 7 glass panes and a Roundworm Block");
+        addAdvancement("cobblestoner", "Industrial Revolution", "Craft a Cobblestoner with 5 Mossy Cobblestone Slabs and Redstone Dust");
+        addAdvancement("meal_plate", "Three Square Meals", "Craft a Meal Plate with two planks and a bowl");
+        addAdvancement("flush_toilet_cart", "Toilet Drift", "Place an iron ingot on either side of a Flush Toilet to craft a Toilet Cart");
+        addAdvancement("golden_flush_toilet_cart", "Royal Ride", "Place an iron ingot on either side of a Golden Toilet to craft a Golden Toilet Cart");
+        addAdvancement("first_gacha", "Just One More Spin", "Hold use on a Gacha Machine with a token to win a capsule");
+        addAdvancement("arcade", "Ready Player One", "Craft a brown arcade with Ominous Filthy Ingots, Shit, a Glow Primo Cap and a dropper. Red and blue work too");
+        addAdvancement("game_disk", "Pro Gamer", "Kill a tiny Poop Slime with a Toilet Plunger and hold a game disk");
+        addAdvancement("all_game_disks", "One More Round!", "Collect all six game disks over time");
+        addAdvancement("bottled_void", "Bottled Void", "Bottle a little starlight from an active toilet portal");
+        addAdvancement("toilet_sink", "Kitchen Sink", "Pour a water bucket into an empty toilet. Finally, a normal toilet!");
+        addAdvancement("single_meal", "Group Order", "Finish a handheld meal with just one serving. Where did everyone go?");
+        addAdvancement("full_meal", "Buffet Bonus", "Finish all 64 servings in one sitting. Your prize is an empty plate");
 
 
     }
@@ -175,6 +213,7 @@ public final class LangGen {
     }
 
     private static void addItemExtras() {
+        provider.add("item.poopsky.totem_of_unpooping", "No \"Oh Shit\" Totem");
         provider.add("upgrade.poopsky.omen_upgrade", "Omen Upgrade");
         provider.add("item.poopsky.smithing_template.omen_upgrade.applies_to", "Golden Equipment");
         provider.add("item.poopsky.smithing_template.omen_upgrade.ingredients", "Ominous Filthy Ingot");
@@ -252,7 +291,11 @@ public final class LangGen {
         addSubtitle("fly.ambient", "Fly buzzes");
         addSubtitle("fly.hurt", "Fly hurts");
         addSubtitle("fly.death", "Fly dies");
+        addSubtitle("snail.hurt", "Snail hurts");
+        addSubtitle("dung_beetle.hurt", "Dung Beetle hurts");
+        addSubtitle("dung_beetle.death", "Dung Beetle dies");
         addSubtitle("fly.capture", "Fly captured");
+        addSubtitle("block.pigsty.capture", "Pig captured");
         addSubtitle("pop.primed", "POP fizzes");
         addSubtitle("item.toilet_linker.boop", "Toilet Plug Wand links");
         addSubtitle("item.toilet_linker.success", "Toilet Plug Wand binds");
@@ -260,6 +303,36 @@ public final class LangGen {
         addSubtitle("block.toilet.lava_empty", "Toilet empties lava");
         addSubtitle("block.flush_toilet.open", "Toilet lid opens");
         addSubtitle("block.flush_toilet.close", "Toilet lid closes");
+        addSubtitle("block.feces.insert", "Feces fills");
+        addSubtitle("block.feces.insert_fail", "Feces wobbles");
+        addSubtitle("block.arcade.click", "Arcade clicks");
+        addSubtitle("block.arcade.reward_fail", "Arcade has no rewards to dispense");
+        addSubtitle("block.gacha_machine.click", "Gachapon Machine clicks");
+        addSubtitle("block.flush_toilet.flush", "Toilet flushes");
+        addSubtitle("block.portable_toilet.open", "Portable Toilet opens");
+        addSubtitle("block.portable_toilet.close", "Portable Toilet closes");
+        addSubtitle("block.ominous_altar.insert", "Item placed on Ominous Altar");
+        addSubtitle("block.ominous_altar.remove", "Item taken from Ominous Altar");
+        addSubtitle("block.ominous_altar.complete", "Ominous Altar ritual completes");
+        addSubtitle("block.pedestal.insert", "Item placed on Pedestal");
+        addSubtitle("block.pedestal.remove", "Item taken from Pedestal");
+        addSubtitle("block.compooper.process", "Compooper finishes processing");
+        addSubtitle("block.compooper.brew", "Compooper bubbles");
+        addSubtitle("block.chili_vines.pick", "Dragon Breath Chili picked");
+        addSubtitle("block.roundworm_vines.pick", "Roundworm harvested");
+        addSubtitle("block.poop_cake.add_candle", "Poop Cake squishes");
+        addSubtitle("block.glass_jar.fill", "Glass Jar fills");
+        addSubtitle("block.glass_jar.empty", "Glass Jar pours");
+        addSubtitle("item.toilet_plug.deploy", "Toilet Plug deployed");
+        addSubtitle("item.gachapon.throw", "Gachapon flies");
+        addSubtitle("item.sapling_poop_ball.grow", "Sapling pops out");
+        addSubtitle("item.totem_of_unpooping.use", "Totem of Unpooping activates");
+        addSubtitle("item.omen_armor.equip", "Omen Armor clanks");
+        addSubtitle("item.snail_shell.equip", "Snail Shell equips");
+        addSubtitle("entity.fly.egg", "Fly lays eggs");
+        addSubtitle("entity.gachapon.open", "Gachapon opens");
+        addSubtitle("block.arcade.reward", "Arcade dispenses a reward");
+        addSubtitle("block.gacha_machine.dispense", "Gachapon Machine dispenses a capsule");
         addSubtitle("block.compooper.bucket_fill", "Compooper fills");
         addSubtitle("block.compooper.empty", "Compooper emptied");
         addSubtitle("block.compooper.fill", "Compooper filled");
@@ -295,7 +368,8 @@ public final class LangGen {
                 PoItemGroups.POOPSKY_DECO_TAB_KEY, "PoopSky Builder Block",
                 PoItemGroups.TS_ITEMS.translationKey(), "Basic Items",
                 PoItemGroups.TS_BLOCKS.translationKey(), "Functional Blocks",
-                PoItemGroups.TS_MOBS.translationKey(), "Flies",
+                PoItemGroups.TS_MOBS.translationKey(), "Mobs",
+                PoItemGroups.TS_FLIES.translationKey(), "Flies",
                 PoItemGroups.TS_POTIONS.translationKey(), "Potions",
                 PoItemGroups.TS_DECO_MATERIALS.translationKey(), "Building Blocks",
                 PoItemGroups.TS_DECO_TILES.translationKey(), "Tiles",
@@ -309,6 +383,7 @@ public final class LangGen {
     private static void addMisc() {
         provider.add("container.placer", "Placer");
         provider.add("generator.poopsky.poopsky", "PoopSky");
+        provider.add("structure.poopsky.poop_island", "Poolime Sky Island");
         provider.add("death.attack.roundworm", "%1$s died from Roundworm");
         provider.add("death.attack.roundworm.player", "%1$s was killed by %2$s by Roundworm");
         provider.add("death.attack.poop_ball", "%1$s died from Poop Ball");
@@ -317,7 +392,6 @@ public final class LangGen {
         provider.add("pack.poopsky.official.name", "Cognitive Filter");
         provider.add("pack.poopsky.community.name", "Cognitive Filter (Community Edition)");
         provider.add("text.poopsky.book.title", "The Scripture of Filthy Soil");
-        provider.add("text.poopsky.book.landing_text", "Blessed by filth, this scripture empowers you to reshape this realm of void!$(br)$(l:https://poop.vmct-cn.top/)Online Documentation$()");
 
         // Effects
         provider.add("effect.poopsky.fecal_incontinence", "Fecal Incontinence");
@@ -328,6 +402,7 @@ public final class LangGen {
         provider.add("effect.poopsky.bleeding", "Bleeding");
         provider.add("effect.poopsky.moment_of_ptyme", "Moment of Ptyme");
         provider.add("effect.poopsky.infestation", "Infestation");
+        provider.add("effect.poopsky.death_blight", "Death Blight");
 
         // Blocks
         provider.add("block.poopsky.urine", "Urine");
@@ -339,6 +414,8 @@ public final class LangGen {
         provider.add("gamedisks.roundworm", "Roundworm");
         provider.add("gamedisks.blocktris", "Blocktris");
         provider.add("gamedisks.pong", "Pong");
+        provider.add("gamedisks.800", "800");
+        provider.add("gamedisks.pop_sweep", "POP Sweeper");
         provider.add("gamedisks.touhou", "Block Dung Beetle Record");
         provider.add("message.gamedisks.light_arcade.no_cartridge", "No game disk");
         provider.add("message.poopsky.arcade.reward_full", "Reward capacity is full");
@@ -351,6 +428,9 @@ public final class LangGen {
         provider.add("gui.gamingconsole.won", "You won!");
         provider.add("gui.gamingconsole.died", "You lost!");
         provider.add("gui.gamingconsole.next", "Next");
+        provider.add("gui.gamingconsole.token_points", "Token pts");
+        provider.add("gui.gamingconsole.pop_sweep.reveal", "Press [%s] to reveal");
+        provider.add("gui.gamingconsole.pop_sweep.flag", "Press [%s] to flag");
         provider.add("gui.gamingconsole.blocktris.botton_1", "Press [%s] to fall");
         provider.add("gui.gamingconsole.blocktris.botton_2", "Press [%s] to rotate");
         provider.add("gui.gamingconsole.touhou.shoot", "Press %s to fire danmaku");
@@ -369,6 +449,16 @@ public final class LangGen {
         provider.add("container.poopsky.breeding_chest", "Breeding Box");
         provider.add("container.poopsky.flush_toilet", "Flush Toilet");
         provider.add("container.poopsky.portable_toilet", "Portable Toilet");
+        provider.add("gui.poopsky.penrose_receiver.progress", "Total");
+        provider.add("gui.poopsky.penrose_receiver.stage_progress", "Stage");
+        provider.add("gui.poopsky.penrose_receiver.complete", "Complete");
+        provider.add("gui.poopsky.penrose_receiver.black_hole_missing", "Black hole not found");
+        provider.add("gui.poopsky.penrose_receiver.part.frame", "Frame");
+        provider.add("gui.poopsky.penrose_receiver.part.membrane", "Structural membrane %s/%s");
+        provider.add("gui.poopsky.penrose_receiver.part.ring", "Twin outer rings");
+        provider.add("gui.poopsky.penrose_receiver.generation", "Generation");
+        provider.add("gui.poopsky.penrose_receiver.output", "Usage");
+        provider.add("message.poopsky.penrose_receiver.incomplete", "The Penrose Receiver is incomplete or some parts are unloaded.");
 
         // Painting
         provider.add("painting.poopsky.poop.title", "Poop");
@@ -395,9 +485,46 @@ public final class LangGen {
     private static void addTags() {
         provider.add("tag.item.poopsky.compooper_saplings", "Compooper can produce saplings");
         provider.add("tag.item.poopsky.can_compooper", "Can be composted");
+        provider.add("tag.item.poopsky.arcades", "Arcades");
+        provider.add("tag.item.poopsky.breeding_chest_accelerator", "Breeding Accelerators");
+        provider.add("tag.item.poopsky.breeding_chest_parallelism", "Breeding Yield Boosters");
+        provider.add("tag.item.poopsky.feces", "Feces");
+        provider.add("tag.item.poopsky.flush_toilet_blocks", "Flush Toilets");
+        provider.add("tag.item.poopsky.flush_toilet_save", "Flush Toilet Contents");
+        provider.add("tag.item.poopsky.fly_like", "Fly Food");
+        provider.add("tag.item.poopsky.game_disks", "Game Disks");
+        provider.add("tag.item.poopsky.ginkgo_logs", "Ginkgo Logs");
+        provider.add("tag.item.poopsky.maggots", "Maggots");
+        provider.add("tag.item.poopsky.poop_blocks", "Poop Blocks");
+        provider.add("tag.item.poopsky.poop_mooncakes", "Poop Mooncakes");
+        provider.add("tag.item.poopsky.poops", "Poop");
+        provider.add("tag.item.poopsky.pop_chicken_like", "POP Chicken Food");
+        provider.add("tag.item.poopsky.primo_fungi", "Primo Fungi");
+        provider.add("tag.item.poopsky.primo_stems", "Primo Stems");
+        provider.add("tag.item.poopsky.shits", "Shit");
+        provider.add("tag.item.poopsky.snail_like", "Snail Food");
+        provider.add("tag.item.poopsky.snail_shells", "Snail Shells");
+        provider.add("tag.item.poopsky.tile_blocks", "Tile Blocks");
+        provider.add("tag.item.poopsky.tile_slabs", "Tile Slabs");
+        provider.add("tag.item.poopsky.tile_stairs", "Tile Stairs");
+        provider.add("tag.item.poopsky.tile_vertical_slabs", "Vertical Tile Slabs");
+        provider.add("tag.item.poopsky.tile_walls", "Tile Walls");
+        provider.add("tag.item.poopsky.toilet_blocks", "Toilets");
+        provider.add("tag.item.poopsky.villager_like", "Villager Food");
+        provider.add("tag.fluid.poopsky.fan_processing_catalysts.digesting", "Fan Processing Fluids");
+        provider.add("tag.block.poopsky.fan_processing_catalysts.digesting", "Fan Processing Blocks");
     }
 
     private static void addTooltips() {
+        provider.add("tooltip.poopsky.equippable", "Can be worn on %s");
+        provider.add("tooltip.poopsky.equipment_slot.head", "Head");
+        provider.add("tooltip.poopsky.equipment_slot.chest", "Chest");
+
+        provider.add("tooltip.poopsky.pigsty.captured", "Pig captured");
+        provider.add("tooltip.poopsky.glass_jar.fluid_amount", "%1$s: %2$s mB");
+        provider.add("tooltip.poopsky.glass_jar.empty", "Empty jar");
+        provider.add("message.poopsky.scale_pellet.minimum", "You've reached the smallest size.");
+        provider.add("message.poopsky.scale_pellet.maximum", "You've reached the largest size.");
         provider.add("tooltip.poopsky.item.info_0", "§7Hold §6[Shift] §7to show details");
         provider.add("tooltip.poopsky.item.info_1", "§8Right-click two different toilet blocks to link channels");
         provider.add("tooltip.poopsky.toilet_linker.info_1", "Toilet① - DimID: %1$s, Coordinates: %2$s, %3$s, %4$s");
@@ -412,7 +539,7 @@ public final class LangGen {
         provider.add("jei.category.poopsky.compooper", "Compooper");
         provider.add("jei.category.poopsky.sieve", "Sieve");
         provider.add("jei.category.poopsky.digesting", "Digesting");
-        provider.add("jei.category.poopsky.digesting.fan", "Place Digesting Fan After Urine Liquid");
+        provider.add("jei.category.poopsky.digesting.fan", "Fan behind Urine Liquid");
         provider.add("jei.category.poopsky.pop_explosion", "POP Explosion");
         provider.add("jei.category.poopsky.anal_pressing", "Anal Pressing");
         provider.add("jei.category.poopsky.fly_barrel", "Fly Barrel");
@@ -422,10 +549,16 @@ public final class LangGen {
         provider.add("jei.poopsky.liquid_interaction.source_flowing", "Source and flowing fluids produce different results");
         provider.add("jei.poopsky.liquid_interaction.replace_left", "The result replaces the left fluid");
         provider.add("jei.poopsky.liquid_interaction.below", "The block below must be: %s");
+        provider.add("jei.poopsky.cobblestoner.source", "Requires a fluid source");
+        provider.add("jei.poopsky.altar.description.rain", "Summon Rain");
+        provider.add("jei.poopsky.altar.description.thunder", "Summon Thunderstorm");
+        provider.add("jei.poopsky.altar_duration", "%s ticks");
         provider.add("jei.poopsky.sieve_chance", "Chance: %s");
         provider.add("jei.poopsky.arcade_chance", "Chance: %s");
         provider.add("jei.poopsky.pop_explosion_radius", "Radius > %s");
         provider.add("jei.poopsky.anal_pressing_replace", "Max Press %s");
+        provider.add("jei.poopsky.anal_pressing_portal", "Press the center of a 3×3 grid of hard toilets facing the same way.");
+        provider.add("jei.poopsky.toilet_end_portal", "Portal to the End");
         provider.add("jei.poopsky.digesting_chance", "Chance: %.2f%%");
         provider.add("jei.poopsky.breeding_chest_chance", "Mutation Chance: %.0f%%");
         provider.add("jei.poopsky.breeding_chest_desc", "The Breeding Box is a workstation for fly mutations. Place two different flies and consume poop to mutate them. Poop blocks within a 5x5x5 area around the Breeding Box accelerate work efficiency, and Maggot Blocks increase output.");
@@ -433,22 +566,36 @@ public final class LangGen {
         provider.add("jei.poopsky.sea_poop_ball", "Obtained by fishing in Poop Liquid with a chance");
         provider.add("jei.poopsky.sapling_poop_ball", "Sapling Poop Balls are obtained from the Compooper. Eating one grants a sapling.");
         provider.add("jei.poopsky.maggots_seeds", "A Compooper filled with poop can produce Maggots");
+        provider.add("jei.poopsky.colored_maggots", "Dropped by flies of the corresponding color. Can be crafted into dye of the same color.");
         provider.add("jei.poopsky.poop_farmland", "Right-click a Poop Block with a hoe to create it; it does not require water.\nRight-click it with a shovel to automatically harvest the crop above.\nRight-click it with Jinkela to accelerate the growth of the crop above.");
         provider.add("jei.poopsky.cactus", "Cactus");
         provider.add("jei.poopsky.sugar_cane", "Sugar Cane");
-        provider.add("jei.poopsky.fly_desc.white", "Obtained by killing with Ascarid");
-        provider.add("jei.poopsky.fly_desc.black", "Obtained by lightning strike");
+        provider.add("jei.poopsky.fly_desc.black", "A fly becomes black when struck by lightning");
         provider.add("jei.poopsky.fly_desc.red", "Obtained by feeding chili");
-        provider.add("jei.poopsky.fly_desc.green", "Obtained by killing with cactus");
-        provider.add("jei.poopsky.fly_desc.blue", "Obtained by drowning");
-        provider.add("jei.poopsky.fly_desc.dragon_fruit", "Obtained by feeding King of Dragon Fruit");
+        provider.add("jei.poopsky.fly_desc.green", "A fly becomes green when damaged by a cactus");
+        provider.add("jei.poopsky.fly_desc.blue", "A fly becomes blue when damaged by drowning");
+        provider.add("jei.poopsky.fly_desc.dragon_fruit", "Breed a green fly and a yellow fly in a breeding chest");
         provider.add("jei.poopsky.urea", "Place a urine-filled Compooper on a campfire and wait for it to turn into a water-filled Compooper");
         provider.add("jei.poopsky.saltpeter_shard", "Obtained by mining saltpeter clusters.\nPlacing a poop block below a toilet has a chance to spawn saltpeter clusters nearby");
         provider.add("jei.poopsky.saltpeter_cluster", "When waterlogged, it turns into ice. When attached to ice and waterlogged, it turns into Powder Snow");
+        provider.add("jei.poopsky.slug", "Dropped when a normal snail is killed. Affected by Looting.");
+        provider.add("jei.poopsky.power_slug", "Dropped when a lightning-powered snail is killed. Used to craft the Overclock Unit.");
+        provider.add("jei.poopsky.snail_shell", "Dropped by snails in four colors. Can be worn in the chestplate slot, providing armor and changing the wearer's crawling pose.");
+        provider.add("jei.poopsky.shrinking_pellet", "Reduces your size by 0.25 when eaten. Made at the Ominous Altar with Primo Fungus or Glow Primo Fungus, Kelp, and Urine.");
+        provider.add("jei.poopsky.growing_pellet", "Increases your size by 0.25 when eaten, up to a maximum of 2. Made at the Ominous Altar with Primo Fungus or Glow Primo Fungus, Nether Wart, and Urine.");
+        provider.add("jei.poopsky.fly_catcher", "Use on an adult, unridden fly to catch it as an item of the same type. Costs 1 durability each time.");
+        provider.add("jei.poopsky.poopsky_wand", "Hold right-click toward where you want to place blocks to place them at a distance of up to 88 blocks. Blocks in the offhand are placed first.");
+        provider.add("jei.poopsky.dragon_fruit_wand", "Hold in your main hand to mine a 3×3 area on the targeted face in survival mode. Right-click a target while holding a material in your offhand to press it, consuming 1 material on success.");
+        provider.add("jei.poopsky.glass_jar", "Stores up to 4000 mB of fluid. Place around the Ominous Altar to supply rituals. Does not benefit from overclocking.");
+        provider.add("jei.poopsky.ominous_altar", "Place Pedestals around it for items and Glass Jars for fluids, then perform ritual crafting recipes. Can be accelerated by Overclock Units.");
+        provider.add("jei.poopsky.pedestal", "Place around the Ominous Altar to hold one ritual ingredient. Right-click with an empty hand to insert or remove it.");
+        provider.add("jei.poopsky.overclock_unit", "Place within the 3×3×3 area around a machine to speed it up. Each unit doubles its speed, with multiple units stacking as powers of 2. Works only on the Cobblestoner, Sieve Stable, Fly Barrel, Breeding Chest, and Ominous Altar.");
+        provider.add("jei.poopsky.pigsty", "Right-click an adult pig with an empty Pigsty to capture it. Once placed, it produces poop that can be extracted with a hopper from below. Feed it chili to produce Chili Poop.");
+        provider.add("jei.poopsky.filthy_seedbed", "Spawns hostile mobs when light and space requirements are met, without requiring the player to be nearby.");
     }
 
     private static void addCreate() {
-        provider.add("create.item_attributes.can_be_digested", "Can be digested");
+        provider.add("create.item_attributes.can_be_digested", "Can be processed by an Encased Fan");
     }
 
     private static void addTasks() {
@@ -457,12 +604,17 @@ public final class LangGen {
     }
 
     private static void addConfigs() {
+        provider.add("config.jade.plugin_poopsky.penrose_receiver", "Penrose Receiver");
+        provider.add("config.jade.plugin_poopsky.cobblestoner_output", "Cobblestoner Output");
+        provider.add("config.jade.plugin_poopsky.meal_plate_contents", "Meal Plate Contents");
         addConfig("title", "%s Options");
         addConfig("world", "World");
         addConfig("setPoopskyDefault", "Default Dedicated Server World Type");
         addConfig("setPoopskyDefault.tooltip", "Makes dedicated servers use the PoopSky world preset by default");
         addConfig("voidNetherGeneration", "Void Nether Generation");
         addConfig("voidNetherGeneration.tooltip", "Keeps the Nether empty when using the Poopsky custom void generator");
+        addConfig("generatePoopIslands", "Poop Island Generation");
+        addConfig("generatePoopIslands.tooltip", "Whether to generate poop islands, including the guaranteed spawn island");
         addConfig("spawnToiletMode", "Spawn Toilet Mode");
         addConfig("spawnToiletMode.tooltip", "Which toilet to generate at the PoopSky world spawn. RANDOM_TOILET selects a random HARD toilet variant");
         addConfig("spawnToiletMode.wooden_toilet", "Wooden Toilet");
@@ -478,8 +630,6 @@ public final class LangGen {
         addConfig("compooperCrafting.tooltip", "Prevents liquid in the compooper from being consumed when crafting sticks");
 
         addConfig("trades", "Trades");
-        addConfig("plugTrades", "Disable Toilet Plug Trades");
-        addConfig("plugTrades.tooltip", "Whether to disable Toilet Plug trading with villagers");
         addConfig("upgradeTemplate", "Disable Upgrade Template Trades");
         addConfig("upgradeTemplate.tooltip", "Whether to disable upgrade template trading");
 

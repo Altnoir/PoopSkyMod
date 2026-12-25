@@ -1,0 +1,31 @@
+{
+  "name": "Mini and Giant Mushrooms",
+  "icon": "poopsky:shrinking_pellet",
+  "category": "poopsky:food",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:shrinking_pellet",
+      "text": "Each Mini Mushroom shrinks you by 0.25. At size 0.5, you can $(l:poopsky:mobs/fly)ride a fly$()."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:growing_pellet",
+      "text": "Each Giant Mushroom adds 0.25 to your size, up to 2.$(br2)Respawning resets your size to 1."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Fungus Among Us",
+      "text": "Place a Primo Fungus or Glow Primo Fungus in the center of the $(l:poopsky:altar/ominous_altar)Ominous Altar$().$(li)Fill all eight pedestals with Kelp for a Mini Mushroom.$(li)Use Nether Wart instead for a Giant Mushroom."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/ominous_altar",
+        "poopsky:mobs/fly"
+      ]
+    }
+  ]
+}

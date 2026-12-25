@@ -4,11 +4,11 @@ import com.altnoir.poopsky.content.entity.p.FlyEntity;
 import com.altnoir.poopsky.impl.type.damageType.PoDamageTypes;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoItems;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -64,15 +64,10 @@ public class RoundwormVinesPlantBlock extends GrowingPlantBodyBlock implements B
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (state.getValue(SEEDS)) {
-            int chance = level.getRandom().nextInt(3);
-            ItemStack dropItem = switch (chance) {
-                case 0 -> new ItemStack(Items.MELON_SEEDS, 1);
-                case 1 -> new ItemStack(Items.PUMPKIN_SEEDS, 1);
-                default -> new ItemStack(Items.FROGSPAWN, 1);
-            };
+            ItemStack dropItem = new ItemStack(level.getRandom().nextBoolean() ? Items.MELON_SEEDS : Items.PUMPKIN_SEEDS);
             Block.popResource(level, pos, dropItem);
-            float f = Mth.randomBetween(level.getRandom(), 0.8F, 1.2F);
-            level.playSound(null, pos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, f);
+            float f = Mth.randomBetween(level.random, 0.8F, 1.2F);
+            level.playSound(null, pos, PoSoundEvents.BLOCK_ROUNDWORM_VINES_PICK.get(), SoundSource.BLOCKS, 1.0F, f);
             BlockState blockstate = state.setValue(SEEDS, Boolean.FALSE);
             level.setBlock(pos, blockstate, 2);
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, blockstate));

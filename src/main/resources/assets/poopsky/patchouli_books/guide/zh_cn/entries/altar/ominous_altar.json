@@ -1,0 +1,57 @@
+{
+  "name": "恶兆祭坛",
+  "icon": "poopsky:ominous_altar",
+  "category": "poopsky:altar",
+  "read_by_default": false,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "邪神即将降临？",
+      "text": "$(li)祭坛和置物台放在同一层。$(li)正方向各离祭坛 3 格。$(li)斜方向横纵各偏 2 格，如图。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "祭坛结构",
+      "enable_visualize": true,
+      "multiblock": {
+        "pattern": [
+          [
+            "___P___",
+            "_P___P_",
+            "_______",
+            "P__0__P",
+            "_______",
+            "_P___P_",
+            "___P___"
+          ]
+        ],
+        "mapping": {
+          "0": "poopsky:ominous_altar",
+          "P": "poopsky:pedestal"
+        },
+        "symmetrical": true
+      },
+      "text": "点击眼睛图标可以在世界上照着搭建。需要供液时，可将玻璃罐放在与祭坛同层的 7×7 范围内任意位置。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:ominous_altar"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "供液与超频",
+      "text": "需要液体时，玻璃罐必须放在与祭坛同层的 7×7 范围内，并备足配方所需的液体总量。玻璃罐的数量只影响储液容量和分流；超频单元可以加快仪式。$(br2)撤走正在供液的玻璃罐或仪式材料时，仪式会中断，已消耗的液体不会返还。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/glass_jar",
+        "poopsky:altar/pedestal",
+        "poopsky:altar/toilet_plug",
+        "poopsky:automation/overclock_unit",
+        "poopsky:food/scale_pellets"
+      ]
+    }
+  ]
+}

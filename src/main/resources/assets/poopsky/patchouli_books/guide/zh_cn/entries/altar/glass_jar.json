@@ -1,0 +1,24 @@
+{
+  "name": "玻璃罐",
+  "icon": "poopsky:glass_jar",
+  "category": "poopsky:altar",
+  "read_by_default": false,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "可移动容器",
+      "text": "每罐只能装一种液体，最多 4000 mB，破坏时也能保留液体。$(li)手持时右击液体源，或右击装有液体的容器，即可舀取液体。$(li)潜行时右击放置玻璃罐。$(br2)放置后可用桶存取液体。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:glass_jar"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/ominous_altar"
+      ]
+    }
+  ]
+}

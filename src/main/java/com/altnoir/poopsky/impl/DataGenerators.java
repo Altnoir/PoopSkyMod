@@ -1,8 +1,5 @@
 package com.altnoir.poopsky.impl;
 
-//import com.altnoir.poopsky.compat.create.data.PDigestingRecipeGen;
-//import com.altnoir.poopsky.compat.create.data.PHauntingRecipeGen;
-//import com.altnoir.poopsky.compat.create.data.PWashingRecipeGen;
 import com.altnoir.poopsky.data.PaintingVariantTagsGen;
 import com.altnoir.poopsky.data.sound.SoundGen;
 import com.altnoir.poopsky.impl.type.FlyTypeData;
@@ -41,9 +38,5 @@ public class DataGenerators {
         event.addProvider(new DamageTypeTagsGen(packOutput, datapackProvider.getRegistryProvider()));
         event.addProvider(new SoundGen(packOutput));
 
-        // Compat
-//        generators.addProvider(event.includeServer(), new PDigestingRecipeGen(packOutput, lookupProvider));
-//        generators.addProvider(event.includeServer(), new PWashingRecipeGen(packOutput, lookupProvider));
-//        generators.addProvider(event.includeServer(), new PHauntingRecipeGen(packOutput, lookupProvider));
     }
 }

@@ -4,12 +4,12 @@ import com.altnoir.poopsky.content.block.abs.AbsHorDirBlock;
 import com.altnoir.poopsky.content.item.p.GachaponItem;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.impl.util.DispenseUtil;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -52,18 +52,18 @@ public class GachaBlock extends AbsHorDirBlock {
         }
 
         level.setBlock(pos, state.setValue(STEP, step + 1), 3);
-        level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, 0.8F);
+        level.playSound(null, pos, PoSoundEvents.BLOCK_GACHA_MACHINE_CLICK.get(), SoundSource.BLOCKS, 0.5F, 0.8F);
         return step + 1 == 7;
     }
 
-    public void completeTokenSpin(ServerLevel level, BlockPos pos) {
+    public boolean completeTokenSpin(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!state.is(this)) {
-            return;
+            return false;
         }
 
         level.setBlock(pos, state.setValue(STEP, 0), 3);
-        dispense(level, state, pos, level.getRandom());
+        return dispense(level, state, pos, level.random);
     }
 
     public void resetTokenSpin(Level level, BlockPos pos) {
@@ -73,24 +73,24 @@ public class GachaBlock extends AbsHorDirBlock {
         }
     }
 
-    private void dispense(ServerLevel level, BlockState state, BlockPos pos, RandomSource random) {
+    private boolean dispense(ServerLevel level, BlockState state, BlockPos pos, RandomSource random) {
         Direction facing = state.getValue(FACING);
         var registry = level.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE);
         var mobs = registry.get(PoTags.EntityTypes.GACHAPON_MOB).orElse(null);
         if (mobs == null) {
-            return;
+            return false;
         }
 
         var holder = mobs.getRandomElement(random).orElse(null);
         if (holder == null) {
-            return;
+            return false;
         }
 
         EntityType<?> entityType = holder.value();
         String color = GachaponItem.COLORS[random.nextInt(GachaponItem.COLORS.length)];
         ItemStack stack = GachaponItem.withColorAndMob(color, registry.getKey(entityType).toString());
 
-        DispenseUtil.spawnItem(level, stack, 0.1, facing, pos);
+        return DispenseUtil.spawnItem(level, stack, 0.1, facing, pos, PoSoundEvents.BLOCK_GACHA_MACHINE_DISPENSE.get());
     }
 
     @Override

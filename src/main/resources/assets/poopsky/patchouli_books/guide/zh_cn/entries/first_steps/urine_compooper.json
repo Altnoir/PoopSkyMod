@@ -1,0 +1,27 @@
+{
+  "name": "装有粪的堆粪桶",
+  "icon": "poopsky:urine_compooper",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 16,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "没桶也能舀粪水",
+      "item": "poopsky:urine_compooper",
+      "text": "手持空堆粪桶右击装有粪水的厕所，即可直接舀取粪水。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "蒸的能喝",
+      "text": "把装有粪的堆粪桶放在营火正上方。等待桶里的粪水变成水，还能顺带产出尿素。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/water_compooper",
+        "poopsky:fly/fly_barrel"
+      ]
+    }
+  ]
+}

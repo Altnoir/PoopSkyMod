@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:stick",
-    "poopsky:seedbed_curse",
-    "minecraft:snowball",
-    "poopsky:maggots_seeds"
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "poopsky:seedbed_curse"
+    },
+    {
+      "item": "minecraft:snowball"
+    },
+    {
+      "tag": "poopsky:maggots"
+    }
   ],
   "result": {
     "count": 2,

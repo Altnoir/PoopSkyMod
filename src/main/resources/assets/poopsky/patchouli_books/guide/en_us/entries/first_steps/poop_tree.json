@@ -3,36 +3,36 @@
   "icon": "poopsky:poop_log",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 6,
+  "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Poop Tree",
+      "title": "Deep Roots",
       "item": "poopsky:poop_log",
       "link_recipe": true,
-      "text": "The mature form of a poop sapling, made of poop logs, poop wood, and poop leaves."
+      "text": "For a bigger Poop Tree, plant four saplings in a 2×2 square."
     },
     {
       "type": "patchouli:stonecutting",
       "recipe": "poopsky:poop_empty_log_from_poop_log_stonecutting",
-      "text": "Use a stonecutter to turn poop logs into poop empty logs.$(br2)Empty logs accelerate POP later in the second category, Filth Gives Life."
+      "text": "Cut a Poop Log into a Poop Empty Log on a stonecutter. Use it for a $(l:poopsky:first_steps/poop_tnt)POP$() barrel."
     },
     {
       "type": "patchouli:text",
-      "title": "Carbonizing",
-      "text": "When poop wood is enclosed on all six sides by opaque solid blocks, it slowly turns into a coal block.$(br2)Leaves cannot seal it, so keep every side filled while you wait."
+      "title": "Let It Stew",
+      "text": "Seal all six sides of Poop Wood with opaque solid blocks and wait for it to turn into a Block of Coal. Leaves let air through, so keep them out of the walls."
     },
     {
       "type": "patchouli:text",
-      "title": "Harvest",
-      "text": "Without Silk Touch, breaking poop logs or poop wood drops 4 to 5 spall.$(br2)Leaves drop poop and may also drop roundworms."
+      "title": "Sticks and Stones",
+      "text": "Break Poop Logs or Poop Wood without Silk Touch for 4–5 Spall. Break the leaves for Poop and the occasional Roundworm."
     },
     {
       "type": "patchouli:relations",
       "entries": [
         "poopsky:first_steps/spall",
-        "poopsky:first_steps/coal_block",
-        "poopsky:second_steps/poop_tnt"
+        "poopsky:first_steps/roundworm",
+        "poopsky:second_steps/coal_block"
       ]
     }
   ]

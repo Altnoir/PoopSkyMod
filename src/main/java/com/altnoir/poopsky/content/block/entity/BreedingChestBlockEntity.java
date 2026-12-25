@@ -3,8 +3,10 @@ package com.altnoir.poopsky.content.block.entity;
 import com.altnoir.poopsky.client.inventory.BreedingChestMenu;
 import com.altnoir.poopsky.content.FlyType;
 import com.altnoir.poopsky.content.item.p.FlyItem;
+import com.altnoir.poopsky.content.recipe.BreedingChestRecipe;
 import com.altnoir.poopsky.content.recipe.PFlyRecipes;
 import com.altnoir.poopsky.impl.PoTags;
+import com.altnoir.poopsky.impl.util.BlockEntityUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.core.BlockPos;
@@ -32,7 +34,14 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-public class BreedingChestBlockEntity extends BlockEntity implements MenuProvider {
+public class BreedingChestBlockEntity extends BlockEntity implements MenuProvider, Overclockable {
+    private final OverclockState overclockState = new OverclockState();
+
+    @Override
+    public OverclockState getOverclockState() {
+        return overclockState;
+    }
+
     public static final int SLOT_FECES = 0;
     public static final int SLOT_FLY_1 = 1;
     public static final int SLOT_FLY_2 = 2;
@@ -86,14 +95,13 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
         @Override
         protected void onContentsChanged(int index, ItemStack previousContents) {
             setChanged();
-            syncToClient();
+            BlockEntityUtil.syncToClient(BreedingChestBlockEntity.this, Block.UPDATE_ALL);
         }
 
         @Override
-        public boolean isValid(int slot, ItemResource resource) {
-            if (resource.isEmpty()) return false;
-            if (slot == SLOT_FECES) return resource.toStack(1).is(PoTags.Items.POOPS);
-            if (slot == SLOT_FLY_1 || slot == SLOT_FLY_2) return FlyItem.isFlyItem(resource.toStack(1));
+        public boolean isItemValid(int slot, ItemStack stack) {
+            if (slot == SLOT_FECES) return BreedingChestRecipe.materialLevel(stack) > 0;
+            if (slot == SLOT_FLY_1 || slot == SLOT_FLY_2) return FlyItem.isFlyItem(stack);
             return false;
         }
 
@@ -162,6 +170,16 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
         // 所有输出槽满则停止
         if (be.areOutputsFull()) return;
 
+        int materialLevel = BreedingChestRecipe.materialLevel(feces);
+        FlyType.Type type1 = FlyItem.getFlyType(fly1);
+        FlyType.Type type2 = FlyItem.getFlyType(fly2);
+        var match = PFlyRecipes.findBreedingMatch(level, type1, type2, materialLevel);
+        if (!match.canBreed()) {
+            be.progress = 0;
+            be.currentInterval = BASE_TICK_INTERVAL;
+            return;
+        }
+
         if (be.scanIndex >= 0) {
             be.continueScan(level, pos);
         }
@@ -183,18 +201,25 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
         }
 
         be.currentInterval = Math.max(20, BASE_TICK_INTERVAL - be.currentPoopBonus * 10);
-        be.progress++;
+        be.progress += be.updateOverclock(level, pos);
 
-        if (be.progress >= be.currentInterval) {
-            be.breed();
-            be.progress = 0;
+        while (be.progress >= be.currentInterval) {
+            if (be.itemHandler.getStackInSlot(SLOT_FECES).getCount() < neededFeces || be.areOutputsFull()) {
+                be.progress = 0;
+                break;
+            }
+            if (!be.breed(type1, type2, match, neededFeces)) {
+                be.progress = 0;
+                break;
+            }
+            be.progress -= be.currentInterval;
         }
 
         if (level.getRandom().nextDouble() < 0.005) {
             level.playSound(null, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, PoSoundEvents.BLOCK_BREEDING_CHEST_WORK.get(), SoundSource.BLOCKS, 1.0F, 1.2F);
         }
 
-        be.setChanged();
+        level.blockEntityChanged(pos);
     }
 
     private void startScan() {
@@ -205,12 +230,13 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
 
     private void continueScan(Level level, BlockPos pos) {
         int checked = 0;
+        BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
         while (checked < SCAN_BLOCKS_PER_TICK && scanIndex < TOTAL_SCAN_BLOCKS) {
             int index = scanIndex++;
             int dz = index % SCAN_EDGE - SCAN_RANGE;
             int dy = (index / SCAN_EDGE) % SCAN_EDGE - SCAN_RANGE;
             int dx = index / (SCAN_EDGE * SCAN_EDGE) - SCAN_RANGE;
-            BlockPos checkPos = pos.offset(dx, dy, dz);
+            checkPos.setWithOffset(pos, dx, dy, dz);
             if (!checkPos.equals(pos)) {
                 BlockState state = level.getBlockState(checkPos);
                 if (state.is(PoTags.Blocks.BREEDING_CHEST_ACCELERATOR)) {
@@ -232,62 +258,49 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
 
     private boolean areOutputsFull() {
         for (int i = SLOT_OUTPUT_1; i <= SLOT_OUTPUT_3; i++) {
-            ItemStack stack = getStackInSlot(i);
-            if (stack.getCount() < stack.getMaxStackSize()) return false;
+            ItemStack stack = itemHandler.getStackInSlot(i);
+            if (stack.isEmpty() || stack.getCount() < Math.min(stack.getMaxStackSize(), itemHandler.getSlotLimit(i))) return false;
         }
         return true;
     }
 
-    private void breed() {
-        ItemStack fly1 = getStackInSlot(SLOT_FLY_1);
-        ItemStack fly2 = getStackInSlot(SLOT_FLY_2);
-
-        FlyType.Type type1 = FlyItem.getFlyType(fly1);
-        FlyType.Type type2 = FlyItem.getFlyType(fly2);
-
-        // 产卵数量：基础1个 + 每个蛆块+1
-        int count = 1 + currentMaggotsBonus;
-
-        // 消耗对应数量的粪便
-        ItemStack feces = getStackInSlot(SLOT_FECES);
-        feces.shrink(count);
-        if (feces.isEmpty()) {
-            setStackInSlot(SLOT_FECES, ItemStack.EMPTY);
+    private boolean breed(FlyType.Type first, FlyType.Type second, PFlyRecipes.BreedingMatch match, int foodCost) {
+        // Stage the complete batch before consuming food. Partly filled slots may hold incompatible fly types.
+        ItemStack[] outputs = new ItemStack[SLOT_OUTPUT_3 - SLOT_OUTPUT_1 + 1];
+        for (int i = 0; i < outputs.length; i++) {
+            outputs[i] = itemHandler.getStackInSlot(SLOT_OUTPUT_1 + i).copy();
+        }
+        int offspring = foodCost * match.offspringPerFood();
+        for (int i = 0; i < offspring; i++) {
+            ItemStack child = FlyItem.withType(match.roll(level, first, second));
+            if (!insertChild(outputs, child)) return false;
         }
 
-        // 每个产物独立进行变异判定
-        for (int j = 0; j < count; j++) {
-            PFlyRecipes.MutationResult result = PFlyRecipes.tryMutate(level, type1, type2);
-            ItemStack flyProduct = FlyItem.withType(result.result());
-            flyProduct.setCount(1);
-
-            // 尝试放入输出槽
-            for (int i = SLOT_OUTPUT_1; i <= SLOT_OUTPUT_3; i++) {
-                ItemStack remainder = tryInsert(i, flyProduct.copy());
-                if (remainder.isEmpty()) {
-                    break;
-                }
-                flyProduct = remainder;
+        ItemStack food = itemHandler.getStackInSlot(SLOT_FECES);
+        itemHandler.setStackInSlot(SLOT_FECES, food.copyWithCount(food.getCount() - foodCost));
+        for (int i = 0; i < outputs.length; i++) {
+            int slot = SLOT_OUTPUT_1 + i;
+            if (!ItemStack.matches(itemHandler.getStackInSlot(slot), outputs[i])) {
+                itemHandler.setStackInSlot(slot, outputs[i]);
             }
         }
+        return true;
     }
 
-    private ItemStack tryInsert(int slot, ItemStack stack) {
-        ItemStack current = getStackInSlot(slot);
-        if (current.isEmpty()) {
-            setStackInSlot(slot, stack.copy());
-            return ItemStack.EMPTY;
-        }
-        if (ItemStack.isSameItemSameComponents(current, stack)) {
-            int space = current.getMaxStackSize() - current.getCount();
-            int toAdd = Math.min(space, stack.getCount());
-            if (toAdd > 0) {
-                current.grow(toAdd);
-                setStackInSlot(slot, current);
-                stack.shrink(toAdd);
+    private boolean insertChild(ItemStack[] outputs, ItemStack child) {
+        for (int i = 0; i < outputs.length; i++) {
+            ItemStack stack = outputs[i];
+            if (stack.isEmpty()) {
+                outputs[i] = child;
+                return true;
+            }
+            int limit = Math.min(stack.getMaxStackSize(), itemHandler.getSlotLimit(SLOT_OUTPUT_1 + i));
+            if (stack.getCount() < limit && ItemStack.isSameItemSameComponents(stack, child)) {
+                stack.grow(1);
+                return true;
             }
         }
-        return stack;
+        return false;
     }
 
     @Override
@@ -406,21 +419,12 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        input.child("inventory").ifPresent(itemHandler::deserialize);
-        progress = input.getIntOr("progress", 0);
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
     }
 
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    private void syncToClient() {
-        if (level != null && !level.isClientSide()) {
-            BlockState state = getBlockState();
-            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
-        }
     }
 }

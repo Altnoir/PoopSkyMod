@@ -1,0 +1,7 @@
+{
+  "parent": "poopsky:block/template_feces",
+  "textures": {
+    "body": "poopsky:block/golden_feces_body",
+    "top": "poopsky:block/golden_feces_top"
+  }
+}

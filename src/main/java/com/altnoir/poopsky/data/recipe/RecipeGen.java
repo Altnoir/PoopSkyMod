@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.data.recipe;
 
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.generators.ReginthRecipeProvider;
+import com.altnoir.abysslib.reginth.util.entry.BlockEntry;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.compat.PoMods;
 import com.altnoir.poopsky.content.FlyType;
@@ -7,17 +10,9 @@ import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.CompooperType;
 import com.altnoir.poopsky.content.item.p.FlyItem;
 import com.altnoir.poopsky.content.recipe.*;
+import com.altnoir.poopsky.content.recipe.CobblestonerRecipe.SideInput;
 import com.altnoir.poopsky.impl.PoTags;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
-import com.altnoir.poopsky.init.FlyTypes;
-import com.altnoir.poopsky.init.PoBlocks;
-import com.altnoir.poopsky.init.PoItems;
-import com.altnoir.poopsky.init.ToiletTypes;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.generators.RegistrateRecipeProvider;
-import com.tterrag.registrate.util.entry.BlockEntry;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import com.altnoir.poopsky.init.*;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
@@ -28,9 +23,7 @@ import net.minecraft.data.recipes.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -38,18 +31,21 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-
-//import com.simibubi.create.AllItems;
+import java.util.Optional;
 
 public final class RecipeGen {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
-    private static RegistrateRecipeProvider provider;
+    private static ReginthRecipeProvider provider;
     private static HolderLookup.Provider registries;
 
     private RecipeGen() {
@@ -64,28 +60,7 @@ public final class RecipeGen {
     }
 
     public static void register() {
-        REGISTRATE.addDataGenerator(ProviderType.RECIPE, RecipeGen::generate);
-    }
-
-    private static void generate(RegistrateRecipeProvider recipeProvider) {
-        provider = recipeProvider;
-        registries = recipeProvider.registries();
-        buildCookingRecipes(recipeProvider);
-        buildFoodRecipes(recipeProvider);
-        buildItemRecipes(recipeProvider);
-        buildBuildingRecipes(recipeProvider);
-        buildVanillaRecipes(recipeProvider);
-        buildStonecuttingRecipes(recipeProvider);
-        buildToiletRecipes(recipeProvider);
-
-        buildSieveRecipes(recipeProvider);
-        buildCompooperRecipes(recipeProvider);
-        buildPopExplosionRecipes(recipeProvider);
-        buildAnalPressingRecipes(recipeProvider);
-        buildBreedingChestRecipes(recipeProvider);
-        buildFlyBarrelRecipes(recipeProvider);
-        provider = null;
-        registries = null;
+        PoopSky.registrate().addDataGenerator(ProviderType.RECIPE, RecipeGen::generate);
     }
 
     private static Criterion<InventoryChangeTrigger.TriggerInstance> has(ItemLike item) {
@@ -97,487 +72,99 @@ public final class RecipeGen {
     }
 
     private static String getHasName(ItemLike item) {
-        return RegistrateRecipeProvider.getHasName(item);
+        return ReginthRecipeProvider.getHasName(item);
     }
 
     private static String getItemName(ItemLike item) {
-        return RegistrateRecipeProvider.getItemName(item);
+        return ReginthRecipeProvider.getItemName(item);
     }
 
-    private static void buildCookingRecipes(RecipeOutput recipeOutput) {
-        shapeless1x1Recipe(recipeOutput, Blocks.CRIMSON_NYLIUM, Blocks.CRIMSON_FUNGUS, Blocks.NETHERRACK);
-        shapeless1x1Recipe(recipeOutput, Blocks.WARPED_NYLIUM, Blocks.WARPED_FUNGUS, Blocks.NETHERRACK);
-        shapeless1x1Recipe(recipeOutput, Blocks.SLIME_BLOCK, Items.LIME_DYE, PoBlocks.POOLIME_BLOCK);
-
-        smelting(recipeOutput, PoBlocks.POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_POOP_BLOCK, 0.1F, 200, "dried_poop_block");
-        blasting(recipeOutput, PoBlocks.POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_POOP_BLOCK, 0.1F, 100, "dried_poop_block");
-        smelting(recipeOutput, PoBlocks.POOP_BRICKS, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CRACKED_POOP_BRICKS, 0.1F, 200, "cracked_poop_bricks");
-        blasting(recipeOutput, PoBlocks.POOP_BRICKS, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CRACKED_POOP_BRICKS, 0.1F, 100, "cracked_poop_bricks");
-        smelting(recipeOutput, PoBlocks.DRIED_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SMOOTH_POOP_BLOCK, 0.1F, 200, "smooth_poop_block");
-        blasting(recipeOutput, PoBlocks.DRIED_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SMOOTH_POOP_BLOCK, 0.1F, 100, "smooth_poop_block");
-        smelting(recipeOutput, PoBlocks.CHILI_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_CHILI_POOP_BLOCK, 0.1F, 200, "dried_chili_poop_block");
-        blasting(recipeOutput, PoBlocks.CHILI_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_CHILI_POOP_BLOCK, 0.1F, 100, "dried_chili_poop_block");
-        smelting(recipeOutput, PoBlocks.GOLDEN_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_GOLDEN_POOP_BLOCK, 0.1F, 200, "dried_golden_poop_block");
-        blasting(recipeOutput, PoBlocks.GOLDEN_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_GOLDEN_POOP_BLOCK, 0.1F, 100, "dried_golden_poop_block");
-        smelting(recipeOutput, PoBlocks.POOLIME_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.BROWN_TILE_BLOCK, 0.1F, 200, "tile_block");
-        blasting(recipeOutput, PoBlocks.POOLIME_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.BROWN_TILE_BLOCK, 0.1F, 100, "tile_block");
-
-        smelting(recipeOutput, PoBlocks.POOP_SAND, RecipeCategory.BUILDING_BLOCKS, Blocks.BROWN_STAINED_GLASS, 0.1F, 200, "brown_stained_glass");
-
-        campfireCooking(recipeOutput, PoItems.POOP, RecipeCategory.MISC, Items.COCOA_BEANS, 0.35F, 600, "cocoa_beans");
-        smelting(recipeOutput, PoItems.ROUNDWORM, RecipeCategory.MISC, Items.STRING, 0.35F, 200, "roundworm");
-        campfireCooking(recipeOutput, PoItems.ROUNDWORM, RecipeCategory.MISC, Items.STRING, 0.35F, 200, "roundworm");
-        smelting(recipeOutput, PoItems.MAGGOTS_SEEDS, RecipeCategory.BUILDING_BLOCKS, PoItems.BAKED_MAGGOTS, 0.35F, 200, "maggots_seeds");
-        cooking(recipeOutput, SmokingRecipe::new, PoItems.MAGGOTS_SEEDS,
-                RecipeCategory.BUILDING_BLOCKS, PoItems.BAKED_MAGGOTS, 0.35F, 100, "maggots_seeds", "_from_smoking");
+    private static void cobblestonerRecipe(RecipeOutput recipeOutput, String name, SideInput first, SideInput second,
+                                           @Nullable Block below, Block result) {
+        var recipe = new CobblestonerRecipe(List.of(first, second), Optional.ofNullable(below), new ItemStack(result));
+        recipeOutput.accept(PoopSky.loc(PoRecipes.COBBLESTONER.folder() + "/" + name), recipe, null);
     }
 
-    private static void buildFoodRecipes(RecipeOutput recipeOutput) {
-        provider.shaped(RecipeCategory.FOOD, PoItems.POOP_BREAD)
-                .pattern("PMP")
-                .define('P', PoItems.POOP)
-                .define('M', PoItems.MAGGOTS_SEEDS)
-                .unlockedBy(getItemName(PoItems.MAGGOTS_SEEDS), has(PoItems.MAGGOTS_SEEDS))
+    private static void generate(ReginthRecipeProvider recipeOutput) {
+        provider = recipeOutput;
+        registries = recipeOutput.registries();
+        provider.shapeless(RecipeCategory.MISC, PoBlocks.ANUS.get(), 2)
+                .requires(PoItems.ROUNDWORM.get())
+                .requires(Items.IRON_INGOT)
+                .unlockedBy("has_roundworm", has(PoItems.ROUNDWORM.get()))
                 .save(recipeOutput);
-        provider.shaped(RecipeCategory.FOOD, PoItems.POOP_MOONCAKE, 2)
-                .pattern("WPW")
-                .define('W', Items.WHEAT)
-                .define('P', PoItems.POOP)
-                .unlockedBy(getItemName(Items.WHEAT), has(Items.WHEAT))
+        provider.shapeless(RecipeCategory.MISC, PoItems.ITEM_ROUNDWORM.get())
+                .requires(PoItems.MAGGOTS_SEEDS.get())
+                .requires(Items.CHEST)
+                .unlockedBy("has_maggot", has(PoItems.MAGGOTS_SEEDS.get()))
                 .save(recipeOutput);
-        provider.shaped(RecipeCategory.FOOD, PoItems.CHILI_POOP_MOONCAKE, 2)
-                .pattern("WPW")
-                .define('W', Items.WHEAT)
-                .define('P', PoItems.CHILI_POOP)
-                .unlockedBy(getItemName(Items.WHEAT), has(Items.WHEAT))
+        provider.shapeless(RecipeCategory.MISC, PoItems.FLUID_ROUNDWORM.get())
+                .requires(PoItems.ROUNDWORM.get())
+                .requires(Items.GLASS_BOTTLE)
+                .unlockedBy("has_roundworm", has(PoItems.ROUNDWORM.get()))
                 .save(recipeOutput);
-        provider.shaped(RecipeCategory.FOOD, PoItems.GOLDEN_POOP_MOONCAKE, 2)
-                .pattern("WPW")
-                .define('W', Items.WHEAT)
-                .define('P', PoItems.GOLDEN_POOP)
-                .unlockedBy(getItemName(Items.WHEAT), has(Items.WHEAT))
+        provider.shapeless(RecipeCategory.MISC, PoItems.ENERGY_ROUNDWORM.get())
+                .requires(PoItems.ROUNDWORM.get())
+                .requires(Items.REDSTONE)
+                .unlockedBy("has_roundworm", has(PoItems.ROUNDWORM.get()))
                 .save(recipeOutput);
-        provider.shapeless(RecipeCategory.FOOD, PoItems.POOP_DUMPLINGS)
-                .requires(PoItems.POOP_BALL.get())
-                .requires(ItemTags.LEAVES)
-                .unlockedBy(getItemName(PoItems.POOP_BALL.get()), has(PoItems.POOP_BALL.get()))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.FOOD, PoItems.POOP_SOUP)
-                .requires(Items.BOWL)
-                .requires(PoItems.POOP)
-                .requires(PoItems.MAGGOTS_SEEDS)
-                .requires(PoItems.URINE_BOTTLE)
-                .unlockedBy(getItemName(PoItems.MAGGOTS_SEEDS), has(PoItems.MAGGOTS_SEEDS))
-                .save(recipeOutput);
-
-        provider.shapeless(RecipeCategory.FOOD, PoItems.POOBURGER_MEAT.get(), 3)
-                .requires(PoItems.POOP, 3)
-                .requires(Items.EGG)
-                .unlockedBy(getItemName(PoItems.POOP), has(PoItems.POOP))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.FOOD, PoItems.POOBURGER.get())
-                .requires(Items.BREAD)
-                .requires(PoItems.POOBURGER_MEAT)
-                .requires(PoItems.SEEDBED_CURSE)
-                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.FOOD, PoItems.POOPSICLE.get(), 2)
-                .requires(Items.STICK)
-                .requires(PoItems.SEEDBED_CURSE)
-                .requires(Items.SNOWBALL)
-                .requires(PoItems.MAGGOTS_SEEDS)
-                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.FOOD, PoItems.POODDING.get(), 2)
-                .requires(PoItems.POOP_BALL)
-                .requires(Items.EGG).requires(Items.SUGAR)
-                .unlockedBy(getItemName(PoItems.POOP_BALL), has(PoItems.POOP_BALL))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.FOOD, PoBlocks.POOP_CAKE.get())
-                .pattern("MMM")
-                .pattern("SES")
-                .pattern("PPP")
-                .define('M', PoItems.MAGGOTS_SEEDS)
-                .define('S', Items.SUGAR).define('E', Items.EGG)
-                .define('P', PoItems.POOP)
-                .unlockedBy(getItemName(PoItems.MAGGOTS_SEEDS), has(PoItems.MAGGOTS_SEEDS))
-                .save(recipeOutput);
-
-        provider.shapeless(RecipeCategory.BUILDING_BLOCKS, PoBlocks.MUSHROOM_BED.get())
-                .requires(Items.BROWN_MUSHROOM)
-                .requires(Items.RED_MUSHROOM)
-                .unlockedBy(getItemName(Items.BROWN_MUSHROOM), has(Items.BROWN_MUSHROOM))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.FOOD, Items.MUSHROOM_STEW)
-                .requires(PoBlocks.MUSHROOM_BED.get())
-                .requires(Items.BOWL)
-                .unlockedBy(getItemName(PoBlocks.MUSHROOM_BED.get()), has(PoBlocks.MUSHROOM_BED.get()))
-                .save(recipeOutput);
-    }
-
-    private static void buildItemRecipes(RecipeOutput recipeOutput) {
-        offer2x2CompactingRecipe(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SALTPETER_BLOCK, PoItems.SALTPETER_SHARD);
-        provider.shapeless(RecipeCategory.MISC, PoItems.JINKELA, 4)
-                .requires(PoItems.POOP)
-                .requires(PoItems.UREA)
-                .requires(PoItems.SALTPETER_SHARD)
-                .unlockedBy(getItemName(PoItems.UREA), has(PoItems.UREA))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.MISC, PoItems.TOILET_PLUG_WAND)
-                .requires(PoItems.TOILET_PLUG.get())
-                .requires(PoItems.POOP.get())
-                .requires(Items.ENDER_EYE)
-                .unlockedBy(getItemName(Items.ENDER_EYE), has(Items.ENDER_EYE))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.MISC, PoItems.RETURN_TOTEM.get(), 8)
-                .pattern(" S ")
-                .pattern("GEG")
-                .pattern(" G ")
-                .define('G', Items.GOLD_INGOT)
-                .define('S', PoBlocks.SHIT)
-                .define('E', Items.ECHO_SHARD)
-                .unlockedBy(getItemName(Items.ECHO_SHARD), has(Items.ECHO_SHARD))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.MISC, PoItems.TOTEM_OF_UNPOOPING.get(), 8)
-                .pattern(" S ")
-                .pattern("GEG")
-                .pattern(" G ")
-                .define('S', PoBlocks.SHIT)
-                .define('E', Items.ENCHANTED_GOLDEN_APPLE)
-                .define('G', Tags.Items.GUNPOWDERS)
-                .unlockedBy(getItemName(Items.ENCHANTED_GOLDEN_APPLE), has(Items.ENCHANTED_GOLDEN_APPLE))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.MISC, PoItems.TOKEN.get(), 4)
-                .pattern("RRR")
-                .pattern("RER")
-                .pattern("RRR")
-                .define('R', PoItems.ROUNDWORM.get())
-                .define('E', Items.NAUTILUS_SHELL)
-                .unlockedBy(getItemName(PoItems.ROUNDWORM), has(PoItems.ROUNDWORM))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.MISC, PoItems.TIME_BELL)
-                .requires(Items.BELL)
-                .requires(PoItems.POOP.get())
-                .requires(Items.DRAGON_EGG)
-                .unlockedBy(getItemName(Items.DRAGON_EGG), has(Items.DRAGON_EGG))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.MISC, PoItems.FLUSH_TOILET_CART.get())
-                .pattern("ITI")
+        provider.shaped(RecipeCategory.MISC, PoBlocks.REGENERATION_CHAMBER)
+                .pattern("IRI")
+                .pattern("GAG")
+                .pattern("IPI")
                 .define('I', Items.IRON_INGOT)
-                .define('T', PoBlocks.FLUSH_TOILET)
-                .unlockedBy(getItemName(PoBlocks.FLUSH_TOILET), has(PoBlocks.FLUSH_TOILET))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.MISC, PoItems.GOLDEN_FLUSH_TOILET_CART.get())
-                .pattern("ITI")
-                .define('I', Items.IRON_INGOT)
-                .define('T', PoBlocks.GOLDEN_FLUSH_TOILET)
-                .unlockedBy(getItemName(PoBlocks.GOLDEN_FLUSH_TOILET), has(PoBlocks.GOLDEN_FLUSH_TOILET))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.TRANSPORTATION, PoItems.POP_TNT_MINECART)
-                .requires(PoBlocks.POP)
-                .requires(Items.MINECART)
-                .unlockedBy(getHasName(PoBlocks.POP), has(PoBlocks.POP))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.MISC, PoItems.LAWRENCE_MUSIC_DISC)
-                .requires(Tags.Items.MUSIC_DISCS)
-                .requires(PoItems.POOP)
-                .unlockedBy(getItemName(PoItems.POOP), has(PoItems.POOP))
-                .save(recipeOutput);
-
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, Items.COBWEB)
-                .pattern("S S")
-                .pattern(" P ")
-                .pattern("S S")
-                .define('P', PoItems.POOP_BALL)
-                .define('S', PoItems.MAGGOTS_SEEDS)
-                .unlockedBy(getItemName(PoItems.MAGGOTS_SEEDS), has(PoItems.MAGGOTS_SEEDS))
-                .save(recipeOutput, getConversionRecipeName(PoItems.MAGGOTS_SEEDS));
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoItems.WITHER_POOP_BALL.get(), 8)
-                .pattern("PPP")
-                .pattern("PSP")
-                .pattern("PPP")
-                .define('P', PoItems.POOP_BALL)
-                .define('S', Items.WITHER_ROSE)
-                .unlockedBy(getItemName(Items.WITHER_ROSE), has(Items.WITHER_ROSE))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoItems.GOLDEN_POOP.get())
-                .pattern("PPP")
-                .pattern("PSP")
-                .pattern("PPP")
-                .define('P', Items.GOLD_NUGGET)
-                .define('S', PoItems.POOP)
-                .unlockedBy(getItemName(Items.GOLD_NUGGET), has(Items.GOLD_NUGGET))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.FOOD, PoItems.SEEDBED_CURSE.get())
-                .requires(Items.ROTTEN_FLESH, 4)
-                .requires(PoItems.POOP_BALL)
-                .requires(PoItems.POOP, 4)
-                .unlockedBy(getItemName(Items.ROTTEN_FLESH), has(Items.ROTTEN_FLESH))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.FOOD, PoItems.OMINOUS_FILTHY_INGOT.get())
-                .requires(PoItems.SEEDBED_CURSE, 4)
-                .requires(Items.IRON_INGOT, 4)
-                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
-                .save(recipeOutput);
-        copySmithingTemplate(recipeOutput, PoItems.OMEN_UPGRADE_SMITHING_TEMPLATE, PoBlocks.POOP_BLOCK, PoItems.SEEDBED_CURSE);
-        provider.shaped(RecipeCategory.FOOD, PoItems.MILOS_SWORD)
-                .pattern("BOB")
-                .pattern(" O ")
-                .pattern(" P ")
-                .define('B', Items.BONE)
-                .define('O', PoItems.OMINOUS_FILTHY_INGOT)
-                .define('P', PoItems.TOILET_PLUG)
-                .unlockedBy(getItemName(PoItems.OMINOUS_FILTHY_INGOT), has(PoItems.OMINOUS_FILTHY_INGOT))
-                .save(recipeOutput);
-        spallToolRecipes(recipeOutput);
-        // 盔甲
-        omenSmithing(recipeOutput, Items.GOLDEN_CHESTPLATE, RecipeCategory.COMBAT, PoItems.OMEN_CHESTPLATE.get());
-        omenSmithing(recipeOutput, Items.GOLDEN_LEGGINGS, RecipeCategory.COMBAT, PoItems.OMEN_LEGGINGS.get());
-        omenSmithing(recipeOutput, Items.GOLDEN_HELMET, RecipeCategory.COMBAT, PoItems.OMEN_HELMET.get());
-        omenSmithing(recipeOutput, Items.GOLDEN_BOOTS, RecipeCategory.COMBAT, PoItems.OMEN_BOOTS.get());
-    }
-
-    private static void buildBuildingRecipes(RecipeOutput recipeOutput) {
-        offer2x2CompactingRecipe(recipeOutput, PoBlocks.POOP_BLOCK, PoItems.POOP);
-        blockFamilyRecipes(recipeOutput, PoBlocks.POOP_FAMILY);
-
-        offer2x2CompactingRecipe(recipeOutput, PoBlocks.CHILI_POOP_BLOCK, PoItems.CHILI_POOP);
-        blockFamilyRecipes(recipeOutput, PoBlocks.CHILI_POOP_FAMILY);
-
-        offer2x2CompactingRecipe(recipeOutput, PoBlocks.GOLDEN_POOP_BLOCK, PoItems.GOLDEN_POOP);
-        blockFamilyRecipes(recipeOutput, PoBlocks.GOLDEN_POOP_FAMILY);
-
-        blockFamilyRecipes(recipeOutput, PoBlocks.DRIED_POOP_BLOCK_FAMILY);
-
-        blockFamilyRecipes(recipeOutput, PoBlocks.SMOOTH_POOP_BLOCK_FAMILY);
-
-        offer2x2CompactingRecipe(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CUT_POOP_BLOCK, PoBlocks.DRIED_POOP_BLOCK, 4);
-        blockFamilyRecipes(recipeOutput, PoBlocks.CUT_POOP_BLOCK_FAMILY);
-
-        offer2x2CompactingRecipe(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BRICKS, PoBlocks.POOP_BLOCK, 4);
-        blockFamilyRecipes(recipeOutput, PoBlocks.POOP_BRICK_FAMILY);
-
-        create1x2ShapelessFrom(recipeOutput, PoBlocks.MOSSY_POOP_BRICKS, PoBlocks.POOP_BRICKS, Blocks.MOSS_BLOCK);
-        create1x2ShapelessFrom(recipeOutput, PoBlocks.MOSSY_POOP_BRICKS, PoBlocks.POOP_BRICKS, Blocks.VINE);
-        blockFamilyRecipes(recipeOutput, PoBlocks.MOSSY_POOP_BRICK_FAMILY);
-
-        PoBlocks.COLORED_TILE_BLOCK_FAMILIES.forEach(family -> blockFamilyRecipes(recipeOutput, family));
-        tileBlockDyeingRecipes(recipeOutput);
-        ginkgoWoodRecipes(recipeOutput);
-        primoWoodRecipes(recipeOutput);
-
-        nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.POOP_BALL, RecipeCategory.BUILDING_BLOCKS, PoBlocks.RAW_POOP_BLOCK);
-        nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.SAPLING_POOP_BALL, RecipeCategory.BUILDING_BLOCKS, PoBlocks.RAW_SAPLING_POOP_BLOCK);
-        nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.SEA_POOP_BALL, RecipeCategory.BUILDING_BLOCKS, PoBlocks.RAW_SEA_POOP_BLOCK);
-        nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.WITHER_POOP_BALL, RecipeCategory.BUILDING_BLOCKS, PoBlocks.RAW_WITHER_POOP_BLOCK);
-        nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.MAGGOTS_SEEDS, RecipeCategory.BUILDING_BLOCKS, PoBlocks.MAGGOTS_BLOCK);
-        nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.ROUNDWORM, RecipeCategory.BUILDING_BLOCKS, PoBlocks.ROUNDWORM_BLOCK);
-
-        threeBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.POOP, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SHIT);
-        threeBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.CHILI_POOP, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CHILI_SHIT);
-        threeBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.GOLDEN_POOP, RecipeCategory.BUILDING_BLOCKS, PoBlocks.GOLDEN_SHIT);
-
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BLOCK)
-                .pattern("P")
-                .pattern("P")
-                .define('P', PoBlocks.POOP_SLAB)
-                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
-                .save(recipeOutput, getConversionRecipeName(PoBlocks.POOP_BLOCK) + "_from_slab");
-
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BLOCK)
-                .pattern("PP")
-                .define('P', PoBlocks.POOP_VERTICAL_SLAB)
-                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
-                .save(recipeOutput, getConversionRecipeName(PoBlocks.POOP_BLOCK) + "_from_vertical_slab");
-
-        provider.shapeless(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BUTTON)
-                .requires(PoItems.POOP.get())
-                .unlockedBy(getItemName(PoItems.POOP), has(PoItems.POOP))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_PRESSURE_PLATE)
-                .pattern("PP")
-                .define('P', PoItems.POOP)
-                .unlockedBy(getItemName(PoItems.POOP), has(PoItems.POOP))
-                .save(recipeOutput);
-
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_FENCE, 3)
-                .pattern("BPB")
-                .pattern("BPB")
-                .define('B', PoBlocks.POOP_BLOCK)
-                .define('P', PoItems.POOP)
-                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_FENCE_GATE)
-                .pattern("PBP")
-                .pattern("PBP")
-                .define('B', PoBlocks.POOP_BLOCK)
-                .define('P', PoItems.POOP)
-                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
-                .save(recipeOutput);
-
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_DOOR, 3)
-                .pattern("PP")
-                .pattern("PP")
-                .pattern("PP")
-                .define('P', PoBlocks.POOP_VERTICAL_SLAB)
-                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_TRAPDOOR, 2)
-                .pattern("PPP")
-                .pattern("PPP")
-                .define('P', PoBlocks.POOP_SLAB)
-                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
-                .save(recipeOutput);
-
-        provider.shapeless(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BLOCK, 4)
-                .requires(PoBlocks.POOP_EMPTY_LOG)
-                .unlockedBy(getItemName(PoBlocks.POOP_LOG), has(PoBlocks.POOP_LOG))
-                .save(recipeOutput, getConversionRecipeName(PoBlocks.POOP_BLOCK, PoBlocks.POOP_EMPTY_LOG));
-        provider.shapeless(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BLOCK, 4)
-                .requires(PoBlocks.STRIPPED_POOP_EMPTY_LOG)
-                .unlockedBy(getItemName(PoBlocks.POOP_LOG), has(PoBlocks.POOP_LOG))
-                .save(recipeOutput, getConversionRecipeName(PoBlocks.POOP_BLOCK, PoBlocks.STRIPPED_POOP_EMPTY_LOG));
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_WOOD, 3)
-                .pattern("LL")
-                .pattern("LL")
-                .define('L', PoBlocks.POOP_LOG)
-                .unlockedBy(getItemName(PoBlocks.POOP_LOG), has(PoBlocks.POOP_LOG))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.STRIPPED_POOP_WOOD, 3)
-                .pattern("LL")
-                .pattern("LL")
-                .define('L', PoBlocks.STRIPPED_POOP_LOG)
-                .unlockedBy(getItemName(PoBlocks.STRIPPED_POOP_LOG), has(PoBlocks.STRIPPED_POOP_LOG))
-                .save(recipeOutput);
-
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_PIECE, 6)
-                .pattern("PPP")
-                .define('P', PoBlocks.POOP_SLAB)
-                .unlockedBy(getItemName(PoBlocks.POOP_SLAB), has(PoBlocks.POOP_SLAB))
-                .save(recipeOutput);
-
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOPSKY_BLOCK)
-                .pattern("RRR")
-                .pattern("RSR")
-                .pattern("RRR")
-                .define('R', PoItems.ROUNDWORM.get())
-                .define('S', PoTags.Items.SHITS)
-                .unlockedBy(getItemName(PoItems.ROUNDWORM), has(PoItems.ROUNDWORM))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_CRAFTING_TABLE, 8)
-                .pattern("PP")
-                .define('P', PoBlocks.POOP_BLOCK)
-                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
-                .save(recipeOutput);
-
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.COMPOOPER)
-                .pattern("S S")
-                .pattern("S S")
-                .pattern("SSS")
-                .define('S', Blocks.MOSSY_COBBLESTONE_SLAB)
-                .unlockedBy(getItemName(Blocks.MOSSY_COBBLESTONE_SLAB), has(Blocks.MOSSY_COBBLESTONE_SLAB))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.PLACER)
-                .pattern("SSS")
-                .pattern("SPS")
-                .pattern("SAS")
-                .define('S', Blocks.MOSSY_COBBLESTONE)
-                .define('A', Items.REDSTONE)
-                .define('P', PoItems.TOILET_PLUG)
-                .unlockedBy(getItemName(PoItems.TOILET_PLUG), has(PoItems.TOILET_PLUG))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.SIEVE)
-                .pattern("SAS")
-                .pattern("S S")
-                .pattern("S S")
-                .define('S', Blocks.MOSSY_COBBLESTONE_WALL)
-                .define('A', Items.STRING)
-                .unlockedBy(getItemName(Blocks.MOSSY_COBBLESTONE_WALL), has(Blocks.MOSSY_COBBLESTONE_WALL))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.POP)
-                .pattern("SAS")
-                .pattern("ASA")
-                .pattern("SAS")
-                .define('S', Tags.Items.GUNPOWDERS)
-                .define('A', PoBlocks.POOP_BLOCK)
-                .unlockedBy(getItemName(PoItems.KING_OF_DRAGON_FRUIT), has(PoItems.KING_OF_DRAGON_FRUIT))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.MISC, PoItems.FLY_CATCHER)
-                .pattern("RRD")
-                .pattern("RS ")
-                .pattern("S  ")
-                .define('R', PoItems.ROUNDWORM)
-                .define('S', Items.STICK)
-                .define('D', Items.DIAMOND)
-                .unlockedBy(getItemName(Items.DIAMOND), has(Items.DIAMOND))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.REDSTONE, PoBlocks.FLY_BARREL)
-                .requires(Items.BARREL)
-                .requires(PoBlocks.MAGGOTS_BLOCK)
-                .unlockedBy(getItemName(PoBlocks.MAGGOTS_BLOCK), has(PoBlocks.MAGGOTS_BLOCK))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.BREEDING_CHEST)
-                .pattern("CCC")
-                .pattern("CPC")
-                .pattern("CBC")
-                .define('C', PoBlocks.CUT_POOP_BLOCK)
-                .define('P', PoItems.POOP)
-                .define('B', Tags.Items.BARRELS)
-                .unlockedBy(getItemName(PoBlocks.CUT_POOP_BLOCK), has(PoBlocks.CUT_POOP_BLOCK))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.MAGGOTS_CHUNK_LOADER)
-                .pattern(" R ")
-                .pattern("RMR")
-                .pattern("CCC")
                 .define('R', Items.REDSTONE)
-                .define('M', PoBlocks.MAGGOTS_BLOCK)
-                .define('C', PoBlocks.CUT_POOP_BLOCK)
-                .unlockedBy(getItemName(PoBlocks.MAGGOTS_BLOCK), has(PoBlocks.MAGGOTS_BLOCK))
-                .save(recipeOutput);
-
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.BROWN_ARCADE)
-                .pattern("ISI")
-                .pattern("IGI")
-                .pattern("IDI")
-                .define('I', PoItems.OMINOUS_FILTHY_INGOT)
-                .define('S', PoTags.Items.SHITS)
-                .define('G', PoBlocks.GLOW_PRIMO_CAP)
-                .define('D', Blocks.DROPPER)
-                .unlockedBy(getItemName(PoItems.OMINOUS_FILTHY_INGOT), has(PoItems.OMINOUS_FILTHY_INGOT))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.REDSTONE, PoBlocks.RED_ARCADE)
-                .requires(Items.RED_DYE).requires(PoTags.Items.ARCADES)
-                .unlockedBy(getItemName(PoBlocks.BROWN_ARCADE), has(PoBlocks.BROWN_ARCADE))
-                .save(recipeOutput);
-        provider.shapeless(RecipeCategory.REDSTONE, PoBlocks.BLUE_ARCADE)
-                .requires(Items.BLUE_DYE).requires(PoTags.Items.ARCADES)
-                .unlockedBy(getItemName(PoBlocks.BROWN_ARCADE), has(PoBlocks.BROWN_ARCADE))
-                .save(recipeOutput);
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.GACHA_MACHINE)
-                .pattern("III")
-                .pattern("IEI")
-                .pattern("III")
-                .define('I', Items.IRON_INGOT)
-                .define('E', PoTags.Items.EGG)
-                .unlockedBy(getItemName(Items.IRON_INGOT), has(Items.IRON_INGOT))
-                .save(recipeOutput);
-
-        offer2x2CompactingRecipe(recipeOutput, PoBlocks.POOLIME_BLOCK.get(), PoItems.POOP_BALL.get());
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOLIME_MAGGOTS_BLOCK.get())
-                .pattern("PPP")
-                .pattern("PMP")
-                .pattern("PPP")
+                .define('G', Blocks.GLASS)
+                .define('A', Items.GOLDEN_APPLE)
                 .define('P', PoBlocks.POOP_BLOCK)
-                .define('M', PoBlocks.MAGGOTS_BLOCK)
-                .unlockedBy(getItemName(PoBlocks.MAGGOTS_BLOCK), has(PoBlocks.MAGGOTS_BLOCK))
+                .unlockedBy("has_poop_block", has(PoBlocks.POOP_BLOCK))
                 .save(recipeOutput);
+        buildSmeltingRecipes(recipeOutput);
+        buildItemRecipes(recipeOutput);
+        buildMaggotDyeRecipes(recipeOutput);
+        buildBlockRecipes(recipeOutput);
+        buildVanillaRecipes(recipeOutput);
+        buildStonecuttingRecipes(recipeOutput);
+        buildToiletRecipes(recipeOutput);
 
-        provider.shapeless(RecipeCategory.FOOD, PoItems.FASTING_PILL.get())
-                .requires(PoTags.Items.POOPS).requires(PoTags.Items.POOP_MOONCAKES).requires(PoTags.Items.SHITS)
-                .requires(PoItems.POOP_BALL).requires(PoBlocks.ROUNDWORM_BLOCK).requires(PoItems.POOP_DUMPLINGS)
-                .requires(PoItems.KING_OF_DRAGON_FRUIT).requires(PoBlocks.POOP_CAKE).requires(PoItems.POOBURGER_MEAT)
-                .unlockedBy(getItemName(PoItems.POOBURGER_MEAT), has(PoBlocks.ROUNDWORM_BLOCK))
+        buildSieveRecipes(recipeOutput);
+        buildCompooperRecipes(recipeOutput);
+        buildPopExplosionRecipes(recipeOutput);
+        buildAnalPressingRecipes(recipeOutput);
+        buildCobblestonerRecipes(recipeOutput);
+        buildAltarRecipes(recipeOutput);
+        buildFlyBarrelRecipes(recipeOutput);
+        buildBreedingChestRecipes(recipeOutput);
+
+        provider = null;
+        registries = null;
+    }
+
+    private static void smelting(RecipeOutput recipeOutput, TagKey<Item> ingredient, ItemLike ingredientName, RecipeCategory category,
+                                 ItemLike result, float experience, int cookingTime, String group) {
+        cooking(recipeOutput, RecipeSerializer.SMELTING_RECIPE, SmeltingRecipe::new, ingredient, ingredientName,
+                category, result, experience, cookingTime, group, "_from_smelting");
+    }
+
+    private static void mooncakeRecipe(RecipeOutput recipeOutput, ItemLike result, ItemLike filling) {
+        provider.shaped(RecipeCategory.FOOD, result, 2)
+                .pattern("WPW")
+                .define('W', Items.WHEAT)
+                .define('P', filling)
+                .unlockedBy(getItemName(Items.WHEAT), has(Items.WHEAT))
                 .save(recipeOutput);
+    }
+
+    private static <T extends AbstractCookingRecipe> void cooking(
+            RecipeOutput recipeOutput, RecipeSerializer<T> serializer, AbstractCookingRecipe.Factory<T> recipeFactory,
+            TagKey<Item> ingredient, ItemLike ingredientName, RecipeCategory category, ItemLike result, float experience, int cookingTime,
+            String group, String suffix) {
+        SimpleCookingRecipeBuilder.generic(
+                        Ingredient.of(ingredient), category, result, experience, cookingTime, serializer, recipeFactory
+                )
+                .group(group)
+                .unlockedBy(getHasName(ingredientName), has(ingredient))
+                .save(recipeOutput, PoopSky.loc(getItemName(result) + suffix + "_" + getItemName(ingredientName)));
     }
 
     private static void buildVanillaRecipes(RecipeOutput recipeOutput) {
@@ -815,6 +402,9 @@ public final class RecipeGen {
                     .save(recipeOutput, getModConversionRecipeName(entry.input(), entry.output()));
         }
 
+        recipeOutput.accept(PoopSky.loc(PoRecipes.ANAL_PRESSING.folder() + "/toilet_end_portal"),
+                new AnalPressingRecipe(Ingredient.of(PoBlocks.SHADOW_BLOCK), AnalPressingRecipe.Structure.HARD_TOILET), null);
+
         AnalPressingRecipeBuilder.analPressing(Blocks.COAL_BLOCK, Blocks.WITHER_SKELETON_SKULL)
                 .replaceTarget(Blocks.SKELETON_SKULL)
                 .unlockedBy(getItemName(Blocks.COAL_BLOCK), has(Blocks.WITHER_SKELETON_SKULL))
@@ -935,6 +525,352 @@ public final class RecipeGen {
                 .save(createLoaded, "raw_poop_block_has_create");*/
     }
 
+    private static void buildSmeltingRecipes(RecipeOutput recipeOutput) {
+        shapeless1x1Recipe(recipeOutput, Blocks.CRIMSON_NYLIUM, Blocks.CRIMSON_FUNGUS, Blocks.NETHERRACK);
+        shapeless1x1Recipe(recipeOutput, Blocks.WARPED_NYLIUM, Blocks.WARPED_FUNGUS, Blocks.NETHERRACK);
+        shapeless1x1Recipe(recipeOutput, Blocks.SLIME_BLOCK, Items.LIME_DYE, PoBlocks.POOLIME_BLOCK);
+
+        smelting(recipeOutput, PoBlocks.POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_POOP_BLOCK, 0.1F, 200, "dried_poop_block");
+        blasting(recipeOutput, PoBlocks.POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_POOP_BLOCK, 0.1F, 100, "dried_poop_block");
+        smelting(recipeOutput, PoBlocks.POOP_BRICKS, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CRACKED_POOP_BRICKS, 0.1F, 200, "cracked_poop_bricks");
+        blasting(recipeOutput, PoBlocks.POOP_BRICKS, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CRACKED_POOP_BRICKS, 0.1F, 100, "cracked_poop_bricks");
+        smelting(recipeOutput, PoBlocks.DRIED_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SMOOTH_POOP_BLOCK, 0.1F, 200, "smooth_poop_block");
+        blasting(recipeOutput, PoBlocks.DRIED_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SMOOTH_POOP_BLOCK, 0.1F, 100, "smooth_poop_block");
+        smelting(recipeOutput, PoBlocks.CHILI_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_CHILI_POOP_BLOCK, 0.1F, 200, "dried_chili_poop_block");
+        blasting(recipeOutput, PoBlocks.CHILI_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_CHILI_POOP_BLOCK, 0.1F, 100, "dried_chili_poop_block");
+        smelting(recipeOutput, PoBlocks.GOLDEN_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_GOLDEN_POOP_BLOCK, 0.1F, 200, "dried_golden_poop_block");
+        blasting(recipeOutput, PoBlocks.GOLDEN_POOP_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.DRIED_GOLDEN_POOP_BLOCK, 0.1F, 100, "dried_golden_poop_block");
+        smelting(recipeOutput, PoBlocks.POOLIME_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.BROWN_TILE_BLOCK, 0.1F, 200, "tile_block");
+        blasting(recipeOutput, PoBlocks.POOLIME_BLOCK, RecipeCategory.BUILDING_BLOCKS, PoBlocks.BROWN_TILE_BLOCK, 0.1F, 100, "tile_block");
+
+        smelting(recipeOutput, PoBlocks.POOP_SAND, RecipeCategory.BUILDING_BLOCKS, Blocks.BROWN_STAINED_GLASS, 0.1F, 200, "brown_stained_glass");
+
+        campfireCooking(recipeOutput, PoItems.POOP, RecipeCategory.MISC, Items.COCOA_BEANS, 0.35F, 600, "cocoa_beans");
+        smelting(recipeOutput, PoItems.ROUNDWORM, RecipeCategory.MISC, Items.STRING, 0.35F, 200, "roundworm");
+        campfireCooking(recipeOutput, PoItems.ROUNDWORM, RecipeCategory.MISC, Items.STRING, 0.35F, 200, "roundworm");
+        smelting(recipeOutput, PoTags.Items.MAGGOTS, PoItems.MAGGOTS_SEEDS, RecipeCategory.BUILDING_BLOCKS, PoItems.BAKED_MAGGOTS, 0.35F, 200, "maggots_seeds");
+        cooking(recipeOutput, RecipeSerializer.SMOKING_RECIPE, SmokingRecipe::new, PoTags.Items.MAGGOTS, PoItems.MAGGOTS_SEEDS,
+                RecipeCategory.BUILDING_BLOCKS, PoItems.BAKED_MAGGOTS, 0.35F, 100, "maggots_seeds", "_from_smoking");
+        smelting(recipeOutput, PoBlocks.ROUNDWORM_BLOCK, RecipeCategory.BUILDING_BLOCKS, Items.SAND, 0.1F, 200, "roundworm_block");
+    }
+
+    private static void buildItemRecipes(RecipeOutput recipeOutput) {
+        provider.shaped(RecipeCategory.FOOD, PoItems.POOP_BREAD)
+                .pattern("PMP")
+                .define('P', PoItems.POOP)
+                .define('M', PoTags.Items.MAGGOTS)
+                .unlockedBy(getItemName(PoItems.MAGGOTS_SEEDS), has(PoTags.Items.MAGGOTS))
+                .save(recipeOutput);
+        mooncakeRecipe(recipeOutput, PoItems.POOP_MOONCAKE, PoItems.POOP);
+        mooncakeRecipe(recipeOutput, PoItems.CHILI_POOP_MOONCAKE, PoItems.CHILI_POOP);
+        mooncakeRecipe(recipeOutput, PoItems.GOLDEN_POOP_MOONCAKE, PoItems.GOLDEN_POOP);
+        provider.shapeless(RecipeCategory.FOOD, PoItems.POOP_DUMPLINGS)
+                .requires(PoItems.POOP_BALL.get())
+                .requires(ItemTags.LEAVES)
+                .unlockedBy(getItemName(PoItems.POOP_BALL.get()), has(PoItems.POOP_BALL.get()))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.FOOD, PoItems.POOP_SOUP)
+                .requires(Items.BOWL)
+                .requires(PoItems.POOP)
+                .requires(PoTags.Items.MAGGOTS)
+                .requires(PoItems.URINE_BOTTLE)
+                .unlockedBy(getItemName(PoItems.MAGGOTS_SEEDS), has(PoTags.Items.MAGGOTS))
+                .save(recipeOutput);
+
+        provider.shapeless(RecipeCategory.FOOD, PoItems.POOBURGER_MEAT.get(), 3)
+                .requires(PoItems.POOP, 3)
+                .requires(Items.EGG)
+                .unlockedBy(getItemName(PoItems.POOP), has(PoItems.POOP))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.FOOD, PoItems.POOBURGER.get())
+                .requires(Items.BREAD)
+                .requires(PoItems.POOBURGER_MEAT)
+                .requires(PoItems.SEEDBED_CURSE)
+                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.FOOD, PoItems.CHILI_POOBURGER.get())
+                .requires(Items.BREAD)
+                .requires(PoItems.POOBURGER_MEAT)
+                .requires(PoItems.SEEDBED_CURSE).requires(PoItems.CHILI_POOP)
+                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.FOOD, PoItems.GOLDEN_POOBURGER.get())
+                .requires(Items.BREAD)
+                .requires(PoItems.POOBURGER_MEAT)
+                .requires(PoItems.SEEDBED_CURSE).requires(PoItems.GOLDEN_POOP)
+                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.FOOD, PoItems.WITHER_POOBURGER.get())
+                .requires(Items.BREAD)
+                .requires(PoItems.POOBURGER_MEAT)
+                .requires(PoItems.SEEDBED_CURSE).requires(PoItems.WITHER_POOP_BALL)
+                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.FOOD, PoItems.POOPSICLE.get(), 2)
+                .requires(Items.STICK)
+                .requires(PoItems.SEEDBED_CURSE)
+                .requires(Items.SNOWBALL)
+                .requires(PoTags.Items.MAGGOTS)
+                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.FOOD, PoItems.POODDING.get(), 2)
+                .requires(PoItems.POOP_BALL)
+                .requires(Items.EGG).requires(Items.SUGAR)
+                .unlockedBy(getItemName(PoItems.POOP_BALL), has(PoItems.POOP_BALL))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.FOOD, PoBlocks.POOP_CAKE.get())
+                .pattern("MMM")
+                .pattern("SES")
+                .pattern("PPP")
+                .define('M', PoTags.Items.MAGGOTS)
+                .define('S', Items.SUGAR).define('E', Items.EGG)
+                .define('P', PoItems.POOP)
+                .unlockedBy(getItemName(PoItems.MAGGOTS_SEEDS), has(PoTags.Items.MAGGOTS))
+                .save(recipeOutput);
+
+        provider.shapeless(RecipeCategory.BUILDING_BLOCKS, PoBlocks.MUSHROOM_BED.get())
+                .requires(Items.BROWN_MUSHROOM)
+                .requires(Items.RED_MUSHROOM)
+                .unlockedBy(getItemName(Items.BROWN_MUSHROOM), has(Items.BROWN_MUSHROOM))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.FOOD, Items.MUSHROOM_STEW)
+                .requires(PoBlocks.MUSHROOM_BED.get())
+                .requires(Items.BOWL)
+                .unlockedBy(getItemName(PoBlocks.MUSHROOM_BED.get()), has(PoBlocks.MUSHROOM_BED.get()))
+                .save(recipeOutput);
+
+        offer2x2CompactingRecipe(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SALTPETER_BLOCK, PoItems.SALTPETER_SHARD);
+        provider.shapeless(RecipeCategory.MISC, PoItems.JINKELA, 4)
+                .requires(PoItems.POOP)
+                .requires(PoItems.UREA)
+                .requires(PoItems.SALTPETER_SHARD)
+                .unlockedBy(getItemName(PoItems.UREA), has(PoItems.UREA))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.TOOLS, PoItems.POOPSKY_WAND)
+                .requires(PoItems.TOILET_PLUG)
+                .requires(PoBlocks.POOPSKY_BLOCK)
+                .unlockedBy(getItemName(PoItems.TOILET_PLUG), has(PoItems.TOILET_PLUG))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.MISC, PoItems.TOILET_PLUG_WAND)
+                .requires(PoItems.TOILET_PLUG.get())
+                .requires(PoItems.POOP.get())
+                .requires(Items.ENDER_EYE)
+                .unlockedBy(getItemName(Items.ENDER_EYE), has(Items.ENDER_EYE))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.MISC, PoItems.FLY_CATCHER)
+                .pattern("RRD")
+                .pattern("RS ")
+                .pattern("S  ")
+                .define('R', PoItems.ROUNDWORM)
+                .define('S', Items.STICK)
+                .define('D', Items.DIAMOND)
+                .unlockedBy(getItemName(Items.DIAMOND), has(Items.DIAMOND))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.TOOLS, PoItems.POOP_ON_A_STICK)
+                .pattern("F  ")
+                .pattern(" P ")
+                .define('F', Items.FISHING_ROD)
+                .define('P', PoItems.POOP)
+                .unlockedBy(getItemName(PoItems.POOP), has(PoItems.POOP))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.MISC, PoItems.RETURN_TOTEM.get(), 8)
+                .pattern(" S ")
+                .pattern("GEG")
+                .pattern(" G ")
+                .define('G', Items.GOLD_INGOT)
+                .define('S', PoBlocks.SHIT)
+                .define('E', Items.ECHO_SHARD)
+                .unlockedBy(getItemName(Items.ECHO_SHARD), has(Items.ECHO_SHARD))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.MISC, PoItems.TOTEM_OF_UNPOOPING.get(), 8)
+                .pattern(" S ")
+                .pattern("GEG")
+                .pattern(" G ")
+                .define('S', PoBlocks.SHIT)
+                .define('E', Items.ENCHANTED_GOLDEN_APPLE)
+                .define('G', Tags.Items.GUNPOWDERS)
+                .unlockedBy(getItemName(Items.ENCHANTED_GOLDEN_APPLE), has(Items.ENCHANTED_GOLDEN_APPLE))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.MISC, PoItems.TOKEN.get(), 4)
+                .pattern("RRR")
+                .pattern("RER")
+                .pattern("RRR")
+                .define('R', PoItems.ROUNDWORM.get())
+                .define('E', Items.NAUTILUS_SHELL)
+                .unlockedBy(getItemName(PoItems.ROUNDWORM), has(PoItems.ROUNDWORM))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.MISC, PoItems.FLUSH_TOILET_CART.get())
+                .pattern("ITI")
+                .define('I', Items.IRON_INGOT)
+                .define('T', PoBlocks.FLUSH_TOILET)
+                .unlockedBy(getItemName(PoBlocks.FLUSH_TOILET), has(PoBlocks.FLUSH_TOILET))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.MISC, PoItems.GOLDEN_FLUSH_TOILET_CART.get())
+                .pattern("ITI")
+                .define('I', Items.IRON_INGOT)
+                .define('T', PoBlocks.GOLDEN_FLUSH_TOILET)
+                .unlockedBy(getItemName(PoBlocks.GOLDEN_FLUSH_TOILET), has(PoBlocks.GOLDEN_FLUSH_TOILET))
+                .save(recipeOutput);
+
+        provider.shapeless(RecipeCategory.TRANSPORTATION, PoItems.POP_TNT_MINECART)
+                .requires(PoBlocks.POP)
+                .requires(Items.MINECART)
+                .unlockedBy(getHasName(PoBlocks.POP), has(PoBlocks.POP))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.MISC, PoItems.LAWRENCE_MUSIC_DISC)
+                .requires(Tags.Items.MUSIC_DISCS)
+                .requires(PoItems.POOP)
+                .unlockedBy(getItemName(PoItems.POOP), has(PoItems.POOP))
+                .save(recipeOutput);
+
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, Items.COBWEB)
+                .pattern("S S")
+                .pattern(" P ")
+                .pattern("S S")
+                .define('P', PoItems.POOP_BALL)
+                .define('S', PoTags.Items.MAGGOTS)
+                .unlockedBy(getItemName(PoItems.MAGGOTS_SEEDS), has(PoTags.Items.MAGGOTS))
+                .save(recipeOutput, getConversionRecipeName(PoItems.MAGGOTS_SEEDS));
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoItems.WITHER_POOP_BALL.get(), 8)
+                .pattern("PPP")
+                .pattern("PSP")
+                .pattern("PPP")
+                .define('P', PoItems.POOP_BALL)
+                .define('S', Items.WITHER_ROSE)
+                .unlockedBy(getItemName(Items.WITHER_ROSE), has(Items.WITHER_ROSE))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoItems.GOLDEN_POOP.get())
+                .pattern("PPP")
+                .pattern("PSP")
+                .pattern("PPP")
+                .define('P', Items.GOLD_NUGGET)
+                .define('S', PoItems.POOP)
+                .unlockedBy(getItemName(Items.GOLD_NUGGET), has(Items.GOLD_NUGGET))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.FOOD, PoItems.SEEDBED_CURSE.get())
+                .requires(Items.ROTTEN_FLESH, 4)
+                .requires(PoItems.POOP_BALL)
+                .requires(PoItems.POOP, 4)
+                .unlockedBy(getItemName(Items.ROTTEN_FLESH), has(Items.ROTTEN_FLESH))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.FOOD, PoItems.OMINOUS_FILTHY_INGOT.get())
+                .requires(PoItems.SEEDBED_CURSE, 4)
+                .requires(Items.IRON_INGOT, 4)
+                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
+                .save(recipeOutput);
+        copySmithingTemplate(recipeOutput, PoItems.OMEN_UPGRADE_SMITHING_TEMPLATE, PoBlocks.POOP_BLOCK, PoItems.SEEDBED_CURSE);
+        provider.shaped(RecipeCategory.FOOD, PoItems.MILOS_SWORD)
+                .pattern("BOB")
+                .pattern(" O ")
+                .pattern(" P ")
+                .define('B', Items.BONE)
+                .define('O', PoItems.OMINOUS_FILTHY_INGOT)
+                .define('P', PoItems.TOILET_PLUG)
+                .unlockedBy(getItemName(PoItems.OMINOUS_FILTHY_INGOT), has(PoItems.OMINOUS_FILTHY_INGOT))
+                .save(recipeOutput);
+        spallToolRecipes(recipeOutput);
+        // 盔甲
+        omenSmithing(recipeOutput, Items.GOLDEN_CHESTPLATE, RecipeCategory.COMBAT, PoItems.OMEN_CHESTPLATE.get());
+        omenSmithing(recipeOutput, Items.GOLDEN_LEGGINGS, RecipeCategory.COMBAT, PoItems.OMEN_LEGGINGS.get());
+        omenSmithing(recipeOutput, Items.GOLDEN_HELMET, RecipeCategory.COMBAT, PoItems.OMEN_HELMET.get());
+        omenSmithing(recipeOutput, Items.GOLDEN_BOOTS, RecipeCategory.COMBAT, PoItems.OMEN_BOOTS.get());
+    }
+
+    private static void buildCobblestonerRecipes(RecipeOutput recipeOutput) {
+        SideInput water = SideInput.of(Fluids.WATER);
+        SideInput lava = SideInput.of(Fluids.LAVA);
+        SideInput urine = SideInput.of(PoFluids.URINE.get());
+        SideInput blueIce = SideInput.of(Blocks.BLUE_ICE);
+
+        cobblestonerRecipe(recipeOutput, "obsidian_from_end_matter", SideInput.of(PoFluids.END_MATTER.get()),
+                SideInput.anyFluidExcept(PoFluids.END_MATTER.get()), null, Blocks.OBSIDIAN);
+        cobblestonerRecipe(recipeOutput, "cobblestone", lava, water, null, Blocks.COBBLESTONE);
+        cobblestonerRecipe(recipeOutput, "stone", lava, water, Blocks.STONE, Blocks.STONE);
+        cobblestonerRecipe(recipeOutput, "obsidian_from_water", lava, water, Blocks.OBSIDIAN, Blocks.OBSIDIAN);
+        cobblestonerRecipe(recipeOutput, "granite_from_water", lava, water, Blocks.GRANITE, Blocks.GRANITE);
+        cobblestonerRecipe(recipeOutput, "diorite_from_water", lava, water, Blocks.DIORITE, Blocks.DIORITE);
+        cobblestonerRecipe(recipeOutput, "andesite_from_water", lava, water, Blocks.ANDESITE, Blocks.ANDESITE);
+        cobblestonerRecipe(recipeOutput, "calcite_from_water", lava, water, Blocks.CALCITE, Blocks.CALCITE);
+        cobblestonerRecipe(recipeOutput, "tuff_from_water", lava, water, Blocks.TUFF, Blocks.TUFF);
+
+        cobblestonerRecipe(recipeOutput, "clay", urine, water, null, Blocks.CLAY);
+        cobblestonerRecipe(recipeOutput, "poolime_block", urine, water, PoBlocks.POOLIME_BLOCK.get(), PoBlocks.POOLIME_BLOCK.get());
+        cobblestonerRecipe(recipeOutput, "coarse_dirt", urine, water, Blocks.COARSE_DIRT, Blocks.COARSE_DIRT);
+
+        cobblestonerRecipe(recipeOutput, "netherrack", lava, urine, null, Blocks.NETHERRACK);
+        cobblestonerRecipe(recipeOutput, "obsidian_from_urine", lava, urine, Blocks.OBSIDIAN, Blocks.OBSIDIAN);
+        cobblestonerRecipe(recipeOutput, "magma_block", lava, urine, Blocks.MAGMA_BLOCK, Blocks.MAGMA_BLOCK);
+
+        cobblestonerRecipe(recipeOutput, "basalt", lava, blueIce, Blocks.SOUL_SOIL, Blocks.BASALT);
+        cobblestonerRecipe(recipeOutput, "dripstone_block", lava, blueIce, PoBlocks.POOP_BLOCK.get(), Blocks.DRIPSTONE_BLOCK);
+        cobblestonerRecipe(recipeOutput, "deepslate", lava, blueIce, PoBlocks.DRIED_POOP_BLOCK.get(), Blocks.DEEPSLATE);
+        cobblestonerRecipe(recipeOutput, "netherrack_from_blue_ice", lava, blueIce, PoBlocks.DRIED_CHILI_POOP_BLOCK.get(), Blocks.NETHERRACK);
+        cobblestonerRecipe(recipeOutput, "end_stone", lava, blueIce, PoBlocks.DRIED_GOLDEN_POOP_BLOCK.get(), Blocks.END_STONE);
+        cobblestonerRecipe(recipeOutput, "prismarine", lava, blueIce, PoBlocks.RAW_SEA_POOP_BLOCK.get(), Blocks.PRISMARINE);
+        cobblestonerRecipe(recipeOutput, "blackstone", lava, blueIce, PoBlocks.RAW_WITHER_POOP_BLOCK.get(), Blocks.BLACKSTONE);
+    }
+
+    private static void buildAltarRecipes(RecipeOutput recipeOutput) {
+        Ingredient primoFungus = Ingredient.of(PoTags.Items.PRIMO_FUNGI);
+        AltarRecipeBuilder.altar(primoFungus, PoItems.SHRINKING_PELLET, 8)
+                .pedestals(Items.KELP, Items.KELP, Items.KELP, Items.KELP,
+                        Items.KELP, Items.KELP, Items.KELP, Items.KELP)
+                .fluid(PoFluids.URINE.get(), 1000)
+                .save(recipeOutput, PoItems.SHRINKING_PELLET.getId().getPath());
+        AltarRecipeBuilder.altar(primoFungus, PoItems.GROWING_PELLET, 8)
+                .pedestals(Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART,
+                        Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART)
+                .fluid(PoFluids.URINE.get(), 1000)
+                .save(recipeOutput, PoItems.GROWING_PELLET.getId().getPath());
+        AltarRecipeBuilder.altar(Blocks.CLAY, PoItems.CLAY_FIGURE)
+                .pedestals(PoItems.POOP, Items.CLAY_BALL, PoItems.POOP, Items.CLAY_BALL,
+                        PoItems.POOP, Items.CLAY_BALL, PoItems.POOP, Items.CLAY_BALL)
+                .duration(200)
+                .save(recipeOutput, PoItems.CLAY_FIGURE.getId().getPath());
+
+        AltarRecipeBuilder.altar(Items.STICK, PoItems.TOILET_PLUG)
+                .pedestals(PoItems.FLY, Items.BREEZE_ROD, Items.BREEZE_ROD, PoItems.OMINOUS_FILTHY_INGOT,
+                        PoItems.OMINOUS_FILTHY_INGOT, PoItems.OMINOUS_FILTHY_INGOT, Items.BREEZE_ROD, Items.BREEZE_ROD)
+                .fluid(PoFluids.URINE.get(), 8000)
+                .duration(800)
+                .save(recipeOutput, PoItems.TOILET_PLUG.getId().getPath());
+        AltarRecipeBuilder.altar(PoItems.TOILET_PLUG, PoItems.DRAGON_FRUIT_WAND)
+                .pedestals(PoItems.KING_OF_DRAGON_FRUIT, PoItems.OMINOUS_FILTHY_INGOT, PoItems.KING_OF_DRAGON_FRUIT, PoItems.OMINOUS_FILTHY_INGOT,
+                        PoItems.KING_OF_DRAGON_FRUIT, PoItems.OMINOUS_FILTHY_INGOT, PoItems.KING_OF_DRAGON_FRUIT, PoItems.OMINOUS_FILTHY_INGOT)
+                .fluid(PoFluids.URINE.get(), 8000)
+                .duration(1600)
+                .save(recipeOutput, PoItems.DRAGON_FRUIT_WAND.getId().getPath());
+        AltarRecipeBuilder.altar(PoBlocks.POOP_BLOCK, PoItems.OMEN_UPGRADE_SMITHING_TEMPLATE)
+                .pedestals(PoItems.UREA, PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get(),
+                        PoItems.UREA, PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get(), PoItems.SEEDBED_CURSE.get())
+                .fluid(PoFluids.URINE.get(), 4000)
+                .duration(1600)
+                .save(recipeOutput, PoItems.OMEN_UPGRADE_SMITHING_TEMPLATE.getId().getPath());
+
+        AltarRecipeBuilder.altar(Blocks.SCULK, PoBlocks.SHADOW_BLOCK)
+                .pedestals(Items.BLAZE_POWDER, Items.ENDER_PEARL, Items.BLAZE_POWDER, Items.ENDER_PEARL,
+                        Items.BLAZE_POWDER, Items.ENDER_PEARL, Items.BLAZE_POWDER, Items.ENDER_PEARL)
+                .duration(6400)
+                .save(recipeOutput, PoBlocks.SHADOW_BLOCK.getId().getPath());
+
+        AltarRecipeBuilder.altar(Items.GUNPOWDER)
+                .pedestals(Items.PACKED_ICE, Items.PACKED_ICE, Items.PACKED_ICE, Items.PACKED_ICE,
+                        Items.PACKED_ICE, Items.PACKED_ICE, Items.PACKED_ICE, Items.PACKED_ICE)
+                .fluid(Fluids.WATER, 8000)
+                .duration(1600)
+                .command("weather rain 6000")
+                .description("jei.poopsky.altar.description.rain")
+                .save(recipeOutput, "rain");
+        AltarRecipeBuilder.altar(Items.LIGHTNING_ROD)
+                .pedestals(Items.GUNPOWDER, Items.PACKED_ICE, Items.GUNPOWDER, Items.PACKED_ICE,
+                        Items.GUNPOWDER, Items.PACKED_ICE, Items.GUNPOWDER, Items.PACKED_ICE)
+                .fluid(Fluids.WATER, 16000)
+                .duration(3200)
+                .command("weather thunder 6000")
+                .description("jei.poopsky.altar.description.thunder")
+                .save(recipeOutput, "thunder");
+    }
+
     private static void buildFlyBarrelRecipes(RecipeOutput recipeOutput) {
         RecipeOutput create = recipeOutput.withConditions(modLoaded(PoMods.CREATE.id()));
         RecipeOutput ae2 = recipeOutput.withConditions(modLoaded(PoMods.AE2.id()));
@@ -956,22 +892,21 @@ public final class RecipeGen {
 
         List<FlyBarrelEntry> recipes = List.of(
                 FlyBarrelEntry.of(FlyTypes.NORMAL.get(), PoItems.MAGGOTS_SEEDS),
-                FlyBarrelEntry.of(FlyTypes.WHITE.get(), Items.BONE_MEAL),
-                FlyBarrelEntry.of(FlyTypes.LIGHT_GRAY.get(), Items.QUARTZ),
-                FlyBarrelEntry.of(FlyTypes.GRAY.get(), Items.GRAVEL),
-                FlyBarrelEntry.of(FlyTypes.BLACK.get(), Items.WITHER_ROSE),
-                FlyBarrelEntry.of(FlyTypes.BROWN.get(), Items.COCOA_BEANS),
-                FlyBarrelEntry.of(FlyTypes.RED.get(), Items.REDSTONE),
-                FlyBarrelEntry.of(FlyTypes.ORANGE.get(), Items.TORCHFLOWER),
-                FlyBarrelEntry.of(FlyTypes.YELLOW.get(), Items.GLOW_BERRIES),
-                FlyBarrelEntry.of(FlyTypes.LIME.get(), Items.SEA_PICKLE),
-                FlyBarrelEntry.of(FlyTypes.GREEN.get(), Items.CACTUS),
-                FlyBarrelEntry.of(FlyTypes.CYAN.get(), Items.PRISMARINE_SHARD),
-                FlyBarrelEntry.of(FlyTypes.LIGHT_BLUE.get(), Items.PRISMARINE_CRYSTALS),
-                FlyBarrelEntry.of(FlyTypes.BLUE.get(), Items.LAPIS_LAZULI),
-                FlyBarrelEntry.of(FlyTypes.PURPLE.get(), Items.CHORUS_FLOWER),
-                FlyBarrelEntry.of(FlyTypes.MAGENTA.get(), Items.SHULKER_SHELL),
-                FlyBarrelEntry.of(FlyTypes.PINK.get(), Items.PINK_PETALS),
+                FlyBarrelEntry.of(FlyTypes.LIGHT_GRAY.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.LIGHT_GRAY)),
+                FlyBarrelEntry.of(FlyTypes.GRAY.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.GRAY)),
+                FlyBarrelEntry.of(FlyTypes.BLACK.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.BLACK)),
+                FlyBarrelEntry.of(FlyTypes.BROWN.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.BROWN)),
+                FlyBarrelEntry.of(FlyTypes.RED.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.RED)),
+                FlyBarrelEntry.of(FlyTypes.ORANGE.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.ORANGE)),
+                FlyBarrelEntry.of(FlyTypes.YELLOW.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.YELLOW)),
+                FlyBarrelEntry.of(FlyTypes.LIME.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.LIME)),
+                FlyBarrelEntry.of(FlyTypes.GREEN.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.GREEN)),
+                FlyBarrelEntry.of(FlyTypes.CYAN.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.CYAN)),
+                FlyBarrelEntry.of(FlyTypes.LIGHT_BLUE.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.LIGHT_BLUE)),
+                FlyBarrelEntry.of(FlyTypes.BLUE.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.BLUE)),
+                FlyBarrelEntry.of(FlyTypes.PURPLE.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.PURPLE)),
+                FlyBarrelEntry.of(FlyTypes.MAGENTA.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.MAGENTA)),
+                FlyBarrelEntry.of(FlyTypes.PINK.get(), PoItems.COLORED_MAGGOTS.get(DyeColor.PINK)),
                 FlyBarrelEntry.of(FlyTypes.IRON.get(), Items.RAW_IRON),
                 FlyBarrelEntry.of(FlyTypes.COPPER.get(), Items.RAW_COPPER),
                 FlyBarrelEntry.of(FlyTypes.GOLD.get(), Items.RAW_GOLD),
@@ -1006,54 +941,55 @@ public final class RecipeGen {
         RecipeOutput ae2 = recipeOutput.withConditions(modLoaded(PoMods.AE2.id()));
         RecipeOutput mekanism = recipeOutput.withConditions(modLoaded(PoMods.MEKANISM.id()));
 
-        record Breeding(String p1, String p2, String result, RecipeOutput output) {
-            static Breeding of(FlyType.Type p1, FlyType.Type p2, FlyType.Type result) {
-                return new Breeding(p1.id(), p2.id(), result.id(), null);
+        record Breeding(String p1, String p2, String result, int level, RecipeOutput output) {
+            static Breeding of(FlyType.Type p1, FlyType.Type p2, FlyType.Type result, int level) {
+                return new Breeding(p1.id(), p2.id(), result.id(), level, null);
             }
 
             Breeding loaded(RecipeOutput output) {
-                return new Breeding(p1, p2, result, output);
+                return new Breeding(p1, p2, result, level, output);
             }
         }
 
         List<Breeding> breedingRecipes = List.of(
-                Breeding.of(FlyTypes.BLACK.get(), FlyTypes.YELLOW.get(), FlyTypes.BROWN.get()),
-                Breeding.of(FlyTypes.GREEN.get(), FlyTypes.BLUE.get(), FlyTypes.CYAN.get()),
-                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.PINK.get(), FlyTypes.MAGENTA.get()),
-                Breeding.of(FlyTypes.RED.get(), FlyTypes.BLUE.get(), FlyTypes.PURPLE.get()),
-                Breeding.of(FlyTypes.RED.get(), FlyTypes.GREEN.get(), FlyTypes.YELLOW.get()),
-                Breeding.of(FlyTypes.RED.get(), FlyTypes.YELLOW.get(), FlyTypes.ORANGE.get()),
-                Breeding.of(FlyTypes.WHITE.get(), FlyTypes.BLACK.get(), FlyTypes.GRAY.get()),
-                Breeding.of(FlyTypes.WHITE.get(), FlyTypes.BLUE.get(), FlyTypes.LIGHT_BLUE.get()),
-                Breeding.of(FlyTypes.WHITE.get(), FlyTypes.GRAY.get(), FlyTypes.LIGHT_GRAY.get()),
-                Breeding.of(FlyTypes.WHITE.get(), FlyTypes.GREEN.get(), FlyTypes.LIME.get()),
-                Breeding.of(FlyTypes.WHITE.get(), FlyTypes.RED.get(), FlyTypes.PINK.get()),
-                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.CYAN.get(), FlyTypes.ENDER.get()),
-                Breeding.of(FlyTypes.GREEN.get(), FlyTypes.YELLOW.get(), FlyTypes.DRAGON_FRUIT.get()),
-                Breeding.of(FlyTypes.DRAGON_FRUIT.get(), FlyTypes.YELLOW.get(), FlyTypes.GLOWSTONE.get()),
-                Breeding.of(FlyTypes.WHITE.get(), FlyTypes.ORANGE.get(), FlyTypes.COPPER.get()),
-                Breeding.of(FlyTypes.LIGHT_GRAY.get(), FlyTypes.COPPER.get(), FlyTypes.IRON.get()),
-                Breeding.of(FlyTypes.GLOWSTONE.get(), FlyTypes.COPPER.get(), FlyTypes.GOLD.get()),
-                Breeding.of(FlyTypes.LIME.get(), FlyTypes.GOLD.get(), FlyTypes.EMERALD.get()),
-                Breeding.of(FlyTypes.GOLD.get(), FlyTypes.EMERALD.get(), FlyTypes.DIAMOND.get()),
-                Breeding.of(FlyTypes.EMERALD.get(), FlyTypes.DIAMOND.get(), FlyTypes.NETHERITE.get()),
-                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.COPPER.get(), FlyTypes.BLACK.get()),
+                Breeding.of(FlyTypes.BLACK.get(), FlyTypes.YELLOW.get(), FlyTypes.BROWN.get(), 1),
+                Breeding.of(FlyTypes.GREEN.get(), FlyTypes.BLUE.get(), FlyTypes.CYAN.get(), 1),
+                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.PINK.get(), FlyTypes.MAGENTA.get(), 1),
+                Breeding.of(FlyTypes.RED.get(), FlyTypes.BLUE.get(), FlyTypes.PURPLE.get(), 1),
+                Breeding.of(FlyTypes.RED.get(), FlyTypes.GREEN.get(), FlyTypes.YELLOW.get(), 1),
+                Breeding.of(FlyTypes.RED.get(), FlyTypes.YELLOW.get(), FlyTypes.ORANGE.get(), 1),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.BLACK.get(), FlyTypes.GRAY.get(), 1),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.BLUE.get(), FlyTypes.LIGHT_BLUE.get(), 1),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.GRAY.get(), FlyTypes.LIGHT_GRAY.get(), 1),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.GREEN.get(), FlyTypes.LIME.get(), 1),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.RED.get(), FlyTypes.PINK.get(), 1),
+                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.CYAN.get(), FlyTypes.ENDER.get(), 2),
+                Breeding.of(FlyTypes.GREEN.get(), FlyTypes.YELLOW.get(), FlyTypes.DRAGON_FRUIT.get(), 2),
+                Breeding.of(FlyTypes.DRAGON_FRUIT.get(), FlyTypes.YELLOW.get(), FlyTypes.GLOWSTONE.get(), 2),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.ORANGE.get(), FlyTypes.COPPER.get(), 2),
+                Breeding.of(FlyTypes.LIGHT_GRAY.get(), FlyTypes.COPPER.get(), FlyTypes.IRON.get(), 2),
+                Breeding.of(FlyTypes.GLOWSTONE.get(), FlyTypes.COPPER.get(), FlyTypes.GOLD.get(), 2),
+                Breeding.of(FlyTypes.LIME.get(), FlyTypes.GOLD.get(), FlyTypes.EMERALD.get(), 2),
+                Breeding.of(FlyTypes.GOLD.get(), FlyTypes.EMERALD.get(), FlyTypes.DIAMOND.get(), 3),
+                Breeding.of(FlyTypes.EMERALD.get(), FlyTypes.DIAMOND.get(), FlyTypes.NETHERITE.get(), 3),
+                Breeding.of(FlyTypes.NORMAL.get(), FlyTypes.COPPER.get(), FlyTypes.BLACK.get(), 1),
                 // Create
-                Breeding.of(FlyTypes.CYAN.get(), FlyTypes.IRON.get(), FlyTypes.ZINC.get()).loaded(create),
+                Breeding.of(FlyTypes.CYAN.get(), FlyTypes.IRON.get(), FlyTypes.ZINC.get(), 2).loaded(create),
                 // AE2
-                Breeding.of(FlyTypes.LIGHT_BLUE.get(), FlyTypes.DIAMOND.get(), FlyTypes.CERTUS.get()).loaded(ae2),
-                Breeding.of(FlyTypes.BLACK.get(), FlyTypes.GLOWSTONE.get(), FlyTypes.SKY_DUST.get()).loaded(ae2),
+                Breeding.of(FlyTypes.LIGHT_BLUE.get(), FlyTypes.DIAMOND.get(), FlyTypes.CERTUS.get(), 3).loaded(ae2),
+                Breeding.of(FlyTypes.BLACK.get(), FlyTypes.GLOWSTONE.get(), FlyTypes.SKY_DUST.get(), 2).loaded(ae2),
                 // MEK
-                Breeding.of(FlyTypes.LIGHT_GRAY.get(), FlyTypes.IRON.get(), FlyTypes.TIN.get()).loaded(mekanism),
-                Breeding.of(FlyTypes.IRON.get(), FlyTypes.TIN.get(), FlyTypes.LEAD.get()).loaded(mekanism),
-                Breeding.of(FlyTypes.DIAMOND.get(), FlyTypes.LEAD.get(), FlyTypes.OSMIUM.get()).loaded(mekanism),
-                Breeding.of(FlyTypes.DRAGON_FRUIT.get(), FlyTypes.EMERALD.get(), FlyTypes.URANIUM.get()).loaded(mekanism),
-                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.OSMIUM.get(), FlyTypes.FLUORITE.get()).loaded(mekanism)
+                Breeding.of(FlyTypes.LIGHT_GRAY.get(), FlyTypes.IRON.get(), FlyTypes.TIN.get(), 2).loaded(mekanism),
+                Breeding.of(FlyTypes.IRON.get(), FlyTypes.TIN.get(), FlyTypes.LEAD.get(), 2).loaded(mekanism),
+                Breeding.of(FlyTypes.DIAMOND.get(), FlyTypes.LEAD.get(), FlyTypes.OSMIUM.get(), 3).loaded(mekanism),
+                Breeding.of(FlyTypes.DRAGON_FRUIT.get(), FlyTypes.EMERALD.get(), FlyTypes.URANIUM.get(), 3).loaded(mekanism),
+                Breeding.of(FlyTypes.PURPLE.get(), FlyTypes.OSMIUM.get(), FlyTypes.FLUORITE.get(), 3).loaded(mekanism)
         );
 
         for (Breeding recipe : breedingRecipes) {
             String id = recipe.p1 + "_plus_" + recipe.p2;
-            var builder = BreedingChestRecipeBuilder.breedingChest(recipe.p1, recipe.p2, recipe.result);
+            var builder = BreedingChestRecipeBuilder.breedingChest(recipe.p1, recipe.p2, recipe.result)
+                    .level(recipe.level);
             builder.unlockedBy(getHasName(PoBlocks.FLY_BARREL), has(PoBlocks.FLY_BARREL))
                     .save(recipe.output != null ? recipe.output : recipeOutput, id);
         }
@@ -1116,13 +1052,7 @@ public final class RecipeGen {
     }
 
     private static void stairsRecipe(RecipeOutput recipeOutput, ItemLike output, ItemLike input) {
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, output, 8)
-                .pattern("P  ")
-                .pattern("PP ")
-                .pattern("PPP")
-                .define('P', input)
-                .unlockedBy(getItemName(input), has(input))
-                .save(recipeOutput);
+        shapedBuildingRecipe(recipeOutput, output, input, 8, "P  ", "PP ", "PPP");
     }
 
     private static void ginkgoWoodRecipes(RecipeOutput recipeOutput) {
@@ -1337,31 +1267,26 @@ public final class RecipeGen {
             Items.BLUE_DYE, Items.PURPLE_DYE, Items.MAGENTA_DYE, Items.PINK_DYE
     );
 
-    private static void slabRecipe(RecipeOutput recipeOutput, ItemLike output, ItemLike input) {
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, output, 6)
-                .pattern("PPP")
-                .define('P', input)
+    private static void shapedBuildingRecipe(RecipeOutput recipeOutput, ItemLike output, ItemLike input, int count, String... rows) {
+        var builder = provider.shaped(RecipeCategory.BUILDING_BLOCKS, output, count);
+        for (String row : rows) {
+            builder.pattern(row);
+        }
+        builder.define('P', input)
                 .unlockedBy(getItemName(input), has(input))
                 .save(recipeOutput);
+    }
+
+    private static void slabRecipe(RecipeOutput recipeOutput, ItemLike output, ItemLike input) {
+        shapedBuildingRecipe(recipeOutput, output, input, 6, "PPP");
     }
 
     private static void verticalSlabRecipe(RecipeOutput recipeOutput, ItemLike output, ItemLike input) {
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, output, 6)
-                .pattern("P")
-                .pattern("P")
-                .pattern("P")
-                .define('P', input)
-                .unlockedBy(getItemName(input), has(input))
-                .save(recipeOutput);
+        shapedBuildingRecipe(recipeOutput, output, input, 6, "P", "P", "P");
     }
 
     private static void wallRecipe(RecipeOutput recipeOutput, ItemLike output, ItemLike input) {
-        provider.shaped(RecipeCategory.BUILDING_BLOCKS, output, 6)
-                .pattern("PPP")
-                .pattern("PPP")
-                .define('P', input)
-                .unlockedBy(getItemName(input), has(input))
-                .save(recipeOutput);
+        shapedBuildingRecipe(recipeOutput, output, input, 6, "PPP", "PPP");
     }
 
     private static void offerCompactingRecipe(RecipeOutput recipeOutput, RecipeCategory category, ItemLike output, ItemLike input) {
@@ -1441,6 +1366,21 @@ public final class RecipeGen {
                 category, result, experience, cookingTime, group, "_from_smelting");
     }
 
+    private static void buildMaggotDyeRecipes(RecipeOutput output) {
+        provider.shapeless(RecipeCategory.MISC, Items.WHITE_DYE)
+                .requires(PoItems.MAGGOTS_SEEDS)
+                .unlockedBy(getHasName(PoItems.MAGGOTS_SEEDS), has(PoItems.MAGGOTS_SEEDS))
+                .save(output, PoopSky.loc("white_dye_from_maggots"));
+        for (DyeColor color : DyeColor.values()) {
+            if (color == DyeColor.WHITE) continue;
+            ItemLike maggots = PoItems.COLORED_MAGGOTS.get(color);
+            provider.shapeless(RecipeCategory.MISC, DyeItem.byColor(color))
+                    .requires(maggots)
+                    .unlockedBy(getHasName(maggots), has(maggots))
+                    .save(output, PoopSky.loc(color.getName() + "_dye_from_maggots"));
+        }
+    }
+
     private static void blasting(RecipeOutput recipeOutput, ItemLike ingredient, RecipeCategory category,
                                  ItemLike result, float experience, int cookingTime, String group) {
         cooking(recipeOutput, BlastingRecipe::new, ingredient,
@@ -1471,6 +1411,318 @@ public final class RecipeGen {
             case BUILDING_BLOCKS -> CookingBookCategory.BLOCKS;
             default -> CookingBookCategory.MISC;
         };
+    }
+
+    private static void buildBlockRecipes(RecipeOutput recipeOutput) {
+        offer2x2CompactingRecipe(recipeOutput, PoBlocks.POOP_BLOCK, PoItems.POOP);
+        blockFamilyRecipes(recipeOutput, PoBlocks.POOP_FAMILY);
+
+        offer2x2CompactingRecipe(recipeOutput, PoBlocks.CHILI_POOP_BLOCK, PoItems.CHILI_POOP);
+        blockFamilyRecipes(recipeOutput, PoBlocks.CHILI_POOP_FAMILY);
+
+        offer2x2CompactingRecipe(recipeOutput, PoBlocks.GOLDEN_POOP_BLOCK, PoItems.GOLDEN_POOP);
+        blockFamilyRecipes(recipeOutput, PoBlocks.GOLDEN_POOP_FAMILY);
+
+        blockFamilyRecipes(recipeOutput, PoBlocks.DRIED_POOP_BLOCK_FAMILY);
+
+        blockFamilyRecipes(recipeOutput, PoBlocks.SMOOTH_POOP_BLOCK_FAMILY);
+
+        offer2x2CompactingRecipe(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CUT_POOP_BLOCK, PoBlocks.DRIED_POOP_BLOCK, 4);
+        blockFamilyRecipes(recipeOutput, PoBlocks.CUT_POOP_BLOCK_FAMILY);
+
+        offer2x2CompactingRecipe(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BRICKS, PoBlocks.POOP_BLOCK, 4);
+        blockFamilyRecipes(recipeOutput, PoBlocks.POOP_BRICK_FAMILY);
+
+        create1x2ShapelessFrom(recipeOutput, PoBlocks.MOSSY_POOP_BRICKS, PoBlocks.POOP_BRICKS, Blocks.MOSS_BLOCK);
+        create1x2ShapelessFrom(recipeOutput, PoBlocks.MOSSY_POOP_BRICKS, PoBlocks.POOP_BRICKS, Blocks.VINE);
+        blockFamilyRecipes(recipeOutput, PoBlocks.MOSSY_POOP_BRICK_FAMILY);
+
+        PoBlocks.COLORED_TILE_BLOCK_FAMILIES.forEach(family -> blockFamilyRecipes(recipeOutput, family));
+        tileBlockDyeingRecipes(recipeOutput);
+        ginkgoWoodRecipes(recipeOutput);
+        primoWoodRecipes(recipeOutput);
+
+        nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.POOP_BALL, RecipeCategory.BUILDING_BLOCKS, PoBlocks.RAW_POOP_BLOCK);
+        nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.SAPLING_POOP_BALL, RecipeCategory.BUILDING_BLOCKS, PoBlocks.RAW_SAPLING_POOP_BLOCK);
+        nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.SEA_POOP_BALL, RecipeCategory.BUILDING_BLOCKS, PoBlocks.RAW_SEA_POOP_BLOCK);
+        nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.WITHER_POOP_BALL, RecipeCategory.BUILDING_BLOCKS, PoBlocks.RAW_WITHER_POOP_BLOCK);
+        provider.shapeless(RecipeCategory.MISC, PoItems.MAGGOTS_SEEDS, 9)
+                .requires(PoBlocks.MAGGOTS_BLOCK)
+                .unlockedBy(getHasName(PoBlocks.MAGGOTS_BLOCK), has(PoBlocks.MAGGOTS_BLOCK))
+                .save(recipeOutput, PoopSky.loc("maggots_seeds_from_maggots_block"));
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.MAGGOTS_BLOCK)
+                .define('#', PoTags.Items.MAGGOTS)
+                .pattern("###")
+                .pattern("###")
+                .pattern("###")
+                .unlockedBy(getHasName(PoItems.MAGGOTS_SEEDS), has(PoTags.Items.MAGGOTS))
+                .save(recipeOutput, PoopSky.loc("maggots_block_from_maggots_seeds"));
+        nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.ROUNDWORM, RecipeCategory.BUILDING_BLOCKS, PoBlocks.ROUNDWORM_BLOCK);
+
+        threeBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.POOP, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SHIT);
+        threeBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.CHILI_POOP, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CHILI_SHIT);
+        threeBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.GOLDEN_POOP, RecipeCategory.BUILDING_BLOCKS, PoBlocks.GOLDEN_SHIT);
+        threeBlockStorageRecipes(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SHIT, RecipeCategory.BUILDING_BLOCKS, PoBlocks.FECES);
+        threeBlockStorageRecipes(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CHILI_SHIT, RecipeCategory.BUILDING_BLOCKS, PoBlocks.CHILI_FECES);
+        threeBlockStorageRecipes(recipeOutput, RecipeCategory.BUILDING_BLOCKS, PoBlocks.GOLDEN_SHIT, RecipeCategory.BUILDING_BLOCKS, PoBlocks.GOLDEN_FECES);
+
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BLOCK)
+                .pattern("P")
+                .pattern("P")
+                .define('P', PoBlocks.POOP_SLAB)
+                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
+                .save(recipeOutput, getConversionRecipeName(PoBlocks.POOP_BLOCK) + "_from_slab");
+
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BLOCK)
+                .pattern("PP")
+                .define('P', PoBlocks.POOP_VERTICAL_SLAB)
+                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
+                .save(recipeOutput, getConversionRecipeName(PoBlocks.POOP_BLOCK) + "_from_vertical_slab");
+
+        provider.shapeless(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BUTTON)
+                .requires(PoItems.POOP.get())
+                .unlockedBy(getItemName(PoItems.POOP), has(PoItems.POOP))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_PRESSURE_PLATE)
+                .pattern("PP")
+                .define('P', PoItems.POOP)
+                .unlockedBy(getItemName(PoItems.POOP), has(PoItems.POOP))
+                .save(recipeOutput);
+
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_FENCE, 3)
+                .pattern("BPB")
+                .pattern("BPB")
+                .define('B', PoBlocks.POOP_BLOCK)
+                .define('P', PoItems.POOP)
+                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_FENCE_GATE)
+                .pattern("PBP")
+                .pattern("PBP")
+                .define('B', PoBlocks.POOP_BLOCK)
+                .define('P', PoItems.POOP)
+                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
+                .save(recipeOutput);
+
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_DOOR, 3)
+                .pattern("PP")
+                .pattern("PP")
+                .pattern("PP")
+                .define('P', PoBlocks.POOP_VERTICAL_SLAB)
+                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_TRAPDOOR, 2)
+                .pattern("PPP")
+                .pattern("PPP")
+                .define('P', PoBlocks.POOP_SLAB)
+                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
+                .save(recipeOutput);
+
+        provider.shapeless(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BLOCK, 4)
+                .requires(PoBlocks.POOP_EMPTY_LOG)
+                .unlockedBy(getItemName(PoBlocks.POOP_LOG), has(PoBlocks.POOP_LOG))
+                .save(recipeOutput, getConversionRecipeName(PoBlocks.POOP_BLOCK, PoBlocks.POOP_EMPTY_LOG));
+        provider.shapeless(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_BLOCK, 4)
+                .requires(PoBlocks.STRIPPED_POOP_EMPTY_LOG)
+                .unlockedBy(getItemName(PoBlocks.POOP_LOG), has(PoBlocks.POOP_LOG))
+                .save(recipeOutput, getConversionRecipeName(PoBlocks.POOP_BLOCK, PoBlocks.STRIPPED_POOP_EMPTY_LOG));
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_WOOD, 3)
+                .pattern("LL")
+                .pattern("LL")
+                .define('L', PoBlocks.POOP_LOG)
+                .unlockedBy(getItemName(PoBlocks.POOP_LOG), has(PoBlocks.POOP_LOG))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.STRIPPED_POOP_WOOD, 3)
+                .pattern("LL")
+                .pattern("LL")
+                .define('L', PoBlocks.STRIPPED_POOP_LOG)
+                .unlockedBy(getItemName(PoBlocks.STRIPPED_POOP_LOG), has(PoBlocks.STRIPPED_POOP_LOG))
+                .save(recipeOutput);
+
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_PIECE, 6)
+                .pattern("PPP")
+                .define('P', PoBlocks.POOP_SLAB)
+                .unlockedBy(getItemName(PoBlocks.POOP_SLAB), has(PoBlocks.POOP_SLAB))
+                .save(recipeOutput);
+
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOPSKY_BLOCK)
+                .pattern("RRR")
+                .pattern("RSR")
+                .pattern("RRR")
+                .define('R', PoItems.ROUNDWORM.get())
+                .define('S', PoTags.Items.SHITS)
+                .unlockedBy(getItemName(PoItems.ROUNDWORM), has(PoItems.ROUNDWORM))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOP_CRAFTING_TABLE, 8)
+                .pattern("PP")
+                .define('P', PoBlocks.POOP_BLOCK)
+                .unlockedBy(getItemName(PoBlocks.POOP_BLOCK), has(PoBlocks.POOP_BLOCK))
+                .save(recipeOutput);
+
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.COMPOOPER)
+                .pattern("S S")
+                .pattern("S S")
+                .pattern("SSS")
+                .define('S', Blocks.MOSSY_COBBLESTONE_SLAB)
+                .unlockedBy(getItemName(Blocks.MOSSY_COBBLESTONE_SLAB), has(Blocks.MOSSY_COBBLESTONE_SLAB))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.PIGSTY)
+                .pattern("B B")
+                .pattern("B B")
+                .pattern("BPB")
+                .define('B', PoBlocks.BROWN_TILE_BLOCK_FAMILY.slab())
+                .define('P', PoBlocks.POOP_PIECE)
+                .unlockedBy(getItemName(PoBlocks.BROWN_TILE_BLOCK_FAMILY.slab()), has(PoBlocks.BROWN_TILE_BLOCK_FAMILY.slab()))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.SIEVE)
+                .pattern("SAS")
+                .pattern("S S")
+                .pattern("S S")
+                .define('S', Blocks.MOSSY_COBBLESTONE_WALL)
+                .define('A', Items.STRING)
+                .unlockedBy(getItemName(Blocks.MOSSY_COBBLESTONE_WALL), has(Blocks.MOSSY_COBBLESTONE_WALL))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.PLACER)
+                .pattern("SSS")
+                .pattern("SPS")
+                .pattern("SAS")
+                .define('S', Blocks.MOSSY_COBBLESTONE)
+                .define('A', Items.REDSTONE)
+                .define('P', PoItems.TOILET_PLUG)
+                .unlockedBy(getItemName(PoItems.TOILET_PLUG), has(PoItems.TOILET_PLUG))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.COBBLESTONER)
+                .pattern("SRS")
+                .pattern("   ")
+                .pattern("SSS")
+                .define('S', Blocks.MOSSY_COBBLESTONE_SLAB)
+                .define('R', Items.REDSTONE)
+                .unlockedBy(getItemName(Blocks.MOSSY_COBBLESTONE_SLAB), has(Blocks.MOSSY_COBBLESTONE_SLAB))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.OVERCLOCK_UNIT)
+                .pattern("O")
+                .pattern("P")
+                .pattern("O")
+                .define('P', PoItems.POWER_SLUG)
+                .define('O', PoItems.OMINOUS_FILTHY_INGOT)
+                .unlockedBy(getItemName(PoItems.POWER_SLUG), has(PoItems.POWER_SLUG))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.OMINOUS_ALTAR)
+                .pattern("OOO")
+                .pattern(" M ")
+                .pattern("MMM")
+                .define('O', PoItems.OMINOUS_FILTHY_INGOT)
+                .define('M', Blocks.MOSSY_COBBLESTONE)
+                .unlockedBy(getItemName(PoItems.OMINOUS_FILTHY_INGOT), has(PoItems.OMINOUS_FILTHY_INGOT))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.PEDESTAL)
+                .pattern(" M ")
+                .pattern("SPS")
+                .define('M', Blocks.MOSSY_COBBLESTONE)
+                .define('S', Blocks.MOSSY_COBBLESTONE_SLAB)
+                .define('P', PoItems.SPALL)
+                .unlockedBy(getItemName(PoItems.SPALL), has(PoItems.SPALL))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.MISC, PoBlocks.MEAL_PLATE)
+                .pattern("P P")
+                .pattern(" B ")
+                .define('P', ItemTags.PLANKS)
+                .define('B', Items.BOWL)
+                .unlockedBy("has_bowl", has(Items.BOWL))
+                .save(recipeOutput);
+
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.GLASS_JAR)
+                .pattern("GRG")
+                .pattern("G G")
+                .pattern("GGG")
+                .define('G', Tags.Items.GLASS_PANES)
+                .define('R', PoBlocks.ROUNDWORM_BLOCK)
+                .unlockedBy(getItemName(PoBlocks.ROUNDWORM_BLOCK), has(PoBlocks.ROUNDWORM_BLOCK))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.POP)
+                .pattern("SAS")
+                .pattern("ASA")
+                .pattern("SAS")
+                .define('S', Tags.Items.GUNPOWDERS)
+                .define('A', PoBlocks.POOP_BLOCK)
+                .unlockedBy(getItemName(PoItems.KING_OF_DRAGON_FRUIT), has(PoItems.KING_OF_DRAGON_FRUIT))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.REDSTONE, PoBlocks.FLY_BARREL)
+                .requires(Items.BARREL)
+                .requires(PoBlocks.MAGGOTS_BLOCK)
+                .unlockedBy(getItemName(PoBlocks.MAGGOTS_BLOCK), has(PoBlocks.MAGGOTS_BLOCK))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.BREEDING_CHEST)
+                .pattern("CCC")
+                .pattern("CPC")
+                .pattern("CBC")
+                .define('C', PoBlocks.CUT_POOP_BLOCK)
+                .define('P', PoItems.POOP)
+                .define('B', Tags.Items.BARRELS)
+                .unlockedBy(getItemName(PoBlocks.CUT_POOP_BLOCK), has(PoBlocks.CUT_POOP_BLOCK))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.MAGGOTS_CHUNK_LOADER)
+                .pattern(" R ")
+                .pattern("RMR")
+                .pattern("CCC")
+                .define('R', Items.REDSTONE)
+                .define('M', PoBlocks.MAGGOTS_BLOCK)
+                .define('C', PoBlocks.CUT_POOP_BLOCK)
+                .unlockedBy(getItemName(PoBlocks.MAGGOTS_BLOCK), has(PoBlocks.MAGGOTS_BLOCK))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.REDSTONE, PoBlocks.FILTHY_SEEDBED)
+                .pattern("SPS")
+                .pattern("PMP")
+                .pattern("SPS")
+                .define('S', PoBlocks.POOP_BLOCK)
+                .define('P', PoItems.SEEDBED_CURSE)
+                .define('M', PoBlocks.MAGGOTS_BLOCK)
+                .unlockedBy(getItemName(PoItems.SEEDBED_CURSE), has(PoItems.SEEDBED_CURSE))
+                .save(recipeOutput);
+
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.BROWN_ARCADE)
+                .pattern("ISI")
+                .pattern("IGI")
+                .pattern("IDI")
+                .define('I', PoItems.OMINOUS_FILTHY_INGOT)
+                .define('S', PoTags.Items.SHITS)
+                .define('G', PoBlocks.GLOW_PRIMO_CAP)
+                .define('D', Blocks.DROPPER)
+                .unlockedBy(getItemName(PoItems.OMINOUS_FILTHY_INGOT), has(PoItems.OMINOUS_FILTHY_INGOT))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.REDSTONE, PoBlocks.RED_ARCADE)
+                .requires(Items.RED_DYE).requires(PoTags.Items.ARCADES)
+                .unlockedBy(getItemName(PoBlocks.BROWN_ARCADE), has(PoBlocks.BROWN_ARCADE))
+                .save(recipeOutput);
+        provider.shapeless(RecipeCategory.REDSTONE, PoBlocks.BLUE_ARCADE)
+                .requires(Items.BLUE_DYE).requires(PoTags.Items.ARCADES)
+                .unlockedBy(getItemName(PoBlocks.BROWN_ARCADE), has(PoBlocks.BROWN_ARCADE))
+                .save(recipeOutput);
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.GACHA_MACHINE)
+                .pattern("III")
+                .pattern("IEI")
+                .pattern("III")
+                .define('I', Items.IRON_INGOT)
+                .define('E', PoTags.Items.EGG)
+                .unlockedBy(getItemName(Items.IRON_INGOT), has(Items.IRON_INGOT))
+                .save(recipeOutput);
+
+        offer2x2CompactingRecipe(recipeOutput, PoBlocks.POOLIME_BLOCK.get(), PoItems.POOP_BALL.get());
+        provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.POOLIME_MAGGOTS_BLOCK.get())
+                .pattern("PPP")
+                .pattern("PMP")
+                .pattern("PPP")
+                .define('P', PoBlocks.POOP_BLOCK)
+                .define('M', PoBlocks.MAGGOTS_BLOCK)
+                .unlockedBy(getItemName(PoBlocks.MAGGOTS_BLOCK), has(PoBlocks.MAGGOTS_BLOCK))
+                .save(recipeOutput);
+
+        provider.shapeless(RecipeCategory.FOOD, PoItems.FASTING_PILL.get())
+                .requires(PoTags.Items.POOPS).requires(PoTags.Items.POOP_MOONCAKES).requires(PoTags.Items.SHITS)
+                .requires(PoItems.POOP_BALL).requires(PoBlocks.ROUNDWORM_BLOCK).requires(PoItems.POOP_DUMPLINGS)
+                .requires(PoItems.KING_OF_DRAGON_FRUIT).requires(PoBlocks.POOP_CAKE).requires(PoItems.POOBURGER_MEAT)
+                .unlockedBy(getItemName(PoItems.POOBURGER_MEAT), has(PoBlocks.ROUNDWORM_BLOCK))
+                .save(recipeOutput);
     }
 
     private static void stonecutterResult(RecipeOutput recipeOutput, RecipeCategory category, ItemLike result, ItemLike material) {

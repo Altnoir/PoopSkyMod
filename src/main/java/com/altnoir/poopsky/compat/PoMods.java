@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.compat;
 
+import com.altnoir.abysslib.AbyssLib;
 import net.minecraft.resources.Identifier;
 import net.neoforged.fml.loading.FMLLoader;
 
@@ -7,7 +8,14 @@ import java.util.Locale;
 
 public enum PoMods {
     SABLE,
+    SABLECOMPANION,
     JEI,
+    FARMERSDELIGHT,
+    TOUHOU_LITTLE_MAID,
+    JADE,
+    APPLESKIN,
+    IRIS,
+    CURIOS,
     CREATE,
     SKYBLOCKBUILDER,
     MODERNUI,
@@ -27,7 +35,7 @@ public enum PoMods {
     }
 
     public Identifier rl(String path) {
-        return Identifier.fromNamespaceAndPath(id, path);
+        return AbyssLib.modloc(id, path);
     }
 
     public boolean isLoaded() {

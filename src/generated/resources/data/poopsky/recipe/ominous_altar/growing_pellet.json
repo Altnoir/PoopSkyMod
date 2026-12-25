@@ -1,0 +1,40 @@
+{
+  "type": "poopsky:ominous_altar",
+  "fluid": {
+    "amount": 1000,
+    "id": "poopsky:urine"
+  },
+  "input": {
+    "tag": "poopsky:primo_fungi"
+  },
+  "pedestals": [
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    }
+  ],
+  "result": {
+    "count": 8,
+    "id": "poopsky:growing_pellet"
+  }
+}

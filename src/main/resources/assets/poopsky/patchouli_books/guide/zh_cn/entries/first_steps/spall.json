@@ -3,26 +3,26 @@
   "icon": "poopsky:spall",
   "category": "poopsky:first_steps",
   "read_by_default": false,
-  "sortnum": 7,
+  "sortnum": 8,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "树干碎料",
+      "title": "粪结石",
       "item": "poopsky:spall",
       "link_recipe": true,
-      "text": "粪便树的树干破碎后形成的材料，也是第一阶段的主要资源来源。"
+      "text": "破坏粪便树的原木掉落碎石。"
     },
     {
       "type": "patchouli:crafting",
       "recipe": "poopsky:mossy_cobblestone_from_compacting",
-      "text": "九个碎石可以压实成一个苔石。"
+      "text": "9 个碎石压成一块苔石。"
     },
     {
       "type": "patchouli:crafting",
-      "title": "建材分支",
+      "title": "苔石能干嘛？",
       "recipe": "minecraft:mossy_cobblestone_slab",
       "recipe2": "minecraft:mossy_cobblestone_wall",
-      "text": "苔石台阶用于堆粪桶，苔石墙用于后续搭建筛架。"
+      "text": "苔石台阶可合成堆粪桶，苔石墙可合成筛架。"
     },
     {
       "type": "patchouli:relations",

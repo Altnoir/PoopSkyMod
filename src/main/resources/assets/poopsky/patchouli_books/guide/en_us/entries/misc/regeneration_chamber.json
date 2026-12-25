@@ -1,0 +1,34 @@
+{
+  "name": "Regeneration Chamber",
+  "icon": "poopsky:regeneration_chamber",
+  "category": "poopsky:misc",
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:regeneration_chamber",
+      "text": "Use a bound Clay Figure on an empty chamber to grow a body for its owner. Supply FE to either half. The default cost is 1,536,000 FE. Charge persists without power."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "poopsky:clay_figure",
+      "text": "Place a clay block on the Ominous Altar. Alternate four poop and four clay balls on the eight pedestals to make one Clay Figure.$(br2)Cancelling or breaking the chamber before completion returns the figure but loses the charge."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The first player to collect the figure from the altar becomes its owner. Automated outputs bind in the first player inventory they enter. Check the tooltip for the owner.$(br2)Use an empty hand to check the charge. The owner can sneak and use an empty hand to cancel."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Anyone can use an empty hand on an occupied chamber to equip the body. Each body has its own inventory, armor, offhand, health, hunger, experience and effects.$(br2)Breaking the chamber kills the body and drops its belongings."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Walk into an empty chamber. Face the entrance and use the glass door. Right-click an arrow to browse or the center model to switch. Walk out to cancel.$(br2)Switching costs no power. Controls resume when the camera descends. Your old body stays behind. Leave a safe two-block opening at the destination."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Death takes you to the newest accessible stored or grown body. Normal death rules apply. With Keep Inventory, conflicting gear goes into your inventory. Excess items drop at the exit.$(br2)Hardcore ends if no body is available."
+    }
+  ]
+}

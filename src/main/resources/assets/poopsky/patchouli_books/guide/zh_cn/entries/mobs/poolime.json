@@ -1,0 +1,32 @@
+{
+  "name": "屎莱姆",
+  "icon": "poopsky:poolime_spawn_egg",
+  "category": "poopsky:mobs",
+  "read_by_default": false,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:poolime",
+      "scale": 0.55,
+      "text": "弹性十足，毒性也不差。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "屎从何来",
+      "text": "放置$(thing)屎莱姆蛆块$()，并在周围留出空地，等到随机刻就有机会刷出屎莱姆。$(br2)被它打伤会中毒 6 秒。想让它认你当自己人？把大便戴头上试试。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "一搋子出盘",
+      "text": "大个儿的先打散，最小的留给搋子。$(br2)手持$(l:poopsky:altar/toilet_plug)马桶搋子$()击杀最小体型的屎莱姆，就能随机掉落一张$(l:poopsky:misc/game_disks)游戏盘$()。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/toilet_plug",
+        "poopsky:misc/game_disks"
+      ]
+    }
+  ]
+}

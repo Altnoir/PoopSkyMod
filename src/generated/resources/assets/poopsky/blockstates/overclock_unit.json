@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=x,waterlogged=false": {
+      "model": "poopsky:block/overclock_unit",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,waterlogged=true": {
+      "model": "poopsky:block/overclock_unit",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,waterlogged=false": {
+      "model": "poopsky:block/overclock_unit"
+    },
+    "axis=y,waterlogged=true": {
+      "model": "poopsky:block/overclock_unit"
+    },
+    "axis=z,waterlogged=false": {
+      "model": "poopsky:block/overclock_unit",
+      "x": 90
+    },
+    "axis=z,waterlogged=true": {
+      "model": "poopsky:block/overclock_unit",
+      "x": 90
+    }
+  }
+}

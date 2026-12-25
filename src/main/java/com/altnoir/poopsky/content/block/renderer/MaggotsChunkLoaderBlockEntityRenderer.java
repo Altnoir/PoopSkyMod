@@ -9,18 +9,13 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.WeakHashMap;
 
 public class MaggotsChunkLoaderBlockEntityRenderer implements BlockEntityRenderer<MaggotsChunkLoaderBlockEntity, MaggotsChunkLoaderBlockEntityRenderer.RenderState> {
     private static final float GLOW_SMOOTHING = 0.25F;
@@ -32,9 +27,15 @@ public class MaggotsChunkLoaderBlockEntityRenderer implements BlockEntityRendere
     private static final float MODEL_MAX_Z = 13.0F / 16.0F;
     private static final float MIN_GLOW_SCALE = 0.1F;
     private static final float MAX_GLOW_SCALE = MIN_GLOW_SCALE + (MaggotsChunkLoaderBlockEntity.MAX_STRUCTURE_LEVEL - 1) * 0.2F;
-    private static final Map<GlowKey, GlowState> GLOW_STATES = new HashMap<>();
+    private static final Map<MaggotsChunkLoaderBlockEntity, GlowState> GLOW_STATES = new WeakHashMap<>();
 
     public MaggotsChunkLoaderBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ClientLevel level) {
+            GLOW_STATES.keySet().removeIf(entity -> entity.getLevel() == level);
+        }
     }
 
     @Override
@@ -55,23 +56,15 @@ public class MaggotsChunkLoaderBlockEntityRenderer implements BlockEntityRendere
         boolean powered = blockEntity.getBlockState().getValue(MaggotsChunkLoaderBlock.POWERED);
         int radius = powered ? blockEntity.getLoadedRadius() : -1;
         float time = level.getGameTime() + partialTick;
-        GlowKey key = new GlowKey(level.dimension(), blockEntity.getBlockPos());
-        GlowState glowState = GLOW_STATES.computeIfAbsent(key, ignored -> new GlowState());
-        glowState.update(time, radius < 0 ? 0.0F : MIN_GLOW_SCALE + radius * 0.2F, radius < 0 ? 0.0F : 1.0F);
+        GlowState state = GLOW_STATES.computeIfAbsent(blockEntity, entity -> new GlowState());
+        state.update(time, radius < 0 ? 0.0F : MIN_GLOW_SCALE + radius * 0.2F, radius < 0 ? 0.0F : 1.0F);
 
-        state.glow = glowState.scale;
-        state.alphaFactor = glowState.alpha;
-        state.progress = Mth.clamp((state.glow - MIN_GLOW_SCALE) / (MAX_GLOW_SCALE - MIN_GLOW_SCALE), 0.0F, 1.0F);
-        state.pulse = (Mth.sin(time * 0.22F) + 1.0F) * 0.5F;
-        state.visible = state.glow > 0.001F && state.alphaFactor > 0.001F;
-        if (!state.visible && radius < 0) {
-            GLOW_STATES.remove(key);
-        }
-    }
-
-    @Override
-    public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        if (!state.visible) {
+        float glow = state.scale;
+        float alphaFactor = state.alpha;
+        if (glow <= 0.001F || alphaFactor <= 0.001F) {
+            if (radius < 0) {
+                GLOW_STATES.remove(blockEntity);
+            }
             return;
         }
 
@@ -94,23 +87,6 @@ public class MaggotsChunkLoaderBlockEntityRenderer implements BlockEntityRendere
                         layerAlpha, red, green, blue);
             }
         });
-    }
-
-    public static void onLevelUnload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ClientLevel level) {
-            GLOW_STATES.keySet().removeIf(key -> key.dimension().equals(level.dimension()));
-        }
-    }
-
-    private record GlowKey(ResourceKey<Level> dimension, BlockPos pos) {
-    }
-
-    public static class RenderState extends BlockEntityRenderState {
-        private boolean visible;
-        private float glow;
-        private float alphaFactor;
-        private float progress;
-        private float pulse;
     }
 
     private static final class GlowState {

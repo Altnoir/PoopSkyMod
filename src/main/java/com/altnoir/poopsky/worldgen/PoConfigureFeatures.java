@@ -50,6 +50,9 @@ public class PoConfigureFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> GINKGO_BEE_TREE = resourceKey("ginkgo_bee_tree");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PRIMO_FUNGUS = resourceKey("primo_fungus");
     public static final ResourceKey<ConfiguredFeature<?, ?>> GLOW_PRIMO_FUNGUS = resourceKey("glow_primo_fungus");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PRIMO_FUNGUS_FD = resourceKey("primo_fungus_fd");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> GLOW_PRIMO_FUNGUS_FD = resourceKey("glow_primo_fungus_fd");
+
     public static final ResourceKey<ConfiguredFeature<?, ?>> POOP_VEGETATION = resourceKey("poop_vegetation");
     public static final ResourceKey<ConfiguredFeature<?, ?>> POOP_PATCH_BONEMEAL = resourceKey("poop_patch_bonemeal");
     public static final ResourceKey<ConfiguredFeature<?, ?>> CHILI_POOP_VEGETATION = resourceKey("chili_poop_vegetation");
@@ -91,7 +94,7 @@ public class PoConfigureFeatures {
                                 .add(PoBlocks.POOP_LEAVES_GOLD.get().defaultBlockState(), 1)
                                 .build()),
 
-                        new RhombusFoliagePlacer(ConstantInt.of(4), ConstantInt.of(1), UniformInt.of(13, 17)),
+                        new RhombusFoliagePlacer(ConstantInt.of(4), UniformInt.of(12, 15)),
                         new TwoLayersFeatureSize(1, 1, 2)
                 )
                         .decorators(ImmutableList.of(new AlterGroundDecorator(
@@ -103,15 +106,15 @@ public class PoConfigureFeatures {
 
         register(context, GINKGO_TREE, Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
                 BlockStateProvider.simple(PoBlocks.GINKGO_LOG.get()),
-                new StraightTrunkPlacer(8, 2, 1),
+                new StraightTrunkPlacer(12, 2, 3),
                 BlockStateProvider.simple(PoBlocks.GINKGO_LEAVES.get()),
-                new RhombusFoliagePlacer(ConstantInt.of(2), ConstantInt.of(1), UniformInt.of(7, 8)),
+                new RhombusFoliagePlacer(ConstantInt.of(2), UniformInt.of(7, 8)),
                 new TwoLayersFeatureSize(2, 0, 2)
         ).build());
 
         register(context, MEGA_GINKGO_TREE, Feature.TREE, (new TreeConfiguration.TreeConfigurationBuilder(
                 BlockStateProvider.simple(PoBlocks.GINKGO_LOG.get()),
-                new GiantTrunkPlacer(13, 2, 14),
+                new GiantTrunkPlacer(18, 2, 14),
                 BlockStateProvider.simple(PoBlocks.GINKGO_LEAVES.get()),
                 new MegaPineFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0), UniformInt.of(13, 17)),
                 new TwoLayersFeatureSize(1, 1, 2))
@@ -119,11 +122,104 @@ public class PoConfigureFeatures {
 
         register(context, GINKGO_BEE_TREE, Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
                 BlockStateProvider.simple(PoBlocks.GINKGO_LOG.get()),
-                new StraightTrunkPlacer(8, 2, 1),
+                new StraightTrunkPlacer(12, 2, 3),
                 BlockStateProvider.simple(PoBlocks.GINKGO_LEAVES.get()),
-                new RhombusFoliagePlacer(ConstantInt.of(2), ConstantInt.of(1), UniformInt.of(7, 8)),
+                new RhombusFoliagePlacer(ConstantInt.of(2),UniformInt.of(7, 8)),
                 new TwoLayersFeatureSize(2, 0, 2)
         ).decorators(List.of(new BeehiveDecorator(0.05F))).build());
+
+        BlockPredicate blockpredicate = BlockPredicate.matchesBlocks(
+                Blocks.OAK_SAPLING,
+                Blocks.SPRUCE_SAPLING,
+                Blocks.BIRCH_SAPLING,
+                Blocks.JUNGLE_SAPLING,
+                Blocks.ACACIA_SAPLING,
+                Blocks.CHERRY_SAPLING,
+                Blocks.DARK_OAK_SAPLING,
+                Blocks.MANGROVE_PROPAGULE,
+                Blocks.DANDELION,
+                Blocks.TORCHFLOWER,
+                Blocks.POPPY,
+                Blocks.BLUE_ORCHID,
+                Blocks.ALLIUM,
+                Blocks.AZURE_BLUET,
+                Blocks.RED_TULIP,
+                Blocks.ORANGE_TULIP,
+                Blocks.WHITE_TULIP,
+                Blocks.PINK_TULIP,
+                Blocks.OXEYE_DAISY,
+                Blocks.CORNFLOWER,
+                Blocks.WITHER_ROSE,
+                Blocks.LILY_OF_THE_VALLEY,
+                Blocks.BROWN_MUSHROOM,
+                Blocks.RED_MUSHROOM,
+                Blocks.WHEAT,
+                Blocks.SUGAR_CANE,
+                Blocks.ATTACHED_PUMPKIN_STEM,
+                Blocks.ATTACHED_MELON_STEM,
+                Blocks.PUMPKIN_STEM,
+                Blocks.MELON_STEM,
+                Blocks.LILY_PAD,
+                Blocks.NETHER_WART,
+                Blocks.COCOA,
+                Blocks.CARROTS,
+                Blocks.POTATOES,
+                Blocks.CHORUS_PLANT,
+                Blocks.CHORUS_FLOWER,
+                Blocks.TORCHFLOWER_CROP,
+                Blocks.PITCHER_CROP,
+                Blocks.BEETROOTS,
+                Blocks.SWEET_BERRY_BUSH,
+                Blocks.WARPED_FUNGUS,
+                Blocks.CRIMSON_FUNGUS,
+                Blocks.WEEPING_VINES,
+                Blocks.WEEPING_VINES_PLANT,
+                Blocks.TWISTING_VINES,
+                Blocks.TWISTING_VINES_PLANT,
+                Blocks.CAVE_VINES,
+                Blocks.CAVE_VINES_PLANT,
+                Blocks.SPORE_BLOSSOM,
+                Blocks.AZALEA,
+                Blocks.FLOWERING_AZALEA,
+                Blocks.MOSS_CARPET,
+                Blocks.PINK_PETALS,
+                Blocks.BIG_DRIPLEAF,
+                Blocks.BIG_DRIPLEAF_STEM,
+                Blocks.SMALL_DRIPLEAF,
+                PoBlocks.PRIMO_FUNGUS.get(),
+                PoBlocks.GLOW_PRIMO_FUNGUS.get(),
+                PoBlocks.MUSHROOM_BED.get()
+        );
+        register(context, PRIMO_FUNGUS, PoFeatures.HUGE_PRIMO_FUNGUS.get(), new PoHugeFungusConfiguration(
+                BlockTags.DIRT,
+                PoBlocks.PRIMO_STEM.get().defaultBlockState(),
+                PoBlocks.PRIMO_CAP.get().defaultBlockState(),
+                Optional.of(Blocks.BUDDING_AMETHYST.defaultBlockState()),
+                blockpredicate
+        ));
+        register(context, GLOW_PRIMO_FUNGUS, PoFeatures.HUGE_PRIMO_FUNGUS.get(), new PoHugeFungusConfiguration(
+                BlockTags.DIRT,
+                PoBlocks.PRIMO_STEM.get().defaultBlockState(),
+                PoBlocks.GLOW_PRIMO_CAP.get().defaultBlockState(),
+                Optional.empty(),
+                blockpredicate
+        ));
+
+        register(context, PRIMO_FUNGUS_FD, PoFeatures.HUGE_PRIMO_FUNGUS.get(), new PoHugeFungusConfiguration(
+                BlockTags.DIRT,
+                PoBlocks.PRIMO_STEM.get().defaultBlockState(),
+                PoBlocks.PRIMO_CAP.get().defaultBlockState(),
+                Optional.of(Blocks.BUDDING_AMETHYST.defaultBlockState()),
+                blockpredicate,
+                true
+        ));
+        register(context, GLOW_PRIMO_FUNGUS_FD, PoFeatures.HUGE_PRIMO_FUNGUS.get(), new PoHugeFungusConfiguration(
+                BlockTags.DIRT,
+                PoBlocks.PRIMO_STEM.get().defaultBlockState(),
+                PoBlocks.GLOW_PRIMO_CAP.get().defaultBlockState(),
+                Optional.of(Blocks.BUDDING_AMETHYST.defaultBlockState()),
+                blockpredicate
+        ));
 
         register(context, POOP_VEGETATION, Feature.SIMPLE_BLOCK,
                 new SimpleBlockConfiguration(

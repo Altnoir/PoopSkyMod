@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.impl.util;
 
+import com.altnoir.poopsky.compat.PoMods;
+import com.altnoir.poopsky.compat.sable.SableCompat;
 import com.altnoir.poopsky.content.block.p.PoopTntBlock;
 import com.altnoir.poopsky.content.recipe.POPExplosionRecipe;
 import com.altnoir.poopsky.impl.PoTags;
@@ -23,6 +25,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+
 public class PoopTntUtil {
     public static void triggerExplosion(Entity entity, int radius) {
         triggerExplosion(entity, radius, null);
@@ -32,10 +39,20 @@ public class PoopTntUtil {
         if (!(entity.level() instanceof ServerLevel level)) return;
 
         BlockPos center = entity.blockPosition();
-        RandomSource random = level.getRandom();
-        level.explode(entity, entity.getX(), entity.getY(0.0625), entity.getZ(), radius, Level.ExplosionInteraction.NONE);
-        Explosion explosion = null;
+        Explosion explosion = level.explode(entity, entity.getX(), entity.getY(0.0625), entity.getZ(), radius, Level.ExplosionInteraction.NONE);
 
+        var transforms = new ExplosionTransforms(level.getRecipeManager().getAllRecipesFor(PoRecipes.POP_EXPLOSION.type().get()), radius);
+        scanBlocks(level, center, radius, explosion, transforms, null);
+        if (PoMods.SABLE.isLoaded() && PoMods.SABLECOMPANION.isLoaded()) {
+            SableCompat.forEachBlastCenter(level, entity.position(), radius,
+                    (local, filter) -> scanBlocks(level, local, radius, explosion, transforms, filter));
+        }
+        spawnPoopParticle(level, entity.getX(), entity.getY(), entity.getZ(), radius, hiddenPlayer);
+    }
+
+    private static void scanBlocks(ServerLevel level, BlockPos center, int radius, Explosion explosion,
+                                   ExplosionTransforms transforms, @Nullable Predicate<BlockPos> filter) {
+        RandomSource random = level.getRandom();
         double radiusSq = (double) radius * radius;
         double innerRadiusSq = radiusSq * 0.64;
 
@@ -54,16 +71,15 @@ public class PoopTntUtil {
                     if (shouldSkipEdgeBlock(random, distSq, innerRadiusSq, radiusSq)) continue;
 
                     BlockPos pos = center.offset(x, y, z);
+                    if (filter != null && !filter.test(pos)) continue;
                     BlockState state = level.getBlockState(pos);
 
                     if (state.isAir() || state.getBlock() == Blocks.BEDROCK) continue;
 
-                    handleExplosionBlock(level, pos, state, explosion, radius, distSq <= innerRadiusSq);
+                    handleExplosionBlock(level, pos, state, explosion, transforms, distSq <= innerRadiusSq);
                 }
             }
         }
-
-        spawnPoopParticle(level, entity.getX(), entity.getY(), entity.getZ(), radius, hiddenPlayer);
     }
 
     private static boolean shouldSkipEdgeBlock(RandomSource random, double distSq, double innerRadiusSq, double radiusSq) {
@@ -73,14 +89,14 @@ public class PoopTntUtil {
         return random.nextDouble() < edgeFactor * 0.6;
     }
 
-    private static void handleExplosionBlock(ServerLevel level, BlockPos pos, BlockState state, Explosion explosion, int radius, boolean inner) {
+    private static void handleExplosionBlock(ServerLevel level, BlockPos pos, BlockState state, Explosion explosion, ExplosionTransforms transforms, boolean inner) {
         if (state.getBlock() instanceof PoopTntBlock poopTntBlock) {
             level.removeBlock(pos, false);
             poopTntBlock.wasExploded(level, pos, explosion);
             return;
         }
 
-        POPExplosionRecipe.Output recipeOutput = findExplosionTransformOutput(level, state.getBlock(), radius);
+        POPExplosionRecipe.Output recipeOutput = transforms.lookup(state.getBlock());
         if (recipeOutput != null) {
             applyRecipeOutput(level, pos, recipeOutput);
             return;
@@ -118,17 +134,30 @@ public class PoopTntUtil {
         }
     }
 
-    private static POPExplosionRecipe.@Nullable Output findExplosionTransformOutput(Level level, Block block, int explosionRadius) {
-        if (level.isClientSide()) return null;
-        ItemStack itemStack = new ItemStack(block.asItem());
-        SingleRecipeInput input = new SingleRecipeInput(itemStack);
+    // Matching depends only on the block item and this explosion's radius. Cache misses too.
+    private static final class ExplosionTransforms {
+        private final List<RecipeHolder<POPExplosionRecipe>> recipes;
+        private final int radius;
+        private final Map<Block, POPExplosionRecipe.Output> cache = new IdentityHashMap<>();
 
-        for (RecipeHolder<POPExplosionRecipe> holder : ((ServerLevel) level).getServer().getRecipeManager().recipeMap().byType(PoRecipes.POP_EXPLOSION.type().get())) {
-            if (holder.value().matches(input, explosionRadius)) {
-                return holder.value().output();
-            }
+        private ExplosionTransforms(List<RecipeHolder<POPExplosionRecipe>> recipes, int radius) {
+            this.recipes = recipes;
+            this.radius = radius;
         }
-        return null;
+
+        private POPExplosionRecipe.@Nullable Output lookup(Block block) {
+            if (cache.containsKey(block)) return cache.get(block);
+            var input = new SingleRecipeInput(new ItemStack(block.asItem()));
+            for (var holder : recipes) {
+                if (holder.value().matches(input, radius)) {
+                    var output = holder.value().output();
+                    cache.put(block, output);
+                    return output;
+                }
+            }
+            cache.put(block, null);
+            return null;
+        }
     }
 
     private static void spawnPoopParticle(

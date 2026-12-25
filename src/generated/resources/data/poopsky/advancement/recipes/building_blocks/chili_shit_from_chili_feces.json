@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_chili_feces": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:chili_feces"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "poopsky:chili_shit_from_chili_feces"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_chili_feces"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "poopsky:chili_shit_from_chili_feces"
+    ]
+  }
+}

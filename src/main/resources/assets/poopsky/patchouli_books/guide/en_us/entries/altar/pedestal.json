@@ -1,0 +1,24 @@
+{
+  "name": "Pedestal",
+  "icon": "poopsky:pedestal",
+  "category": "poopsky:altar",
+  "read_by_default": false,
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "One at a Time",
+      "text": "Each pedestal holds one item. You can automate both insertion and extraction."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:pedestal"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/ominous_altar"
+      ]
+    }
+  ]
+}

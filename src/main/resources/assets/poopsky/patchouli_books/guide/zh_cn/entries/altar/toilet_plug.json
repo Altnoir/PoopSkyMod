@@ -1,0 +1,27 @@
+{
+  "name": "马桶搋子",
+  "icon": "poopsky:toilet_plug",
+  "category": "poopsky:altar",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "默认配方",
+      "text": "$(li)中央：木棍 ×1$(li)置物台：原苍蝇 ×1、旋风棒 ×4、恶兆污秽锭 ×3$(li)粪水：8000 mB，两满罐$(br2)做完后空手右击取出。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "魔法搋子",
+      "text": "右击方块放置搋子，再右击骑上去。默认按 C 下车。$(br2)搋子能做放置器，也能$(l:poopsky:altar/dragon_fruit_wand)升级成火龙果制杖$()。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/ominous_altar",
+        "poopsky:automation/placer",
+        "poopsky:altar/dragon_fruit_wand"
+      ]
+    }
+  ]
+}

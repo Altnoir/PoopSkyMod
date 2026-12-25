@@ -1,6 +1,8 @@
 package com.altnoir.poopsky.compat.kubejs;
 
+import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.content.recipe.CobblestonerRecipe.SideInput;
 import com.altnoir.poopsky.content.recipe.FlyBarrelRecipe;
 import com.altnoir.poopsky.content.recipe.POPExplosionRecipe;
 import com.altnoir.poopsky.content.recipe.SieveRecipe;
@@ -31,6 +33,14 @@ public final class KubeJSRecipeComponents {
     public static final RecipeComponentType<FlyBarrelRecipe.Output> FLY_BARREL_RESULT_TYPE =
             RecipeComponentType.unit(PoopSky.loc("fly_barrel_result"), FlyBarrelResultComponent::new);
     public static final RecipeComponent<FlyBarrelRecipe.Output> FLY_BARREL_RESULT = FLY_BARREL_RESULT_TYPE.instance();
+
+    public static final RecipeComponentType<FlyBarrelRecipe.FluidInput> FLY_BARREL_FLUID_TYPE =
+            RecipeComponentType.unit(PoopSky.loc("fly_barrel_fluid"), FlyBarrelFluidComponent::new);
+    public static final RecipeComponent<FlyBarrelRecipe.FluidInput> FLY_BARREL_FLUID = FLY_BARREL_FLUID_TYPE.instance();
+
+    public static final RecipeComponentType<SideInput> COBBLESTONER_SIDE_INPUT_TYPE =
+            RecipeComponentType.unit(PoopSky.loc("cobblestoner_side_input"), CobblestonerSideInputComponent::new);
+    public static final RecipeComponent<SideInput> COBBLESTONER_SIDE_INPUT = COBBLESTONER_SIDE_INPUT_TYPE.instance();
 
     private KubeJSRecipeComponents() {
     }
@@ -77,7 +87,7 @@ public final class KubeJSRecipeComponents {
                 return new POPExplosionRecipe.Output(null, stack.getItem());
             }
             if (value instanceof CharSequence text) {
-                Identifier id = PoopSky.tryParse(text.toString());
+                Identifier id = AbyssLib.tryParse(text.toString());
                 if (id != null) {
                     Block block = BuiltInRegistries.BLOCK.get(id);
                     if (block != Blocks.AIR) {
@@ -110,7 +120,7 @@ public final class KubeJSRecipeComponents {
                 return new FlyBarrelRecipe.Output(BuiltInRegistries.ITEM.getKey(item), 1);
             }
             if (value instanceof CharSequence text) {
-                Identifier id = PoopSky.tryParse(text.toString());
+                Identifier id = AbyssLib.tryParse(text.toString());
                 if (id != null) {
                     Item item = BuiltInRegistries.ITEM.get(id);
                     if (item != Items.AIR) {
@@ -122,6 +132,57 @@ public final class KubeJSRecipeComponents {
         }
     }
 
+    private static final class FlyBarrelFluidComponent extends SimpleRecipeComponent<FlyBarrelRecipe.FluidInput> {
+        private FlyBarrelFluidComponent(RecipeComponentType<FlyBarrelRecipe.FluidInput> type) {
+            super(type, FlyBarrelRecipe.FluidInput.CODEC, TypeInfo.OBJECT);
+        }
+
+        @Override
+        public FlyBarrelRecipe.FluidInput wrap(RecipeScriptContext context, Object value) {
+            if (value instanceof FlyBarrelRecipe.FluidInput input) return input;
+            if (value instanceof Map<?, ?> map && map.get("fluid") != null && map.get("amount") instanceof Number amount) {
+                Identifier id = AbyssLib.tryParse(map.get("fluid").toString());
+                if (id != null && BuiltInRegistries.FLUID.containsKey(id) && amount.intValue() > 0) {
+                    return new FlyBarrelRecipe.FluidInput(id, amount.intValue());
+                }
+            }
+            throw new IllegalArgumentException("Invalid fly barrel fluid input: " + value);
+        }
+    }
+
+    private static final class CobblestonerSideInputComponent extends SimpleRecipeComponent<SideInput> {
+        private CobblestonerSideInputComponent(RecipeComponentType<SideInput> type) {
+            super(type, SideInput.CODEC, TypeInfo.OBJECT);
+        }
+
+        @Override
+        public SideInput wrap(RecipeScriptContext context, Object value) {
+            if (value instanceof SideInput input) return input;
+            if (value instanceof Map<?, ?> map) {
+                Object fluid = map.get("fluid");
+                Object block = map.get("block");
+                if (fluid != null && block == null) {
+                    boolean except = Boolean.TRUE.equals(map.get("except"));
+                    Identifier id = AbyssLib.tryParse(fluid.toString());
+                    if (id != null) {
+                        return BuiltInRegistries.FLUID.getOptional(id)
+                                .filter(entry -> entry.defaultFluidState().isSource())
+                                .map(entry -> except ? SideInput.anyFluidExcept(entry) : SideInput.of(entry))
+                                .orElseThrow(() -> new IllegalArgumentException("Invalid source fluid: " + id));
+                    }
+                }
+                if (block != null && fluid == null) {
+                    Identifier id = AbyssLib.tryParse(block.toString());
+                    if (id != null) {
+                        return BuiltInRegistries.BLOCK.getOptional(id).map(SideInput::of)
+                                .orElseThrow(() -> new IllegalArgumentException("Invalid block: " + id));
+                    }
+                }
+            }
+            throw new IllegalArgumentException("A cobblestoner side input requires exactly one fluid or block ID: " + value);
+        }
+    }
+
     private static ItemStack toItemStack(Object value) {
         if (value instanceof ItemStack stack) {
             return stack.copy();
@@ -130,7 +191,7 @@ public final class KubeJSRecipeComponents {
             return new ItemStack(item);
         }
         if (value instanceof CharSequence text) {
-            Identifier id = PoopSky.tryParse(text.toString());
+            Identifier id = AbyssLib.tryParse(text.toString());
             if (id != null) {
                 Item item = BuiltInRegistries.ITEM.get(id);
                 if (item != Items.AIR) {

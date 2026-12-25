@@ -1,6 +1,6 @@
 {
-  "name": "Other Content",
-  "description": "A placeholder for miscellaneous content. More details will be added later.",
-  "icon": "poopsky:time_bell",
-  "sortnum": 5
+  "name": "Miscellaneous",
+  "description": "Suit up, stop time, then hit the arcade. Save your tokens for the Gacha Machine!",
+  "icon": "poopsky:gacha_machine",
+  "sortnum": 8
 }

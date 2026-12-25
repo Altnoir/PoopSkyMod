@@ -1,12 +1,12 @@
 package com.altnoir.poopsky.worldgen.structure;
 
+import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.worldgen.PoStructures;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -23,10 +23,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class PoopIslandStructure extends Structure {
     public static final MapCodec<PoopIslandStructure> CODEC = simpleCodec(PoopIslandStructure::new);
@@ -42,7 +39,6 @@ public class PoopIslandStructure extends Structure {
     private static final int VOID_ISLAND_Y = 128;
     private static final int SPAWN_ISLAND_MIN_DISTANCE = 100;
     private static final int SPAWN_ISLAND_MAX_DISTANCE = 200;
-    private static final Map<Long, BlockPos> GUARANTEED_SPAWNS = new ConcurrentHashMap<>();
 
     public PoopIslandStructure(StructureSettings settings) {
         super(settings);
@@ -50,6 +46,9 @@ public class PoopIslandStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        if (!Config.generatePoopIslands) {
+            return Optional.empty();
+        }
         Identifier templateId = randomTemplate(context.random());
         Optional<StructureTemplate> template = context.structureTemplateManager().get(templateId);
         if (template.isEmpty()) {
@@ -81,13 +80,11 @@ public class PoopIslandStructure extends Structure {
             ChunkAccess chunk,
             StructureManager structureManager,
             StructureTemplateManager templateManager,
-            long seed
+            long seed,
+            BlockPos registeredCenter
     ) {
-        BlockPos registeredSpawn = GUARANTEED_SPAWNS.get(seed);
-        BlockPos center = registeredSpawn != null ? getGuaranteedSpawnIslandCenter(seed, registeredSpawn) : getGuaranteedSpawnIslandCenter(seed);
-        if (!chunk.getPos().equals(new ChunkPos(
-                SectionPos.blockToSectionCoord(center.getX()),
-                SectionPos.blockToSectionCoord(center.getZ())))) {
+        BlockPos center = registeredCenter != null ? registeredCenter : getGuaranteedSpawnIslandCenter(seed);
+        if (!chunk.getPos().equals(new ChunkPos(center))) {
             return;
         }
 
@@ -117,10 +114,6 @@ public class PoopIslandStructure extends Structure {
         structureManager.setStartForStructure(sectionPos, structure, new StructureStart(structure, chunk.getPos(), 0, builder.build()), chunk);
     }
 
-    public static void registerGuaranteedSpawn(long seed, BlockPos spawn) {
-        GUARANTEED_SPAWNS.put(seed, spawn.immutable());
-    }
-
     public static BlockPos getGuaranteedSpawnIslandCenter(long seed, BlockPos spawn) {
         RandomSource random = RandomSource.create(seed ^ BlockPos.asLong(spawn.getX(), spawn.getY(), spawn.getZ()));
         int distance = random.nextIntBetweenInclusive(SPAWN_ISLAND_MIN_DISTANCE, SPAWN_ISLAND_MAX_DISTANCE);
@@ -140,11 +133,6 @@ public class PoopIslandStructure extends Structure {
                 87,
                 spawnRandom.nextIntBetweenInclusive(-200, 200)
         ));
-    }
-
-    public static BlockPos getGuaranteedSpawnIslandCenter(ServerLevel level) {
-        BlockPos registeredSpawn = GUARANTEED_SPAWNS.get(level.getSeed());
-        return getGuaranteedSpawnIslandCenter(level.getSeed(), Objects.requireNonNullElseGet(registeredSpawn, () -> level.getRespawnData().pos()));
     }
 
     private static Identifier randomTemplate(RandomSource random) {

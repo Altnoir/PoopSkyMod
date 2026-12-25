@@ -34,14 +34,15 @@ public class VillagerMixin {
             at = @At(value = "INVOKE", target = "Ljava/util/Map;entrySet()Ljava/util/Set;", remap = false, ordinal = 0)
     )
     private Set<Map.Entry<Item, Integer>> poopsky$foodPointsEntrySet(
-            Map<Item, Integer> item, Operation<Set<Map.Entry<Item, Integer>>> original) {
-        if (item == Villager.FOOD_POINTS) {
-            Map<Item, Integer> foodPoints = new HashMap<>();
-            original.call(item).forEach(entry -> foodPoints.put(entry.getKey(), entry.getValue()));
-            foodPoints.putIfAbsent(PoItems.POOP.get(), 1);
-            return foodPoints.entrySet();
+            Map<Item, Integer> map, Operation<Set<Map.Entry<Item, Integer>>> original) {
+        Set<Map.Entry<Item, Integer>> entries = original.call(map);
+        if (map != Villager.FOOD_POINTS) {
+            return entries;
         }
-        return original.call(item);
+        Map<Item, Integer> foodPoints = new HashMap<>();
+        entries.forEach(entry -> foodPoints.put(entry.getKey(), entry.getValue()));
+        foodPoints.putIfAbsent(PoItems.POOP.get(), 1);
+        return foodPoints.entrySet();
     }
 
     @ModifyReturnValue(method = "wantsToPickUp", at = @At("RETURN"))

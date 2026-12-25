@@ -1,0 +1,32 @@
+{
+  "name": "蜗牛",
+  "icon": "poopsky:snail_spawn_egg",
+  "category": "poopsky:mobs",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "poopsky:snail",
+      "scale": 0.55,
+      "text": "慢速滴嘟侠"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "厕所里的慢客",
+      "text": "以厕所为中心，横纵各 4 格内，只要同层或下一层有一处粪水，等到随机刻就有机会在厕所上方生成蜗牛。$(br2)可用粪便、蛆或蛔虫勾引它。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "闪电蜗牛",
+      "text": "蜗牛挨了一道雷，壳上闪起电光镁。$(br2)普通蜗牛掉落蛞蝓，闪电蜗牛掉落$(thing)能量蛞蝓$()。想给机器提速就去看看$(l:poopsky:automation/overclock_unit)超频单元$()。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/toilet",
+        "poopsky:automation/overclock_unit"
+      ]
+    }
+  ]
+}

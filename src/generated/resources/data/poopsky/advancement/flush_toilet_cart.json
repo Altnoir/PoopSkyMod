@@ -1,0 +1,33 @@
+{
+  "parent": "poopsky:flush_toilet",
+  "criteria": {
+    "flush_toilet_cart": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:flush_toilet_cart"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.flush_toilet_cart.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "poopsky:flush_toilet_cart"
+    },
+    "title": {
+      "translate": "advancements.poopsky.flush_toilet_cart.title"
+    }
+  },
+  "requirements": [
+    [
+      "flush_toilet_cart"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

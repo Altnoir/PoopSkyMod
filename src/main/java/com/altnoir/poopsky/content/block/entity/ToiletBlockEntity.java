@@ -1,25 +1,22 @@
 package com.altnoir.poopsky.content.block.entity;
 
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletFluid;
+import com.altnoir.poopsky.content.block.ToiletPortal;
+import com.altnoir.poopsky.content.block.abs.AbstractLinkedToiletBlockEntity;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
+import com.altnoir.poopsky.content.block.p.HardToiletBlock;
 import com.altnoir.poopsky.init.PoBlockEntityType;
-import com.altnoir.poopsky.init.PoFluids;
 import com.altnoir.poopsky.init.ToiletTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -29,20 +26,10 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
-public class ToiletBlockEntity extends BlockEntity {
-    private BlockPos linkedPos;
-    private String linkedDim;
+public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
     private ToiletType toiletType;
 
-    public final FluidStacksResourceHandler fluidTank = new FluidStacksResourceHandler(1, 8888000) {
-        @Override
-        protected void onContentsChanged(int index, FluidStack previousContents) {
-            setChanged();
-            if (level instanceof ServerLevel serverLevel) {
-                serverLevel.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
-            }
-        }
-    };
+    private IFluidHandler fluidHandler;
 
     public ToiletBlockEntity(BlockPos pos, BlockState state) {
         super(PoBlockEntityType.TOILET_BLOCK_ENTITY.get(), pos, state);
@@ -58,6 +45,26 @@ public class ToiletBlockEntity extends BlockEntity {
 
     public ToiletType getToiletType() {
         return toiletType;
+    }
+
+    public boolean isEndPortal() {
+        return ToiletPortal.isEndPortal(getBlockState());
+    }
+
+    public IFluidHandler getFluidHandler() {
+        if (fluidHandler == null) {
+            fluidHandler = new ToiletTank();
+        }
+        return fluidHandler;
+    }
+
+    public static Fluid sourceFluid(BlockState state) {
+        return ToiletFluid.of(state).fluid();
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
     }
 
     public void setToiletType(ToiletType toiletType) {
@@ -81,56 +88,12 @@ public class ToiletBlockEntity extends BlockEntity {
         }
     }
 
-    public String getLinkedDim() {
-        return linkedDim;
-    }
-
-    public BlockPos getLinkedPos() {
-        return linkedPos;
-    }
-
-    public void clearLinkedBlock() {
-        if (level == null || level.isClientSide()) return;
-        if (linkedPos == null || linkedDim == null || linkedDim.isBlank()) return;
-
-        var targetDimension = Identifier.tryParse(linkedDim);
-        if (targetDimension == null) return;
-
-        var server = ((ServerLevel) level).getServer();
-        var targetWorld = server.getLevel(ResourceKey.create(Registries.DIMENSION, targetDimension));
-        if (targetWorld == null) return;
-
-        var chunkPos = ChunkPos.containing(this.linkedPos);
-
-        targetWorld.getChunkSource().getChunk(chunkPos.x(), chunkPos.z(), ChunkStatus.FULL, true);
-
-        if (targetWorld.getBlockEntity(linkedPos) instanceof ToiletBlockEntity be) {
-            be.setLinkedPos(BlockPos.ZERO, "");
-        }
-    }
-
-    public void setLinkedPos(BlockPos pos, String dim) {
-        this.linkedPos = pos;
-        this.linkedDim = dim;
-        this.setChanged();
-    }
-
-    public void setLinkedPos(BlockPos pos, ServerLevel serverLevel) {
-        this.linkedPos = pos;
-        this.linkedDim = serverLevel.dimension().identifier().toString();
-        this.setChanged();
-    }
-
     @Override
-    public void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        input.child("fluid").ifPresent(this.fluidTank::deserialize);
-        if (input.getLong("LinkedPos").isPresent()) {
-            this.linkedPos = BlockPos.of(input.getLongOr("LinkedPos", BlockPos.ZERO.asLong()));
-            this.linkedDim = input.getStringOr("LinkedDim", "");
-        }
-        if (input.getString("ToiletType").isPresent()) {
-            String id = input.getStringOr("ToiletType", "");
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        loadLinkedData(tag);
+        if (tag.contains("ToiletType")) {
+            String id = tag.getString("ToiletType");
             ToiletType type = ToiletType.byId(id);
             if (type != null) {
                 this.toiletType = type;
@@ -143,15 +106,11 @@ public class ToiletBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        this.fluidTank.serialize(output.child("fluid"));
-        if (linkedPos != null && linkedDim != null) {
-            output.putLong("LinkedPos", linkedPos.asLong());
-            output.putString("LinkedDim", linkedDim);
-        }
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        saveLinkedData(tag);
         if (toiletType != null) {
-            output.putString("ToiletType", toiletType.id());
+            tag.putString("ToiletType", toiletType.id());
         }
     }
 
@@ -161,47 +120,62 @@ public class ToiletBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveCustomOnly(registries);
-    }
+    // 管道会缓存能力实例。液体由当前方块状态决定，只在访问时补满，保留同一刻内的抽取上限。
+    private final class ToiletTank extends FluidTank {
+        private Fluid lastSource;
+        private long lastChange;
 
-    public FluidStack getFluid() {
-        FluidResource resource = fluidTank.getResource(0);
-        long amount = fluidTank.getAmountAsLong(0);
-        return resource.isEmpty() || amount <= 0 ? FluidStack.EMPTY : resource.toStack((int) amount);
-    }
-
-    public int getFluidAmount() {
-        return (int) fluidTank.getAmountAsLong(0);
-    }
-
-    public int fill(FluidStack stack, boolean simulate) {
-        if (stack.isEmpty()) return 0;
-        try (Transaction tx = Transaction.openRoot()) {
-            int filled = fluidTank.insert(0, FluidResource.of(stack), stack.getAmount(), tx);
-            if (!simulate) tx.commit();
-            return filled;
+        private ToiletTank() {
+            super(8_888_000);
         }
-    }
 
-    public int drain(int amount, boolean simulate) {
-        FluidResource resource = fluidTank.getResource(0);
-        if (resource.isEmpty() || amount <= 0) return 0;
-        try (Transaction tx = Transaction.openRoot()) {
-            int drained = fluidTank.extract(0, resource, amount, tx);
-            if (!simulate) tx.commit();
-            return drained;
+        private void refresh() {
+            Fluid source = sourceFluid(getBlockState());
+            if (source != lastSource) {
+                lastSource = source;
+                setFluid(source == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(source, capacity));
+            } else if (source != Fluids.EMPTY && fluid.getAmount() < capacity && level != null && lastChange != level.getGameTime()) {
+                setFluid(new FluidStack(source, capacity));
+            }
         }
-    }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, ToiletBlockEntity blockEntity) {
-        var fluid = state.getBlock() instanceof AbstractToiletBlock toilet && toilet.isLavaFilled(state)
-                ? Fluids.LAVA
-                : PoFluids.URINE.get();
-        if (blockEntity.getFluid().getFluid() != fluid) {
-            blockEntity.drain(blockEntity.getFluidAmount(), false);
+        @Override
+        protected void onContentsChanged() {
+            if (level != null) lastChange = level.getGameTime();
         }
-        blockEntity.fill(new FluidStack(fluid, Integer.MAX_VALUE), false);
+
+        @Override
+        public FluidStack getFluid() {
+            refresh();
+            return super.getFluid();
+        }
+
+        @Override
+        public int getFluidAmount() {
+            return getFluid().getAmount();
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            refresh();
+            return super.drain(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            refresh();
+            return super.drain(maxDrain, action);
+        }
+
+        @Override
+        public boolean isFluidValid(FluidStack stack) {
+            return !stack.isEmpty() && stack.is(sourceFluid(getBlockState())) && stack.getComponentsPatch().isEmpty();
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            refresh();
+            return super.fill(resource, action);
+        }
     }
 }

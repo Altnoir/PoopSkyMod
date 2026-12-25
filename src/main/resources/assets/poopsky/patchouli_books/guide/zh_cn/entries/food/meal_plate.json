@@ -1,0 +1,19 @@
+{
+  "name": "套餐盘",
+  "icon": "poopsky:meal_plate",
+  "category": "poopsky:food",
+  "read_by_default": false,
+  "sortnum": 20,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:meal_plate",
+      "text": "老铁们，一日三餐没烦恼，今天咱把三餐摞一块儿！$(br2)放置套餐盘，手持食物右击，一次放一份。一层放四份，最多摞十六层，一盘六十四份。放错了？空手潜行时右击，取回最后一份。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "堂食还是打包？",
+      "text": "$(l)堂食$()　空手按住右键，从顶层随机开吃。松手就停，剩下的留给兄弟们。$(br2)$(l)打包$()　破坏盘子，整盘带走。放得最多的两样食物给套餐冠名，平手就看谁先上桌。$(br2)手持套餐按住右键，一口气吃完，返还空盘。中途松手，整盘原样保留。想重新放置到桌上，潜行时右击即可。"
+    }
+  ]
+}

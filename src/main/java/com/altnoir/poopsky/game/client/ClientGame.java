@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 public class ClientGame extends Game {
+    protected static final Identifier SCORE_BOARD = PoopSky.loc("textures/gui/score_board.png");
     private static final int RESULT_TEXT_OFFSET = 30;
 
     @Nullable
@@ -32,6 +33,10 @@ public class ClientGame extends Game {
         this.arcadeMachinePos = pos;
     }
 
+    /** 街机屏幕关闭（退盘/登出）时回调，用于释放客户端资源（如停止游戏音乐）。 */
+    public void onRemoved() {
+    }
+
     public boolean isArcadeGame() {
         return arcadeMachinePos != null;
     }
@@ -40,17 +45,22 @@ public class ClientGame extends Game {
         return definition == null ? getClass().getSimpleName() : definition.gameName();
     }
 
-    public void render(GuiGraphicsExtractor graphics, int posX, int posY) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int posX, int posY) {
         render(graphics, posX, posY, 1.0F);
     }
 
-    public void render(GuiGraphicsExtractor graphics, int posX, int posY, float partialTick) {
-        renderBackground(graphics, posX, posY);
-        renderGame(graphics, posX, posY, partialTick);
-        renderOverlay(graphics, posX, posY);
+    protected static void label(GuiGraphicsExtractor graphics, Component text, int center, int y, int width, int color) {
+        Font font = Minecraft.getInstance().font;
+        int length = font.width(text);
+        float scale = Math.min(1.0F, (float) width / Math.max(1, length));
+        graphics.pose().pushPose();
+        graphics.pose().translate(center, y, 0);
+        graphics.pose().scale(scale, scale, 1);
+        graphics.text(font, text, -length / 2, 0, color, false);
+        graphics.pose().popPose();
     }
 
-    protected void renderBackground(GuiGraphicsExtractor graphics, int posX, int posY) {
+    protected void extractBackground(GuiGraphicsExtractor graphics, int posX, int posY) {
         if (getBackground() != null) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, getBackground(), posX, posY,
                     0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
@@ -62,6 +72,18 @@ public class ClientGame extends Game {
 
     protected void renderGame(GuiGraphicsExtractor graphics, int posX, int posY, float partialTick) {
         renderGame(graphics, posX, posY);
+    }
+
+    public void extractRenderState(GuiGraphicsExtractor graphics, int posX, int posY, float partialTick) {
+        if (stage == GameStage.START && definition != null) {
+            Identifier cover = PoopSky.loc("textures/games/cover/" + definition.id() + ".png");
+            graphics.blit(cover, posX, posY, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
+            label(graphics, Component.translatable("gamedisks." + definition.id()), posX + WIDTH / 2, posY + 129, 170, 0xFFF0C7);
+        } else {
+            renderBackground(graphics, posX, posY);
+            renderGame(graphics, posX, posY, partialTick);
+        }
+        renderOverlay(graphics, posX, posY);
     }
 
     public void renderOverlay(GuiGraphicsExtractor graphics, int posX, int posY) {
@@ -79,7 +101,7 @@ public class ClientGame extends Game {
 
         if (showPressAnyKey()) {
             Component pressAnyKey = Component.translatable("gui.gamingconsole.press_any_key");
-            int offset = getTicks() % 40 <= 20 ? 0 : 1;
+            int offset = isPromptRaised() ? 1 : 0;
             drawCentered(graphics, font, pressAnyKey, posX + 1, posY + HEIGHT - font.lineHeight - 1 - offset, 0x373737);
             drawCentered(graphics, font, pressAnyKey, posX, posY + HEIGHT - font.lineHeight - 2 - offset, 0xFFFFFF);
         }
@@ -88,22 +110,26 @@ public class ClientGame extends Game {
             return;
         }
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, PoopSky.loc("textures/gui/score_board.png"),
-                posX + (WIDTH - 140) / 2, posY + (HEIGHT - 100) / 2,
-                0, 0, 140, 100, 140, 100);
+        graphics.blit(SCORE_BOARD, posX + (WIDTH - 140) / 2, posY + (HEIGHT - 100) / 2, 0, 0, 140, 100, 140, 100);
 
         boolean died = stage == GameStage.DIED;
         drawResult(graphics, font, posX, posY, died);
 
-        Component score = Component.translatable("gui.gamingconsole.score").append(": ").append(String.valueOf(getScore())).withStyle(ChatFormatting.YELLOW);
+        Component score = resultScore();
         drawCentered(graphics, font, score, posX, posY + RESULT_TEXT_OFFSET + 35 + font.lineHeight, getColor(score));
 
-        int bestScore = isArcadeGame() ? GameUtils.getArcadeBestScore(arcadeMachinePos, getGameName()) : 0;
-        Component best = Component.translatable(getScore() >= bestScore ? "gui.gamingconsole.new_best_score" : "gui.gamingconsole.best_score")
+        int bestScore = Math.max(getScore(), arcadeBestScore());
+        boolean record = getScore() > 0 && getScore() == bestScore;
+        Component best = Component.translatable(record ? "gui.gamingconsole.new_best_score" : "gui.gamingconsole.best_score")
                 .append(": ").append(String.valueOf(bestScore))
-                .withStyle(getScore() >= bestScore ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
+                .withStyle(record ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
 
         drawCentered(graphics, font, best, posX, posY + RESULT_TEXT_OFFSET + 50 + font.lineHeight, getColor(best));
+    }
+
+    protected Component resultScore() {
+        return Component.translatable("gui.gamingconsole.score").append(": ").append(String.valueOf(getScore()))
+                .withStyle(ChatFormatting.YELLOW);
     }
 
     private void drawResult(GuiGraphicsExtractor graphics, Font font, int x, int y, boolean died) {
@@ -123,8 +149,12 @@ public class ClientGame extends Game {
         drawCentered(graphics, font, text, x, y + RESULT_TEXT_OFFSET + 30, getColor(text));
     }
 
+    protected int arcadeBestScore() {
+        return isArcadeGame() ? GameUtils.getArcadeBestScore(arcadeMachinePos, getGameName()) : 0;
+    }
+
     private void drawCentered(GuiGraphicsExtractor graphics, Font font, Component component, int x, int y, int color) {
-        graphics.text(font, component, x + (WIDTH - font.width(component.getVisualOrderText())) / 2, y, opaque(color), false);
+        graphics.text(font, component, x + (WIDTH - font.width(component.getVisualOrderText())) / 2, y, color, false);
     }
 
     private int getColor(Component component) {

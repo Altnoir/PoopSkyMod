@@ -1,0 +1,26 @@
+{
+  "parent": "poopsky:toilet_plug",
+  "criteria": {
+    "action": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.game_disk.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "poopsky:game_disk_roundworm"
+    },
+    "title": {
+      "translate": "advancements.poopsky.game_disk.title"
+    }
+  },
+  "requirements": [
+    [
+      "action"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

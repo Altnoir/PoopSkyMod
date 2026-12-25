@@ -5,23 +5,18 @@ import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
 import com.altnoir.poopsky.init.PoBlocks;
-import com.mojang.math.Quadrant;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.block.dispatch.SingleVariant;
-import net.minecraft.client.renderer.block.dispatch.Variant;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.client.resources.model.ResolvableModel;
+import com.altnoir.poopsky.init.PoItems;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelIdentifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelLoader;
-import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -54,10 +49,25 @@ public class BakedModelEventHandler {
     }
 
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        Map<BlockState, BlockStateModel> models = event.getBakingResult().blockStateModels();
-        StandaloneModelLoader.BakedModels standaloneModels = event.getBakingResult().standaloneModels();
-        wrapToiletModels(models, standaloneModels, "wooden_toilet", ToiletType.Category.WOOD, false, PoBlocks.WOODEN_TOILET.get());
-        wrapToiletModels(models, standaloneModels, "hard_toilet", ToiletType.Category.HARD, true, PoBlocks.HARD_TOILET.get());
+        var models = event.getModels();
+        wrapToiletModels(models, PoBlocks.WOODEN_TOILET.getId(), "wooden_toilet", ToiletType.Category.WOOD, false);
+        wrapToiletModels(models, PoBlocks.HARD_TOILET.getId(), "hard_toilet", ToiletType.Category.HARD, true);
+        wrapToiletItemModel(models, PoBlocks.WOODEN_TOILET.get(), "wooden_toilet", ToiletType.Category.WOOD);
+        wrapToiletItemModel(models, PoBlocks.HARD_TOILET.get(), "hard_toilet", ToiletType.Category.HARD);
+        wrapFlyItemModel(models);
+        models.computeIfPresent(ModelIdentifier.inventory(PoBlocks.GLASS_JAR.getId()),
+                (key, original) -> new BakedModelWrapper<>(original) {
+                    @Override
+                    public boolean isCustomRenderer() {
+                        return true;
+                    }
+
+                    @Override
+                    public BakedModel applyTransform(ItemDisplayContext context, PoseStack poses, boolean leftHand) {
+                        originalModel.applyTransform(context, poses, leftHand);
+                        return this;
+                    }
+                });
     }
 
     private static void wrapToiletModels(Map<BlockState, BlockStateModel> models, StandaloneModelLoader.BakedModels standaloneModels, String blockPath, ToiletType.Category category, boolean hasLava, Block block) {

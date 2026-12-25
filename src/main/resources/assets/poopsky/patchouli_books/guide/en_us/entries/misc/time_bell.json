@@ -3,17 +3,18 @@
   "icon": "poopsky:time_bell",
   "category": "poopsky:misc",
   "read_by_default": false,
-  "sortnum": 2,
+  "sortnum": 4,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "The Power of Time",
-      "item": "poopsky:time_bell",
-      "text": "The Time Bell can freeze or unfreeze game time.$(br2)In certain critical moments, it gives you valuable time to act."
+      "type": "patchouli:text",
+      "title": "Creative Mode Only",
+      "text": "Hold right-click with the bell for about a second to stop time. While time stands still, the ringer can fly even in Survival."
     },
     {
-      "type": "patchouli:text",
-      "text": "Time-stop behavior is affected by mod config options such as Unlimited Freeze and Freeze Filter. More details will be added later."
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/omen_armor"
+      ]
     }
   ]
 }

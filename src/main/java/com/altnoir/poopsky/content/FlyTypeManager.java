@@ -14,18 +14,16 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.neoforge.resource.ListenerKey;
 
 import java.io.Reader;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class FlyTypeManager extends SimplePreparableReloadListener<Map<Identifier, JsonElement>> {
 
     public static final FlyTypeManager INSTANCE = new FlyTypeManager();
     public static final ListenerKey<FlyTypeManager> LISTENER_KEY = ListenerKey.create(PoopSky.loc("fly_types"));
 
-    private volatile List<String> flyTypes = FlyType.FLY_TYPES;
-    private volatile List<FlyTypeDefinition> kubeJsFlyTypes = List.of();
+    private List<FlyTypeDefinition> dataPackFlyTypes = defaultDefinitions(FlyType.FLY_TYPES);
+    private List<FlyTypeDefinition> kubeJsFlyTypes = List.of();
+    private volatile Snapshot snapshot = buildSnapshot();
 
     public FlyTypeManager() {
     }
@@ -94,7 +92,7 @@ public class FlyTypeManager extends SimplePreparableReloadListener<Map<Identifie
     }
 
     @Override
-    protected void apply(Map<Identifier, JsonElement> resources, ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected synchronized void apply(Map<Identifier, JsonElement> resources, ResourceManager resourceManager, ProfilerFiller profiler) {
         ImmutableList.Builder<String> builder = ImmutableList.builder();
         for (var entry : resources.entrySet()) {
             if ("fly_types".equals(entry.getKey().getPath())) {
@@ -113,40 +111,68 @@ public class FlyTypeManager extends SimplePreparableReloadListener<Map<Identifie
         if (loaded.isEmpty()) {
             loaded = FlyType.FLY_TYPES;
         }
-        this.flyTypes = loaded;
+        this.dataPackFlyTypes = defaultDefinitions(loaded);
+        snapshot = buildSnapshot();
         PoopSky.LOGGER.info("Loaded {} fly types from data pack", loaded.size());
     }
 
     public List<String> getFlyTypes() {
-        return flyTypes;
-    }
-
-    public int size() {
-        return flyTypes.size();
-    }
-
-    public int getIndex(String id) {
-        int index = flyTypes.indexOf(id);
-        return Math.max(index, 0);
-    }
-
-    public boolean isValid(String id) {
-        return flyTypes.contains(id);
+        return snapshot.ids();
     }
 
     public List<FlyTypeDefinition> getDefinitions() {
-        Map<String, FlyTypeDefinition> combined = new java.util.LinkedHashMap<>();
-        flyTypes.stream().map(FlyTypeDefinition::defaultOf)
-                .forEach(definition -> combined.put(definition.id(), definition));
-        kubeJsFlyTypes.forEach(definition -> combined.put(definition.id(), definition));
-        return List.copyOf(combined.values());
+        return snapshot.definitions();
+    }
+
+    Map<String, FlyType.Type> types() {
+        return snapshot.types();
+    }
+
+    // Publish all views together so readers never observe a partially rebuilt registry.
+    private record Snapshot(List<String> ids, List<FlyTypeDefinition> definitions,
+                            Map<String, FlyTypeDefinition> byId, Map<String, Integer> indices,
+                            Map<String, FlyType.Type> types) {}
+
+    private Snapshot buildSnapshot() {
+        Map<String, FlyTypeDefinition> combined = new LinkedHashMap<>();
+        for (FlyTypeDefinition definition : dataPackFlyTypes) {
+            combined.putIfAbsent(definition.id(), definition);
+        }
+        for (FlyTypeDefinition definition : kubeJsFlyTypes) {
+            combined.put(definition.id(), definition);
+        }
+        Map<String, Integer> indices = new HashMap<>();
+        Map<String, FlyType.Type> types = new LinkedHashMap<>();
+        for (String id : combined.keySet()) {
+            indices.put(id, indices.size());
+            types.put(id, new FlyType.Type(id));
+        }
+        return new Snapshot(List.copyOf(combined.keySet()), List.copyOf(combined.values()),
+                Map.copyOf(combined), Map.copyOf(indices), Collections.unmodifiableMap(types));
+    }
+
+    public int size() {
+        return getFlyTypes().size();
+    }
+
+    public int getIndex(String id) {
+        return id == null ? 0 : snapshot.indices().getOrDefault(id, 0);
     }
 
     public synchronized void replaceKubeJsDefinitions(Collection<FlyTypeDefinition> definitions) {
-        kubeJsFlyTypes = List.copyOf(definitions);
+        this.kubeJsFlyTypes = List.copyOf(definitions);
+        snapshot = buildSnapshot();
     }
 
     public FlyTypeDefinition getDefinition(String id) {
-        return getDefinitions().stream().filter(definition -> definition.id().equals(id)).findFirst().orElse(null);
+        return id == null ? null : snapshot.byId().get(id);
+    }
+
+    public boolean isValid(String id) {
+        return getDefinition(id) != null;
+    }
+
+    private static List<FlyTypeDefinition> defaultDefinitions(List<String> ids) {
+        return ids.stream().map(FlyTypeDefinition::defaultOf).toList();
     }
 }

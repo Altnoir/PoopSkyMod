@@ -1,10 +1,7 @@
 package com.altnoir.poopsky.game;
 
 import com.altnoir.poopsky.content.item.p.GameDiskItem;
-import com.altnoir.poopsky.game.operation.ServerBlocktrisGame;
-import com.altnoir.poopsky.game.operation.ServerPongGame;
-import com.altnoir.poopsky.game.operation.ServerRoundwormGame;
-import com.altnoir.poopsky.game.operation.ServerTouhouGame;
+import com.altnoir.poopsky.game.operation.*;
 import com.altnoir.poopsky.init.PoItems;
 
 import java.util.List;
@@ -38,12 +35,27 @@ public final class GameDefinitions {
             ServerTouhouGame::new,
             GameSyncMode.SNAPSHOT
     );
-
+    public static final GameDefinition STAR_MERGE = new GameDefinition(
+            "800",
+            "StarMergeGame",
+            PoItems.GAME_DISK_800,
+            ServerStarMergeGame::new,
+            GameSyncMode.SNAPSHOT
+    );
+    public static final GameDefinition POP_SWEEP = new GameDefinition(
+            "pop_sweep",
+            "PopSweepGame",
+            PoItems.GAME_DISK_POP_SWEEP,
+            ServerPopSweepGame::new,
+            GameSyncMode.SNAPSHOT
+    );
     public static final List<GameDefinition> ALL = List.of(
             ROUNDWORM,
             BLOCKTRIS,
             PONG,
-            TOUHOU
+            TOUHOU,
+            STAR_MERGE,
+            POP_SWEEP
     );
 
     private GameDefinitions() {

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "poopsky:pooburger_meat"
+    },
+    {
+      "item": "poopsky:seedbed_curse"
+    },
+    {
+      "item": "poopsky:golden_poop"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "poopsky:golden_pooburger"
+  }
+}

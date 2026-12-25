@@ -1,12 +1,13 @@
 package com.altnoir.poopsky.data;
 
+import com.altnoir.abysslib.AbyssLib;
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.ReginthTagsProvider;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.impl.PoTags;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
 import com.altnoir.poopsky.init.PoBlocks;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.RegistrateTagsProvider;
-import net.minecraft.data.tags.TagAppender;
+import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -14,8 +15,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 
 public final class BlockTagGen {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
-    private static RegistrateTagsProvider.IntrinsicImpl<Block> provider;
+    private static final Reginth REGISTRATE = PoopSky.registrate();
+    private static ReginthTagsProvider.IntrinsicImpl<Block> provider;
 
     private BlockTagGen() {
     }
@@ -24,8 +25,14 @@ public final class BlockTagGen {
         REGISTRATE.addDataGenerator(ProviderType.BLOCK_TAGS, BlockTagGen::generate);
     }
 
-    private static void generate(RegistrateTagsProvider.IntrinsicImpl<Block> provider) {
+    private static void generate(ReginthTagsProvider.IntrinsicImpl<Block> provider) {
         BlockTagGen.provider = provider;
+
+        tag(PoTags.Blocks.DRAGON_FRUIT_WAND_MINEABLE)
+                .addTag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .addTag(BlockTags.MINEABLE_WITH_AXE)
+                .addTag(BlockTags.MINEABLE_WITH_SHOVEL)
+                .addTag(BlockTags.MINEABLE_WITH_HOE);
 
         tag(PoTags.Blocks.POOP_PATCH).add(PoBlocks.POOP_BLOCK.get());
         tag(PoTags.Blocks.CHILI_POOP_PATCH).add(PoBlocks.CHILI_POOP_BLOCK.get());
@@ -126,7 +133,8 @@ public final class BlockTagGen {
                 )
                 .addTag(PoTags.Blocks.TOILET_BLOCKS);
 
-        tag(PoTags.Blocks.POOP_FARMLAND_AUTO);
+        tag(PoTags.Blocks.POOP_FARMLAND_AUTO)
+                .addOptional(AbyssLib.modloc(PoMods.FARMERSDELIGHT.id(), "tomatoes_on_rope"));
 
         tag(PoTags.Blocks.MAGGOTS_CHUNK_LOADER_BASE_BLOCKS)
                 .add(PoBlocks.MAGGOTS_BLOCK.get());
@@ -295,11 +303,25 @@ public final class BlockTagGen {
         PoBlocks.COLORED_TILE_BLOCK_FAMILIES.forEach(family ->
                 family.blocks().forEach(block -> mineableWithPickaxe.add(block.get())));
         mineableWithPickaxe.add(
+                PoBlocks.HARD_TOILET.get(),
+                PoBlocks.FLUSH_TOILET.get(),
+                PoBlocks.PORTABLE_TOILET.get(),
+                PoBlocks.GOLDEN_FLUSH_TOILET.get(),
+                PoBlocks.CRACKED_POOP_BRICKS.get(),
+                PoBlocks.POOP_LOG.get(),
+                PoBlocks.POOP_WOOD.get(),
+                PoBlocks.STRIPPED_POOP_LOG.get(),
+                PoBlocks.STRIPPED_POOP_WOOD.get(),
+                PoBlocks.PIGSTY.get(),
                 PoBlocks.SIEVE.get(),
                 PoBlocks.PLACER.get(),
-                PoBlocks.DRIED_CHILI_POOP_BLOCK.get(),
-                PoBlocks.DRIED_GOLDEN_POOP_BLOCK.get(),
+                PoBlocks.PEDESTAL.get(),
+                PoBlocks.OMINOUS_ALTAR.get(),
+                PoBlocks.COBBLESTONER.get(),
+                PoBlocks.BREEDING_CHEST.get(),
+                PoBlocks.OVERCLOCK_UNIT.get(),
                 PoBlocks.MAGGOTS_CHUNK_LOADER.get(),
+                PoBlocks.REGENERATION_CHAMBER.get(),
                 PoBlocks.BROWN_ARCADE.get(),
                 PoBlocks.RED_ARCADE.get(),
                 PoBlocks.BLUE_ARCADE.get(),
@@ -309,6 +331,9 @@ public final class BlockTagGen {
                 PoBlocks.LARGE_SALTPETER_BUD.get(),
                 PoBlocks.MEDIUM_SALTPETER_BUD.get(),
                 PoBlocks.SMALL_SALTPETER_BUD.get(),
+                PoBlocks.DRIED_CHILI_POOP_BLOCK.get(),
+                PoBlocks.DRIED_GOLDEN_POOP_BLOCK.get(),
+                PoBlocks.FILTHY_SEEDBED.get(),
                 PoBlocks.COMPOOPER.get(),
                 PoBlocks.WATER_COMPOOPER.get(),
                 PoBlocks.LAVA_COMPOOPER.get(),
@@ -325,6 +350,7 @@ public final class BlockTagGen {
 
         tag(BlockTags.MINEABLE_WITH_HOE)
                 .add(
+                        PoBlocks.SHADOW_BLOCK.get(),
                         PoBlocks.POOPSKY_BLOCK.get(),
                         PoBlocks.STOOL.get(),
                         PoBlocks.POOP_PIECE.get(),
@@ -342,6 +368,9 @@ public final class BlockTagGen {
                         PoBlocks.SHIT.get(),
                         PoBlocks.CHILI_SHIT.get(),
                         PoBlocks.GOLDEN_SHIT.get(),
+                        PoBlocks.FECES.get(),
+                        PoBlocks.CHILI_FECES.get(),
+                        PoBlocks.GOLDEN_FECES.get(),
                         PoBlocks.GINKGO_LEAVES.get(),
                         PoBlocks.PRIMO_CAP.get(),
                         PoBlocks.GLOW_PRIMO_CAP.get(),

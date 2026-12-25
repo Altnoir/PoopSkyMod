@@ -3,17 +3,18 @@
   "icon": "poopsky:time_bell",
   "category": "poopsky:misc",
   "read_by_default": false,
-  "sortnum": 2,
+  "sortnum": 7,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "title": "时间的力量",
-      "item": "poopsky:time_bell",
-      "text": "屎溅之铃可以冻结或解冻游戏时间。$(br2)在某些关键场景下，它能为你争取宝贵的操作时间。"
+      "type": "patchouli:text",
+      "title": "创造模式专属",
+      "text": "手持屎溅之铃按住右键约一秒，即可开启时间停止。时停期间，使用者即使处于生存模式，也能飞行。"
     },
     {
-      "type": "patchouli:text",
-      "text": "时停相关行为会受到模组配置影响，例如无限时停和时停滤镜。具体机制后续补充。"
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:misc/omen_armor"
+      ]
     }
   ]
 }

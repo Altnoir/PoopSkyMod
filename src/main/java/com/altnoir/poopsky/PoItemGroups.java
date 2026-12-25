@@ -1,5 +1,10 @@
 package com.altnoir.poopsky;
 
+import com.altnoir.abysslib.creative.BannerStyle;
+import com.altnoir.abysslib.creative.CreativeTabSection;
+import com.altnoir.abysslib.creative.SectionedCreativeModeTab;
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.util.entry.RegistryEntry;
 import com.altnoir.poopsky.compat.PoMods;
 import com.altnoir.poopsky.content.FlyTypeManager;
 import com.altnoir.poopsky.content.ToiletType;
@@ -7,18 +12,18 @@ import com.altnoir.poopsky.content.item.p.FlyItem;
 import com.altnoir.poopsky.content.item.p.GachaponItem;
 import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
 import com.altnoir.poopsky.impl.PoTags;
-import com.altnoir.poopsky.impl.creative.PoCreativeTabSection;
-import com.altnoir.poopsky.impl.creative.PoSectionedCreativeModeTab;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
 import com.altnoir.poopsky.init.FlyTypes;
 import com.altnoir.poopsky.init.PoBlocks;
+import com.altnoir.poopsky.init.PoCreativeItems;
 import com.altnoir.poopsky.init.PoItems;
-import com.tterrag.registrate.util.entry.RegistryEntry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.flag.FeatureFlagSet;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.block.Block;
@@ -27,29 +32,39 @@ import java.util.List;
 import java.util.Objects;
 
 public class PoItemGroups {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
+    private static final Reginth REGISTRATE = PoopSky.registrate();
 
     public static final String POOPSKY_TAB_KEY = "itemgroup.poopsky";
     public static final String POOPSKY_DECO_TAB_KEY = "itemgroup.poopsky_deco";
 
-    public static final PoCreativeTabSection TS_ITEMS = section("itemGroup.poopsky.section.items");
-    public static final PoCreativeTabSection TS_BLOCKS = section("itemGroup.poopsky.section.blocks");
-    public static final PoCreativeTabSection TS_MOBS = section("itemGroup.poopsky.section.mobs");
-    public static final PoCreativeTabSection TS_POTIONS = section("itemGroup.poopsky.section.potions");
+    private static final BannerStyle BANNER = BannerStyle.colors(
+            0xFF4A3728,  // 背景
+            0xFF6B5440,  // 暗边框
+            0xFF8B7355,  // 亮边框
+            0xFFD4C4A8   // 文字
+    );
 
-    public static final PoCreativeTabSection TS_DECO_MATERIALS = section("itemGroup.poopsky_deco.section.materials");
-    public static final PoCreativeTabSection TS_DECO_TILES = section("itemGroup.poopsky_deco.section.tiles");
-    public static final PoCreativeTabSection TS_DECO_TOILETS = section("itemGroup.poopsky_deco.section.toilets");
+    public static final CreativeTabSection TS_ITEMS = section("itemGroup.poopsky.section.items");
+    public static final CreativeTabSection TS_BLOCKS = section("itemGroup.poopsky.section.blocks");
+    public static final CreativeTabSection TS_FLIES = section("itemGroup.poopsky.section.flies");
+    public static final CreativeTabSection TS_MOBS = section("itemGroup.poopsky.section.mobs");
+    public static final CreativeTabSection TS_POTIONS = section("itemGroup.poopsky.section.potions");
+
+    public static final CreativeTabSection TS_DECO_MATERIALS = section("itemGroup.poopsky_deco.section.materials");
+    public static final CreativeTabSection TS_DECO_TILES = section("itemGroup.poopsky_deco.section.tiles");
+    public static final CreativeTabSection TS_DECO_TOILETS = section("itemGroup.poopsky_deco.section.toilets");
 
     public static final RegistryEntry<CreativeModeTab, CreativeModeTab> POOPSKY_TAB = REGISTRATE.generic("poopsky",
             Registries.CREATIVE_MODE_TAB, () ->
-                    PoSectionedCreativeModeTab.configure(
+                    SectionedCreativeModeTab.configure(
                             CreativeModeTab.builder()
                                     .title(Component.translatable(POOPSKY_TAB_KEY))
                                     .icon(PoBlocks.FLUSH_TOILET::asStack),
+                            BANNER,
                             PoItemGroups::populateBasicSections,
                             TS_ITEMS,
                             TS_BLOCKS,
+                            TS_FLIES,
                             TS_MOBS,
                             TS_POTIONS
                     ).build()
@@ -57,10 +72,11 @@ public class PoItemGroups {
 
     public static final RegistryEntry<CreativeModeTab, CreativeModeTab> POOPSKY_DECORATIVE = REGISTRATE.generic("poopsky_deco",
             Registries.CREATIVE_MODE_TAB, () ->
-                    PoSectionedCreativeModeTab.configure(
+                    SectionedCreativeModeTab.configure(
                             CreativeModeTab.builder()
                                     .title(Component.translatable(POOPSKY_DECO_TAB_KEY))
                                     .icon(PoBlocks.BROWN_TILE_BLOCK::asStack),
+                            BANNER,
                             parameters -> populateDecorativeSections(),
                             TS_DECO_MATERIALS,
                             TS_DECO_TILES,
@@ -69,69 +85,63 @@ public class PoItemGroups {
     ).register();
 
     private static void populateBasicSections(CreativeModeTab.ItemDisplayParameters parameters) {
-        for (Item item : PoItems.getAllItems()) {
-            addBasicItem(item);
+        for (var entry : REGISTRATE.getAll(Registries.ITEM)) {
+            Item item = entry.get();
+            if (item == Items.AIR) {
+                continue;
+            }
+            switch (PoCreativeItems.placement(entry.getId())) {
+                case BASIC_ITEMS -> TS_ITEMS.add(item);
+                case FUNCTIONAL_BLOCKS, FUNCTIONAL_AND_BUILDING_BLOCKS -> TS_BLOCKS.add(item);
+                case MOBS -> TS_MOBS.add(item);
+                case GACHAPON_COLORS -> addGachaponColors();
+                default -> {
+                }
+            }
         }
 
-        parameters.holders()
+        addMobGachapons(parameters.holders());
+        addFliesAndMaggots();
+        addPotions(parameters);
+    }
+
+    private static void addGachaponColors() {
+        for (String color : GachaponItem.COLORS) {
+            TS_ITEMS.add(() -> GachaponItem.withColor(color));
+        }
+    }
+
+    private static void addMobGachapons(HolderLookup.Provider registries) {
+        registries
                 .lookup(Registries.ENTITY_TYPE)
                 .flatMap(registry -> registry.get(PoTags.EntityTypes.GACHAPON_MOB))
                 .ifPresent(holders -> holders.forEach(holder -> TS_MOBS.add(() ->
                         GachaponItem.withColorAndMob(GachaponItem.PINK, Objects.requireNonNull(holder.getKey()).identifier().toString())
                 )));
-        for (String id : FlyTypeManager.INSTANCE.getFlyTypes()) {
-            if (isFlyVisible(id)) {
-                TS_MOBS.add(() -> FlyItem.withType(id));
-            }
-        }
-
-        parameters.holders()
-                .lookup(Registries.POTION)
-                .ifPresent(potions -> List.of(Items.TIPPED_ARROW, Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)
-                        .forEach(item -> addPotions(potions, item, parameters.enabledFeatures())));
     }
 
-    private static void addBasicItem(Item item) {
-        if (item == Items.AIR || item instanceof FlyItem || PoBlocks.isNoTabItem(item)) {
-            return;
-        }
-
-        switch (item) {
-            case SpawnEggItem ignored -> {
-                TS_MOBS.add(item);
-                return;
-            }
-            case GachaponItem ignored -> {
-                for (String color : GachaponItem.COLORS) {
-                    TS_ITEMS.add(() -> GachaponItem.withColor(color));
-                }
-                return;
-            }
-            case BlockItem ignored when PoBlocks.isBasicBlockItem(item) -> {
-                TS_BLOCKS.add(item);
-                return;
-            }
-            default -> {
+    private static void addFliesAndMaggots() {
+        for (String id : FlyTypeManager.INSTANCE.getFlyTypes()) {
+            if (isFlyVisible(id)) {
+                TS_FLIES.add(() -> FlyItem.withType(id));
             }
         }
 
-        if (!PoBlocks.isDecoMaterialItem(item) && !PoBlocks.isDecoTileItem(item)) {
-            TS_ITEMS.add(item);
+        TS_FLIES.add(PoItems.MAGGOTS_SEEDS.get());
+        for (var color : DyeColor.values()) {
+            if (color != DyeColor.WHITE) {
+                TS_FLIES.add(PoItems.COLORED_MAGGOTS.get(color).get());
+            }
         }
     }
 
     private static void populateDecorativeSections() {
-        for (Item item : PoItems.getAllItems()) {
-            if (!(item instanceof BlockItem)) {
-                continue;
-            }
-
-            if (PoBlocks.isDecoMaterialItem(item)) {
-                TS_DECO_MATERIALS.add(item);
-            }
-
-            if (PoBlocks.isDecoTileItem(item)) {
-                TS_DECO_TILES.add(item);
+        for (var entry : REGISTRATE.getAll(Registries.ITEM)) {
+            switch (PoCreativeItems.placement(entry.getId())) {
+                case BUILDING_BLOCKS, FUNCTIONAL_AND_BUILDING_BLOCKS -> TS_DECO_MATERIALS.add(entry.get());
+                case TILES -> TS_DECO_TILES.add(entry.get());
+                default -> {
+                }
             }
         }
 
@@ -145,8 +155,8 @@ public class PoItemGroups {
         }
     }
 
-    private static PoCreativeTabSection section(String translationKey) {
-        return new PoCreativeTabSection(translationKey);
+    private static CreativeTabSection section(String translationKey) {
+        return new CreativeTabSection(translationKey);
     }
 
     public static List<String> translationKeys() {
@@ -155,6 +165,7 @@ public class PoItemGroups {
                 POOPSKY_DECO_TAB_KEY,
                 TS_ITEMS.translationKey(),
                 TS_BLOCKS.translationKey(),
+                TS_FLIES.translationKey(),
                 TS_MOBS.translationKey(),
                 TS_POTIONS.translationKey(),
                 TS_DECO_MATERIALS.translationKey(),
@@ -175,6 +186,13 @@ public class PoItemGroups {
             return PoMods.MEKANISM.isLoaded();
         }
         return true;
+    }
+
+    private static void addPotions(CreativeModeTab.ItemDisplayParameters parameters) {
+        parameters.holders()
+                .lookup(Registries.POTION)
+                .ifPresent(potions -> List.of(Items.TIPPED_ARROW, Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)
+                        .forEach(item -> addPotions(potions, item, parameters.enabledFeatures())));
     }
 
     private static void addPotions(HolderLookup<Potion> potions, Item item, FeatureFlagSet requiredFeatures) {

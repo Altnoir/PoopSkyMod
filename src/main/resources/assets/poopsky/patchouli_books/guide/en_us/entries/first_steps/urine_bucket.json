@@ -1,0 +1,32 @@
+{
+  "name": "Urine Bucket",
+  "icon": "poopsky:urine_bucket",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 15,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "Liquid Gold",
+      "item": "poopsky:urine_bucket",
+      "text": "A new toilet comes full of Urine. Scoop once with a bucket or jar and the bowl empties. A glass bottle does not drain the bowl: it can be filled repeatedly while fluid remains. Crouch on it and poop once to refill it.$(br2)Pipes can draw endlessly while the bowl has fluid."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Filling an Empty Bowl",
+      "text": "One bucket or jar transfer fills an empty bowl. Wood accepts Urine and water. Hard toilets also accept lava.$(br2)Only an active End portal supplies End Matter. Scooping it leaves the portal intact."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Put It to Work",
+      "text": "Use a Compooper to $(l:poopsky:first_steps/urine_compooper)distill water$().$(br2)Let Urine touch sand to make $(l:poopsky:first_steps/poop_sand)Poop Sand$()."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/urine_compooper",
+        "poopsky:second_steps/liquid_interactions"
+      ]
+    }
+  ]
+}

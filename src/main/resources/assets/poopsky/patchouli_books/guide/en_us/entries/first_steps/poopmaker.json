@@ -1,0 +1,23 @@
+{
+  "name": "Villager Professions",
+  "icon": "minecraft:villager_spawn_egg",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 18,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "Help Wanted",
+      "item": "minecraft:villager_spawn_egg",
+      "text": "Give an unemployed villager a job site.$(li)Place a Compooper for a Poopmaker.$(li)Place a toilet for a Gourmet.$(br2)For $(l:poopsky:first_steps/dragon_breath_chili)Dragon Breath Chili$(), talk to a Poopmaker."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/compooper",
+        "poopsky:first_steps/toilet",
+        "poopsky:first_steps/dragon_breath_chili"
+      ]
+    }
+  ]
+}

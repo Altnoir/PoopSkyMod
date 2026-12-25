@@ -62,28 +62,6 @@
                   }
                 }
               ],
-              "name": "minecraft:frogspawn"
-            },
-            {
-              "type": "minecraft:item",
-              "name": "poopsky:roundworm"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:alternatives",
-          "children": [
-            {
-              "type": "minecraft:item",
-              "conditions": [
-                {
-                  "block": "poopsky:roundworm_vines_plant",
-                  "condition": "minecraft:block_state_property",
-                  "properties": {
-                    "seeds": "true"
-                  }
-                }
-              ],
               "name": "minecraft:beetroot_seeds"
             },
             {

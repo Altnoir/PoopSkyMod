@@ -1,0 +1,33 @@
+{
+  "parent": "poopsky:toilet_portal",
+  "criteria": {
+    "end_matter_bucket": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:end_matter_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.poopsky.end_matter_bucket.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "poopsky:end_matter_bucket"
+    },
+    "title": {
+      "translate": "advancements.poopsky.end_matter_bucket.title"
+    }
+  },
+  "requirements": [
+    [
+      "end_matter_bucket"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

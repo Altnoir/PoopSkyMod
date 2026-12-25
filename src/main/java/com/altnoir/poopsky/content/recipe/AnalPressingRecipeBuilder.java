@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.recipe;
 
+import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoRecipes;
 import net.minecraft.advancements.Advancement;
@@ -63,9 +64,14 @@ public final class AnalPressingRecipeBuilder implements RecipeBuilder {
     }
 
     @Override
-    public ResourceKey<Recipe<?>> defaultId() {
-        return ResourceKey.create(Registries.RECIPE,
-                PoopSky.loc(RECIPE_TYPE + "/" + PoopSky.getItemPath(output.asItem())));
+    public @NotNull Item getResult() {
+        return output.asItem();
+    }
+
+    @Override
+    public void save(RecipeOutput recipeOutput) {
+        String itemId = AbyssLib.getItemPath(output.asItem());
+        save(recipeOutput, itemId);
     }
 
     public void save(@NotNull RecipeOutput recipeOutput, @NotNull String id) {

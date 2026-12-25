@@ -1,0 +1,22 @@
+{
+  "parent": "poopsky:block/regeneration_chamber",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        210,
+        0
+      ],
+      "scale": [
+        0.39,
+        0.39,
+        0.39
+      ],
+      "translation": [
+        0,
+        -3,
+        0
+      ]
+    }
+  }
+}

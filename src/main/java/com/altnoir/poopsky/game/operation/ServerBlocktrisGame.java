@@ -40,6 +40,7 @@ public class ServerBlocktrisGame extends ServerGame {
                 state.setPlacementCooldown(MOVE_DELAY);
             }
             case DOWN -> {
+                markSnapshotDirty();
                 if (state.moveCurrent(0, 1)) {
                     place();
                 }
@@ -52,6 +53,7 @@ public class ServerBlocktrisGame extends ServerGame {
             }
             case UP, BUTTON2 -> {
                 if (state.rotateCurrent()) {
+                    markSnapshotDirty();
                     playSound(PoSoundEvents.SWING.get(), 1.5F, 0.5F);
                 }
             }
@@ -78,9 +80,12 @@ public class ServerBlocktrisGame extends ServerGame {
             return;
         }
 
-        if (isDown(Button.DOWN) && state.moveCurrent(0, 1)) {
-            place();
-            return;
+        if (isDown(Button.DOWN)) {
+            markSnapshotDirty();
+            if (state.moveCurrent(0, 1)) {
+                place();
+                return;
+            }
         }
 
         state.tickPlacementCooldown();
@@ -94,11 +99,13 @@ public class ServerBlocktrisGame extends ServerGame {
 
     private void moveHorizontal(int direction) {
         if (!state.moveCurrent(direction, 0)) {
+            markSnapshotDirty();
             playSound(PoSoundEvents.SHOOT.get(), 2.5F, 0.1F);
         }
     }
 
     private void place() {
+        markSnapshotDirty();
         BlocktrisGameState.PlacementResult result = state.placeCurrent(random);
         int lines = result.linesCleared();
         if (lines > 0) {

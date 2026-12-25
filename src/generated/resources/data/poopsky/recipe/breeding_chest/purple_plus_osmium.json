@@ -7,6 +7,7 @@
   ],
   "type": "poopsky:breeding_chest",
   "chance": 0.2,
+  "level": 3,
   "parent1": "purple",
   "parent2": "osmium",
   "result": "fluorite"

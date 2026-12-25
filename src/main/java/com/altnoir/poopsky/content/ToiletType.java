@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.content;
 
+import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.init.PoItems;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -13,6 +15,9 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.jetbrains.annotations.Nullable;
@@ -27,6 +32,9 @@ import java.util.stream.Collectors;
 public class ToiletType implements Comparable<ToiletType> {
     private static final Map<String, ToiletType> REGISTRY = new LinkedHashMap<>();
 
+    // 内置类型在方块注册期间创建，此时物品可能尚未注册。
+    private static final ItemLike DEFAULT_POOP = () -> PoItems.POOP.get();
+
     private final Supplier<@Nullable Block> blockSupplier;
     private final Category category;
     private final String id;
@@ -35,12 +43,30 @@ public class ToiletType implements Comparable<ToiletType> {
     private final String texture;
     private final float hardness;
     private final boolean isRedstone;
-    private final boolean isGolden;
-    private final boolean isEnd;
+    private final ItemLike poopItem;
     @Nullable
     private final String nameKey;
 
-    private ToiletType(Supplier<@Nullable Block> blockSupplier, Category category, String id, Component displayName, @Nullable String texture, float hardness, boolean isRedstone, boolean isGolden, boolean isEnd, @Nullable String nameKey) {
+    public static final Codec<ToiletType> CODEC = Codec.STRING.comapFlatMap(
+            id -> {
+                ToiletType type = REGISTRY.get(id);
+                return type != null ? DataResult.success(type) : DataResult.error(() -> "Unknown toilet type: " + id);
+            },
+            ToiletType::id
+    );
+    public static final StreamCodec<ByteBuf, ToiletType> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(
+            id -> {
+                ToiletType type = byId(id);
+                if (type == null) {
+                    throw new IllegalStateException("Unknown toilet type: " + id);
+                }
+                return type;
+            },
+            ToiletType::id
+    );
+    public static final Codec<Category> CATEGORY_CODEC = StringRepresentable.fromValues(Category::values);
+
+    private ToiletType(Supplier<@Nullable Block> blockSupplier, Category category, String id, Component displayName, @Nullable String texture, float hardness, boolean isRedstone, ItemLike poopItem, @Nullable String nameKey) {
         this.blockSupplier = blockSupplier;
         this.category = category;
         this.id = id;
@@ -48,8 +74,7 @@ public class ToiletType implements Comparable<ToiletType> {
         this.texture = texture;
         this.hardness = hardness;
         this.isRedstone = isRedstone;
-        this.isGolden = isGolden;
-        this.isEnd = isEnd;
+        this.poopItem = poopItem;
         this.nameKey = nameKey;
     }
 
@@ -62,7 +87,7 @@ public class ToiletType implements Comparable<ToiletType> {
         String nameKey = "block." + blockId.getNamespace() + "." + blockId.getPath();
         var type = new ToiletType(() -> sourceBlock, category,
                 blockId.getPath(),
-                sourceBlock.getName(), null, h, false, false, false, nameKey);
+                sourceBlock.getName(), null, h, false, DEFAULT_POOP, nameKey);
         REGISTRY.put(type.id, type);
         return type;
     }
@@ -77,7 +102,7 @@ public class ToiletType implements Comparable<ToiletType> {
         String nameKey = "block." + blockId.getNamespace() + "." + blockId.getPath();
         var type = new ToiletType(sourceBlockSupplier, category,
                 blockId.getPath(),
-                block.getName(), null, h, false, false, false, nameKey);
+                block.getName(), null, h, false, DEFAULT_POOP, nameKey);
         REGISTRY.put(type.id, type);
         return type;
     }
@@ -86,97 +111,18 @@ public class ToiletType implements Comparable<ToiletType> {
      * 注册一个无 sourceBlock 的类型（如彩虹厕所），后面可以用 .texture() 设置纹理
      */
     public static ToiletType register(String id, Category category, Component displayName) {
-        var type = new ToiletType(() -> null, category, id, displayName, null, 10.0F, false, false, false, null);
+        var type = new ToiletType(() -> null, category, id, displayName, null, 10.0F, false, DEFAULT_POOP, null);
         REGISTRY.put(id, type);
-        return type;
-    }
-
-    /**
-     * 用新纹理创建一个副本
-     */
-    public ToiletType texture(String texture) {
-        var type = new ToiletType(this.blockSupplier, this.category, this.id, this.displayName, texture, this.hardness, this.isRedstone, this.isGolden, this.isEnd, this.nameKey);
-        REGISTRY.put(this.id, type);
-        return type;
-    }
-
-    /**
-     * 标记为金质厕所（黄金/彩虹等），创建一个副本
-     */
-    public ToiletType golden() {
-        var type = new ToiletType(this.blockSupplier, this.category, this.id, this.displayName, this.texture, this.hardness, this.isRedstone, true, this.isEnd, this.nameKey);
-        REGISTRY.put(this.id, type);
-        return type;
-    }
-
-    /**
-     * 标记为红石厕所，创建一个副本
-     */
-    public ToiletType redstone() {
-        var type = new ToiletType(this.blockSupplier, this.category, this.id, this.displayName, this.texture, this.hardness, true, this.isGolden, this.isEnd, this.nameKey);
-        REGISTRY.put(this.id, type);
-        return type;
-    }
-
-    /**
-     * 标记为可传送至末地的厕所，创建一个副本
-     */
-    public ToiletType end() {
-        var type = new ToiletType(this.blockSupplier, this.category, this.id, this.displayName, this.texture, this.hardness, this.isRedstone, this.isGolden, true, this.nameKey);
-        REGISTRY.put(this.id, type);
-        return type;
-    }
-
-    /**
-     * 标记自定义名称翻译键，创建一个副本
-     */
-    public ToiletType nameKey(String nameKey) {
-        var type = new ToiletType(this.blockSupplier, this.category, this.id, this.displayName, this.texture, this.hardness, this.isRedstone, this.isGolden, this.isEnd, nameKey);
-        REGISTRY.put(this.id, type);
         return type;
     }
 
     /**
      * 供数据驱动注册使用（ToiletTypeManager 调用）
      */
-    static void registerFromData(String id, @Nullable Block sourceBlock, Category category, Component displayName, @Nullable String texture, float hardness, boolean isRedstone, boolean isGolden, boolean isEnd, @Nullable String nameKey) {
-        var type = new ToiletType(() -> sourceBlock, category, id, displayName, texture, hardness, isRedstone, isGolden, isEnd, nameKey);
+    static void registerFromData(String id, @Nullable Block sourceBlock, Category category, Component displayName, @Nullable String texture, float hardness, boolean isRedstone, ItemLike poopItem, @Nullable String nameKey) {
+        var type = new ToiletType(() -> sourceBlock, category, id, displayName, texture, hardness, isRedstone, poopItem, nameKey);
         REGISTRY.put(id, type);
     }
-
-    /**
-     * 尝试通过反射读取 Block 的 destroyTime，失败则返回默认值 10
-     */
-    private static float getBlockDestroyTime(Block block) {
-        try {
-            Field field = BlockBehaviour.class.getDeclaredField("destroyTime");
-            field.setAccessible(true);
-            return field.getFloat(block);
-        } catch (Exception e) {
-            return 10.0F;
-        }
-    }
-
-    public static final Codec<ToiletType> CODEC = Codec.STRING.comapFlatMap(
-            id -> {
-                ToiletType type = REGISTRY.get(id);
-                return type != null ? DataResult.success(type) : DataResult.error(() -> "Unknown toilet type: " + id);
-            },
-            ToiletType::id
-    );
-
-    public static final StreamCodec<ByteBuf, ToiletType> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(
-            id -> {
-                ToiletType type = byId(id);
-                if (type == null) {
-                    throw new IllegalStateException("Unknown toilet type: " + id);
-                }
-                return type;
-            },
-            ToiletType::id
-    );
-
-    public static final Codec<Category> CATEGORY_CODEC = StringRepresentable.fromValues(Category::values);
 
     /**
      * 从 JsonElement 解析一个 ToiletType 并注册到 REGISTRY
@@ -225,11 +171,18 @@ public class ToiletType implements Comparable<ToiletType> {
         // is_redstone (可选，默认 false)
         boolean isRedstone = obj.has("is_redstone") && obj.get("is_redstone").getAsBoolean();
 
-        // is_golden (可选，默认 false)
-        boolean isGolden = obj.has("is_golden") && obj.get("is_golden").getAsBoolean();
-
-        // is_end (可选，默认 false)
-        boolean isEnd = obj.has("is_end") && obj.get("is_end").getAsBoolean();
+        ItemLike poopItem = DEFAULT_POOP;
+        if (obj.has("is_poop")) {
+            JsonElement value = obj.get("is_poop");
+            Identifier itemId = value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()
+                    ? Identifier.tryParse(value.getAsString()) : null;
+            Item item = itemId == null ? null : BuiltInRegistries.ITEM.getOptional(itemId).orElse(null);
+            if (item == null || item == Items.AIR) {
+                PoopSky.LOGGER.warn("Invalid is_poop {} for toilet '{}', using poopsky:poop", value, id);
+            } else {
+                poopItem = item;
+            }
+        }
 
         // name_key (可选 - 未指定则默认用源方块的翻译键)
         String nameKey;
@@ -242,7 +195,53 @@ public class ToiletType implements Comparable<ToiletType> {
             nameKey = null;
         }
 
-        registerFromData(id, sourceBlock, category, displayName, texture, hardness, isRedstone, isGolden, isEnd, nameKey);
+        registerFromData(id, sourceBlock, category, displayName, texture, hardness, isRedstone, poopItem, nameKey);
+    }
+
+    /**
+     * 尝试通过反射读取 Block 的 destroyTime，失败则返回默认值 10
+     */
+    private static float getBlockDestroyTime(Block block) {
+        try {
+            Field field = BlockBehaviour.class.getDeclaredField("destroyTime");
+            field.setAccessible(true);
+            return field.getFloat(block);
+        } catch (Exception e) {
+            return 10.0F;
+        }
+    }
+
+    /**
+     * 用新纹理创建一个副本
+     */
+    public ToiletType texture(String texture) {
+        var type = new ToiletType(this.blockSupplier, this.category, this.id, this.displayName, texture, this.hardness, this.isRedstone, this.poopItem, this.nameKey);
+        REGISTRY.put(this.id, type);
+        return type;
+    }
+
+    public ToiletType poopItem(ItemLike poopItem) {
+        var type = new ToiletType(this.blockSupplier, this.category, this.id, this.displayName, this.texture, this.hardness, this.isRedstone, poopItem, this.nameKey);
+        REGISTRY.put(this.id, type);
+        return type;
+    }
+
+    /**
+     * 标记为红石厕所，创建一个副本
+     */
+    public ToiletType redstone() {
+        var type = new ToiletType(this.blockSupplier, this.category, this.id, this.displayName, this.texture, this.hardness, true, this.poopItem, this.nameKey);
+        REGISTRY.put(this.id, type);
+        return type;
+    }
+
+    /**
+     * 标记自定义名称翻译键，创建一个副本
+     */
+    public ToiletType nameKey(String nameKey) {
+        var type = new ToiletType(this.blockSupplier, this.category, this.id, this.displayName, this.texture, this.hardness, this.isRedstone, this.poopItem, nameKey);
+        REGISTRY.put(this.id, type);
+        return type;
     }
 
     public static ToiletType byId(String id) {
@@ -308,12 +307,9 @@ public class ToiletType implements Comparable<ToiletType> {
         return isRedstone;
     }
 
-    public boolean isGolden() {
-        return isGolden;
-    }
-
-    public boolean isEnd() {
-        return isEnd;
+    public Item poopItem() {
+        // 已放置的厕所可能持有重载前的类型实例。
+        return REGISTRY.getOrDefault(id, this).poopItem.asItem();
     }
 
     @Nullable

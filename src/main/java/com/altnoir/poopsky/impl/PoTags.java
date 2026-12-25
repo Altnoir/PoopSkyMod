@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.impl;
 
+import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.compat.PoMods;
 import net.minecraft.core.registries.Registries;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.material.Fluid;
 
 public class PoTags {
     public interface Blocks {
+        TagKey<Block> DRAGON_FRUIT_WAND_MINEABLE = create("mineable/dragon_fruit_wand");
         TagKey<Block> TOILET_BLOCKS = create("toilet_blocks");
         TagKey<Block> FLUSH_TOILET_BLOCKS = create("flush_toilet_blocks");
         TagKey<Block> POOP_BLOCKS = create("poop_blocks");
@@ -53,12 +55,15 @@ public class PoTags {
     public interface Items {
         TagKey<Item> POOPS = create("poops");
         TagKey<Item> SHITS = create("shits");
+        TagKey<Item> FECES = create("feces");
+        TagKey<Item> MAGGOTS = create("maggots");
         TagKey<Item> POOP_BLOCKS = create("poop_blocks");
         TagKey<Item> TOILET_BLOCKS = create("toilet_blocks");
         TagKey<Item> FLUSH_TOILET_BLOCKS = create("flush_toilet_blocks");
         TagKey<Item> CAN_COMPOSTABLE = create("can_compooper");
         TagKey<Item> GINKGO_LOGS = create("ginkgo_logs");
         TagKey<Item> PRIMO_STEMS = create("primo_stems");
+        TagKey<Item> PRIMO_FUNGI = create("primo_fungi");
         TagKey<Item> TILE_BLOCKS = create("tile_blocks");
         TagKey<Item> TILE_STAIRS = create("tile_stairs");
         TagKey<Item> TILE_SLABS = create("tile_slabs");
@@ -71,6 +76,10 @@ public class PoTags {
         TagKey<Item> BREEDING_CHEST_ACCELERATOR = create("breeding_chest_accelerator");
         TagKey<Item> BREEDING_CHEST_PARALLELISM = create("breeding_chest_parallelism");
         TagKey<Item> FLY_LIKE = create("fly_like");
+        TagKey<Item> POP_CHICKEN_LIKE = create("pop_chicken_like");
+        TagKey<Item> SNAIL_LIKE = create("snail_like");
+        TagKey<Item> SNAIL_SHELLS = create("snail_shells");
+
         TagKey<Item> VILLAGER_LIKE = create("villager_like");
 
         TagKey<Item> POOP_MOONCAKES = create("poop_mooncakes");
@@ -131,7 +140,7 @@ public class PoTags {
         public static final TagKey<PaintingVariant> PLACEABLE = create("placeable");
 
         private static TagKey<PaintingVariant> create(String name) {
-            return TagKey.create(Registries.PAINTING_VARIANT, PoopSky.mcloc(name));
+            return TagKey.create(Registries.PAINTING_VARIANT, AbyssLib.mcloc(name));
         }
     }
 }

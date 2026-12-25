@@ -1,0 +1,84 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "#shell"
+	},
+	"elements": [
+		{
+			"from": [4.5, 0, 4.3],
+			"to": [11.5, 8, 12.3],
+			"faces": {
+				"north": {"uv": [2, 5.5, 3.75, 7.5], "texture": "#shell"},
+				"east": {"uv": [3.75, 5.5, 5.75, 7.5], "texture": "#shell"},
+				"south": {"uv": [5.75, 5.5, 7.5, 7.5], "texture": "#shell"},
+				"west": {"uv": [0, 5.5, 2, 7.5], "texture": "#shell"},
+				"up": {"uv": [2, 3.5, 3.75, 5.5], "texture": "#shell"},
+				"down": {"uv": [3.75, 3.5, 5.5, 5.5], "texture": "#shell"}
+			}
+		},
+		{
+			"from": [4.4, -0.5, 3.2],
+			"to": [11.6, 1.7, 9.4],
+			"faces": {
+				"north": {"uv": [9, 7.75, 10.75, 8.25], "texture": "#shell"},
+				"east": {"uv": [10.75, 7.75, 12.25, 8.25], "texture": "#shell"},
+				"south": {"uv": [12.25, 7.75, 14, 8.25], "texture": "#shell"},
+				"west": {"uv": [7.5, 7.75, 9, 8.25], "texture": "#shell"},
+				"up": {"uv": [9, 6.25, 10.75, 7.75], "texture": "#shell"},
+				"down": {"uv": [10.75, 6.25, 12.5, 7.75], "texture": "#shell"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"translation": [0, 3, 1],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"thirdperson_lefthand": {
+			"translation": [0, 3, 1],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 45, 0],
+			"translation": [0, 3, 0],
+			"scale": [0.68, 0.68, 0.68]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, 225, 0],
+			"translation": [0, 3, 0],
+			"scale": [0.68, 0.68, 0.68]
+		},
+		"ground": {
+			"translation": [0, 2, 0],
+			"scale": [0.5, 0.5, 0.5]
+		},
+		"gui": {
+			"rotation": [25, 135, 0],
+			"translation": [0, 4, 0],
+			"scale": [1.1, 1.1, 1.1]
+		},
+		"head": {
+			"translation": [0, 16, 0],
+			"scale": [1.5, 1.5, 1.5]
+		},
+		"fixed": {
+			"rotation": [0, -180, 0],
+			"translation": [0, 4, 0]
+		},
+		"on_shelf": {
+			"rotation": [0, -180, 0],
+			"translation": [0, 4, 0]
+		}
+	},
+	"groups": [
+		{
+			"name": "group",
+			"origin": [7.6, 4.5, 9.3],
+			"scope": 0,
+			"color": 0,
+			"children": [0, 1]
+		}
+	]
+}

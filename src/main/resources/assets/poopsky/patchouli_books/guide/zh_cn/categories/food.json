@@ -1,6 +1,6 @@
 {
-  "name": "秽壤食物",
-  "description": "从基础粪便小食到豪华粪堡，秽壤也能喂饱你的肚子。",
-  "icon": "poopsky:poop_bread",
-  "sortnum": 4
+  "name": "食品",
+  "description": "开饭啦！",
+  "icon": "poopsky:pooburger",
+  "sortnum": 6
 }

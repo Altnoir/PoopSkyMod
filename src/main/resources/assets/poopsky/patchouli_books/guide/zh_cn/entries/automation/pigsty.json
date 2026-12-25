@@ -1,0 +1,30 @@
+{
+  "name": "猪舍",
+  "icon": "poopsky:pigsty",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "猪才引进",
+      "text": "$(li)手持空猪舍，右击成年猪。$(li)像放床一样放置猪舍。$(li)放入猪后，才会开始全自动产粪便。猪舍自带两个容器槽，两槽都满了就会拉到外面。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:pigsty"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "喂辣椒，拉辣粪",
+      "text": "底下接漏斗，两槽都能抽；空手右击也能取出一组。$(br2)喂食龙息辣椒会产出辣味粪便，大便失禁会加快产出。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/feces",
+        "poopsky:fly/breeding_chest"
+      ]
+    }
+  ]
+}

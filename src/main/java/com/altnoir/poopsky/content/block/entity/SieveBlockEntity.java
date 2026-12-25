@@ -2,6 +2,7 @@ package com.altnoir.poopsky.content.block.entity;
 
 import com.altnoir.poopsky.content.block.p.SieveBlock;
 import com.altnoir.poopsky.content.recipe.SieveRecipe;
+import com.altnoir.poopsky.impl.util.BlockEntityUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoRecipes;
 import net.minecraft.core.BlockPos;
@@ -36,7 +37,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class SieveBlockEntity extends BlockEntity {
+public class SieveBlockEntity extends BlockEntity implements Overclockable {
+    private final OverclockState overclockState = new OverclockState();
+
+    @Override
+    public OverclockState getOverclockState() {
+        return overclockState;
+    }
+
     private static final int INPUT_SLOT = 0;
     private static final int MANUAL_PROGRESS_PER_CLICK = 20;
 
@@ -48,7 +56,7 @@ public class SieveBlockEntity extends BlockEntity {
         @Override
         protected void onContentsChanged(int index, ItemStack previousContents) {
             setChanged();
-            syncToClient();
+            BlockEntityUtil.syncToClient(SieveBlockEntity.this, Block.UPDATE_ALL);
         }
 
         @Override
@@ -141,12 +149,15 @@ public class SieveBlockEntity extends BlockEntity {
 
     public static void tick(Level level, BlockPos pos, BlockState state, SieveBlockEntity be) {
         if (level.isClientSide()) return;
-
         boolean powered = state.getValue(SieveBlock.POWERED);
         be.autoMode = powered;
         if (!powered) return;
+        if (!be.hasRecipe(be.itemHandler.getStackInSlot(INPUT_SLOT))) {
+            be.advanceProgress(1, true);
+            return;
+        }
 
-        be.advanceProgress(1, true);
+        be.advanceProgress(be.updateOverclock(level, pos), true);
     }
 
     private void completeRecipe() {
@@ -178,26 +189,25 @@ public class SieveBlockEntity extends BlockEntity {
     }
 
     private void advanceProgress(int amount, boolean automatic) {
-        ItemStack input = getStackInSlot(INPUT_SLOT);
-        Optional<SieveRecipe> recipe = findRecipe(input);
-        if (recipe.isEmpty()) {
-            if (progress != 0 || automatic != autoMode) {
-                resetProgress();
-            }
-            return;
-        }
-
         autoMode = automatic;
-        maxProgress = recipe.get().processingTime();
-        progress = Math.min(progress + amount, maxProgress);
-
-        if (progress >= maxProgress) {
-            completeRecipe();
-            return;
+        while (amount > 0) {
+            Optional<SieveRecipe> recipe = findRecipe(itemHandler.getStackInSlot(INPUT_SLOT));
+            if (recipe.isEmpty()) {
+                resetProgress();
+                return;
+            }
+            autoMode = automatic;
+            maxProgress = Math.max(1, recipe.get().processingTime());
+            int step = Math.min(amount, maxProgress - progress);
+            progress += step;
+            amount -= step;
+            if (progress >= maxProgress) {
+                completeRecipe();
+                if (!automatic) return;
+            }
         }
-
         setChanged();
-        syncToClient();
+        BlockEntityUtil.syncToClient(this, Block.UPDATE_ALL);
     }
 
     private boolean hasRecipe(ItemStack stack) {
@@ -284,7 +294,7 @@ public class SieveBlockEntity extends BlockEntity {
         maxProgress = MANUAL_PROGRESS_PER_CLICK;
         autoMode = false;
         setChanged();
-        syncToClient();
+        BlockEntityUtil.syncToClient(this, Block.UPDATE_ALL);
     }
 
     public void dropContents() {
@@ -361,30 +371,12 @@ public class SieveBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        input.child("inventory").ifPresent(itemHandler::deserialize);
-        progress = input.getIntOr("progress", 0);
-        maxProgress = input.getIntOr("maxProgress", MANUAL_PROGRESS_PER_CLICK);
-        autoMode = input.getBooleanOr("autoMode", false);
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
     }
 
     @Override
     public @Nullable ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveCustomOnly(registries);
-    }
-
-    private void syncToClient() {
-        if (level == null || level.isClientSide()) {
-            return;
-        }
-
-        BlockState state = getBlockState();
-        level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
     }
 }

@@ -1,20 +1,19 @@
 package com.altnoir.poopsky.content.entity.model;
 
 import com.altnoir.poopsky.PoopSky;
-import com.altnoir.poopsky.client.render.FlyRenderState;
-import net.minecraft.client.model.EntityModel;
+import com.altnoir.poopsky.content.entity.p.FlyEntity;
+import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.AgeableListModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 
 public class FlyModel extends EntityModel<FlyRenderState> {
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(PoopSky.loc("fly"), "main");
-    public static final ModelLayerLocation MAGGOT_LAYER_LOCATION = new ModelLayerLocation(PoopSky.loc("maggot"), "main");
+    public static final ModelLayerLocation SADDLE_LAYER_LOCATION = new ModelLayerLocation(PoopSky.loc("fly"), "saddle");
 
     private final ModelPart bone;
     private final ModelPart body;
@@ -23,17 +22,16 @@ public class FlyModel extends EntityModel<FlyRenderState> {
     private final ModelPart frontLeg;
     private final ModelPart midLeg;
     private final ModelPart backLeg;
-    private ModelPart maggot;
+
     public FlyModel(ModelPart root) {
-        super(root);
+        super(false, 24.0F, 0.0F, 2.0F, 1.5F, 12.0F);
         this.bone = root.getChild("bone");
-        this.body = this.bone.getChild("body");
-        this.rightWing = this.body.getChild("rightwing_bone");
-        this.leftWing = this.body.getChild("leftwing_bone");
-        this.frontLeg = this.body.getChild("leg_front");
-        this.midLeg = this.body.getChild("leg_mid");
-        this.backLeg = this.body.getChild("leg_back");
-        this.maggot = null;
+        ModelPart body = this.bone.getChild("body");
+        this.rightWing = body.getChild("rightwing_bone");
+        this.leftWing = body.getChild("leftwing_bone");
+        this.frontLeg = body.getChild("leg_front");
+        this.midLeg = body.getChild("leg_mid");
+        this.backLeg = body.getChild("leg_back");
     }
 
     public FlyModel(ModelPart root, ModelPart maggot) {
@@ -80,13 +78,35 @@ public class FlyModel extends EntityModel<FlyRenderState> {
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
 
-    public void setupAnim(FlyRenderState state) {
-        this.resetPose();
-        if (state.isBaby && this.maggot != null) {
-            this.maggot.xRot = Mth.sin(state.ageInTicks * 0.3F) * 0.08F;
-            return;
-        }
-        if (state.isStationaryOnGround) {
+    public static LayerDefinition createSaddleLayer() {
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("saddle", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-3.5F, -4.0F, -1.0F, 6, 3, 6, new CubeDeformation(0.1F)), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 32, 32);
+    }
+
+    public void translateToSaddle(PoseStack poseStack) {
+        this.bone.translateAndRotate(poseStack);
+        this.bone.getChild("body").translateAndRotate(poseStack);
+    }
+
+    private static PartDefinition addPart(
+            PartDefinition parent,
+            String name,
+            CubeListBuilder cubes,
+            PartPose pose
+    ) {
+        return parent.addOrReplaceChild(name, cubes, pose);
+    }
+
+    public void prepareMobModel(T entity, float limbSwing, float limbSwingAmount, float partialTick) {
+        super.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
+    }
+
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        this.bone.xRot = 0.0F;
+        boolean flag = entity.onGround() && entity.getDeltaMovement().lengthSqr() < 1.0E-7;
+        if (flag) {
             this.rightWing.yRot = -0.2618F;
             this.rightWing.zRot = 0.0F;
             this.leftWing.xRot = 0.0F;
@@ -109,5 +129,15 @@ public class FlyModel extends EntityModel<FlyRenderState> {
             this.bone.yRot = 0.0F;
             this.bone.zRot = 0.0F;
         }
+    }
+
+    @Override
+    protected Iterable<ModelPart> headParts() {
+        return ImmutableList.of();
+    }
+
+    @Override
+    protected Iterable<ModelPart> bodyParts() {
+        return ImmutableList.of(this.bone);
     }
 }

@@ -1,0 +1,47 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"render_type": "minecraft:cutout",
+	"texture_size": [32, 32],
+	"textures": {
+		"all": "poopsky:block/overclock_unit/all",
+		"particle": "poopsky:block/overclock_unit/particle"
+	},
+	"elements": [
+		{
+			"from": [4, 0, 4],
+			"to": [12, 16, 12],
+			"faces": {
+				"north": {"uv": [0, 16, 4, 8], "texture": "#all"},
+				"east": {"uv": [0, 16, 4, 8], "texture": "#all"},
+				"south": {"uv": [0, 16, 4, 8], "texture": "#all"},
+				"west": {"uv": [0, 16, 4, 8], "texture": "#all"},
+				"up": {"uv": [0, 0, 4, 4], "texture": "#all"},
+				"down": {"uv": [0, 0, 4, 4], "texture": "#all"}
+			}
+		},
+		{
+			"from": [5, 3, 5],
+			"to": [11, 13, 11],
+			"faces": {
+				"north": {"uv": [4, 0, 7, 5], "texture": "#all"},
+				"east": {"uv": [4, 0, 7, 5], "texture": "#all"},
+				"south": {"uv": [4, 0, 7, 5], "texture": "#all"},
+				"west": {"uv": [4, 0, 7, 5], "texture": "#all"}
+			}
+		},
+		{
+			"from": [12, 13, 12],
+			"to": [4, 3, 4],
+			"faces": {
+				"north": {"uv": [8, 0, 12, 5], "texture": "#all"},
+				"east": {"uv": [8, 0, 12, 5], "texture": "#all"},
+				"south": {"uv": [8, 0, 12, 5], "texture": "#all"},
+				"west": {"uv": [8, 0, 12, 5], "texture": "#all"},
+				"up": {"uv": [0, 4, 4, 8], "texture": "#all"},
+				"down": {"uv": [0, 4, 4, 8], "texture": "#all"}
+			}
+		}
+	]
+}

@@ -1,28 +1,25 @@
 package com.altnoir.poopsky.data;
 
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.ReginthAdvancementProvider;
 import com.altnoir.poopsky.PoopSky;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
+import com.altnoir.poopsky.impl.PoAdvancements;
+import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.*;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.RegistrateAdvancementProvider;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.advancements.AdvancementRequirements;
-import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.*;
 import net.minecraft.advancements.criterion.*;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentExactPredicate;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 
 public final class AdvancementGen {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
+    private static final Reginth REGISTRATE = PoopSky.registrate();
 
     private AdvancementGen() {
     }
@@ -31,11 +28,7 @@ public final class AdvancementGen {
         REGISTRATE.addDataGenerator(ProviderType.ADVANCEMENT, AdvancementGen::generate);
     }
 
-    private static void generate(RegistrateAdvancementProvider provider) {
-        HolderLookup.Provider registries = provider.getProvider();
-        HolderLookup<Item> items = registries.lookupOrThrow(Registries.ITEM);
-        HolderLookup<EntityType<?>> entityTypes = registries.lookupOrThrow(Registries.ENTITY_TYPE);
-
+    private static void generate(ReginthAdvancementProvider provider) {
         AdvancementHolder root = Advancement.Builder.advancement()
                 .display(
                         PoBlocks.WOODEN_TOILET.get(),
@@ -167,20 +160,10 @@ public final class AdvancementGen {
                 )
                 .addCriterion("compooper", InventoryChangeTrigger.TriggerInstance.hasItems(PoBlocks.COMPOOPER.get()))
                 .save(provider, modId("compooper"));
-        AdvancementHolder toilet_plug = Advancement.Builder.advancement()
-                .parent(compooper)
-                .display(
-                        PoItems.TOILET_PLUG,
-                        Component.translatable("advancements.poopsky.toilet_plug.title"),
-                        Component.translatable("advancements.poopsky.toilet_plug.description"),
-                        null,
-                        AdvancementType.TASK,
-                        true,
-                        true,
-                        false
-                )
-                .addCriterion("toilet_plug", InventoryChangeTrigger.TriggerInstance.hasItems(PoItems.TOILET_PLUG.get()))
-                .save(provider, modId("toilet_plug"));
+
+        var ingot = obtain(provider, compooper, "ominous_filthy_ingot", PoItems.OMINOUS_FILTHY_INGOT.get(), AdvancementType.TASK);
+        var altar = obtain(provider, ingot, "ominous_altar", PoBlocks.OMINOUS_ALTAR.get(), AdvancementType.TASK);
+        var toilet_plug = obtain(provider, altar, "toilet_plug", PoItems.TOILET_PLUG.get(), AdvancementType.TASK);
         Advancement.Builder.advancement()
                 .parent(toilet_plug)
                 .display(
@@ -196,7 +179,7 @@ public final class AdvancementGen {
                 .addCriterion("placer", InventoryChangeTrigger.TriggerInstance.hasItems(PoBlocks.PLACER.get()))
                 .save(provider, modId("placer"));
         Advancement.Builder.advancement()
-                .parent(compooper)
+                .parent(ingot)
                 .display(
                         PoItems.OMEN_CHESTPLATE,
                         Component.translatable("advancements.poopsky.omen_armor.title"),
@@ -270,7 +253,7 @@ public final class AdvancementGen {
                 )
                 .addCriterion("chili_poop_block", InventoryChangeTrigger.TriggerInstance.hasItems(PoBlocks.CHILI_POOP_BLOCK.get()))
                 .save(provider, modId("chili_poop_block"));
-        Advancement.Builder.advancement()
+        var flushToilet = Advancement.Builder.advancement()
                 .parent(chili_poop_block)
                 .display(
                         PoBlocks.FLUSH_TOILET,
@@ -620,6 +603,55 @@ public final class AdvancementGen {
                 )
                 .addCriterion("summon_villager", SummonedEntityTrigger.TriggerInstance.summonedEntity(EntityPredicate.Builder.entity().of(entityTypes, EntityType.VILLAGER)))
                 .save(provider, modId("summon_villager"));
+
+        obtain(provider, toilet_plug, "poopsky_wand", PoItems.POOPSKY_WAND.get(), AdvancementType.GOAL);
+        var portal = action(provider, altar, PoAdvancements.TOILET_PORTAL, Blocks.END_PORTAL_FRAME, AdvancementType.GOAL, false);
+        obtain(provider, portal, "end_matter_bucket", PoItems.END_MATTER_BUCKET.get(), AdvancementType.TASK);
+        action(provider, portal, PoAdvancements.BOTTLED_VOID, PoItems.END_MATTER_BOTTLE.get(), AdvancementType.TASK, true);
+
+        var jar = obtain(provider, compooper, "glass_jar", PoBlocks.GLASS_JAR.get(), AdvancementType.TASK);
+        obtain(provider, jar, "cobblestoner", PoBlocks.COBBLESTONER.get(), AdvancementType.GOAL);
+        action(provider, urine_compooper, PoAdvancements.TOILET_SINK, Items.WATER_BUCKET, AdvancementType.TASK, true);
+
+        var plate = obtain(provider, poop_crafting_table, "meal_plate", PoBlocks.MEAL_PLATE.get(), AdvancementType.TASK);
+        action(provider, plate, PoAdvancements.SINGLE_MEAL, Items.BOWL, AdvancementType.TASK, true);
+        action(provider, plate, PoAdvancements.FULL_MEAL, PoBlocks.MEAL_PLATE.get(), AdvancementType.CHALLENGE, true);
+
+        var cart = obtain(provider, flushToilet, "flush_toilet_cart", PoItems.FLUSH_TOILET_CART.get(), AdvancementType.TASK);
+        obtain(provider, cart, "golden_flush_toilet_cart", PoItems.GOLDEN_FLUSH_TOILET_CART.get(), AdvancementType.GOAL);
+
+        var arcade = display(ingot, "arcade", PoBlocks.RED_ARCADE.get(), AdvancementType.TASK, false)
+                .addCriterion("arcade", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(PoTags.Items.ARCADES)))
+                .save(provider, modId("arcade"));
+        action(provider, arcade, PoAdvancements.FIRST_GACHA, PoItems.GACHAPON.get(), AdvancementType.TASK, false);
+        var disk = action(provider, toilet_plug, PoAdvancements.GAME_DISK, PoItems.GAME_DISK_ROUNDWORM.get(), AdvancementType.TASK, false);
+        var collection = display(disk, "all_game_disks", PoItems.GAME_DISK_800.get(), AdvancementType.CHALLENGE, false);
+        for (var entry : java.util.List.of(PoItems.GAME_DISK_ROUNDWORM, PoItems.GAME_DISK_BLOCKTRIS,
+                PoItems.GAME_DISK_TOUHOU, PoItems.GAME_DISK_PONG, PoItems.GAME_DISK_800, PoItems.GAME_DISK_POP_SWEEP)) {
+            collection.addCriterion(entry.getId().getPath(), InventoryChangeTrigger.TriggerInstance.hasItems(entry.get()));
+        }
+        collection.save(provider, modId("all_game_disks"));
+    }
+
+    private static Advancement.Builder display(AdvancementHolder parent, String id, ItemLike icon, AdvancementType type, boolean hidden) {
+        String key = "advancements.poopsky." + id;
+        return Advancement.Builder.advancement().parent(parent)
+                .display(icon, Component.translatable(key + ".title"), Component.translatable(key + ".description"),
+                        null, type, true, true, hidden);
+    }
+
+    private static AdvancementHolder obtain(ReginthAdvancementProvider provider, AdvancementHolder parent,
+                                             String id, ItemLike item, AdvancementType type) {
+        return display(parent, id, item, type, false)
+                .addCriterion(id, InventoryChangeTrigger.TriggerInstance.hasItems(item))
+                .save(provider, modId(id));
+    }
+
+    private static AdvancementHolder action(ReginthAdvancementProvider provider, AdvancementHolder parent,
+                                             PoAdvancements action, ItemLike icon, AdvancementType type, boolean hidden) {
+        return display(parent, action.path(), icon, type, hidden)
+                .addCriterion(PoAdvancements.ACTION, CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
+                .save(provider, modId(action.path()));
     }
 
     private static String modId(String path) {

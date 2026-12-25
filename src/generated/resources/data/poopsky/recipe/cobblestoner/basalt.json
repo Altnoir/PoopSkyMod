@@ -1,0 +1,16 @@
+{
+  "type": "poopsky:cobblestoner",
+  "below": "minecraft:soul_soil",
+  "inputs": [
+    {
+      "fluid": "minecraft:lava"
+    },
+    {
+      "block": "minecraft:blue_ice"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:basalt"
+  }
+}

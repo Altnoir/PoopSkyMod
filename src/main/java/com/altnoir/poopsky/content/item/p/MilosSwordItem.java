@@ -1,6 +1,6 @@
 package com.altnoir.poopsky.content.item.p;
 
-import com.altnoir.poopsky.PoopSky;
+import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoEffects;
 import net.minecraft.resources.Identifier;
@@ -15,8 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
-public class MilosSwordItem extends Item {
-    public static final Identifier BASE_INTERACTION_RANGE_ID = PoopSky.mcloc("base_interaction_range");
+public class MilosSwordItem extends SwordItem {
+    public static final Identifier BASE_INTERACTION_RANGE_ID = AbyssLib.mcloc("base_interaction_range");
 
     public MilosSwordItem(Properties properties) {
         super(properties);

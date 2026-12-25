@@ -1,0 +1,31 @@
+{
+  "name": "Roundworm Block",
+  "icon": "poopsky:roundworm_block",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 10,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "Nine in a Knot",
+      "item": "poopsky:roundworm_block",
+      "text": "Gather Roundworms from Poop Leaves and plant them to grow more. Fill all nine crafting slots with Roundworms to make a Roundworm Block."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:roundworm_block_from_roundworm"
+    },
+    {
+      "type": "patchouli:smelting",
+      "recipe": "poopsky:sand_from_smelting_roundworm_block",
+      "text": "Smelt a Roundworm Block in a furnace for Sand. Roast it on a campfire for String."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/poop_tree",
+        "poopsky:second_steps/sand"
+      ]
+    }
+  ]
+}

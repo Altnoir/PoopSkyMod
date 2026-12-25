@@ -1,11 +1,11 @@
 package com.altnoir.poopsky.init;
 
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.util.entry.RegistryEntry;
+import com.altnoir.abysslib.reginth.util.nullness.NonNullSupplier;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.client.particle.LeavesParticleOptions;
-import com.altnoir.poopsky.impl.registrate.PoRegistrate;
 import com.mojang.serialization.MapCodec;
-import com.tterrag.registrate.util.entry.RegistryEntry;
-import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
@@ -13,12 +13,18 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 public final class PoParticles {
-    private static final PoRegistrate REGISTRATE = PoopSky.registrate();
+    private static final Reginth REGISTRATE = PoopSky.registrate();
 
     public static final RegistryEntry<ParticleType<?>, SimpleParticleType> POOP_PARTICLE = registerSimpleParticle(
             "poop_particle");
     public static final RegistryEntry<ParticleType<?>, SimpleParticleType> TOILET_PARTICLE = registerSimpleParticle(
             "toilet_particle");
+    public static final RegistryEntry<ParticleType<?>, SimpleParticleType> DEATH_BLIGHT = registerSimpleParticle(
+            "death_blight");
+    public static final RegistryEntry<ParticleType<?>, SimpleParticleType> DUNG_BEETLE_SPARKLE =
+            registerSimpleParticle("dung_beetle_sparkle");
+    public static final RegistryEntry<ParticleType<?>, SimpleParticleType> DUNG_BEETLE_GOLD_SPARKLE =
+            registerSimpleParticle("dung_beetle_gold_sparkle");
 
     public static final RegistryEntry<ParticleType<?>, ParticleType<LeavesParticleOptions>> LEAVES_PARTICLE = registerParticle(
             "leaves_particle", PoParticles::createLeavesParticleType);

@@ -1,13 +1,14 @@
 package com.altnoir.poopsky.compat.kubejs;
 
+import com.altnoir.abysslib.creative.SectionedCreativeModeTab;
 import com.altnoir.poopsky.PoItemGroups;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.FlyTypeDefinition;
 import com.altnoir.poopsky.content.FlyTypeManager;
+import com.altnoir.poopsky.content.recipe.CobblestonerRecipe.SideInput;
 import com.altnoir.poopsky.content.recipe.FlyBarrelRecipe;
 import com.altnoir.poopsky.content.recipe.POPExplosionRecipe;
 import com.altnoir.poopsky.content.recipe.SieveRecipe;
-import com.altnoir.poopsky.impl.creative.PoSectionedCreativeModeTab;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -53,11 +55,34 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
         registry.register(PoopSkyServerEvents.GROUP);
     }
 
-    @Override
-    public void registerRecipeComponents(RecipeComponentTypeRegistry registry) {
-        registry.register(KubeJSRecipeComponents.SIEVE_OUTPUT_TYPE);
-        registry.register(KubeJSRecipeComponents.BLOCK_OR_ITEM_TYPE);
-        registry.register(KubeJSRecipeComponents.FLY_BARREL_RESULT_TYPE);
+    private static List<GeneratedRecipe> generatedRecipes(FlyTypeBuilder builder) {
+        List<GeneratedRecipe> recipes = new ArrayList<>();
+        if (builder.hasFlyBarrel()) {
+            JsonObject recipe = new JsonObject();
+            recipe.addProperty("type", "poopsky:fly_barrel");
+            recipe.addProperty("fly_type", builder.id());
+            JsonObject result = new JsonObject();
+            result.addProperty("id", builder.flyBarrelResult());
+            result.addProperty("count", builder.flyBarrelCount());
+            recipe.add("result", result);
+            JsonObject fluidInputs = new JsonObject();
+            fluidInputs.addProperty("amount", 800);
+            fluidInputs.addProperty("fluid", PoopSky.loc("urine").toString());
+            recipe.add("fluid_inputs", fluidInputs);
+            recipes.add(new GeneratedRecipe(PoopSky.loc("recipe/fly_barrel/" + builder.id()), recipe));
+        }
+        for (FlyTypeBuilder.BreedingRecipe breeding : builder.breedingRecipes()) {
+            JsonObject recipe = new JsonObject();
+            recipe.addProperty("type", "poopsky:breeding_chest");
+            recipe.addProperty("parent1", breeding.parent1());
+            recipe.addProperty("parent2", breeding.parent2());
+            recipe.addProperty("result", builder.id());
+            recipe.addProperty("chance", breeding.chance());
+            recipe.addProperty("level", breeding.level());
+            String path = "recipe/breeding_chest/" + builder.id() + "_from_" + breeding.parent1() + "_and_" + breeding.parent2();
+            recipes.add(new GeneratedRecipe(PoopSky.loc(path), recipe));
+        }
+        return recipes;
     }
 
     @Override
@@ -68,67 +93,17 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
         registry.register("pop_explosion", PoopSky.loc("pop_explosion"));
         registry.register("anal_pressing", PoopSky.loc("anal_pressing"));
         registry.register("compooper", PoopSky.loc("compooper"));
+        registry.register("cobblestoner", PoopSky.loc("cobblestoner"));
+        registry.register("ominous_altar", PoopSky.loc("ominous_altar"));
     }
 
     @Override
-    public void registerRecipeSchemas(RecipeSchemaRegistry registry) {
-        var poopsky = registry.namespace("poopsky");
-
-        RecipeKey<Ingredient> sieveInput = IngredientComponent.INGREDIENT.inputKey("input");
-        RecipeKey<java.util.List<SieveRecipe.ChanceItemStack>> sieveOutputs =
-                KubeJSRecipeComponents.SIEVE_OUTPUT.asList().outputKey("outputs");
-        RecipeKey<Integer> sieveTime = NumberComponent.NON_NEGATIVE_INT
-                .otherKey("processingTime")
-                .optional(200);
-        poopsky.register("sieve", new RecipeSchema(sieveInput, sieveOutputs, sieveTime)
-                .constructor(sieveInput, sieveOutputs)
-                .constructor(sieveInput, sieveOutputs, sieveTime));
-
-        RecipeKey<FlyBarrelRecipe.Output> flyBarrelResult = KubeJSRecipeComponents.FLY_BARREL_RESULT.outputKey("result");
-        RecipeKey<String> flyType = StringComponent.STRING
-                .otherKey("fly_type")
-                .alt("flyType");
-        poopsky.register("fly_barrel", new RecipeSchema(flyType, flyBarrelResult));
-
-        RecipeKey<String> parent1 = StringComponent.STRING.otherKey("parent1");
-        RecipeKey<String> parent2 = StringComponent.STRING.otherKey("parent2");
-        RecipeKey<String> breedingResult = StringComponent.STRING.otherKey("result");
-        RecipeKey<Float> chance = NumberComponent.NON_NEGATIVE_FLOAT
-                .otherKey("chance")
-                .optional(0.2F)
-                .alwaysWrite();
-        poopsky.register("breeding_chest", new RecipeSchema(parent1, parent2, breedingResult, chance)
-                .constructor(parent1, parent2, breedingResult)
-                .constructor(parent1, parent2, breedingResult, chance));
-
-        RecipeKey<Ingredient> popInput = IngredientComponent.INGREDIENT.inputKey("input");
-        RecipeKey<POPExplosionRecipe.Output> popOutput = KubeJSRecipeComponents.BLOCK_OR_ITEM.outputKey("output");
-        RecipeKey<Integer> popRadius = NumberComponent.NON_NEGATIVE_INT
-                .otherKey("radius")
-                .optional(0);
-        poopsky.register("pop_explosion", new RecipeSchema(popInput, popOutput, popRadius)
-                .constructor(popInput, popOutput)
-                .constructor(popInput, popOutput, popRadius));
-
-        RecipeKey<Ingredient> analInput = IngredientComponent.INGREDIENT.inputKey("input");
-        RecipeKey<Block> analOutput = BlockComponent.BLOCK.outputKey("output");
-        RecipeKey<Block> replaceTarget = BlockComponent.BLOCK
-                .otherKey("replace_target")
-                .alt("replaceTarget")
-                .optional(Blocks.STONE);
-        RecipeKey<Integer> analRadius = NumberComponent.NON_NEGATIVE_INT
-                .otherKey("radius")
-                .optional(1);
-        poopsky.register("anal_pressing", new RecipeSchema(analInput, analOutput, replaceTarget, analRadius)
-                .constructor(analInput, analOutput, replaceTarget, analRadius));
-
-        RecipeKey<String> fluidType = StringComponent.STRING
-                .otherKey("fluid_type")
-                .alt("fluidType");
-        RecipeKey<ItemStack> compooperInput = ItemStackComponent.ITEM_STACK.inputKey("input");
-        RecipeKey<ItemStack> compooperOutput = ItemStackComponent.ITEM_STACK.outputKey("output");
-        poopsky.register("compooper", new RecipeSchema(fluidType, compooperInput, compooperOutput)
-                .constructor(fluidType, compooperInput, compooperOutput));
+    public void registerRecipeComponents(RecipeComponentTypeRegistry registry) {
+        registry.register(KubeJSRecipeComponents.SIEVE_OUTPUT_TYPE);
+        registry.register(KubeJSRecipeComponents.BLOCK_OR_ITEM_TYPE);
+        registry.register(KubeJSRecipeComponents.FLY_BARREL_RESULT_TYPE);
+        registry.register(KubeJSRecipeComponents.FLY_BARREL_FLUID_TYPE);
+        registry.register(KubeJSRecipeComponents.COBBLESTONER_SIDE_INPUT_TYPE);
     }
 
     @Override
@@ -172,7 +147,7 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
         FlyTypeManager.INSTANCE.replaceKubeJsDefinitions(PoFlyTypes.INSTANCE.storedDefinitions());
         if (rebuildCreativeTab
                 && FMLLoader.getDist().isClient()
-                && PoItemGroups.POOPSKY_TAB.get() instanceof PoSectionedCreativeModeTab tab) {
+                && PoItemGroups.POOPSKY_TAB.get() instanceof SectionedCreativeModeTab tab) {
             tab.rebuild();
         }
         if (FMLLoader.getDist().isClient()) {
@@ -234,33 +209,93 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
     }
 
     @Override
-    public void clearCaches() {
+    public void beforeScriptsLoaded(ScriptManager scriptManager) {
         PoFlyTypes.INSTANCE.clear();
     }
 
-    private static List<GeneratedRecipe> generatedRecipes(FlyTypeBuilder builder) {
-        List<GeneratedRecipe> recipes = new ArrayList<>();
-        if (builder.hasFlyBarrel()) {
-            JsonObject recipe = new JsonObject();
-            recipe.addProperty("type", "poopsky:fly_barrel");
-            recipe.addProperty("fly_type", builder.id());
-            JsonObject result = new JsonObject();
-            result.addProperty("id", builder.flyBarrelResult());
-            result.addProperty("count", builder.flyBarrelCount());
-            recipe.add("result", result);
-            recipes.add(new GeneratedRecipe(PoopSky.loc("recipe/fly_barrel/" + builder.id()), recipe));
-        }
-        for (FlyTypeBuilder.BreedingRecipe breeding : builder.breedingRecipes()) {
-            JsonObject recipe = new JsonObject();
-            recipe.addProperty("type", "poopsky:breeding_chest");
-            recipe.addProperty("parent1", breeding.parent1());
-            recipe.addProperty("parent2", breeding.parent2());
-            recipe.addProperty("result", builder.id());
-            recipe.addProperty("chance", breeding.chance());
-            String path = "recipe/breeding_chest/" + builder.id() + "_from_" + breeding.parent1() + "_and_" + breeding.parent2();
-            recipes.add(new GeneratedRecipe(PoopSky.loc(path), recipe));
-        }
-        return recipes;
+    @Override
+    public void registerRecipeSchemas(RecipeSchemaRegistry registry) {
+        var poopsky = registry.namespace("poopsky");
+
+        RecipeKey<Ingredient> sieveInput = IngredientComponent.INGREDIENT.inputKey("input");
+        RecipeKey<java.util.List<SieveRecipe.ChanceItemStack>> sieveOutputs =
+                KubeJSRecipeComponents.SIEVE_OUTPUT.asList().outputKey("outputs");
+        RecipeKey<Integer> sieveTime = NumberComponent.NON_NEGATIVE_INT
+                .otherKey("processingTime")
+                .optional(200);
+        poopsky.register("sieve", new RecipeSchema(sieveInput, sieveOutputs, sieveTime)
+                .constructor(sieveInput, sieveOutputs)
+                .constructor(sieveInput, sieveOutputs, sieveTime));
+
+        RecipeKey<FlyBarrelRecipe.Output> flyBarrelResult = KubeJSRecipeComponents.FLY_BARREL_RESULT.outputKey("result");
+        RecipeKey<String> flyType = StringComponent.STRING
+                .otherKey("fly_type")
+                .alt("flyType");
+        RecipeKey<FlyBarrelRecipe.FluidInput> fluidInputs = KubeJSRecipeComponents.FLY_BARREL_FLUID.inputKey("fluid_inputs");
+        poopsky.register("fly_barrel", new RecipeSchema(flyType, flyBarrelResult, fluidInputs)
+                .constructor(flyType, flyBarrelResult, fluidInputs));
+
+        RecipeKey<String> parent1 = StringComponent.STRING.otherKey("parent1");
+        RecipeKey<String> parent2 = StringComponent.STRING.otherKey("parent2");
+        RecipeKey<String> breedingResult = StringComponent.STRING.otherKey("result");
+        RecipeKey<Float> chance = NumberComponent.NON_NEGATIVE_FLOAT
+                .otherKey("chance")
+                .optional(0.2F)
+                .alwaysWrite();
+        RecipeKey<Integer> breedingLevel = NumberComponent.NON_NEGATIVE_INT
+                .otherKey("level")
+                .optional(1)
+                .alwaysWrite();
+        poopsky.register("breeding_chest", new RecipeSchema(parent1, parent2, breedingResult, chance, breedingLevel)
+                .constructor(parent1, parent2, breedingResult)
+                .constructor(parent1, parent2, breedingResult, chance)
+                .constructor(parent1, parent2, breedingResult, chance, breedingLevel));
+
+        RecipeKey<Ingredient> popInput = IngredientComponent.INGREDIENT.inputKey("input");
+        RecipeKey<POPExplosionRecipe.Output> popOutput = KubeJSRecipeComponents.BLOCK_OR_ITEM.outputKey("output");
+        RecipeKey<Integer> popRadius = NumberComponent.NON_NEGATIVE_INT
+                .otherKey("radius")
+                .optional(0);
+        poopsky.register("pop_explosion", new RecipeSchema(popInput, popOutput, popRadius)
+                .constructor(popInput, popOutput)
+                .constructor(popInput, popOutput, popRadius));
+
+        RecipeKey<Ingredient> analInput = IngredientComponent.INGREDIENT.inputKey("input");
+        RecipeKey<Block> analOutput = BlockComponent.BLOCK.outputKey("output");
+        RecipeKey<Block> replaceTarget = BlockComponent.BLOCK
+                .otherKey("replace_target")
+                .alt("replaceTarget")
+                .optional(Blocks.STONE);
+        RecipeKey<Integer> analRadius = NumberComponent.NON_NEGATIVE_INT
+                .otherKey("radius")
+                .optional(1);
+        poopsky.register("anal_pressing", new RecipeSchema(analInput, analOutput, replaceTarget, analRadius)
+                .constructor(analInput, analOutput, replaceTarget, analRadius));
+
+        RecipeKey<String> fluidType = StringComponent.STRING
+                .otherKey("fluid_type")
+                .alt("fluidType");
+        RecipeKey<ItemStack> compooperInput = ItemStackComponent.ITEM_STACK.inputKey("input");
+        RecipeKey<ItemStack> compooperOutput = ItemStackComponent.ITEM_STACK.outputKey("output");
+        poopsky.register("compooper", new RecipeSchema(fluidType, compooperInput, compooperOutput)
+                .constructor(fluidType, compooperInput, compooperOutput));
+
+        RecipeKey<List<SideInput>> cobblestonerInputs = KubeJSRecipeComponents.COBBLESTONER_SIDE_INPUT.asList().inputKey("inputs");
+        RecipeKey<ItemStack> cobblestonerResult = ItemStackComponent.ITEM_STACK.outputKey("result");
+        RecipeKey<Block> cobblestonerBelow = BlockComponent.BLOCK.inputKey("below").defaultOptional();
+        poopsky.register("cobblestoner", new RecipeSchema(cobblestonerInputs, cobblestonerResult, cobblestonerBelow)
+                .constructor(cobblestonerInputs, cobblestonerResult)
+                .constructor(cobblestonerInputs, cobblestonerResult, cobblestonerBelow));
+
+        RecipeKey<Ingredient> altarInput = IngredientComponent.INGREDIENT.inputKey("input");
+        RecipeKey<List<Ingredient>> altarPedestals = IngredientComponent.INGREDIENT.instance().asList().inputKey("pedestals");
+        RecipeKey<FluidStack> altarFluid = FluidStackComponent.FLUID_STACK.inputKey("fluid").defaultOptional();
+        RecipeKey<ItemStack> altarResult = ItemStackComponent.ITEM_STACK.outputKey("result");
+        RecipeKey<Integer> altarDuration = NumberComponent.NON_NEGATIVE_INT.otherKey("duration").optional(200);
+        poopsky.register("ominous_altar", new RecipeSchema(altarInput, altarPedestals, altarResult, altarFluid, altarDuration)
+                .constructor(altarInput, altarPedestals, altarResult)
+                .constructor(altarInput, altarPedestals, altarFluid, altarResult)
+                .constructor(altarInput, altarPedestals, altarFluid, altarResult, altarDuration));
     }
 
     private record GeneratedRecipe(Identifier id, JsonObject json) {

@@ -1,8 +1,9 @@
 package com.altnoir.poopsky.content.entity.p;
 
-import com.altnoir.poopsky.PoopSky;
+import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.content.item.p.GachaponItem;
 import com.altnoir.poopsky.init.PoEntityType;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -11,7 +12,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -128,7 +128,7 @@ public class GachaponEntity extends ThrowableProjectile {
             return;
         }
 
-        Identifier id = PoopSky.tryParse(mobId);
+        Identifier id = AbyssLib.tryParse(mobId);
         if (id == null) {
             return;
         }
@@ -141,7 +141,7 @@ public class GachaponEntity extends ThrowableProjectile {
             this.level().addFreshEntity(entity);
 
             var pos = new BlockPos((int) this.getX(), (int) this.getY(), (int) this.getZ());
-            this.level().playSound(entity, pos, SoundEvents.CHICKEN_EGG, SoundSource.PLAYERS, 0.5F, 1.0F);
+            this.level().playSound(entity, pos, PoSoundEvents.ENTITY_GACHAPON_OPEN.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
         }
     }
 }

@@ -6,7 +6,6 @@ import com.altnoir.poopsky.game.ServerGame;
 import com.altnoir.poopsky.game.model.PongGameState;
 import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.sounds.SoundEvents;
 
 public class ServerPongGame extends ServerGame {
     private final PongGameState state = new PongGameState();
@@ -24,10 +23,10 @@ public class ServerPongGame extends ServerGame {
                 random
         );
         if (result.wallBounce()) {
-            playSound(SoundEvents.BONE_BLOCK_BREAK, 0.5F, 0.8F);
+            playSound(PoSoundEvents.GAME_PONG_BOUNCE.get(), 0.5F, 0.8F);
         }
         if (result.playerBounce() || result.opponentBounce()) {
-            playSound(SoundEvents.BONE_BLOCK_BREAK, 0.7F, 1.0F);
+            playSound(PoSoundEvents.GAME_PONG_BOUNCE.get(), 0.7F, 1.0F);
         }
         if (result.playerScored()) {
             score++;

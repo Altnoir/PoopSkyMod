@@ -1,0 +1,30 @@
+{
+  "name": "Pigsty",
+  "icon": "poopsky:pigsty",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Now Hiring Pigs",
+      "text": "$(li)Right-click an adult pig with an empty Pigsty.$(li)Place it like a bed. Leave two spaces.$(li)With a pig inside, Poop rolls in automatically. Once both slots fill up, it rolls right out."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:pigsty"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Hot In, Hot Out",
+      "text": "A hopper under either half can drain both slots. Right-click empty-handed to take a stack.$(br2)Feed the pig chilies for Chili Poop. Fecal Incontinence speeds up production."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/feces",
+        "poopsky:fly/breeding_chest"
+      ]
+    }
+  ]
+}

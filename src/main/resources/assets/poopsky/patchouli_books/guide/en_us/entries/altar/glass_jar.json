@@ -1,0 +1,24 @@
+{
+  "name": "Glass Jar",
+  "icon": "poopsky:glass_jar",
+  "category": "poopsky:altar",
+  "read_by_default": false,
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Fluid to Go",
+      "text": "Each jar holds up to 4,000 mB of one fluid and keeps it when broken.$(li)Right-click a source or container to scoop.$(li)Sneak-right-click to set the jar down.$(br2)Use a bucket to fill or empty a placed jar."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:glass_jar"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:altar/ominous_altar"
+      ]
+    }
+  ]
+}

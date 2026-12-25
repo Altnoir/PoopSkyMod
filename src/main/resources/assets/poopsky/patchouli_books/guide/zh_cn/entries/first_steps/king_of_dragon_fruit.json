@@ -1,0 +1,27 @@
+{
+  "name": "帝王火龙果",
+  "icon": "poopsky:king_of_dragon_fruit",
+  "category": "poopsky:first_steps",
+  "read_by_default": false,
+  "sortnum": 22,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "果不其燃",
+      "item": "poopsky:king_of_dragon_fruit",
+      "text": "每筛 1 个仙人掌就能得到 1 个帝王火龙果，还有 50% 的概率多出 1 个。$(br2)合成$(l:poopsky:first_steps/poop_tnt)POP$()时可以直接用它代替火药。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:gunpowder_from_king_of_dragon_fruit",
+      "text": "需要火药时，可以直接用帝王火龙果1：1合成火药。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:second_steps/cactus",
+        "poopsky:first_steps/poop_tnt"
+      ]
+    }
+  ]
+}

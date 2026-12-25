@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "P": "poopsky:poop_ball",
-    "S": "poopsky:maggots_seeds"
+    "P": {
+      "item": "poopsky:poop_ball"
+    },
+    "S": {
+      "tag": "poopsky:maggots"
+    }
   },
   "pattern": [
     "S S",

@@ -1,0 +1,34 @@
+{
+  "name": "污秽温床",
+  "icon": "poopsky:filthy_seedbed",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "刷怪，轻而易举",
+      "text": "只需满足光照和空间要求，就能在方块上方生成自然怪物。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:filthy_seedbed"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "游走寻路",
+      "text": "沿污秽温床同层向外铺任意方块，比如树叶；横纵各 4 格内都算。外围起点随机偏移，当它落到污秽温床顶面时，那一轮就会尝试刷怪。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "生成无上限",
+      "text": "值得注意的是，该方块生成的生物是无生成上限的。"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:automation/maggots_chunk_loader"
+      ]
+    }
+  ]
+}

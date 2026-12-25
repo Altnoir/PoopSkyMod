@@ -1,0 +1,39 @@
+{
+  "type": "poopsky:ominous_altar",
+  "command": "weather rain 6000",
+  "description": "jei.poopsky.altar.description.rain",
+  "duration": 1600,
+  "fluid": {
+    "amount": 8000,
+    "id": "minecraft:water"
+  },
+  "input": {
+    "item": "minecraft:gunpowder"
+  },
+  "pedestals": [
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    }
+  ]
+}

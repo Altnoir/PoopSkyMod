@@ -7,20 +7,21 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "Blessing of Filth",
+      "title": "A Filthy Blessing",
       "item": "poopsky:wooden_toilet",
       "link_recipe": true,
-      "text": "The blessing of filth connects you to the first toilet of this world.$(br2)Stand in the center of the toilet and hold Sneak to begin."
+      "text": "Blessed by the foul soil, you spawn above a single, perfectly ordinary toilet.$(br2)Hold Sneak to poop."
     },
     {
       "type": "patchouli:text",
-      "title": "Requirements",
-      "text": "Normal trips have a cooldown of about one second and cost a little hunger.$(br2)If your hunger is empty, you cannot poop normally and will be hurt instead."
+      "title": "Running on Empty",
+      "text": "Normally you poop about once a second, using a little hunger each time.$(br2)Keep going on an empty stomach and you’ll get Redstone Dust."
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/poop"
+        "poopsky:first_steps/poop",
+        "poopsky:first_steps/urine_bucket"
       ]
     }
   ]

@@ -18,6 +18,7 @@ public abstract class ServerGame extends Game {
     };
     private GameDefinition gameDefinition;
     private int resultInputLockTicks;
+    private boolean snapshotDirty;
 
     protected ServerGame() {
     }
@@ -39,6 +40,7 @@ public abstract class ServerGame extends Game {
         resultInputLockTicks = 0;
         super.prepare();
         prepareState();
+        markSnapshotDirty();
     }
 
     protected void prepareState() {
@@ -49,6 +51,7 @@ public abstract class ServerGame extends Game {
         resultInputLockTicks = 0;
         super.start();
         startState();
+        markSnapshotDirty();
     }
 
     protected void startState() {
@@ -56,6 +59,10 @@ public abstract class ServerGame extends Game {
 
     public String getGameName() {
         return gameDefinition != null ? gameDefinition.gameName() : getClass().getSimpleName();
+    }
+
+    public int getRewardScore() {
+        return getScore();
     }
 
     public boolean isResultInputLocked() {
@@ -113,8 +120,11 @@ public abstract class ServerGame extends Game {
 
     public final void tick() {
         GameStage previousStage = stage;
-        if (stage == GameStage.PLAYING && ticks % gameTickDuration() == 0) {
+        boolean promptWasRaised = isPromptRaised();
+        int interval = gameTickDuration();
+        if (stage == GameStage.PLAYING && interval > 0 && ticks % interval == 0) {
             gameTick();
+            markSnapshotDirty();
         }
         extraTick();
         if (resultInputLockTicks > 0) {
@@ -122,13 +132,28 @@ public abstract class ServerGame extends Game {
         }
         lockResultInputIfFinished(previousStage);
         ticks++;
+        if (stage != GameStage.PLAYING && promptWasRaised != isPromptRaised()) {
+            markSnapshotDirty();
+        }
     }
 
+    protected final void markSnapshotDirty() {
+        snapshotDirty = true;
+    }
+
+    public final boolean consumeSnapshotDirty() {
+        boolean dirty = snapshotDirty;
+        snapshotDirty = false;
+        return dirty;
+    }
+
+    // 回合制游戏返回 0，仅在输入改变局面时同步快照。
     protected int gameTickDuration() {
         return 1;
     }
 
-    protected abstract void gameTick();
+    protected void gameTick() {
+    }
 
     protected void extraTick() {
     }
@@ -137,6 +162,7 @@ public abstract class ServerGame extends Game {
         if (previousStage == GameStage.PLAYING && isFinishedStage(stage)) {
             clearButtons();
             resultInputLockTicks = RESULT_INPUT_LOCK_TICKS;
+            markSnapshotDirty();
         }
     }
 

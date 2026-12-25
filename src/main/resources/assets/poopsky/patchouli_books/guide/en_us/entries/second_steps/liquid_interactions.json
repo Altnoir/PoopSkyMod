@@ -1,0 +1,23 @@
+{
+  "name": "Liquid Interactions",
+  "icon": "poopsky:urine_bucket",
+  "category": "poopsky:second_steps",
+  "read_by_default": false,
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Love Triangle",
+      "text": "When water touches Urine, source blocks become Poolime Blocks and flowing water becomes Clay.$(li)Lava sources become Obsidian and flowing lava becomes Netherrack.$(br2)Urine sources turn into Coarse Dirt on contact with water or Magma Blocks on contact with lava.$(br2)End Matter turns any other fluid it touches into Obsidian, whether flowing or still. The End Matter stays put."
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:first_steps/urine_bucket",
+        "poopsky:first_steps/water_compooper",
+        "poopsky:second_steps/lava",
+        "poopsky:automation/cobblestoner"
+      ]
+    }
+  ]
+}

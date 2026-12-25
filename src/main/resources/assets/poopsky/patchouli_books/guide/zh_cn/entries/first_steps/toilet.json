@@ -10,17 +10,18 @@
       "title": "秽壤之赐",
       "item": "poopsky:wooden_toilet",
       "link_recipe": true,
-      "text": "秽壤之赐让你与世界的第一座厕所产生联系。$(br2)站到厕所中心，按住潜行键即可开始排便。"
+      "text": "受秽壤之赐的你，诞生在了一处只有一个平平无奇的厕所上方。$(br2)按住潜行键排便。"
     },
     {
       "type": "patchouli:text",
-      "title": "排便条件",
-      "text": "普通状态下，每次排便至少间隔约 1 秒，并会消耗少量饱食度。$(br2)如果饱食度已经见底则无法正常排便，且会受到伤害。"
+      "title": "空腹别空蹲",
+      "text": "正常时约每秒排便一次，会消耗少量饱食度。$(br2)饱食见底如果继续排便变会得到红石。"
     },
     {
       "type": "patchouli:relations",
       "entries": [
-        "poopsky:first_steps/poop"
+        "poopsky:first_steps/poop",
+        "poopsky:first_steps/urine_bucket"
       ]
     }
   ]

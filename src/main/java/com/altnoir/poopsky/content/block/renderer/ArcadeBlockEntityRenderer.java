@@ -18,8 +18,8 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Matrix4f;
 
 public class ArcadeBlockEntityRenderer implements BlockEntityRenderer<ArcadeBlockEntity, ArcadeBlockEntityRenderer.RenderState> {
     private static final float MIN_X = 1.0F / 16.0F, MAX_X = 15.0F / 16.0F;
@@ -33,33 +33,24 @@ public class ArcadeBlockEntityRenderer implements BlockEntityRenderer<ArcadeBloc
     }
 
     @Override
-    public void extractRenderState(ArcadeBlockEntity entity, RenderState state, float partialTick,
-                                   Vec3 camera, ModelFeatureRenderer.CrumblingOverlay overlay) {
-        BlockEntityRenderer.super.extractRenderState(entity, state, partialTick, camera, overlay);
-        state.texture = ArcadeWorldScreenRenderer.getScreenTexture(entity.getBlockPos(), entity.getCartridge());
-        state.rotation = entity.getBlockState().getBlock() instanceof ArcadeBlock
-                ? horizontalRotation(entity.getBlockState().getValue(ArcadeBlock.FACING)) : 0;
-        state.rewardCount = entity.getRewardCount();
-    }
-
-    @Override
-    public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        if (state.texture == null) {
+    public void render(ArcadeBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        BlockState state = blockEntity.getBlockState();
+        if (!(state.getBlock() instanceof ArcadeBlock) || !blockEntity.hasCartridge()) {
             return;
         }
 
-        submitRewardText(state, poseStack, collector);
-
+        RenderType screenRenderType = ArcadeWorldScreenRenderer.getScreenRenderType(blockEntity);
         poseStack.pushPose();
         poseStack.translate(0.5F, 1.5F, 0.5F);
         poseStack.mulPose(Axis.YP.rotationDegrees(-state.rotation));
         poseStack.translate(-0.5F, -0.5F, -0.5F);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.texture), (pose, consumer) -> {
-            consumer.addVertex(pose, MIN_X, MAX_Y, Z).setColor(-1).setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords).setNormal(0, 0, -1);
-            consumer.addVertex(pose, MAX_X, MAX_Y, Z).setColor(-1).setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords).setNormal(0, 0, -1);
-            consumer.addVertex(pose, MAX_X, MIN_Y, Z).setColor(-1).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords).setNormal(0, 0, -1);
-            consumer.addVertex(pose, MIN_X, MIN_Y, Z).setColor(-1).setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.lightCoords).setNormal(0, 0, -1);
-        });
+
+        PoseStack.Pose pose = poseStack.last();
+        if (screenRenderType != null) {
+            renderScreenQuad(bufferSource.getBuffer(screenRenderType), pose, packedLight);
+        }
+        renderRewardText(blockEntity, bufferSource, pose, packedLight);
+
         poseStack.popPose();
     }
 

@@ -2,7 +2,9 @@ package com.altnoir.poopsky.compat.jei;
 
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoBlocks;
+import com.altnoir.poopsky.init.PoFluidInteractions;
 import com.altnoir.poopsky.init.PoFluids;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 
@@ -13,7 +15,14 @@ public final class LiquidInteractionRecipes {
     }
 
     public static List<LiquidInteractionRecipe> all() {
+        var otherFluids = BuiltInRegistries.FLUID.stream()
+                .filter(fluid -> fluid != Fluids.EMPTY && fluid.defaultFluidState().isSource())
+                .filter(fluid -> !PoFluidInteractions.isEndMatter(fluid))
+                .filter(fluid -> !fluid.defaultFluidState().createLegacyBlock().isAir())
+                .toList();
         return List.of(
+                new LiquidInteractionRecipe(PoopSky.loc("obsidian_from_end_matter"),
+                        otherFluids, PoFluids.END_MATTER.get(), null, null, List.of(Blocks.OBSIDIAN)),
                 new LiquidInteractionRecipe(PoopSky.loc("water_urine"),
                         Fluids.WATER,
                         PoFluids.URINE.get(),
@@ -74,18 +83,6 @@ public final class LiquidInteractionRecipes {
                         Blocks.BLUE_ICE,
                         PoBlocks.DRIED_GOLDEN_POOP_BLOCK.get(),
                         List.of(Blocks.END_STONE)),
-                new LiquidInteractionRecipe(PoopSky.loc("lava_blue_ice_raw_poop"),
-                        Fluids.LAVA,
-                        null,
-                        Blocks.BLUE_ICE,
-                        PoBlocks.RAW_POOP_BLOCK.get(),
-                        List.of(Blocks.ANDESITE)),
-                new LiquidInteractionRecipe(PoopSky.loc("lava_blue_ice_raw_sapling_poop"),
-                        Fluids.LAVA,
-                        null,
-                        Blocks.BLUE_ICE,
-                        PoBlocks.RAW_SAPLING_POOP_BLOCK.get(),
-                        List.of(Blocks.GRANITE)),
                 new LiquidInteractionRecipe(PoopSky.loc("lava_blue_ice_raw_sea_poop"),
                         Fluids.LAVA,
                         null,

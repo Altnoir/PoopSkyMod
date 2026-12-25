@@ -1,0 +1,29 @@
+{
+  "name": "超频单元",
+  "icon": "poopsky:overclock_unit",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "蛞蝓之力",
+      "text": "把超频单元放到机器周围的 3×3×3 范围内即可提速。每个单元使速度变为 2 倍，多个单元按 2 的幂次叠加。仅对造石器、筛架、苍蝇桶、繁育箱和恶兆祭坛生效。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:overclock_unit"
+    },
+    {
+      "type": "patchouli:relations",
+      "entries": [
+        "poopsky:automation/cobblestoner",
+        "poopsky:first_steps/sieve_stable",
+        "poopsky:fly/fly_barrel",
+        "poopsky:fly/breeding_chest",
+        "poopsky:altar/ominous_altar",
+        "poopsky:mobs/snail"
+      ]
+    }
+  ]
+}

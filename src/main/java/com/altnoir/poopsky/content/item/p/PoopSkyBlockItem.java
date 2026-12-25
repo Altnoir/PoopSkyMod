@@ -49,8 +49,8 @@ public class PoopSkyBlockItem extends BlockItem {
         BlockPlaceContext context = new BlockPlaceContext(player, hand, stack, hitResult);
         InteractionResult result = place(context);
         if (result.consumesAction() && player instanceof ServerPlayer serverPlayer) {
-            SoundType soundType = level.getBlockState(target).getSoundType();
-            level.playSound(null, target,
+            SoundType soundType = level.getBlockState(target).getSoundType(level, target, serverPlayer);
+            serverPlayer.playNotifySound(
                     soundType.getPlaceSound(),
                     SoundSource.BLOCKS,
                     (soundType.getVolume() + 1.0F) / 2.0F,

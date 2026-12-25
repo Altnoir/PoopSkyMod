@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_feces": {
+      "conditions": {
+        "items": [
+          {
+            "items": "poopsky:feces"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "poopsky:shit_from_feces"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_feces"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "poopsky:shit_from_feces"
+    ]
+  }
+}

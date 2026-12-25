@@ -6,9 +6,9 @@ import com.altnoir.poopsky.content.block.ChiliVines;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.p.*;
 import com.altnoir.poopsky.init.PoBlocks;
-import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
-import com.tterrag.registrate.util.entry.BlockEntry;
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.generators.ReginthBlockModelGenerator;
+import com.altnoir.abysslib.reginth.util.entry.BlockEntry;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.*;
@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 public class BlockStateGen extends LegacyBlockStateGenerator {
     public static final String PARTICLE = "particle";
 
-    private BlockStateGen(RegistrateBlockModelGenerator prov) {
+    private BlockStateGen(ReginthBlockModelGenerator prov) {
         super(prov);
     }
 

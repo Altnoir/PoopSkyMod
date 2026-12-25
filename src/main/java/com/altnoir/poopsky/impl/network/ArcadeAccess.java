@@ -4,7 +4,7 @@ import com.altnoir.poopsky.content.block.entity.ArcadeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 public final class ArcadeAccess {
     private static final double MAX_CONTROL_DISTANCE_SQ = 8.0D * 8.0D;
@@ -12,14 +12,12 @@ public final class ArcadeAccess {
     private ArcadeAccess() {
     }
 
-    public static boolean canAccess(ServerPlayer player, BlockPos machinePos) {
+    @Nullable
+    public static ArcadeBlockEntity findAccessible(ServerPlayer player, BlockPos machinePos) {
         Level level = player.level();
-        if (!level.isLoaded(machinePos)) {
-            return true;
+        if (machinePos.distToCenterSqr(player.position()) > MAX_CONTROL_DISTANCE_SQ || !level.isLoaded(machinePos)) {
+            return null;
         }
-        if (player.position().distanceToSqr(Vec3.atCenterOf(machinePos)) > MAX_CONTROL_DISTANCE_SQ) {
-            return true;
-        }
-        return !(level.getBlockEntity(machinePos) instanceof ArcadeBlockEntity);
+        return level.getBlockEntity(machinePos) instanceof ArcadeBlockEntity arcade ? arcade : null;
     }
 }
