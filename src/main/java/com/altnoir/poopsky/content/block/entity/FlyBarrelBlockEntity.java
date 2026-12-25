@@ -40,7 +40,6 @@ import net.neoforged.neoforge.transfer.RangedResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
@@ -360,7 +359,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
         };
     }
 
-    public ItemStacksResourceHandler getItemHandler() {
+    public PoItemStorage getItemHandler() {
         return itemHandler;
     }
 

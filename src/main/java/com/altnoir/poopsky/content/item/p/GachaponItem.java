@@ -28,6 +28,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 public class GachaponItem extends Item implements ProjectileItem {
@@ -45,8 +46,8 @@ public class GachaponItem extends Item implements ProjectileItem {
         ItemStack stack = new ItemStack(PoItems.GACHAPON.get());
         stack.set(PoComponents.GACHAPON_COLOR.get(), color);
         stack.set(DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(java.util.List.of(), java.util.List.of(), java.util.List.of(),
-                        java.util.List.of(getColorModelData(color))));
+                new CustomModelData(List.of(), List.of(), List.of(),
+                        List.of(getColorModelData(color))));
         return stack;
     }
 
@@ -111,9 +112,9 @@ public class GachaponItem extends Item implements ProjectileItem {
         String mobId = getMobId(stack);
         if (mobId != null && !mobId.isBlank()) {
             Identifier id = AbyssLib.tryParse(mobId);
-            var entityType = id != null ? BuiltInRegistries.ENTITY_TYPE.get(id) : null;
+            var entityType = id != null ? BuiltInRegistries.ENTITY_TYPE.getValue(id) : null;
             MutableComponent name = entityType != null
-                    ? entityType.getDescription()
+                    ? entityType.getDescription().copy()
                     : Component.literal(mobId);
             tooltip.accept(Component.translatable("tooltip.poopsky.gachapon")
                     .append(": ").append(name).withStyle(ChatFormatting.GRAY));

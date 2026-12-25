@@ -30,7 +30,7 @@ public class FecalIncontinenceEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(net.minecraft.server.level.ServerLevel level, LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
         if (!entity.level().isClientSide() && entity instanceof Pig pig && PigstyBlock.isConfined(pig)) {
             return true;
         }

@@ -53,6 +53,7 @@ public class PoTags {
     }
 
     public interface Items {
+        TagKey<Item> DUNG_BEETLE_TRIM_TEMPLATES = create("dung_beetle_trim_templates");
         TagKey<Item> POOPS = create("poops");
         TagKey<Item> SHITS = create("shits");
         TagKey<Item> FECES = create("feces");

@@ -7,24 +7,17 @@
   ],
   "type": "farmersdelight:cooking",
   "container": {
-    "count": 1,
     "id": "minecraft:bowl"
   },
+  "cookingtime": 200,
   "experience": 1.0,
   "ingredients": [
-    {
-      "item": "poopsky:poop"
-    },
-    {
-      "tag": "poopsky:maggots"
-    },
-    {
-      "item": "poopsky:urine_bottle"
-    }
+    "poopsky:poop",
+    "#poopsky:maggots",
+    "poopsky:urine_bottle"
   ],
   "recipe_book_tab": "meals",
   "result": {
-    "count": 1,
     "id": "poopsky:poop_soup"
   }
 }

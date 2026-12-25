@@ -1,6 +1,5 @@
 package com.altnoir.poopsky.content.block.abs;
 
-import net.minecraft.world.level.gamerules.GameRules;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.ToiletContainers;
 import com.altnoir.poopsky.content.block.ToiletFluid;
@@ -31,8 +30,8 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -41,18 +40,20 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.*;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.redstone.Orientation;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -280,16 +281,9 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void onRemove(BlockState oldState, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!oldState.is(newState.getBlock())) {
-            if (!level.isClientSide()) {
-                if (level.getBlockEntity(pos) instanceof ToiletBlockEntity be) {
-                    be.clearLinkedBlock();
-                }
-                updateAdjacentConnections(level, pos, oldState);
-            }
-        }
-        super.onRemove(oldState, level, pos, newState, isMoving);
+    protected void affectNeighborsAfterRemoval(BlockState oldState, ServerLevel level, BlockPos pos, boolean moving) {
+        super.affectNeighborsAfterRemoval(oldState, level, pos, moving);
+        updateAdjacentConnections(level, pos, oldState);
     }
 
     private static void dropPoop(Level level, Item item, int count, double x, double y, double z, boolean pickupDelay) {
@@ -312,7 +306,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos pos, Entity entity, float fallDistance) {
+    public void fallOn(Level level, BlockState blockState, BlockPos pos, Entity entity, double fallDistance) {
         if (!level.isClientSide()) {
             if (entity instanceof FallingBlockEntity falling && isAnvil(falling.getBlockState())) {
                 dropPoop(level, ToiletUtil.toiletPoopItem(level, pos), ANVIL_POOP_COUNT,
@@ -326,7 +320,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
                     entity.resetFallDistance();
                     return;
                 }
-            } else if (ToiletUtil.tryTeleportFromFall(level, pos, entity, fallDistance)) {
+            } else if (ToiletUtil.tryTeleportFromFall(level, pos, entity, (float) fallDistance)) {
                 return;
             }
         }
@@ -362,7 +356,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
         if (snail == null) {
             return;
         }
-        snail.moveTo(spawn, random.nextFloat() * 360.0F, 0.0F);
+        snail.snapTo(spawn, random.nextFloat() * 360.0F, 0.0F);
         EntitySpawnReason spawnType = EntitySpawnReason.TRIGGERED;
         if (EventHooks.checkSpawnPosition(snail, level, spawnType)) {
             EventHooks.finalizeMobSpawn(snail, level, level.getCurrentDifficultyAt(spawnPos), spawnType, null);
@@ -528,8 +522,10 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, Orientation orientation, boolean moved) {
         if (level instanceof ServerLevel serverLevel) {
-            if (ToiletPortal.isEndPortal(state)) PoFluidInteractions.solidifyNeighbor(level, pos, neighborPos);
-            if (neighborPos.equals(pos.above()) && hasHot(serverLevel, pos)) {
+            if (ToiletPortal.isEndPortal(state)) {
+                for (Direction direction : Direction.values()) PoFluidInteractions.solidifyNeighbor(level, pos, pos.relative(direction));
+            }
+            if (hasHot(serverLevel, pos)) {
                 level.scheduleTick(pos, this, 1);
             }
 

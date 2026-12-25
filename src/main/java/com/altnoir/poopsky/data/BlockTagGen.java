@@ -1,15 +1,14 @@
 package com.altnoir.poopsky.data;
 
-import com.altnoir.poopsky.compat.PoMods;
-import net.minecraft.data.tags.TagAppender;
 import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.ReginthTagsProvider;
 import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.compat.PoMods;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoBlocks;
-import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
+import net.minecraft.data.tags.TagAppender;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -135,8 +134,8 @@ public final class BlockTagGen {
                 )
                 .addTag(PoTags.Blocks.TOILET_BLOCKS);
 
-        tag(PoTags.Blocks.POOP_FARMLAND_AUTO)
-                .addOptional(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, AbyssLib.modloc(PoMods.FARMERSDELIGHT.id(), "tomatoes_on_rope")));
+        provider.rawBuilder(PoTags.Blocks.POOP_FARMLAND_AUTO)
+                .addOptionalElement(AbyssLib.modloc(PoMods.FARMERSDELIGHT.id(), "tomatoes_on_rope"));
 
         tag(PoTags.Blocks.MAGGOTS_CHUNK_LOADER_BASE_BLOCKS)
                 .add(PoBlocks.MAGGOTS_BLOCK.get());

@@ -1,12 +1,13 @@
 package com.altnoir.poopsky.data;
 
+import com.altnoir.abysslib.reginth.providers.generators.ReginthBlockModelGenerator;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
-import com.altnoir.abysslib.reginth.providers.generators.ReginthBlockModelGenerator;
 import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator;
 import net.minecraft.client.data.models.model.ModelInstance;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -82,7 +84,7 @@ abstract class LegacyBlockStateGenerator {
 
     protected void flushVariantBuilders() {
         variants.forEach((block, builder) ->
-            prov.blockStateOutput.accept(new net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator() {
+            prov.blockStateOutput.accept(new BlockModelDefinitionGenerator() {
                 @Override
                 public Block block() {
                     return block;
@@ -101,11 +103,11 @@ abstract class LegacyBlockStateGenerator {
         JsonElement json;
         try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             json = JsonParser.parseReader(reader);
-        } catch (java.io.IOException exception) {
+        } catch (IOException exception) {
             throw new IllegalStateException("Failed to read " + resource, exception);
         }
         BlockStateModelDispatcher dispatcher = BlockStateModelDispatcher.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
-        prov.blockStateOutput.accept(new net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator() {
+        prov.blockStateOutput.accept(new BlockModelDefinitionGenerator() {
             @Override
             public Block block() {
                 return block;
@@ -238,7 +240,7 @@ abstract class LegacyBlockStateGenerator {
 
     private void emitBlockstate(Block block, JsonElement json) {
         BlockStateModelDispatcher dispatcher = BlockStateModelDispatcher.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
-        prov.blockStateOutput.accept(new net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator() {
+        prov.blockStateOutput.accept(new BlockModelDefinitionGenerator() {
             @Override
             public Block block() {
                 return block;
@@ -474,6 +476,16 @@ abstract class LegacyBlockStateGenerator {
         ModelBuilder renderType(String type) {
             json.addProperty("render_type", type.indexOf(':') >= 0 ? type : "minecraft:" + type);
             return this;
+        }
+
+        void guiTransform(float pitch, float yaw, float translateY, float scale) {
+            JsonObject gui = new JsonObject();
+            gui.add("rotation", vector(pitch, yaw, 0));
+            gui.add("translation", vector(0, translateY, 0));
+            gui.add("scale", vector(scale, scale, scale));
+            JsonObject display = new JsonObject();
+            display.add("gui", gui);
+            json.add("display", display);
         }
 
         ElementBuilder element() {

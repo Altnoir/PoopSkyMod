@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "poopsky:chili_feces"
-    }
+    "poopsky:chili_feces"
   ],
   "result": {
     "count": 3,

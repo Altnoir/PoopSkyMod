@@ -1,7 +1,5 @@
 package com.altnoir.poopsky.worldgen.foliage;
 
-import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.level.LevelSimulatedReader;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -22,7 +20,7 @@ import java.util.List;
 public class RhombusFoliagePlacer extends FoliagePlacer {
     public static final MapCodec<RhombusFoliagePlacer> CODEC = RecordCodecBuilder.mapCodec(
             instance -> foliagePlacerParts(instance)
-                    .and(IntProvider.codec(0, 24).fieldOf("crown_height").forGetter(p -> p.crownHeight))
+                    .and(IntProviders.codec(0, 24).fieldOf("crown_height").forGetter(p -> p.crownHeight))
                     .and(Codec.intRange(0, 4).optionalFieldOf("crown_jitter", 2).forGetter(p -> p.crownJitter))
                     .apply(instance, RhombusFoliagePlacer::new)
     );

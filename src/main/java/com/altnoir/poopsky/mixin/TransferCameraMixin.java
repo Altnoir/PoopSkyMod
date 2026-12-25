@@ -2,8 +2,7 @@ package com.altnoir.poopsky.mixin;
 
 import com.altnoir.poopsky.client.renderer.TransferCamera;
 import net.minecraft.client.Camera;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,10 +17,9 @@ public abstract class TransferCameraMixin {
     @Shadow protected abstract void setRotation(float yaw, float pitch, float roll);
 
     // ComputeCameraAngles only exposes rotation. Apply the world-space path after vanilla camera placement.
-    @Inject(method = "setup", at = @At("RETURN"))
-    private void poopsky$transferView(BlockGetter level, Entity entity, boolean thirdPerson, boolean reverse,
-                                       float partial, CallbackInfo ci) {
-        var frame = TransferCamera.frame((Camera) (Object) this, partial);
+    @Inject(method = "update", at = @At("RETURN"))
+    private void poopsky$transferView(DeltaTracker deltaTracker, CallbackInfo ci) {
+        var frame = TransferCamera.frame((Camera) (Object) this, deltaTracker.getGameTimeDeltaPartialTick(false));
         if (frame != null) {
             detached = true;
             setPosition(frame.position());

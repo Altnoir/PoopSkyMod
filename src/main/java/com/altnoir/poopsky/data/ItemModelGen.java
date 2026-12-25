@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.data;
 
+import com.altnoir.abysslib.reginth.providers.ProviderType;
+import com.altnoir.abysslib.reginth.providers.generators.ReginthItemModelGenerator;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.PoopSkyClient;
 import com.altnoir.poopsky.client.model.FlyTypeItemModelProperty;
@@ -10,19 +12,20 @@ import com.altnoir.poopsky.client.renderer.ToiletPlugItemRenderer;
 import com.altnoir.poopsky.content.FlyType;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.item.p.GachaponItem;
+import com.altnoir.poopsky.content.item.renderer.GlassJarItemRenderer;
 import com.altnoir.poopsky.init.FlyTypes;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoItems;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.altnoir.abysslib.reginth.providers.ProviderType;
-import com.altnoir.abysslib.reginth.providers.generators.ReginthItemModelGenerator;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelInstance;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.SelectItemModel;
 import net.minecraft.client.renderer.item.properties.select.DisplayContext;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
@@ -63,6 +66,8 @@ public final class ItemModelGen {
         flyItem(prov);
         gachaponItem(prov);
         toiletPlugItem(prov);
+        prov.itemModelOutput.accept(PoBlocks.GLASS_JAR.asItem(), ItemModelUtils.specialModel(
+                PoopSky.loc("block/glass_jar"), new GlassJarItemRenderer.Unbaked()));
         parentedItem(prov, PoItems.MILOS_SWORD.get(), PoopSky.loc("item/big_sword"));
         parentedItem(prov, PoItems.FLY_CATCHER.get(), prov.mcLoc("item/handheld_rod"));
         trimmedArmorItem(prov, PoItems.OMEN_HELMET.get(), ArmorType.HELMET);
@@ -71,11 +76,53 @@ public final class ItemModelGen {
         trimmedArmorItem(prov, PoItems.OMEN_BOOTS.get(), ArmorType.BOOTS);
         spawnEgg(prov, PoItems.POOLIME_SPAWN_EGG.get(), prov.mcLoc("item/slime_spawn_egg"));
         spawnEgg(prov, PoItems.FLY_SPAWN_EGG.get(), prov.mcLoc("item/bee_spawn_egg"));
+        spawnEgg(prov, PoItems.POP_CHICKEN_SPAWN_EGG.get(), prov.mcLoc("item/chicken_spawn_egg"));
+        spawnEgg(prov, PoItems.SNAIL_SPAWN_EGG.get(), prov.mcLoc("item/turtle_spawn_egg"));
+        spawnEgg(prov, PoItems.DUNG_BEETLE_SPAWN_EGG.get(), prov.mcLoc("item/spider_spawn_egg"));
+        parentedItem(prov, PoItems.POOP_ON_A_STICK.get(), prov.mcLoc("item/handheld_rod"));
+        existingItemModel(prov, PoItems.CLAY_FIGURE.get());
+        existingItemModel(prov, PoItems.PENROSE_MATERIAL.get());
+        Identifier fluidRoundworm = prov.modLoc("item/fluid_roundworm");
+        emit(prov, fluidRoundworm, () -> texturedModel(prov.mcLoc("item/generated"), Map.of(
+                "layer0", prov.mcLoc("item/glass_bottle"),
+                "layer1", prov.modLoc("item/roundworm"))));
+        prov.createWithExistingModel(PoItems.FLUID_ROUNDWORM.get(), fluidRoundworm);
+        prov.generateFlatItem(PoItems.END_MATTER_BUCKET.get(), prov.modItemTexture("end_matter_bucket"));
+        snailShell(prov, PoItems.SNAIL_SHELL.get(), "yellow");
+        snailShell(prov, PoItems.RED_SNAIL_SHELL.get(), "red");
+        snailShell(prov, PoItems.BROWN_SNAIL_SHELL.get(), "brown");
+        snailShell(prov, PoItems.BLACK_SNAIL_SHELL.get(), "black");
         migratedBlockItems(prov);
         prov.generateFlatItem(PoItems.URINE_BUCKET.get(), prov.modItemTexture("urine_bucket"));
     }
 
+    private static void snailShell(ReginthItemModelGenerator prov, Item item, String color) {
+        String name = prov.name(() -> item);
+        Identifier base = prov.modLoc("item/" + name);
+        emit(prov, base, () -> texturedModel(prov.modLoc("item/snail_shell_template"),
+                Map.of("shell", prov.modLoc("entity/snail/" + color + "_snail"))));
+        Identifier flat = flatModel(prov, name + "_gui", prov.modLoc("item/" + color + "_snail"));
+        prov.itemModelOutput.accept(item, ItemModelUtils.select(new DisplayContext(), ItemModelUtils.plainModel(base),
+                ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.FIXED), ItemModelUtils.plainModel(flat))));
+    }
+
+    private static void mealPlateItem(ReginthItemModelGenerator prov) {
+        Identifier empty = prov.modLoc("item/meal_plate");
+        Identifier filled = prov.modLoc("item/meal_plate_filled");
+        emit(prov, empty, () -> texturedModel(prov.mcLoc("item/generated"), Map.of("layer0", empty)));
+        emit(prov, filled, () -> texturedModel(prov.mcLoc("item/generated"), Map.of("layer0", filled)));
+        prov.itemModelOutput.accept(PoBlocks.MEAL_PLATE.asItem(), ItemModelUtils.rangeSelect(
+                PoopSkyClient.MealPlateProperty.INSTANCE,
+                ItemModelUtils.plainModel(empty),
+                ItemModelUtils.override(ItemModelUtils.plainModel(filled), 1F)));
+    }
+
     private static void migratedBlockItems(ReginthItemModelGenerator prov) {
+        existingItemModel(prov, PoBlocks.ANUS.asItem());
+        existingItemModel(prov, PoBlocks.REGENERATION_CHAMBER.asItem());
+        prov.createWithExistingModel(PoBlocks.PIGSTY.asItem(), prov.modLoc("item/pigsty_item"));
+        prov.generateFlatItem(PoBlocks.BLACK_HOLE.asItem(), prov.modItemTexture("black_hole"));
+        mealPlateItem(prov);
         existingItemModel(prov, PoBlocks.COMPOOPER.get().asItem());
         compooperItem(prov, PoBlocks.WATER_COMPOOPER.get().asItem(), true);
         compooperItem(prov, PoBlocks.LAVA_COMPOOPER.get().asItem(), false);
@@ -127,7 +174,7 @@ public final class ItemModelGen {
 
     private static void flyItem(ReginthItemModelGenerator prov) {
         Identifier normalModel = flatModel(prov, "fly", PoopSky.loc("item/fly"));
-        List<net.minecraft.client.renderer.item.SelectItemModel.SwitchCase<String>> cases = FlyType.FLY_TYPES.stream()
+        List<SelectItemModel.SwitchCase<String>> cases = FlyType.FLY_TYPES.stream()
                 .filter(id -> !id.equals(FlyTypes.NORMAL.id()))
                 .map(id -> {
                     String flyId = "fly_" + id;
@@ -143,7 +190,7 @@ public final class ItemModelGen {
 
     private static void gachaponItem(ReginthItemModelGenerator prov) {
         Identifier pinkModel = flatModel(prov, "gachapon", PoopSky.loc("item/gachapon"));
-        List<net.minecraft.client.renderer.item.SelectItemModel.SwitchCase<String>> cases = List.of(
+        List<SelectItemModel.SwitchCase<String>> cases = List.of(
                 ItemModelUtils.when(GachaponItem.YELLOW,
                         ItemModelUtils.plainModel(flatModel(prov, "gachapon_yellow", PoopSky.loc("item/gachapon_yellow")))),
                 ItemModelUtils.when(GachaponItem.RED,
@@ -166,7 +213,7 @@ public final class ItemModelGen {
 
     public static void toiletItem(ReginthItemModelGenerator prov, Item item, String blockPath, ToiletType.Category category) {
         Identifier fallbackModel = prov.modLoc("block/" + blockPath);
-        List<net.minecraft.client.renderer.item.SelectItemModel.SwitchCase<String>> cases = ToiletType.getByCategory(category)
+        List<SelectItemModel.SwitchCase<String>> cases = ToiletType.getByCategory(category)
                 .values()
                 .stream()
                 .map(type -> ItemModelUtils.when(
@@ -252,7 +299,7 @@ public final class ItemModelGen {
 
     private static Identifier flatModel(ReginthItemModelGenerator prov, String name, Identifier texture) {
         Identifier model = prov.modLoc("item/" + name);
-        ModelTemplates.FLAT_ITEM.create(model, TextureMapping.layer0(new net.minecraft.client.resources.model.sprite.Material(texture)), prov.modelOutput);
+        ModelTemplates.FLAT_ITEM.create(model, TextureMapping.layer0(new Material(texture)), prov.modelOutput);
         return model;
     }
 

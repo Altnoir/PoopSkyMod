@@ -1,8 +1,5 @@
 package com.altnoir.poopsky.content.block.p;
 
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.LevelReader;
 import com.altnoir.poopsky.content.block.PigstyPart;
 import com.altnoir.poopsky.content.block.entity.PigstyBlockEntity;
 import com.altnoir.poopsky.impl.util.ToiletUtil;
@@ -15,9 +12,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -27,7 +26,8 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -46,9 +46,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlock, SimpleWaterloggedBlock {
@@ -140,7 +141,7 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
                 targetPitch = Mth.clamp(pitch, -40.0F, 40.0F);
             }
         }
-        float headYaw = data.contains("head_yaw") ? data.getFloat("head_yaw") : pig.getYRot();
+        float headYaw = data.getFloatOr("head_yaw", pig.getYRot());
         float headPitch = data.getFloatOr("head_pitch", 0.0F);
         headYaw = approachAngle(headYaw, targetHeadYaw, HEAD_TURN_SPEED);
         headPitch = approachAngle(headPitch, targetPitch, HEAD_TURN_SPEED);
@@ -272,10 +273,16 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof PigstyBlockEntity pigsty) {
-            IItemHandler output = pigsty.getOutputHandler();
-            for (int slot = 0; slot < output.getSlots(); slot++) {
-                ItemStack stack = output.extractItem(slot, Integer.MAX_VALUE, false);
-                if (stack.isEmpty()) continue;
+            var output = pigsty.getOutputHandler();
+            for (int slot = 0; slot < output.size(); slot++) {
+                var resource = output.getResource(slot);
+                if (resource.isEmpty()) continue;
+                ItemStack stack;
+                try (var transaction = Transaction.openRoot()) {
+                    stack = resource.toStack(output.extract(slot, resource, output.getAmountAsInt(slot), transaction));
+                    if (stack.isEmpty()) continue;
+                    transaction.commit();
+                }
                 player.getInventory().placeItemBackInInventory(stack);
                 break;
             }
@@ -292,7 +299,7 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
         CustomData data = stack.get(PoComponents.PIGSTY_PIG);
         if (level.isClientSide() || data == null) return;
 
-        Entity entity = EntityType.loadEntityRecursive(data.copyTag(), level, loaded -> loaded);
+        Entity entity = EntityType.loadEntityRecursive(data.copyTag(), level, EntitySpawnReason.LOAD, loaded -> loaded);
         if (entity instanceof Pig pig && pig.isAlive()) {
             if (placer instanceof Player player && player.isCreative()) {
                 pig.setUUID(UUID.randomUUID());
@@ -332,10 +339,10 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
 
     private static boolean belongsTo(Pig pig, BlockPos pos) {
         return pig.isAlive() && isConfined(pig)
-                && BlockPos.of(pig.getPersistentData().getCompoundOrEmpty(PIGSTY_DATA).getLong("pos")).equals(pos);
+                && BlockPos.of(pig.getPersistentData().getCompoundOrEmpty(PIGSTY_DATA).getLongOr("pos", 0)).equals(pos);
     }
 
-    private static java.util.List<Pig> findPigs(Level level, BlockPos pos) {
+    private static List<Pig> findPigs(Level level, BlockPos pos) {
         return level.getEntitiesOfClass(Pig.class, new AABB(pos).inflate(2.0), pig -> belongsTo(pig, pos));
     }
 

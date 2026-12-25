@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 public class ArcadeBlockEntityRenderer implements BlockEntityRenderer<ArcadeBlockEntity, ArcadeBlockEntityRenderer.RenderState> {
     private static final float MIN_X = 1.0F / 16.0F, MAX_X = 15.0F / 16.0F;
@@ -34,7 +35,7 @@ public class ArcadeBlockEntityRenderer implements BlockEntityRenderer<ArcadeBloc
 
     @Override
     public void extractRenderState(ArcadeBlockEntity arcade, RenderState state, float partialTick,
-                                   net.minecraft.world.phys.Vec3 camera, ModelFeatureRenderer.CrumblingOverlay overlay) {
+                                   Vec3 camera, ModelFeatureRenderer.CrumblingOverlay overlay) {
         BlockEntityRenderer.super.extractRenderState(arcade, state, partialTick, camera, overlay);
         BlockState block = arcade.getBlockState();
         if (!(block.getBlock() instanceof ArcadeBlock) || !arcade.hasCartridge()) return;

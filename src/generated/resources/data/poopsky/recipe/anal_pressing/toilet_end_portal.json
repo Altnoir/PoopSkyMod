@@ -1,8 +1,6 @@
 {
   "type": "poopsky:anal_pressing",
-  "input": {
-    "item": "poopsky:shadow_block"
-  },
+  "input": "poopsky:shadow_block",
   "output": {
     "type": "toilet_end_portal"
   },

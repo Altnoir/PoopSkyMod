@@ -1,8 +1,5 @@
 package com.altnoir.poopsky.data;
 
-import net.minecraft.core.registries.Registries;
-import net.minecraft.core.component.DataComponentExactPredicate;
-import net.minecraft.core.component.DataComponentPatch;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.ReginthAdvancementProvider;
@@ -12,14 +9,17 @@ import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.*;
 import net.minecraft.advancements.*;
 import net.minecraft.advancements.criterion.*;
-import net.minecraft.core.component.predicates.DataComponentPredicate;
+import net.minecraft.core.component.DataComponentExactPredicate;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
+
+import java.util.List;
 
 public final class AdvancementGen {
     private static final Reginth REGISTRATE = PoopSky.registrate();
@@ -631,7 +631,7 @@ public final class AdvancementGen {
         action(provider, arcade, PoAdvancements.FIRST_GACHA, PoItems.GACHAPON.get(), AdvancementType.TASK, false);
         var disk = action(provider, toilet_plug, PoAdvancements.GAME_DISK, PoItems.GAME_DISK_ROUNDWORM.get(), AdvancementType.TASK, false);
         var collection = display(disk, "all_game_disks", PoItems.GAME_DISK_800.get(), AdvancementType.CHALLENGE, false);
-        for (var entry : java.util.List.of(PoItems.GAME_DISK_ROUNDWORM, PoItems.GAME_DISK_BLOCKTRIS,
+        for (var entry : List.of(PoItems.GAME_DISK_ROUNDWORM, PoItems.GAME_DISK_BLOCKTRIS,
                 PoItems.GAME_DISK_TOUHOU, PoItems.GAME_DISK_PONG, PoItems.GAME_DISK_800, PoItems.GAME_DISK_POP_SWEEP)) {
             collection.addCriterion(entry.getId().getPath(), InventoryChangeTrigger.TriggerInstance.hasItems(entry.get()));
         }

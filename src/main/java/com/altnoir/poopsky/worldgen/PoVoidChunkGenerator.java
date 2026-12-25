@@ -301,7 +301,7 @@ public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
 
         BlockPos center = guaranteedSpawnIslandCenter;
         if (center == null) {
-            center = PoopIslandStructure.getGuaranteedSpawnIslandCenter(level.getSeed(), level.getSharedSpawnPos());
+            center = PoopIslandStructure.getGuaranteedSpawnIslandCenter(level.getSeed(), level.getRespawnData().globalPos().pos());
         }
         int chunkDistance = Math.max(
                 Math.abs(SectionPos.blockToSectionCoord(pos.getX()) - SectionPos.blockToSectionCoord(center.getX())),

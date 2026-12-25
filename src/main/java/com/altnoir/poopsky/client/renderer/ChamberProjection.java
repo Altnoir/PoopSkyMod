@@ -9,6 +9,9 @@ import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -52,6 +55,7 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.joml.Matrix4f;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 public final class ChamberProjection {
     private static final Map<RegenerationChamberBlockEntity, Occupant> OCCUPANTS = new WeakHashMap<>();
@@ -174,9 +178,9 @@ public final class ChamberProjection {
         if (target == null) {
             target = new TextureTarget("PoopSky chamber portraits", 1536, 384, true);
             mc.getTextureManager().register(ATLAS, new AbstractTexture() {
-                @Override public com.mojang.blaze3d.textures.GpuTexture getTexture() { return target.getColorTexture(); }
-                @Override public com.mojang.blaze3d.textures.GpuTextureView getTextureView() { return target.getColorTextureView(); }
-                @Override public com.mojang.blaze3d.textures.GpuSampler getSampler() {
+                @Override public GpuTexture getTexture() { return target.getColorTexture(); }
+                @Override public GpuTextureView getTextureView() { return target.getColorTextureView(); }
+                @Override public GpuSampler getSampler() {
                     return RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
                 }
             });
@@ -329,7 +333,7 @@ public final class ChamberProjection {
 
     // Never add the preview to the world or the tab list. Only its render layers use the profile and equipment.
     private static final class Avatar extends RemotePlayer {
-        private final java.util.function.Supplier<PlayerSkin> skinLookup;
+        private final Supplier<PlayerSkin> skinLookup;
 
         Avatar(ClientLevel level, UUID id, String name, CompoundTag equipment) {
             super(level, new GameProfile(id, name));

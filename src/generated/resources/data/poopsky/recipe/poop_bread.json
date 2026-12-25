@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "M": {
-      "tag": "poopsky:maggots"
-    },
-    "P": {
-      "item": "poopsky:poop"
-    }
+    "M": "#poopsky:maggots",
+    "P": "poopsky:poop"
   },
   "pattern": [
     "PMP"

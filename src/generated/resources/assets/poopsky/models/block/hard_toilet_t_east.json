@@ -9,7 +9,7 @@
         "east": {
           "texture": "#toilet"
         },
-        "north": {
+        "south": {
           "texture": "#toilet"
         },
         "up": {
@@ -35,7 +35,7 @@
         "down": {
           "texture": "#toilet"
         },
-        "north": {
+        "south": {
           "texture": "#toilet"
         },
         "up": {

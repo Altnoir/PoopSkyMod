@@ -1,13 +1,5 @@
 package com.altnoir.poopsky.content.block.renderer;
 
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.altnoir.poopsky.client.renderer.FloatingItemRenderer;
 import com.altnoir.poopsky.content.block.AltarRitualAnimation;
 import com.altnoir.poopsky.content.block.entity.GlassJarBlockEntity;
@@ -15,17 +7,26 @@ import com.altnoir.poopsky.content.block.entity.OminousAltarBlockEntity;
 import com.altnoir.poopsky.init.PoRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class OminousAltarBlockEntityRenderer implements BlockEntityRenderer<OminousAltarBlockEntity, OminousAltarBlockEntityRenderer.State> {
     private static final float JAR_LINE_Y = 0.95F;
@@ -115,7 +116,7 @@ public class OminousAltarBlockEntityRenderer implements BlockEntityRenderer<Omin
         FloatingItemRenderer.submit(state.item, poses, collector, state.lightCoords,
                 new Vec3(0.5, AltarRitualAnimation.altarItemY(state.time), 0.5), state.time, 2.0F, 20);
         if (state.beams.isEmpty()) return;
-        var beams = java.util.List.copyOf(state.beams);
+        var beams = List.copyOf(state.beams);
         collector.submitCustomGeometry(poses, PoRenderTypes.altarBeam(), (pose, vertices) -> {
             for (Beam beam : beams) {
                 for (int i = 0; i < LINE_SEGMENTS; i++) {
@@ -129,7 +130,7 @@ public class OminousAltarBlockEntityRenderer implements BlockEntityRenderer<Omin
 
     public static final class State extends BlockEntityRenderState {
         private final ItemStackRenderState item = new ItemStackRenderState();
-        private final java.util.List<Beam> beams = new java.util.ArrayList<>();
+        private final List<Beam> beams = new ArrayList<>();
         private double time;
     }
 }

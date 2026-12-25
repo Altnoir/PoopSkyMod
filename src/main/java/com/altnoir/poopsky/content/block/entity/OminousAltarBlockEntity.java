@@ -14,10 +14,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -473,7 +476,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
                     entry.getValue().getContentsVersion() != participantVersions.get(entry.getKey())));
             ListTag items = new ListTag();
             for (ItemStack stack : snapshot) {
-            var ops = registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+            var ops = registries.createSerializationContext(NbtOps.INSTANCE);
             items.add(stack.isEmpty() ? new CompoundTag() : ItemStack.CODEC.encodeStart(ops, stack).getOrThrow());
         }
             ritual.put("items", items);
@@ -534,7 +537,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
             }
         }
         Identifier id = Identifier.tryParse(saved.getStringOr("recipe", ""));
-        RecipeHolder<?> holder = id == null ? null : level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id)).orElse(null);
+        RecipeHolder<?> holder = id == null ? null : level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, id)).orElse(null);
         if (saved.getBooleanOr("invalidated", false) || holder == null || !(holder.value() instanceof AltarRecipe recipe)
                 || !isSavedProgressValid(saved, sources, recipe)) {
             cancel();
@@ -543,7 +546,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         List<ItemStack> items = new ArrayList<>();
         ListTag savedItems = saved.getListOrEmpty("items");
         for (int i = 0; i < savedItems.size(); i++) {
-            items.add(ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
+            items.add(ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE),
                     savedItems.getCompoundOrEmpty(i)).result().orElse(ItemStack.EMPTY));
         }
         if (items.size() != 9 || !ItemStack.listMatches(items, currentStacks())

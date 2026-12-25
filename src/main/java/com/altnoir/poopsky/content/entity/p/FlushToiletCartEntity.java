@@ -1,6 +1,5 @@
 package com.altnoir.poopsky.content.entity.p;
 
-import net.neoforged.neoforge.network.PacketDistributor;
 import com.altnoir.poopsky.impl.network.FlushToiletCartInputPayload;
 import com.altnoir.poopsky.init.PoEffects;
 import com.altnoir.poopsky.init.PoEntityType;
@@ -159,11 +158,6 @@ public class FlushToiletCartEntity extends VehicleEntity {
         return this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : null;
     }
 
-    @Override
-    public boolean isLocalInstanceAuthoritative() {
-        // The server simulates the input payload. Do not also send vanilla vehicle positions from the client.
-        return !this.level().isClientSide();
-    }
 
     private boolean hasLocalDriver() {
         return this.getControllingPassenger() instanceof Player player && player.isLocalPlayer();

@@ -20,11 +20,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.*;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.SoundActions;
@@ -93,7 +93,7 @@ public final class PoFluids {
     public static final RegistryEntry<Fluid, FlowingFluid> END_MATTER = REGISTRATE.get("end_matter", Registries.FLUID);
     public static final ItemEntry<BucketItem> END_MATTER_BUCKET = ItemEntry.cast(REGISTRATE.get("end_matter_bucket", Registries.ITEM));
     public static final BlockEntry<EndMatterLiquidBlock> END_MATTER_BLOCK = REGISTRATE
-            .block("end_matter", properties -> new EndMatterLiquidBlock(END_MATTER.get(), BlockBehaviour.Properties.of()
+            .block("end_matter", properties -> new EndMatterLiquidBlock(END_MATTER.get(), properties
                     .mapColor(MapColor.COLOR_PURPLE)
                     .replaceable()
                     .noCollision()
@@ -111,7 +111,7 @@ public final class PoFluids {
     private static BaseFlowingFluid.Source createSourceEndMatter(BaseFlowingFluid.Properties properties) {
         return new BaseFlowingFluid.Source(properties) {
             @Override
-            public void tick(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState blockState, FluidState state) {
+            public void tick(ServerLevel level, BlockPos pos, BlockState blockState, FluidState state) {
             }
 
             @Override
@@ -124,7 +124,7 @@ public final class PoFluids {
     private static BaseFlowingFluid.Flowing createFlowingEndMatter(BaseFlowingFluid.Properties properties) {
         return new BaseFlowingFluid.Flowing(properties) {
             @Override
-            public void tick(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState blockState, FluidState state) {
+            public void tick(ServerLevel level, BlockPos pos, BlockState blockState, FluidState state) {
             }
 
             @Override

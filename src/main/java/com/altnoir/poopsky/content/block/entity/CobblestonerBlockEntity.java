@@ -1,8 +1,5 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.content.recipe.CobblestonerRecipe;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoRecipes;
@@ -11,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
@@ -20,9 +18,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -61,7 +63,7 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
 
     private static @Nullable Match findMatch(RecipeManager recipes, CobblestonerRecipe.Input input) {
         Match best = null;
-        for (var recipe : recipes.getAllRecipesFor(PoRecipes.COBBLESTONER.type().get())) {
+        for (var recipe : recipes.recipeMap().byType(PoRecipes.COBBLESTONER.type().get())) {
             if (best != null && RECIPE_ORDER.compare(recipe, best.recipe()) >= 0) {
                 continue;
             }
@@ -73,22 +75,22 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
         return best;
     }
 
-    private static boolean hasSpace(IItemHandler output) {
-        for (int slot = 0; slot < output.getSlots(); slot++) {
-            ItemStack stack = output.getStackInSlot(slot);
-            int limit = output.getSlotLimit(slot);
-            if (stack.getCount() >= limit) {
-                continue;
-            }
-            if (stack.isEmpty() || output.insertItem(slot, stack.copyWithCount(1), true).isEmpty()) {
-                return true;
+    private static boolean hasSpace(ResourceHandler<ItemResource> output) {
+        for (int slot = 0; slot < output.size(); slot++) {
+            var resource = output.getResource(slot);
+            if (output.getAmountAsLong(slot) >= output.getCapacityAsLong(slot, resource)) continue;
+            if (resource.isEmpty()) return true;
+            try (var transaction = Transaction.openRoot()) {
+                if (output.insert(slot, resource, 1, transaction) == 1) return true;
             }
         }
         return false;
     }
 
-    private static boolean canInsert(IItemHandler output, ItemStack result) {
-        return ItemHandlerHelper.insertItem(output, result, true).isEmpty();
+    private static boolean canInsert(ResourceHandler<ItemResource> output, ItemStack result) {
+        try (var transaction = Transaction.openRoot()) {
+            return ResourceHandlerUtil.insertStacking(output, ItemResource.of(result), result.getCount(), transaction) == result.getCount();
+        }
     }
 
     public ItemStack getDisplayStack() {
@@ -111,7 +113,7 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        tag.put(DISPLAY_STACK_TAG, displayStack.saveOptional(registries));
+        tag.store(DISPLAY_STACK_TAG, ItemStack.OPTIONAL_CODEC, registries.createSerializationContext(NbtOps.INSTANCE), displayStack);
         return tag;
     }
 
@@ -123,21 +125,14 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
-        displayStack = ItemStack.parseOptional(registries, tag.getCompoundOrEmpty(DISPLAY_STACK_TAG));
-        pendingOutput = ItemStack.parseOptional(registries, tag.getCompoundOrEmpty(PENDING_OUTPUT_TAG));
+        displayStack = input.read(DISPLAY_STACK_TAG, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        pendingOutput = input.read(PENDING_OUTPUT_TAG, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        CompoundTag tag = new CompoundTag();
-        HolderLookup.Provider registries = level.registryAccess();
-        if (!pendingOutput.isEmpty()) {
-            tag.put(PENDING_OUTPUT_TAG, pendingOutput.save(registries));
-        }
-        output.store(tag);
+        if (!pendingOutput.isEmpty()) output.store(PENDING_OUTPUT_TAG, ItemStack.CODEC, pendingOutput);
     }
 
     private void updateDisplayStack(Level level, ItemStack result) {
@@ -151,7 +146,7 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
 
     private void tick(Level level) {
         BlockPos above = worldPosition.above();
-        IItemHandler output = null;
+        ResourceHandler<ItemResource> output = null;
         if (!level.getBlockState(above).isAir()) {
             output = level.getCapability(Capabilities.Item.BLOCK, above, Direction.DOWN);
             if (output == null) {
@@ -230,23 +225,22 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
         return new CobblestonerRecipe.Input(sides, level.getBlockState(worldPosition.below()));
     }
 
-    private void outputToContainer(IItemHandler output, ItemStack result, long operations) {
+    private void outputToContainer(ResourceHandler<ItemResource> output, ItemStack result, long operations) {
         int resultCount = result.getCount();
         int operationsPerBatch = Math.max(1, result.getMaxStackSize() / resultCount);
         while (operations > 0) {
             int count = (int) Math.min(operations, operationsPerBatch) * resultCount;
-            ItemStack batch = result.copyWithCount(count);
-            int accepted = count - ItemHandlerHelper.insertItem(output, batch, true).getCount();
-            int fittingOperations = accepted / resultCount;
-            if (fittingOperations == 0) {
-                return;
+            var resource = ItemResource.of(result);
+            int accepted;
+            try (var trial = Transaction.openRoot()) {
+                accepted = ResourceHandlerUtil.insertStacking(output, resource, count, trial);
             }
-            ItemStack remaining = ItemHandlerHelper.insertItem(output, batch.copyWithCount(fittingOperations * resultCount), false);
-            if (!remaining.isEmpty()) {
-                // Some handlers share capacity across slots, so a real insert can accept less than simulated.
-                pendingOutput = remaining.copy();
-                setChanged();
-                return;
+            int fittingOperations = accepted / resultCount;
+            if (fittingOperations == 0) return;
+            try (var transaction = Transaction.openRoot()) {
+                int transferAmount = fittingOperations * resultCount;
+                if (ResourceHandlerUtil.insertStacking(output, resource, transferAmount, transaction) != transferAmount) return;
+                transaction.commit();
             }
             if (accepted < count) {
                 return;
@@ -255,14 +249,18 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
         }
     }
 
-    private void flushPendingOutput(Level level, @Nullable IItemHandler output) {
+    private void flushPendingOutput(Level level, @Nullable ResourceHandler<ItemResource> output) {
         updateDisplayStack(level, ItemStack.EMPTY);
         ItemStack previous = pendingOutput;
         if (output == null) {
             eject(level, previous, previous.getCount());
             pendingOutput = ItemStack.EMPTY;
         } else {
-            pendingOutput = ItemHandlerHelper.insertItem(output, previous, false);
+            try (var transaction = Transaction.openRoot()) {
+                int inserted = ResourceHandlerUtil.insertStacking(output, ItemResource.of(previous), previous.getCount(), transaction);
+                transaction.commit();
+                pendingOutput = previous.copyWithCount(previous.getCount() - inserted);
+            }
         }
         if (pendingOutput.getCount() != previous.getCount()) {
             setChanged();

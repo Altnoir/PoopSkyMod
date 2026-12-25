@@ -8,7 +8,9 @@ import com.altnoir.poopsky.init.PoItems;
 import com.altnoir.poopsky.init.ToiletTypes;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
@@ -44,7 +46,7 @@ public final class VillagerTradeGen {
         add(context, "poopmaker", 3, "emerald_stool", Items.EMERALD, 8, PoBlocks.STOOL, 1, 16, 15, 0.1F);
         add(context, "poopmaker", 3, "urine_bottle_water_potion", new TradeCost(PoItems.URINE_BOTTLE, 1),
                 new ItemStackTemplate(Items.POTION, DataComponentPatch.builder()
-                        .set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER))
+                        .set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER))
                         .build()), 3, 15, 0.1F, null);
         add(context, "poopmaker", 3, "emerald_poop_vegetable_sticks", Items.EMERALD, 8,
                 PoItems.POOP_VEGETABLE_STICKS, 2, 32, 15, 0.1F);
@@ -131,7 +133,7 @@ public final class VillagerTradeGen {
         return new ConfigValueCondition(key, false);
     }
 
-    private static <T> ResourceKey<T> key(ResourceKey<net.minecraft.core.Registry<T>> registry, String path) {
+    private static <T> ResourceKey<T> key(ResourceKey<Registry<T>> registry, String path) {
         return ResourceKey.create(registry, PoopSky.loc(path));
     }
 }

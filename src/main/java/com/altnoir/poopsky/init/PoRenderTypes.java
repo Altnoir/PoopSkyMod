@@ -11,9 +11,9 @@ import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
@@ -21,6 +21,11 @@ import java.util.Optional;
 
 public final class PoRenderTypes {
     private static final DepthStencilState READ_DEPTH = new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false);
+    private static final RenderPipeline CHUNK_LOADER = RenderPipelines.LIGHTNING.toBuilder()
+            .withLocation(PoopSky.loc("pipeline/chunk_loader_glow"))
+            .withDepthStencilState(Optional.of(READ_DEPTH))
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .build();
     private static final RenderPipeline ALTAR = RenderPipelines.LIGHTNING.toBuilder()
             .withLocation(PoopSky.loc("pipeline/altar_beam"))
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
@@ -47,6 +52,9 @@ public final class PoRenderTypes {
             new ColorTargetState(BlendFunction.LIGHTNING))
             .withCull(false).withUniform("VortexParameters", UniformType.UNIFORM_BUFFER).build();
 
+    private static final RenderType CHUNK_LOADER_GLOW = RenderType.create("poopsky_chunk_loader_glow",
+            RenderSetup.builder(CHUNK_LOADER).setOutputTarget(OutputTarget.WEATHER_TARGET)
+                    .sortOnUpload().createRenderSetup());
     private static final RenderType ALTAR_BEAM = type(ALTAR);
     private static final RenderType BLACK_HOLE = type(BODY);
     private static final RenderType LENSED_BLACK_HOLE = type(LENSED_BODY);
@@ -62,7 +70,7 @@ public final class PoRenderTypes {
     }
 
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        for (var pipeline : new RenderPipeline[]{ALTAR, BODY, LENSED_BODY, FILTERED_BODY, LENS, VOID,
+        for (var pipeline : new RenderPipeline[]{CHUNK_LOADER, ALTAR, BODY, LENSED_BODY, FILTERED_BODY, LENS, VOID,
                 PENROSE_SKY, RECEIVER, RING, VORTEX}) {
             event.registerPipeline(pipeline);
         }
@@ -104,7 +112,7 @@ public final class PoRenderTypes {
                 .build();
     }
 
-    public static RenderType chunkLoaderGlow() { return RenderTypes.lightning(); }
+    public static RenderType chunkLoaderGlow() { return CHUNK_LOADER_GLOW; }
     public static RenderType altarBeam() { return ALTAR_BEAM; }
     public static RenderType blackHole() { return BLACK_HOLE; }
     public static RenderType lensedBlackHole() { return LENSED_BLACK_HOLE; }

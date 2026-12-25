@@ -13,8 +13,10 @@ import dev.latvian.mods.kubejs.recipe.component.SimpleRecipeComponent;
 import dev.latvian.mods.rhino.type.TypeInfo;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -22,31 +24,26 @@ import net.minecraft.world.level.block.Blocks;
 import java.util.Map;
 
 public final class KubeJSRecipeComponents {
-    public static final RecipeComponentType<SieveRecipe.ChanceItemStack> SIEVE_OUTPUT_TYPE =
-            RecipeComponentType.unit(PoopSky.loc("sieve_output"), SieveOutputComponent::new);
-    public static final RecipeComponent<SieveRecipe.ChanceItemStack> SIEVE_OUTPUT = SIEVE_OUTPUT_TYPE.instance();
+    public static final ResourceKey<RecipeComponentType<?>> SIEVE_OUTPUT_TYPE = RecipeComponentType.key(PoopSky.loc("sieve_output"));
+    public static final RecipeComponent<SieveRecipe.ChanceItemStack> SIEVE_OUTPUT = new SieveOutputComponent(SIEVE_OUTPUT_TYPE);
 
-    public static final RecipeComponentType<POPExplosionRecipe.Output> BLOCK_OR_ITEM_TYPE =
-            RecipeComponentType.unit(PoopSky.loc("block_or_item"), BlockOrItemComponent::new);
-    public static final RecipeComponent<POPExplosionRecipe.Output> BLOCK_OR_ITEM = BLOCK_OR_ITEM_TYPE.instance();
+    public static final ResourceKey<RecipeComponentType<?>> BLOCK_OR_ITEM_TYPE = RecipeComponentType.key(PoopSky.loc("block_or_item"));
+    public static final RecipeComponent<POPExplosionRecipe.Output> BLOCK_OR_ITEM = new BlockOrItemComponent(BLOCK_OR_ITEM_TYPE);
 
-    public static final RecipeComponentType<FlyBarrelRecipe.Output> FLY_BARREL_RESULT_TYPE =
-            RecipeComponentType.unit(PoopSky.loc("fly_barrel_result"), FlyBarrelResultComponent::new);
-    public static final RecipeComponent<FlyBarrelRecipe.Output> FLY_BARREL_RESULT = FLY_BARREL_RESULT_TYPE.instance();
+    public static final ResourceKey<RecipeComponentType<?>> FLY_BARREL_RESULT_TYPE = RecipeComponentType.key(PoopSky.loc("fly_barrel_result"));
+    public static final RecipeComponent<FlyBarrelRecipe.Output> FLY_BARREL_RESULT = new FlyBarrelResultComponent(FLY_BARREL_RESULT_TYPE);
 
-    public static final RecipeComponentType<FlyBarrelRecipe.FluidInput> FLY_BARREL_FLUID_TYPE =
-            RecipeComponentType.unit(PoopSky.loc("fly_barrel_fluid"), FlyBarrelFluidComponent::new);
-    public static final RecipeComponent<FlyBarrelRecipe.FluidInput> FLY_BARREL_FLUID = FLY_BARREL_FLUID_TYPE.instance();
+    public static final ResourceKey<RecipeComponentType<?>> FLY_BARREL_FLUID_TYPE = RecipeComponentType.key(PoopSky.loc("fly_barrel_fluid"));
+    public static final RecipeComponent<FlyBarrelRecipe.FluidInput> FLY_BARREL_FLUID = new FlyBarrelFluidComponent(FLY_BARREL_FLUID_TYPE);
 
-    public static final RecipeComponentType<SideInput> COBBLESTONER_SIDE_INPUT_TYPE =
-            RecipeComponentType.unit(PoopSky.loc("cobblestoner_side_input"), CobblestonerSideInputComponent::new);
-    public static final RecipeComponent<SideInput> COBBLESTONER_SIDE_INPUT = COBBLESTONER_SIDE_INPUT_TYPE.instance();
+    public static final ResourceKey<RecipeComponentType<?>> COBBLESTONER_SIDE_INPUT_TYPE = RecipeComponentType.key(PoopSky.loc("cobblestoner_side_input"));
+    public static final RecipeComponent<SideInput> COBBLESTONER_SIDE_INPUT = new CobblestonerSideInputComponent(COBBLESTONER_SIDE_INPUT_TYPE);
 
     private KubeJSRecipeComponents() {
     }
 
     private static final class SieveOutputComponent extends SimpleRecipeComponent<SieveRecipe.ChanceItemStack> {
-        private SieveOutputComponent(RecipeComponentType<SieveRecipe.ChanceItemStack> type) {
+        private SieveOutputComponent(ResourceKey<RecipeComponentType<?>> type) {
             super(type, SieveRecipe.ChanceItemStack.CODEC, TypeInfo.OBJECT);
         }
 
@@ -61,14 +58,14 @@ public final class KubeJSRecipeComponents {
                 if (chance < 0.0F || chance > 1.0F) {
                     throw new IllegalArgumentException("Sieve output chance must be between 0.0 and 1.0");
                 }
-                return new SieveRecipe.ChanceItemStack(item, chance);
+                return new SieveRecipe.ChanceItemStack(new ItemStackTemplate(item.getItem(), item.getCount(), item.getComponentsPatch()), chance);
             }
             throw new IllegalArgumentException("Invalid sieve output: " + value);
         }
     }
 
     private static final class BlockOrItemComponent extends SimpleRecipeComponent<POPExplosionRecipe.Output> {
-        private BlockOrItemComponent(RecipeComponentType<POPExplosionRecipe.Output> type) {
+        private BlockOrItemComponent(ResourceKey<RecipeComponentType<?>> type) {
             super(type, POPExplosionRecipe.Output.CODEC, TypeInfo.OBJECT);
         }
 
@@ -89,11 +86,11 @@ public final class KubeJSRecipeComponents {
             if (value instanceof CharSequence text) {
                 Identifier id = AbyssLib.tryParse(text.toString());
                 if (id != null) {
-                    Block block = BuiltInRegistries.BLOCK.get(id);
+                    Block block = BuiltInRegistries.BLOCK.getValue(id);
                     if (block != Blocks.AIR) {
                         return new POPExplosionRecipe.Output(block, null);
                     }
-                    Item item = BuiltInRegistries.ITEM.get(id);
+                    Item item = BuiltInRegistries.ITEM.getValue(id);
                     if (item != Items.AIR) {
                         return new POPExplosionRecipe.Output(null, item);
                     }
@@ -104,7 +101,7 @@ public final class KubeJSRecipeComponents {
     }
 
     private static final class FlyBarrelResultComponent extends SimpleRecipeComponent<FlyBarrelRecipe.Output> {
-        private FlyBarrelResultComponent(RecipeComponentType<FlyBarrelRecipe.Output> type) {
+        private FlyBarrelResultComponent(ResourceKey<RecipeComponentType<?>> type) {
             super(type, FlyBarrelRecipe.Output.CODEC, TypeInfo.OBJECT);
         }
 
@@ -122,7 +119,7 @@ public final class KubeJSRecipeComponents {
             if (value instanceof CharSequence text) {
                 Identifier id = AbyssLib.tryParse(text.toString());
                 if (id != null) {
-                    Item item = BuiltInRegistries.ITEM.get(id);
+                    Item item = BuiltInRegistries.ITEM.getValue(id);
                     if (item != Items.AIR) {
                         return new FlyBarrelRecipe.Output(id, 1);
                     }
@@ -133,7 +130,7 @@ public final class KubeJSRecipeComponents {
     }
 
     private static final class FlyBarrelFluidComponent extends SimpleRecipeComponent<FlyBarrelRecipe.FluidInput> {
-        private FlyBarrelFluidComponent(RecipeComponentType<FlyBarrelRecipe.FluidInput> type) {
+        private FlyBarrelFluidComponent(ResourceKey<RecipeComponentType<?>> type) {
             super(type, FlyBarrelRecipe.FluidInput.CODEC, TypeInfo.OBJECT);
         }
 
@@ -151,7 +148,7 @@ public final class KubeJSRecipeComponents {
     }
 
     private static final class CobblestonerSideInputComponent extends SimpleRecipeComponent<SideInput> {
-        private CobblestonerSideInputComponent(RecipeComponentType<SideInput> type) {
+        private CobblestonerSideInputComponent(ResourceKey<RecipeComponentType<?>> type) {
             super(type, SideInput.CODEC, TypeInfo.OBJECT);
         }
 
@@ -193,7 +190,7 @@ public final class KubeJSRecipeComponents {
         if (value instanceof CharSequence text) {
             Identifier id = AbyssLib.tryParse(text.toString());
             if (id != null) {
-                Item item = BuiltInRegistries.ITEM.get(id);
+                Item item = BuiltInRegistries.ITEM.getValue(id);
                 if (item != Items.AIR) {
                     return new ItemStack(item);
                 }

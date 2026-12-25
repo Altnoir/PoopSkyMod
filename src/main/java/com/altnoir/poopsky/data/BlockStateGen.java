@@ -1,23 +1,37 @@
 package com.altnoir.poopsky.data;
 
 import com.altnoir.abysslib.AbyssLib;
-import com.altnoir.poopsky.PoopSky;
-import com.altnoir.poopsky.content.ToiletType;
-import com.altnoir.poopsky.content.block.ChiliVines;
-import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
-import com.altnoir.poopsky.content.block.p.*;
-import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.generators.ReginthBlockModelGenerator;
 import com.altnoir.abysslib.reginth.util.entry.BlockEntry;
+import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ChiliVines;
+import com.altnoir.poopsky.content.block.PigstyPart;
+import com.altnoir.poopsky.content.block.ToiletFluid;
+import com.altnoir.poopsky.content.block.ToiletPortal;
+import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
+import com.altnoir.poopsky.content.block.p.*;
+import com.altnoir.poopsky.init.PoBlocks;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonParser;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.MultiVariant;
+import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import org.joml.Vector3f;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -37,6 +51,26 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
     }
 
     private void registerStatesAndModels() {
+        anusBlock();
+        simpleBlock(PoBlocks.BLACK_HOLE.get(), models().withExistingParent("black_hole", mcLoc("block/block"))
+                .texture(PARTICLE, modLoc("item/black_hole")));
+        blockWithExistingModel(PoBlocks.COBBLESTONER.get());
+        cubeBottomTop(PoBlocks.FILTHY_SEEDBED.get());
+        mealPlate();
+        simpleBlockWithItem(PoBlocks.SHADOW_BLOCK.get(), cubeAll(PoBlocks.SHADOW_BLOCK.get()));
+        blockWithExistingModel(PoBlocks.GLASS_JAR.get());
+        blockWithExistingModel(PoBlocks.PEDESTAL.get());
+        blockWithExistingModel(PoBlocks.OMINOUS_ALTAR.get());
+        existingBlockstate(PoBlocks.PENROSE_RECEIVER.get());
+        overclockUnit();
+        regenerationChamber();
+        pigsty();
+        blockWithExistingModel(PoBlocks.FECES.get());
+        blockWithExistingModel(PoBlocks.CHILI_FECES.get());
+        blockWithExistingModel(PoBlocks.GOLDEN_FECES.get());
+        PoBlocks.getPottedShits().forEach(entry -> pottedShitBlock(entry.get()));
+        clayFigure();
+        fluidBlockWithItem(PoBlocks.END_MATTER.get());
         poopBlock();
         poopWoodSet();
         poopDecoSet();
@@ -112,6 +146,172 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
         roundwormVines();
     }
 
+    private void anusBlock() {
+        var port = models().withExistingParent("anus", mcLoc("block/block"))
+                .texture("skin", modLoc("block/anus"))
+                .texture(PARTICLE, "#skin")
+                .element().from(4, 0, 4).to(12, AnusBlock.DEPTH, 12)
+                .allFaces((direction, face) -> face.texture("#skin"))
+                .end();
+        getVariantBuilder(PoBlocks.ANUS.get()).forAllStates(state -> {
+            Direction facing = state.getValue(AnusBlock.FACING);
+            int pitch = switch (facing) {
+                case UP -> 0;
+                case DOWN -> 180;
+                default -> 90;
+            };
+            return ConfiguredModel.builder().modelFile(port)
+                    .rotationX(pitch).rotationY(horizontalRotation(facing)).build();
+        });
+        itemModels().withExistingParent(getItemPath(PoBlocks.ANUS.get()), port.location)
+                .guiTransform(50, 225, 5, 1.25F);
+    }
+
+    private void mealPlate() {
+        var plate = models().withExistingParent("meal_plate", mcLoc("block/block"))
+                .texture("particle", modLoc("block/meal_plate_particle"))
+                .texture("plate", modLoc("block/meal_plate"));
+        platePart(plate, 1, 0, 1, 15, 15);
+        platePart(plate, 1, 1, 1, 15, 2);
+        platePart(plate, 1, 1, 14, 15, 15);
+        platePart(plate, 1, 1, 2, 2, 14);
+        platePart(plate, 14, 1, 2, 15, 14);
+        simpleBlock(PoBlocks.MEAL_PLATE.get(), plate);
+    }
+
+    private static void platePart(ModelBuilder plate, int x, int y, int z, int x2, int z2) {
+        // The 32px atlas uses 14px for the base, 14px for the rim and rows 14-15 for the sides.
+        // Model UVs use 16 units, so each texture pixel spans half a unit.
+        var part = plate.element().from(x, y, z).to(x2, y + 1, z2);
+        float u = (x - 1) * 0.5F;
+        float v = (z - 1) * 0.5F;
+        float width = (x2 - x) * 0.5F;
+        float depth = (z2 - z) * 0.5F;
+        float top = y == 0 ? u : 7 + u;
+        part.face(Direction.UP).texture("#plate").uvs(top, v, top + width, v + depth).end();
+        if (y == 0) part.face(Direction.DOWN).texture("#plate").uvs(0, 0, 7, 7).end();
+
+        float side = 7.5F - y * 0.5F;
+        part.face(Direction.NORTH).texture("#plate").uvs(7 - u - width, side, 7 - u, side + 0.5F).end();
+        part.face(Direction.SOUTH).texture("#plate").uvs(u, side, u + width, side + 0.5F).end();
+        part.face(Direction.WEST).texture("#plate").uvs(v, side, v + depth, side + 0.5F).end();
+        part.face(Direction.EAST).texture("#plate").uvs(7 - v - depth, side, 7 - v, side + 0.5F).end();
+        part.end();
+    }
+
+    private void pottedShitBlock(PottedShitBlock block) {
+        String basePath = getBlockPath(block.getBase());
+        Identifier flower = BuiltInRegistries.BLOCK.getKey(block.getFlower());
+        ModelFile model = models().withExistingParent(getBlockPath(block), modLoc("block/potted_" + basePath))
+                .texture("plant", flower.withPrefix("block/"));
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            getVariantBuilder(block).partialState().with(ShitBlock.FACING, facing)
+                    .modelForState().modelFile(model).rotationY(horizontalRotation(facing)).addModel();
+        }
+    }
+
+    private void blockWithExistingModel(Block block) {
+        simpleBlock(block, models().getExistingFile(modLoc("block/" + getBlockPath(block))));
+    }
+
+    private void overclockUnit() {
+        var block = PoBlocks.OVERCLOCK_UNIT.get();
+        var model = models().getExistingFile(modLoc("block/overclock_unit"));
+        getVariantBuilder(block).forAllStates(state -> {
+            Direction.Axis axis = state.getValue(OverclockUnitBlock.AXIS);
+            return ConfiguredModel.builder().modelFile(model)
+                    .rotationX(axis == Direction.Axis.Y ? 0 : 90)
+                    .rotationY(axis == Direction.Axis.X ? 90 : 0)
+                    .build();
+        });
+    }
+
+    private void pigsty() {
+        var front = models().getExistingFile(modLoc("block/pigsty_front"));
+        var back = models().getExistingFile(modLoc("block/pigsty_back"));
+        getVariantBuilder(PoBlocks.PIGSTY.get()).forAllStates(state -> {
+            int rotation = horizontalRotation(state.getValue(PigstyBlock.FACING));
+            return ConfiguredModel.builder()
+                    .modelFile(state.getValue(PigstyBlock.PART) == PigstyPart.FRONT ? front : back)
+                    .rotationY(rotation).uvLock(rotation != 0)
+                    .build();
+        });
+    }
+
+    private void regenerationChamber() {
+        Block block = PoBlocks.REGENERATION_CHAMBER.get();
+        ModelBuilder lower = chamberFrame("regeneration_chamber_lower", true, false);
+        ModelBuilder upper = chamberFrame("regeneration_chamber_upper", false, true);
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(RegenerationChamberBlock.HALF) == DoubleBlockHalf.UPPER ? upper : lower)
+                .rotationY(horizontalRotation(state.getValue(RegenerationChamberBlock.FACING)))
+                .build());
+        itemModels().withExistingParent(getItemPath(block), chamberFrame("regeneration_chamber", true, true).location)
+                .guiTransform(20, 210, -3, 0.39F);
+    }
+
+    private ModelBuilder chamberFrame(String name, boolean bottom, boolean top) {
+        ModelBuilder model = models().withExistingParent(name, mcLoc("block/block"))
+                .renderType("cutout")
+                .texture("particle", mcLoc("block/polished_deepslate"))
+                .texture("frame", mcLoc("block/netherite_block"))
+                .texture("rim", mcLoc("block/iron_block"))
+                .texture("pipe", mcLoc("block/oxidized_copper"))
+                .texture("glass", mcLoc("block/glass"));
+        int h = bottom && top ? 32 : 16;
+        int min = bottom ? 3 : 0;
+        int max = top ? h - 3 : h;
+        if (bottom) {
+            chamberBox(model, "frame", 0, 0, 0, 16, 2, 16);
+            chamberBox(model, "rim", 1, 2, 1, 15, 3, 15);
+        }
+        if (top) {
+            chamberBox(model, "frame", 0, h - 2, 0, 16, h, 16);
+            chamberBox(model, "rim", 1, h - 3, 1, 15, h - 2, 15);
+        }
+        for (int x : new int[]{0, 14}) {
+            chamberBox(model, "frame", x, min, 1, x + 2, max, 3);
+            chamberBox(model, "frame", x, min, 13, x + 2, max, 15);
+            chamberBox(model, "pipe", x, min, 7, x + 2, max, 9);
+        }
+        chamberBox(model, "glass", 1, min, 1.1F, 15, max, 14.9F);
+        chamberBox(model, "pipe", 6, min, 15, 10, max, 16);
+        return model;
+    }
+
+    private void chamberBox(ModelBuilder model, String texture, float x, float y, float z, float u, float v, float w) {
+        model.element().from(x, y, z).to(u, v, w)
+                .allFaces((direction, face) -> face.texture("#" + texture).uvs(0, 0, 16, 16))
+                .end();
+    }
+
+    private void clayFigure() {
+        ModelBuilder model = itemModels().withExistingParent("clay_figure", mcLoc("block/block"))
+                .texture("particle", mcLoc("block/terracotta"))
+                .texture("clay", mcLoc("block/terracotta"))
+                .texture("eyes", mcLoc("block/brown_terracotta"))
+                .texture("heart", mcLoc("block/red_terracotta"));
+        model.guiTransform(12, 205, 0, 0.93F);
+        figurePart(model, "clay", 5, 10, 5, 11, 16, 11);
+        figurePart(model, "clay", 5, 4, 6, 11, 10, 10);
+        for (int x : new int[]{3, 11}) {
+            figurePart(model, "clay", x, 5, 6, x + 2, 10, 10);
+        }
+        for (int x : new int[]{5, 9}) {
+            figurePart(model, "clay", x, 0, 5, x + 2, 4, 10);
+        }
+        for (int x : new int[]{6, 9}) {
+            figurePart(model, "eyes", x, 12, 4.9F, x + 1, 13, 5);
+        }
+        figurePart(model, "heart", 7, 7, 5.8F, 9, 9, 6);
+    }
+
+    private void figurePart(ModelBuilder model, String texture, float x, float y, float z, float u, float v, float w) {
+        model.element().from(x, y, z).to(u, v, w)
+                .allFaces((direction, face) -> face.texture("#" + texture))
+                .end();
+    }
+
     private void waterCompooperItemModel() {
         models().withExistingParent("water_compooper_item", modLoc("block/compooper_item"))
                 .texture("inside", mcLoc("block/water_still"))
@@ -136,19 +336,25 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
                 .texture(PARTICLE, texture).texture("multiface", texture)
                 .element().from(0, 0, 0.1F).to(16, 16, 0.1F)
                 .allFaces((face, builder) -> builder.texture("#multiface")).end();
-        existingBlockstate(block);
+        prov.createMultifaceBlockStates(block);
         generatedItem(block);
     }
 
     private void flowerbedModels(Block block) {
         String path = getBlockPath(block);
+        MultiVariant[] models = new MultiVariant[4];
         for (int amount = 1; amount <= 4; amount++) {
-            models().withExistingParent(path + "_" + amount, mcLoc("block/flowerbed_" + amount))
+            var model = models().withExistingParent(path + "_" + amount, mcLoc("block/flowerbed_" + amount))
                     .renderType("cutout")
                     .texture("flowerbed", modLoc("block/" + path))
                     .texture("stem", modLoc("block/" + path + "_stem"));
+            models[amount - 1] = BlockModelGenerators.plainVariant(model.location);
         }
-        existingBlockstate(block);
+        prov.createSegmentedBlock(block,
+                models[0], BlockModelGenerators.FLOWER_BED_MODEL_1_SEGMENT_CONDITION,
+                models[1], BlockModelGenerators.FLOWER_BED_MODEL_2_SEGMENT_CONDITION,
+                models[2], BlockModelGenerators.FLOWER_BED_MODEL_3_SEGMENT_CONDITION,
+                models[3], BlockModelGenerators.FLOWER_BED_MODEL_4_SEGMENT_CONDITION);
         generatedItem(block, "item");
     }
 
@@ -654,7 +860,9 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
         ModelFile top = models().withExistingParent(path + "_top", mcLoc("block/block"))
                 .texture("all", texture).texture(PARTICLE, particle).renderType("translucent")
                 .element().from(2, 8, 2).to(14, 14, 14).allFaces((face, builder) -> builder.texture("#all")).end();
-        existingBlockstate(fungus);
+        prov.blockStateOutput.accept(MultiPartGenerator.multiPart(fungus)
+                .with(BlockModelGenerators.plainVariant(bottom.location))
+                .with(BlockModelGenerators.plainVariant(top.location)));
         generatedItem(fungus, "item");
     }
 
@@ -848,13 +1056,19 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
             }
         }
 
+        Map<String, ModelFile> portals = new HashMap<>();
         getVariantBuilder(toilet).forAllStates(state -> {
+            if (ToiletPortal.isEndPortal(state)) {
+                var part = state.getValue(ToiletPortal.PART);
+                var facing = state.getValue(AbstractToiletBlock.FACING);
+                return ConfiguredModel.builder().modelFile(portalModel(blockPath, part, facing, portals)).build();
+            }
             var facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
             var connection = state.getValue(AbstractToiletBlock.CONNECTION);
 
             var yRot = horizontalRotation(facing);
 
-            int offset = hasLava && state.getValue(BaseToiletLavaBlock.LAVA) ? 3 : 0;
+            int offset = ToiletFluid.of(state) == ToiletFluid.LAVA ? 3 : 0;
             int extraYRot = connection == AbstractToiletBlock.ToiletState.BACK ? 180 : 0;
             ModelFile chosenModel = switch (connection) {
                 case DEFAULT -> templateModels[offset];
@@ -881,6 +1095,69 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
                     .model(overrideModel)
                     .end();
         }
+    }
+
+    private ModelFile portalModel(String blockPath, ToiletPortal.Part part, Direction facing, Map<String, ModelFile> models) {
+        String suffix = switch (part) {
+            case LEFT, RIGHT -> "_t";
+            case FRONT, BACK -> "_h";
+            case CENTER -> "_c";
+            default -> "_l";
+        };
+        Direction x = switch (part) {
+            case RIGHT, FRONT_RIGHT, BACK_RIGHT -> facing.getCounterClockWise();
+            default -> facing.getClockWise();
+        };
+        Direction z = switch (part) {
+            case FRONT, FRONT_LEFT, FRONT_RIGHT -> facing;
+            default -> facing.getOpposite();
+        };
+        String name = blockPath + suffix + switch (suffix) {
+            case "_t" -> "_" + x.getOpposite();
+            case "_h" -> "_" + z;
+            case "_l" -> "_" + x.getOpposite() + "_" + z;
+            default -> "";
+        };
+        return models.computeIfAbsent(name, key -> loadPortalModel(key, suffix, x, z));
+    }
+
+    private ModelFile loadPortalModel(String name, String suffix, Direction x, Direction z) {
+        String path = "assets/poopsky/models/block/toilet" + suffix + ".json";
+        try (var reader = new InputStreamReader(Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream(path), path),
+                StandardCharsets.UTF_8)) {
+            var model = models().withExistingParent(name, mcLoc("block/block"))
+                    .texture(PARTICLE, "#toilet")
+                    .texture("toilet", blockTexture(Blocks.END_STONE));
+            for (var raw : JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("elements")) {
+                var element = raw.getAsJsonObject();
+                var a = portalPoint(element.getAsJsonArray("from"), x, z);
+                var b = portalPoint(element.getAsJsonArray("to"), x, z);
+                var box = model.element()
+                        .from(Math.min(a.x, b.x), a.y, Math.min(a.z, b.z))
+                        .to(Math.max(a.x, b.x), b.y, Math.max(a.z, b.z));
+                for (String side : element.getAsJsonObject("faces").keySet()) {
+                    var face = Direction.valueOf(side.toUpperCase(Locale.ROOT));
+                    Direction rotated = switch (face) {
+                        case EAST -> x;
+                        case WEST -> x.getOpposite();
+                        case SOUTH -> z;
+                        case NORTH -> z.getOpposite();
+                        default -> face;
+                    };
+                    box.face(rotated).texture("#toilet").end();
+                }
+                box.end();
+            }
+            return model;
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Cannot load " + path, exception);
+        }
+    }
+
+    private static Vector3f portalPoint(JsonArray point, Direction x, Direction z) {
+        float u = point.get(0).getAsFloat() - 8, v = point.get(2).getAsFloat() - 8;
+        return new Vector3f(8 + u * x.getStepX() + v * z.getStepX(), point.get(1).getAsFloat(),
+                8 + u * x.getStepZ() + v * z.getStepZ());
     }
 
     private void portableToilet(Block block) {

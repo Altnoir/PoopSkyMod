@@ -14,6 +14,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -38,8 +39,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class DungBeetleEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> VARIANT =
@@ -220,7 +223,7 @@ public class DungBeetleEntity extends PathfinderMob {
         int positionRevision = this.entityData.get(POSITION_REVISION);
         if (positionRevision != this.lastPositionRevision) {
             this.lastPositionRevision = positionRevision;
-            this.skippedMotionTicks = net.minecraft.world.entity.InterpolationHandler.DEFAULT_INTERPOLATION_STEPS + 1;
+            this.skippedMotionTicks = InterpolationHandler.DEFAULT_INTERPOLATION_STEPS + 1;
         }
 
         float distance = (float) Math.hypot(dx, dz);
@@ -277,7 +280,7 @@ public class DungBeetleEntity extends PathfinderMob {
         TRICORN("tricorn");
 
         private static final Variant[] VALUES = values();
-        private static final Function<String, Variant> BY_NAME = StringRepresentable.createNameLookup(VALUES, Variant::getSerializedName, Function.identity());
+        private static final Function<String, Variant> BY_NAME = Arrays.stream(VALUES).collect(Collectors.toUnmodifiableMap(Variant::getSerializedName, Function.identity()))::get;
         private final String name;
 
         Variant(String name) {

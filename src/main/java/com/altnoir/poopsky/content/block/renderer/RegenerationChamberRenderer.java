@@ -11,9 +11,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.BlockDisplayContext;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -31,11 +32,16 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.function.Supplier;
+
 public final class RegenerationChamberRenderer implements BlockEntityRenderer<RegenerationChamberBlockEntity, RegenerationChamberRenderer.State> {
     private final PlayerModel regular;
     private final PlayerModel slim;
     private final BlockModelResolver blocks;
-    private final java.util.Map<java.util.UUID, java.util.function.Supplier<PlayerSkin>> skins = new java.util.WeakHashMap<>();
+    private final Map<UUID, Supplier<PlayerSkin>> skins = new WeakHashMap<>();
 
     public RegenerationChamberRenderer(BlockEntityRendererProvider.Context context) {
         blocks = context.blockModelResolver();
@@ -121,7 +127,7 @@ public final class RegenerationChamberRenderer implements BlockEntityRenderer<Re
     public static final class State extends BlockEntityRenderState {
         private RegenerationChamberBlockEntity chamber;
         private float time, progress, partial;
-        private net.minecraft.core.Direction front;
+        private Direction front;
         private boolean hasOwner, growing, occupied;
         private PlayerSkin skin;
     }

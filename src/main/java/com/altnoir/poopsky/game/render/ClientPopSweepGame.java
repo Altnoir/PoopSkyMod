@@ -6,6 +6,7 @@ import com.altnoir.poopsky.game.client.ClientGame;
 import com.altnoir.poopsky.game.model.PopSweepGameState;
 import com.altnoir.poopsky.init.PoKeyBoardInput;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -26,7 +27,7 @@ public final class ClientPopSweepGame extends ClientGame {
     private long revealStart;
 
     private static void sprite(GuiGraphicsExtractor graphics, int tile, int x, int y, int size) {
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TILES, x, y, tile % COLUMNS * 16.0F, tile / COLUMNS * 16.0F, size, size, 16, 16, COLUMNS * 16, 32);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TILES, x, y, tile % COLUMNS * 16.0F, tile / COLUMNS * 16.0F, size, size, 16, 16, COLUMNS * 16, 32);
     }
 
     @Override

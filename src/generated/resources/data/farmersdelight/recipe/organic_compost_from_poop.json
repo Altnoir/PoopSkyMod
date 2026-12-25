@@ -1,0 +1,20 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "#minecraft:dirt",
+    "poopsky:poop",
+    "poopsky:poop",
+    "poopsky:poop",
+    "poopsky:poop"
+  ],
+  "result": {
+    "id": "farmersdelight:organic_compost"
+  }
+}

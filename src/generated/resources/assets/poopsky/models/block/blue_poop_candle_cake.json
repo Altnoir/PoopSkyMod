@@ -1,6 +1,10 @@
 {
-  "parent": "poopsky:block/poop_candle_cake_template",
+  "parent": "minecraft:block/template_cake_with_candle",
   "textures": {
-    "candle": "minecraft:block/blue_candle"
+    "bottom": "poopsky:block/poop_cake_bottom",
+    "candle": "minecraft:block/blue_candle",
+    "particle": "poopsky:block/poop_cake_side",
+    "side": "poopsky:block/poop_cake_side",
+    "top": "poopsky:block/poop_cake_top"
   }
 }

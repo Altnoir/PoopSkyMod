@@ -47,7 +47,7 @@ public class PoopSkyWandItem extends Item {
     public static @Nullable Placement findPlacement(Player player) {
         if (!player.onGround() || player.isSpectator() || !player.getAbilities().mayBuild
                 || !(player.getMainHandItem().getItem() instanceof PoopSkyWandItem wand)
-                || player.getCooldowns().isOnCooldown(wand)) return null;
+                || player.getCooldowns().isOnCooldown(player.getMainHandItem())) return null;
 
         Level level = player.level();
         BlockPos origin = player.getOnPos();
@@ -85,7 +85,7 @@ public class PoopSkyWandItem extends Item {
 
         Item item = footing.getBlock().asItem();
         if (player.hasInfiniteMaterials()) return item.getDefaultInstance();
-        for (ItemStack stack : player.getInventory().items) {
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
             if (stack.is(item) && !stack.isEmpty()) return stack;
         }
         return ItemStack.EMPTY;
@@ -94,7 +94,7 @@ public class PoopSkyWandItem extends Item {
     private static @Nullable Placement checkPlacement(Player player, BlockPos pos, Direction face, ItemStack stack) {
         Level level = player.level();
         if (!(stack.getItem() instanceof BlockItem item) || !item.isEnabled(level.enabledFeatures())
-                || !item.getBlock().isEnabled(level.enabledFeatures()) || player.getCooldowns().isOnCooldown(item)
+                || !item.getBlock().isEnabled(level.enabledFeatures()) || player.getCooldowns().isOnCooldown(stack)
                 || !level.mayInteract(player, pos) || !player.mayUseItemAt(pos, face, stack)) return null;
 
         var hit = new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false);

@@ -142,7 +142,7 @@ public class ExplosiveChickenEntity extends Chicken {
         if (!this.isBaby() && stack.is(Items.FLINT_AND_STEEL)) {
             if (!this.level().isClientSide()) {
                 this.ignite();
-                stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
+                stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             }
             return InteractionResult.SUCCESS;
         }

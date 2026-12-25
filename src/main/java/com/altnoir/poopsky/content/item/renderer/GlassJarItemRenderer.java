@@ -4,29 +4,55 @@ import com.altnoir.poopsky.content.block.renderer.GlassJarBlockEntityRenderer;
 import com.altnoir.poopsky.content.item.p.GlassJarBlockItem;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
-public class GlassJarItemRenderer extends BlockEntityWithoutLevelRenderer {
-    private static final RegistryAccess BUILTIN_REGISTRIES = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+import java.util.function.Consumer;
 
-    public GlassJarItemRenderer() {
-        super(null, null);
+public final class GlassJarItemRenderer implements SpecialModelRenderer<FluidStack> {
+    @Override
+    public void submit(FluidStack fluid, PoseStack poses, SubmitNodeCollector collector,
+                       int light, int overlay, boolean foil, int outline) {
+        var block = new BlockModelRenderState();
+        Minecraft.getInstance().getBlockModelResolver().update(block, PoBlocks.GLASS_JAR.getDefaultState(), BlockDisplayContext.create());
+        block.submit(poses, collector, light, overlay, outline);
+        if (fluid != null) GlassJarBlockEntityRenderer.submitFluid(fluid, poses, collector, light);
     }
 
     @Override
-    public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack poses, MultiBufferSource buffers,
-                             int light, int overlay) {
-        Minecraft minecraft = Minecraft.getInstance();
-        minecraft.getBlockRenderer().renderSingleBlock(PoBlocks.GLASS_JAR.getDefaultState(), poses, buffers,
-                light, overlay, ModelData.EMPTY, null);
-        var registries = minecraft.level != null ? minecraft.level.registryAccess() : BUILTIN_REGISTRIES;
-        GlassJarBlockEntityRenderer.renderFluid(GlassJarBlockItem.getStoredFluid(stack, registries), poses, buffers, light);
+    public FluidStack extractArgument(ItemStack stack) {
+        var level = Minecraft.getInstance().level;
+        var registries = level == null ? RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY) : level.registryAccess();
+        return GlassJarBlockItem.getStoredFluid(stack, registries);
+    }
+
+    @Override
+    public void getExtents(Consumer<Vector3fc> output) {
+        output.accept(new Vector3f(0.2F, 0, 0.2F));
+        output.accept(new Vector3f(0.8F, 0.9F, 0.8F));
+    }
+
+    public record Unbaked() implements SpecialModelRenderer.Unbaked<FluidStack> {
+        public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(new Unbaked());
+
+        @Override
+        public SpecialModelRenderer<FluidStack> bake(BakingContext context) {
+            return new GlassJarItemRenderer();
+        }
+
+        @Override
+        public MapCodec<Unbaked> type() {
+            return MAP_CODEC;
+        }
     }
 }

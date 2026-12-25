@@ -1,19 +1,11 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import com.altnoir.poopsky.impl.util.PoItemStorage;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import net.neoforged.neoforge.transfer.RangedResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.client.inventory.FlushToiletMenu;
 import com.altnoir.poopsky.content.block.abs.AbstractLinkedToiletBlockEntity;
 import com.altnoir.poopsky.impl.util.BlockEntityUtil;
+import com.altnoir.poopsky.impl.util.PoItemStorage;
 import com.altnoir.poopsky.init.PoBlockEntityType;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +20,14 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 public class FlushToiletBlockEntity extends AbstractLinkedToiletBlockEntity implements MenuProvider {
@@ -179,7 +179,7 @@ public class FlushToiletBlockEntity extends AbstractLinkedToiletBlockEntity impl
         CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
         HolderLookup.Provider registries = input.lookup();
         input.readChild("inventory", itemHandler);
-        loadLinkedData(tag);
+        loadLinkedData(input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new));
     }
 
     @Override
@@ -188,9 +188,9 @@ public class FlushToiletBlockEntity extends AbstractLinkedToiletBlockEntity impl
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        super.handleUpdateTag(tag, registries);
-        loadLinkedData(tag);
+    public void handleUpdateTag(ValueInput input) {
+        super.handleUpdateTag(input);
+        loadLinkedData(input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new));
     }
 
     @Override

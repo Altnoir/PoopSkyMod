@@ -14,6 +14,7 @@ import com.maydaymemory.mae.basic.ZYXBoneTransformFactory;
 import com.maydaymemory.mae.blend.EulerAdditiveBlender;
 import com.maydaymemory.mae.blend.SimpleEulerAdditiveBlender;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -112,7 +113,7 @@ public class SnailRenderer extends EntityRenderer<SnailEntity, SnailRenderer.Sta
         super.submit(state, poseStack, collector, camera);
     }
 
-    private void renderInstance(BakedModelInstance instance, PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer out,
+    private void renderInstance(BakedModelInstance instance, PoseStack.Pose pose, VertexConsumer out,
                                 State state, float climb, float elapsed, int overlay) {
         instance.resetPose();
         BoneState head = instance.getBone("head");

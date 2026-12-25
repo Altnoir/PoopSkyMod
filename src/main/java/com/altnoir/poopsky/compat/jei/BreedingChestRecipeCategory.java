@@ -14,7 +14,9 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeHolderType;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -79,7 +81,8 @@ public class BreedingChestRecipeCategory implements IRecipeCategory<RecipeHolder
         builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, INPUT2_Y).addItemStack(FlyItem.withType(FlyType.byId(recipe.parent2())));
         builder.addSlot(RecipeIngredientRole.INPUT, MATERIAL_X, OUTPUT_Y)
                 .setBackground(slot, -1, -1)
-                .addIngredients(Ingredient.of(BreedingChestRecipe.materialTag(recipe.level())));
+                .addIngredients(Ingredient.of(Minecraft.getInstance().level.registryAccess()
+                                .lookupOrThrow(Registries.ITEM).getOrThrow(BreedingChestRecipe.materialTag(recipe.level()))));
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y)
                 .add(FlyItem.withType(FlyType.byId(recipe.result())))

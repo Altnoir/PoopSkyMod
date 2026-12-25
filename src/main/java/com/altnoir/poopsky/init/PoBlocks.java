@@ -1,13 +1,11 @@
 package com.altnoir.poopsky.init;
 
-import com.altnoir.abysslib.reginth.util.nullness.NonNullBiConsumer;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.builders.BlockBuilder;
-import com.altnoir.abysslib.reginth.util.nullness.NonNullFunction;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import com.altnoir.abysslib.reginth.providers.loot.ReginthBlockLootTables;
 import com.altnoir.abysslib.reginth.util.entry.BlockEntry;
+import com.altnoir.abysslib.reginth.util.nullness.NonNullBiConsumer;
+import com.altnoir.abysslib.reginth.util.nullness.NonNullFunction;
 import com.altnoir.abysslib.reginth.util.nullness.NonNullSupplier;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.ChiliVines;
@@ -22,10 +20,11 @@ import com.altnoir.poopsky.impl.type.PoWoodType;
 import com.altnoir.poopsky.init.PoCreativeItems.Placement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.BlockLootSubProvider;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -91,7 +90,7 @@ public class PoBlocks {
                     .isSuffocating(PoBlocks::always)
                     .instrument(NoteBlockInstrument.COW_BELL)));
     public static final BlockEntry<PoopFarmlandBlock> POOP_FARMLAND = registerBlock("poop_farmland", 88,
-            props -> new PoopFarmlandBlock(BlockBehaviour.Properties.ofFullCopy(POOP_BLOCK.get())
+            props -> new PoopFarmlandBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(POOP_BLOCK.get()))
                     .randomTicks()),
             PoBlockLoot::createPoopFarmlandDrops);
     public static final BlockEntry<PoolimeMaggotsBlock> POOLIME_MAGGOTS_BLOCK = registerBlock("poolime_maggots_block", 88,
@@ -145,7 +144,7 @@ public class PoBlocks {
     public static final BlockEntry<Block> POOP_BRICKS = registerDecoMaterialBlock("poop_bricks", 88,
             props -> new Block(hardenedProperties(MapColor.COLOR_BROWN, SoundType.FROGLIGHT)));
     public static final BlockEntry<Block> CRACKED_POOP_BRICKS = registerDecoMaterialBlock("cracked_poop_bricks", 88,
-            props -> new Block(BlockBehaviour.Properties.ofFullCopy(POOP_BRICKS.get())));
+            props -> new Block(registeredProperties(BlockBehaviour.Properties.ofFullCopy(POOP_BRICKS.get()))));
     public static final BlockFamily POOP_BRICK_FAMILY = registerBlockFamily("poop_brick", POOP_BRICKS, POOP_STACK_SIZE, Placement.BUILDING_BLOCKS);
     public static final BlockEntry<StairBlock> POOP_BRICK_STAIRS = POOP_BRICK_FAMILY.stairs();
     public static final BlockEntry<SlabBlock> POOP_BRICK_SLAB = POOP_BRICK_FAMILY.slab();
@@ -159,10 +158,10 @@ public class PoBlocks {
     public static final BlockEntry<Block> DRIED_POOP_BLOCK = registerPoopBlock("dried_poop_block",
             props -> new Block(hardenedProperties(MapColor.COLOR_ORANGE, SoundType.TUFF).instrument(NoteBlockInstrument.COW_BELL)));
     public static final BlockEntry<PoopSandBlock> POOP_SAND = registerBlock("poop_sand", 88,
-            props -> new PoopSandBlock(new ColorRGBA(9131563), BlockBehaviour.Properties.of()
+            props -> new PoopSandBlock(new ColorRGBA(9131563), props
                     .mapColor(MapColor.COLOR_ORANGE).instrument(NoteBlockInstrument.SNARE).strength(0.5F).sound(SoundType.SAND)));
     public static final BlockEntry<FilthySeedbedBlock> FILTHY_SEEDBED = registerBlock("filthy_seedbed", 1,
-            props -> new FilthySeedbedBlock(BlockBehaviour.Properties.ofFullCopy(DRIED_POOP_BLOCK.get())
+            props -> new FilthySeedbedBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(DRIED_POOP_BLOCK.get()))
                     .strength(2.0F)));
 
     public static final BlockFamily DRIED_POOP_BLOCK_FAMILY = registerBlockFamily("dried_poop_block", DRIED_POOP_BLOCK, POOP_STACK_SIZE, Placement.BUILDING_BLOCKS);
@@ -210,7 +209,7 @@ public class PoBlocks {
                     .instrument(NoteBlockInstrument.COW_BELL)));
     // 功能方块
     public static final BlockEntry<PoopSkyBlock> POOPSKY_BLOCK = registerBlockWithItem("poopsky_block", 88,
-            props -> new PoopSkyBlock(BlockBehaviour.Properties.of()
+            props -> new PoopSkyBlock(props
                     .mapColor(MapColor.TERRACOTTA_WHITE)
                     .sound(SoundType.CORAL_BLOCK)
                     .strength(0.5F)
@@ -223,17 +222,17 @@ public class PoBlocks {
     public static final BlockEntry<RawSeaBlock> RAW_SEA_POOP_BLOCK = registerBlock("raw_sea_poop_block", 88,
             props -> new RawSeaBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(RAW_POOP_BLOCK.get()).sound(SoundType.ROOTED_DIRT))));
     public static final BlockEntry<RawWitherBlock> RAW_WITHER_POOP_BLOCK = registerBlock("raw_wither_poop_block", 88,
-            props -> new RawWitherBlock(BlockBehaviour.Properties.ofFullCopy(RAW_POOP_BLOCK.get()).sound(SoundType.ROOTED_DIRT)));
+            props -> new RawWitherBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(RAW_POOP_BLOCK.get())).sound(SoundType.ROOTED_DIRT)));
 
     public static final BlockEntry<MyceliumBlock> MYCELIUM_BLOCK = registerBlock("mycelium_block",
-            props -> new MyceliumBlock(BlockBehaviour.Properties.of()
+            props -> new MyceliumBlock(props
                     .mapColor(MapColor.COLOR_PURPLE)
                     .strength(0.1F)
                     .sound(SoundType.MOSS)
                     .pushReaction(PushReaction.DESTROY))
     );
     public static final BlockEntry<MyceliumMatBlock> MYCELIUM_MAT = registerBlock("mycelium_mat",
-            props -> new MyceliumMatBlock(BlockBehaviour.Properties.of()
+            props -> new MyceliumMatBlock(props
                     .mapColor(MapColor.COLOR_PURPLE)
                     .replaceable()
                     .noCollision()
@@ -245,19 +244,19 @@ public class PoBlocks {
             )
     );
     public static final BlockEntry<FlowerBedBlock> MUSHROOM_BED = registerBlock("mushroom_bed",
-            props -> new FlowerBedBlock(BlockBehaviour.Properties.of()
+            props -> new FlowerBedBlock(props
                     .mapColor(MapColor.TERRACOTTA_RED).noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)),
             (loot, block) -> loot.add(block, loot.createSegmentedBlockDrops(block))
     );
     public static final BlockEntry<Block> SHADOW_BLOCK = registerBlock("shadow_block",
-            props -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.SCULK)));
+            props -> new Block(registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.SCULK))));
 
     public static final BlockEntry<ChairBlock> STOOL = registerBlock("stool", 88,
             props -> new ChairBlock(poopProperties().pushReaction(PushReaction.DESTROY).noOcclusion()));
     public static final BlockEntry<PoopCraftingTableBlock> POOP_CRAFTING_TABLE = registerBlock("poop_crafting_table", 88,
             props -> new PoopCraftingTableBlock(poopProperties().noOcclusion()));
     public static final BlockEntry<MealPlateBlock> MEAL_PLATE = registerBlockWithItem("meal_plate", 1,
-            props -> new MealPlateBlock(BlockBehaviour.Properties.of()
+            props -> new MealPlateBlock(props
                     .mapColor(MapColor.WOOD)
                     .strength(0.4F)
                     .sound(SoundType.WOOD)
@@ -265,7 +264,7 @@ public class PoBlocks {
             ReginthBlockLootTables::dropSelf, MealPlateItem::new);
 
     public static final BlockEntry<GlassJarBlock> GLASS_JAR = registerBlockWithItem("glass_jar", DEFAULT_STACK_SIZE,
-            props -> new GlassJarBlock(BlockBehaviour.Properties.of()
+            props -> new GlassJarBlock(props
                     .mapColor(MapColor.NONE)
                     .strength(0.3F)
                     .sound(SoundType.GLASS).noOcclusion()),
@@ -279,16 +278,16 @@ public class PoBlocks {
             PoBlockLoot::createCompooperDrops,
             BlockItem::new);
     public static final BlockEntry<WaterCompooperBlock> WATER_COMPOOPER = registerBlockWithHiddenItem("water_compooper", 64,
-            props -> new WaterCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get())),
+            props -> new WaterCompooperBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get()))),
             (loot, block) -> loot.dropOther(block, COMPOOPER.get()));
     public static final BlockEntry<LavaCompooperBlock> LAVA_COMPOOPER = registerBlockWithHiddenItem("lava_compooper", 64,
-            props -> new LavaCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get()).lightLevel(state -> LightEngine.MAX_LEVEL)),
+            props -> new LavaCompooperBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get())).lightLevel(state -> LightEngine.MAX_LEVEL)),
             (loot, block) -> loot.dropOther(block, COMPOOPER.get()));
     public static final BlockEntry<PowderSnowCompooperBlock> POWDER_SNOW_COMPOOPER = registerBlockWithHiddenItem("powder_snow_compooper", 64,
-            props -> new PowderSnowCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get())),
+            props -> new PowderSnowCompooperBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get()))),
             (loot, block) -> loot.dropOther(block, COMPOOPER.get()));
     public static final BlockEntry<UrineCompooperBlock> URINE_COMPOOPER = registerBlockWithHiddenItem("urine_compooper", 64,
-            props -> new UrineCompooperBlock(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get()).randomTicks()),
+            props -> new UrineCompooperBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(COMPOOPER.get())).randomTicks()),
             PoBlockLoot::createUrineCompooperDrops);
 
     public static final BlockEntry<SieveBlock> SIEVE = registerBlock("sieve_stable",
@@ -299,11 +298,11 @@ public class PoBlocks {
                     .isValidSpawn(Blocks::never)
                     .noOcclusion()));
     public static final BlockEntry<PlacerBlock> PLACER = registerBlock("placer",
-            props -> new PlacerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+            props -> new PlacerBlock(props.mapColor(MapColor.STONE)
                     .instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops().strength(3.5F)));
     public static final BlockEntry<CobblestonerBlock> COBBLESTONER = registerBlock("cobblestoner",
-            props -> new CobblestonerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+            props -> new CobblestonerBlock(props.mapColor(MapColor.METAL)
                     .instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops().strength(3.5F)));
     public static final BlockEntry<PigstyBlock> PIGSTY = registerBlockWithItem("pigsty", 64,
@@ -323,7 +322,7 @@ public class PoBlocks {
                     .requiresCorrectToolForDrops()
                     .noOcclusion()));
     public static final BlockEntry<OverclockUnitBlock> OVERCLOCK_UNIT = registerBlock("overclock_unit",
-            props -> new OverclockUnitBlock(BlockBehaviour.Properties.of()
+            props -> new OverclockUnitBlock(props
                     .forceSolidOn()
                     .strength(HARDEN)
                     .sound(SoundType.LANTERN)
@@ -331,14 +330,14 @@ public class PoBlocks {
                     .noOcclusion()
                     .requiresCorrectToolForDrops()));
     public static final BlockEntry<OminousAltarBlock> OMINOUS_ALTAR = registerBlock("ominous_altar",
-            props -> new OminousAltarBlock(BlockBehaviour.Properties.of()
+            props -> new OminousAltarBlock(props
                     .mapColor(MapColor.COLOR_RED)
                     .lightLevel(state -> 1)
                     .strength(3.5F, 6.0F)
                     .sound(SoundType.NETHERITE_BLOCK)
                     .requiresCorrectToolForDrops().noOcclusion()));
     public static final BlockEntry<AnusBlock> ANUS = registerBlockWithItem(
-            block("anus", props -> new AnusBlock(BlockBehaviour.Properties.of()
+            block("anus", props -> new AnusBlock(props
                     .strength(0.4F)
                     .sound(SoundType.SLIME_BLOCK)
                     .noCollision()
@@ -348,7 +347,7 @@ public class PoBlocks {
             DEFAULT_STACK_SIZE, BlockItem::new, Placement.FUNCTIONAL_BLOCKS);
 
     public static final BlockEntry<RegenerationChamberBlock> REGENERATION_CHAMBER = registerBlock("regeneration_chamber",
-            props -> new RegenerationChamberBlock(BlockBehaviour.Properties.of()
+            props -> new RegenerationChamberBlock(props
                     .dynamicShape()
                     .strength(3.5F, 6.0F)
                     .sound(SoundType.METAL)
@@ -357,7 +356,7 @@ public class PoBlocks {
             (loot, block) -> loot.add(block, loot.createDoorTable(block)));
 
     public static final BlockEntry<BlackHoleBlock> BLACK_HOLE = registerBlock("black_hole",
-            props -> new BlackHoleBlock(BlockBehaviour.Properties.of()
+            props -> new BlackHoleBlock(props
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(3.0F, 6.0F)
                     .sound(BlackHoleBlock.SOUND_TYPE)
@@ -366,7 +365,7 @@ public class PoBlocks {
                     .isValidSpawn((state, level, pos, type) -> false)
                     .pushReaction(PushReaction.BLOCK)));
     public static final BlockEntry<PenroseReceiverBlock> PENROSE_RECEIVER = registerBlockWithItem("penrose_receiver", DEFAULT_STACK_SIZE,
-            props -> new PenroseReceiverBlock(BlockBehaviour.Properties.of()
+            props -> new PenroseReceiverBlock(props
                     .mapColor(MapColor.METAL)
                     .strength(3.5F, 6.0F)
                     .sound(SoundType.METAL)
@@ -376,7 +375,7 @@ public class PoBlocks {
                     .pushReaction(PushReaction.BLOCK)),
             ReginthBlockLootTables::dropSelf, PenroseReceiverItem::new);
     public static final BlockEntry<PedestalBlock> PEDESTAL = registerBlock("pedestal",
-            props -> new PedestalBlock(BlockBehaviour.Properties.of()
+            props -> new PedestalBlock(props
                     .mapColor(MapColor.TERRACOTTA_GREEN)
                     .strength(0.5F)
                     .requiresCorrectToolForDrops()
@@ -395,13 +394,13 @@ public class PoBlocks {
             props -> new Block(simpleProperties(MapColor.TERRACOTTA_WHITE, POOP, SoundType.TWISTING_VINES)));
 
     public static final BlockEntry<SaltpeterBlock> SALTPETER_BLOCK = registerBlock("saltpeter_block",
-            props -> new SaltpeterBlock(BlockBehaviour.Properties.of()
+            props -> new SaltpeterBlock(props
                     .mapColor(MapColor.COLOR_LIGHT_GRAY)
                     .strength(1.5F)
                     .sound(SoundType.AMETHYST)
                     .requiresCorrectToolForDrops()));
     public static final BlockEntry<SaltpeterClusterBlock> SALTPETER_CLUSTER = registerBlock("saltpeter_cluster",
-            props -> new SaltpeterClusterBlock(7.0F, 3.0F, BlockBehaviour.Properties.of()
+            props -> new SaltpeterClusterBlock(7.0F, 3.0F, props
                     .mapColor(MapColor.COLOR_LIGHT_GRAY)
                     .forceSolidOn()
                     .noOcclusion()
@@ -412,17 +411,17 @@ public class PoBlocks {
                     .pushReaction(PushReaction.DESTROY)),
             (loot, block) -> loot.add(block, PoBlockLoot.createSaltpeterClusterDrop(loot, block)));
     public static final BlockEntry<SaltpeterClusterBlock> LARGE_SALTPETER_BUD = registerBlock("large_saltpeter_bud",
-            props -> new SaltpeterClusterBlock(5.0F, 3.0F, BlockBehaviour.Properties.ofFullCopy(SALTPETER_CLUSTER.get())
+            props -> new SaltpeterClusterBlock(5.0F, 3.0F, registeredProperties(BlockBehaviour.Properties.ofFullCopy(SALTPETER_CLUSTER.get()))
                     .sound(SoundType.MEDIUM_AMETHYST_BUD)
                     .lightLevel(state -> 4)),
             ReginthBlockLootTables::dropWhenSilkTouch);
     public static final BlockEntry<SaltpeterClusterBlock> MEDIUM_SALTPETER_BUD = registerBlock("medium_saltpeter_bud",
-            props -> new SaltpeterClusterBlock(4.0F, 3.0F, BlockBehaviour.Properties.ofFullCopy(SALTPETER_CLUSTER.get())
+            props -> new SaltpeterClusterBlock(4.0F, 3.0F, registeredProperties(BlockBehaviour.Properties.ofFullCopy(SALTPETER_CLUSTER.get()))
                     .sound(SoundType.LARGE_AMETHYST_BUD)
                     .lightLevel(state -> 2)),
             ReginthBlockLootTables::dropWhenSilkTouch);
     public static final BlockEntry<SaltpeterClusterBlock> SMALL_SALTPETER_BUD = registerBlock("small_saltpeter_bud",
-            props -> new SaltpeterClusterBlock(3.0F, 4.0F, BlockBehaviour.Properties.ofFullCopy(SALTPETER_CLUSTER.get())
+            props -> new SaltpeterClusterBlock(3.0F, 4.0F, registeredProperties(BlockBehaviour.Properties.ofFullCopy(SALTPETER_CLUSTER.get()))
                     .sound(SoundType.SMALL_AMETHYST_BUD)
                     .lightLevel(state -> 1)),
             ReginthBlockLootTables::dropWhenSilkTouch);
@@ -459,7 +458,7 @@ public class PoBlocks {
             props -> new FlamSlabBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(GINKGO_PLANKS.get()))),
             (loot, block) -> loot.add(block, loot.createSlabItemTable(block)));
     public static final BlockEntry<FlamVerticalSlabBlock> GINKGO_VERTICAL_SLAB = registerDecoMaterialBlock("ginkgo_vertical_slab", 64,
-            props -> new FlamVerticalSlabBlock(BlockBehaviour.Properties.ofFullCopy(GINKGO_PLANKS.get())),
+            props -> new FlamVerticalSlabBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(GINKGO_PLANKS.get()))),
             PoBlockLoot::createVerticalSlabDrops);
 
     public static final BlockEntry<FlamFenceBlock> GINKGO_FENCE = registerDecoMaterialBlock("ginkgo_fence", 64,
@@ -488,7 +487,7 @@ public class PoBlocks {
             props -> new SlabBlock(primoPlankProperties()),
             (loot, block) -> loot.add(block, loot.createSlabItemTable(block)));
     public static final BlockEntry<VerticalSlabBlock> PRIMO_VERTICAL_SLAB = registerDecoMaterialBlock("primo_vertical_slab", 64,
-            props -> new VerticalSlabBlock(BlockBehaviour.Properties.ofFullCopy(PRIMO_PLANKS.get())), PoBlockLoot::createVerticalSlabDrops);
+            props -> new VerticalSlabBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(PRIMO_PLANKS.get()))), PoBlockLoot::createVerticalSlabDrops);
 
     public static final BlockEntry<FenceBlock> PRIMO_FENCE = registerDecoMaterialBlock("primo_fence", 64,
             props -> new FenceBlock(registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_FENCE)
@@ -503,11 +502,11 @@ public class PoBlocks {
                             .mapColor(MapColor.COLOR_YELLOW))),
             (loot, block) -> loot.add(block, loot.createDoorTable(block)));
     public static final BlockEntry<TrapDoorBlock> PRIMO_TRAPDOOR = registerDecoMaterialBlock("primo_trapdoor", 64,
-            props -> new TrapDoorBlock(BlockSetType.CRIMSON, BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_TRAPDOOR).mapColor(MapColor.COLOR_YELLOW)));
+            props -> new TrapDoorBlock(BlockSetType.CRIMSON, registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_TRAPDOOR)).mapColor(MapColor.COLOR_YELLOW)));
     public static final BlockEntry<PressurePlateBlock> PRIMO_PRESSURE_PLATE = registerDecoMaterialBlock("primo_pressure_plate", 64,
-            props -> new PressurePlateBlock(BlockSetType.CRIMSON, BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_PRESSURE_PLATE)));
+            props -> new PressurePlateBlock(BlockSetType.CRIMSON, registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_PRESSURE_PLATE))));
     public static final BlockEntry<ButtonBlock> PRIMO_BUTTON = registerDecoMaterialBlock("primo_button", 64,
-            props -> new ButtonBlock(BlockSetType.CRIMSON, 30, BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_BUTTON)));
+            props -> new ButtonBlock(BlockSetType.CRIMSON, 30, registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.CRIMSON_BUTTON))));
 
     // 树叶与植物
     public static final BlockEntry<ParticleLeavesBlock> POOP_LEAVES = registerBlock("poop_leaves", 88,
@@ -526,11 +525,11 @@ public class PoBlocks {
                     .sound(SoundType.SCULK_SENSOR))),
             (loot, block) -> loot.add(block, PoBlockLoot.createGoldLeavesDrops(loot, block)));
     public static final BlockEntry<LeavesBlock> GINKGO_LEAVES = registerBlock("ginkgo_leaves", 64,
-            props -> new ParticleLeavesBlock(0xF0DB3E, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES)
+            props -> new ParticleLeavesBlock(0xF0DB3E, registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES))
                     .mapColor(MapColor.COLOR_YELLOW)),
             (loot, block) -> loot.add(block, PoBlockLoot.createGinkgoLeavesDrops(loot, block)));
     public static final BlockEntry<FoliumSennaePlantBlock> FOLIUM_SENNAE_PLANT = registerBlockWithoutItem("folium_sennae_plant",
-            props -> new FoliumSennaePlantBlock(BlockBehaviour.Properties.of()
+            props -> new FoliumSennaePlantBlock(props
                     .mapColor(MapColor.PLANT)
                     .replaceable()
                     .noCollision()
@@ -541,13 +540,13 @@ public class PoBlocks {
                     .pushReaction(PushReaction.DESTROY)),
             (loot, block) -> loot.dropOther(block, PoItems.FOLIUM_SENNAE.get()));
     public static final BlockEntry<PrimoCapBlock> PRIMO_CAP = registerBlock("primo_cap", 64,
-            props -> new PrimoCapBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(1.0F).sound(SoundType.WART_BLOCK)));
+            props -> new PrimoCapBlock(props.mapColor(MapColor.COLOR_YELLOW).strength(1.0F).sound(SoundType.WART_BLOCK)));
     public static final BlockEntry<GlowPrimoCapBlock> GLOW_PRIMO_CAP = registerBlock("glow_primo_cap", 64,
-            props -> new GlowPrimoCapBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1.0F).sound(SoundType.WART_BLOCK)
+            props -> new GlowPrimoCapBlock(props.mapColor(MapColor.COLOR_BLUE).strength(1.0F).sound(SoundType.WART_BLOCK)
                     .noOcclusion().lightLevel(state -> 12)));
 
     public static final BlockEntry<PoopTreeBlock> POOP_SAPLING = registerBlock("poop_sapling", 88,
-            props -> new PoopTreeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN)
+            props -> new PoopTreeBlock(props.mapColor(MapColor.COLOR_BROWN)
                     .noCollision()
                     .noOcclusion()
                     .instabreak()
@@ -573,18 +572,18 @@ public class PoBlocks {
                     .pushReaction(PushReaction.DESTROY)));
     public static final BlockEntry<FlowerPotBlock> POTTED_FOLIUM_SENNAE_PLANT = registerBlockWithoutItem("potted_folium_sennae_plant",
             props -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, FOLIUM_SENNAE_PLANT,
-                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_OAK_SAPLING)),
+                    registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_OAK_SAPLING))),
             PoBlockLoot::dropPottedContents);
     public static final BlockEntry<FlowerPotBlock> POTTED_GINKGO_SAPLING = registerBlockWithoutItem("potted_ginkgo_sapling",
             props -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, GINKGO_SAPLING,
-                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_OAK_SAPLING)),
+                    registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_OAK_SAPLING))),
             PoBlockLoot::dropPottedContents);
     // 街机与扭蛋机
     public static final BlockEntry<ArcadeBlock> RED_ARCADE = registerArcadeBlock("red_arcade", DyeColor.RED);
     public static final BlockEntry<ArcadeBlock> BROWN_ARCADE = registerArcadeBlock("brown_arcade", DyeColor.BROWN);
     public static final BlockEntry<ArcadeBlock> BLUE_ARCADE = registerArcadeBlock("blue_arcade", DyeColor.BLUE);
     public static final BlockEntry<GachaBlock> GACHA_MACHINE = registerBlock("gacha_machine", 64,
-            props -> new GachaBlock(BlockBehaviour.Properties.of()
+            props -> new GachaBlock(props
                     .mapColor(DyeColor.WHITE)
                     .strength(HARDEN, HARD_STRENGTH)
                     .sound(SoundType.NETHERITE_BLOCK)
@@ -732,9 +731,9 @@ public class PoBlocks {
     }
 
     private static BlockEntry<ShitBlock> registerShitBlock(String name, NonNullSupplier<? extends FecesBlock> growthTarget) {
-        return registerBlock(name, 88,
-                props -> new ShitBlock(poopProperties(0.1F)
-                        .pushReaction(PushReaction.DESTROY), growthTarget));
+        return registerBlockWithItem(name, 88,
+                props -> new ShitBlock(poopProperties(0.1F).pushReaction(PushReaction.DESTROY), growthTarget),
+                ReginthBlockLootTables::dropSelf, ShitBlockItem::new);
     }
 
     private static BlockEntry<FecesBlock> registerFecesBlock(String name, NonNullSupplier<? extends Item> poop) {
@@ -958,12 +957,12 @@ public class PoBlocks {
         );
     }
 
-    private static BlockBehaviour.Properties registeredProperties(BlockBehaviour.Properties properties) {
+    static BlockBehaviour.Properties registeredProperties(BlockBehaviour.Properties properties) {
         ResourceKey<Block> key = REGISTRATION_BLOCK_KEY.get();
         return key == null ? properties : properties.setId(key);
     }
 
-    private static <T extends Block> T createBlock(
+    static <T extends Block> T createBlock(
             String name,
             NonNullFunction<BlockBehaviour.Properties, T> factory,
             BlockBehaviour.Properties properties

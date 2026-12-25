@@ -2,12 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "poopsky:maggots_seeds_cyan"
-    }
+    "poopsky:maggots_seeds_cyan"
   ],
   "result": {
-    "count": 1,
     "id": "minecraft:cyan_dye"
   }
 }

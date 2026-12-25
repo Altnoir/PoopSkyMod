@@ -1,9 +1,5 @@
 package com.altnoir.poopsky.content.recipe;
 
-import net.minecraft.core.HolderGetter;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.crafting.Recipe;
 import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoRecipes;
@@ -12,37 +8,39 @@ import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public final class AltarRecipeBuilder implements RecipeBuilder {
     private static final String RECIPE_TYPE = PoRecipes.ALTAR.folder();
 
     private final Ingredient input;
-    private final ItemStack result;
+    private final Optional<ItemStackTemplate> result;
     private final List<Ingredient> pedestals = new ArrayList<>();
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
-    private FluidStack fluid = FluidStack.EMPTY;
+    private Optional<FluidStackTemplate> fluid = Optional.empty();
     private int duration = 200;
     private String command = "";
     private String description = "";
 
-    private AltarRecipeBuilder(Ingredient input, ItemStack result) {
+    private AltarRecipeBuilder(Ingredient input, Optional<ItemStackTemplate> result) {
         this.input = input;
         this.result = result;
     }
@@ -56,11 +54,11 @@ public final class AltarRecipeBuilder implements RecipeBuilder {
     }
 
     public static AltarRecipeBuilder altar(Ingredient input, ItemLike result, int count) {
-        return new AltarRecipeBuilder(input, new ItemStack(result, count));
+        return new AltarRecipeBuilder(input, Optional.of(new ItemStackTemplate(result.asItem(), count)));
     }
 
     public static AltarRecipeBuilder altar(ItemLike input) {
-        return new AltarRecipeBuilder(Ingredient.of(input), ItemStack.EMPTY);
+        return new AltarRecipeBuilder(Ingredient.of(input), Optional.empty());
     }
 
     public AltarRecipeBuilder pedestals(ItemLike... items) {
@@ -81,7 +79,7 @@ public final class AltarRecipeBuilder implements RecipeBuilder {
     }
 
     public AltarRecipeBuilder fluid(Fluid fluid, int amount) {
-        this.fluid = new FluidStack(fluid, amount);
+        this.fluid = Optional.of(new FluidStackTemplate(fluid, amount));
         return this;
     }
 
@@ -113,7 +111,7 @@ public final class AltarRecipeBuilder implements RecipeBuilder {
 
     @Override
     public @NotNull ResourceKey<Recipe<?>> defaultId() {
-        return ResourceKey.create(Registries.RECIPE, PoopSky.loc(RECIPE_TYPE + "/" + AbyssLib.getItemPath(result.getItem())));
+        return ResourceKey.create(Registries.RECIPE, PoopSky.loc(RECIPE_TYPE + "/" + AbyssLib.getItemPath(result.map(template -> template.item().value()).orElse(Items.AIR))));
     }
 
     public void save(@NotNull RecipeOutput recipeOutput, @NotNull String id) {
@@ -130,7 +128,7 @@ public final class AltarRecipeBuilder implements RecipeBuilder {
                 .requirements(AdvancementRequirements.Strategy.OR);
         criteria.forEach(advancementBuilder::addCriterion);
 
-        AltarRecipe recipe = new AltarRecipe(input, List.copyOf(pedestals), fluid, duration, result.copy(), command, description);
+        AltarRecipe recipe = new AltarRecipe(input, List.copyOf(pedestals), fluid, duration, result, command, description);
         recipeOutput.accept(id, recipe, advancementBuilder.build(id.identifier().withPrefix("recipes/")));
     }
 

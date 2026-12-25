@@ -6,6 +6,9 @@
         "down": {
           "texture": "#toilet"
         },
+        "east": {
+          "texture": "#toilet"
+        },
         "north": {
           "texture": "#toilet"
         },
@@ -13,9 +16,6 @@
           "texture": "#toilet"
         },
         "up": {
-          "texture": "#toilet"
-        },
-        "west": {
           "texture": "#toilet"
         }
       },
@@ -35,10 +35,10 @@
         "down": {
           "texture": "#toilet"
         },
-        "up": {
+        "east": {
           "texture": "#toilet"
         },
-        "west": {
+        "up": {
           "texture": "#toilet"
         }
       },

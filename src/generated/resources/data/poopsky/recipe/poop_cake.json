@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "item": "minecraft:egg"
-    },
-    "M": {
-      "tag": "poopsky:maggots"
-    },
-    "P": {
-      "item": "poopsky:poop"
-    },
-    "S": {
-      "item": "minecraft:sugar"
-    }
+    "E": "minecraft:egg",
+    "M": "#poopsky:maggots",
+    "P": "poopsky:poop",
+    "S": "minecraft:sugar"
   },
   "pattern": [
     "MMM",

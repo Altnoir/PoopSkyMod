@@ -43,12 +43,12 @@ public class FlushToiletEntity extends Entity {
         if (this.level().isClientSide()) return;
         var state = this.level().getBlockState(this.blockPosition());
         if (!(state.getBlock() instanceof FlushToiletBlock)) {
-            this.kill((net.minecraft.server.level.ServerLevel) this.level());
+            this.kill((ServerLevel) this.level());
             return;
         }
 
         if (this.getPassengers().isEmpty() || state.getValue(FlushToiletBlock.CLOSED)) {
-            this.kill((net.minecraft.server.level.ServerLevel) this.level());
+            this.kill((ServerLevel) this.level());
             return;
         }
 
@@ -74,7 +74,7 @@ public class FlushToiletEntity extends Entity {
         }
         super.removePassenger(passenger);
         if (!this.isRemoved()) {
-            this.kill((net.minecraft.server.level.ServerLevel) this.level());
+            this.kill((ServerLevel) this.level());
         }
     }
 

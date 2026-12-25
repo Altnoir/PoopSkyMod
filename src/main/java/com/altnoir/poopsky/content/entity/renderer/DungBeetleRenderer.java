@@ -12,6 +12,9 @@ import com.mojang.math.Axis;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -19,6 +22,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -35,7 +39,7 @@ public class DungBeetleRenderer extends MobRenderer<DungBeetleEntity, DungBeetle
 
     public DungBeetleRenderer(EntityRendererProvider.Context context) {
         super(context, new DungBeetleModel(), 0.35F);
-        this.addLayer(new DungBallLayer(this, context.blockModelResolver()));
+        this.addLayer(new DungBallLayer(this, context.getBlockModelResolver()));
         this.addLayer(new BedrockLayer(this));
     }
 
@@ -58,14 +62,14 @@ public class DungBeetleRenderer extends MobRenderer<DungBeetleEntity, DungBeetle
     }
 
     @Override
-    protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(DungBeetleEntity entity) {
+    protected AABB getBoundingBoxForCulling(DungBeetleEntity entity) {
         return super.getBoundingBoxForCulling(entity).inflate(1.5, 0.5, 1.5);
     }
 
     private static class DungBallLayer extends RenderLayer<BeetleState, DungBeetleModel> {
-        private final net.minecraft.client.renderer.block.BlockModelResolver blocks;
+        private final BlockModelResolver blocks;
 
-        private DungBallLayer(DungBeetleRenderer parent, net.minecraft.client.renderer.block.BlockModelResolver blocks) {
+        private DungBallLayer(DungBeetleRenderer parent, BlockModelResolver blocks) {
             super(parent);
             this.blocks = blocks;
         }
@@ -79,8 +83,8 @@ public class DungBeetleRenderer extends MobRenderer<DungBeetleEntity, DungBeetle
             poses.mulPose(Axis.XP.rotation(Mth.PI + state.roll));
             poses.scale(scale, scale, scale);
             poses.translate(-0.5F, -0.5F, -0.5F);
-            var ball = new net.minecraft.client.renderer.block.BlockModelRenderState();
-            blocks.update(ball, PoBlocks.POOP_BLOCK.getDefaultState(), net.minecraft.client.renderer.block.BlockDisplayContext.create());
+            var ball = new BlockModelRenderState();
+            blocks.update(ball, PoBlocks.POOP_BLOCK.getDefaultState(), BlockDisplayContext.create());
             ball.submit(poses, collector, light, OverlayTexture.NO_OVERLAY, 0);
             poses.popPose();
         }
@@ -91,9 +95,14 @@ public class DungBeetleRenderer extends MobRenderer<DungBeetleEntity, DungBeetle
         private BakedBedrockModel model;
         private BakedModelInstance instance;
 
-        @Override
-        public void setupAnim(DungBeetleEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
-                              float netHeadYaw, float headPitch) {
+        private final DungBeetleRenderer parent;
+
+        private BedrockLayer(DungBeetleRenderer parent) {
+            super(parent);
+            this.parent = parent;
+        }
+
+        private void updatePose(BeetleState state) {
             BedrockModelResources resources = BedrockModelResources.getInstance();
             BakedBedrockModel loadedModel = resources == null ? null : resources.getBakedModel(PoBedrockModelResources.DUNG_BEETLE_MODEL);
             if (loadedModel != this.model) {

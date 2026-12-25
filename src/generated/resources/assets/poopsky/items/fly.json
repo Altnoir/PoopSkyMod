@@ -5,13 +5,6 @@
       {
         "model": {
           "type": "minecraft:model",
-          "model": "poopsky:item/fly_white"
-        },
-        "when": "white"
-      },
-      {
-        "model": {
-          "type": "minecraft:model",
           "model": "poopsky:item/fly_black"
         },
         "when": "black"

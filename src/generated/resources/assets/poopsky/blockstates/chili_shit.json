@@ -1,17 +1,32 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,stage=0": {
       "model": "poopsky:block/chili_shit",
       "y": 90
     },
-    "facing=north": {
+    "facing=east,stage=1": {
+      "model": "poopsky:block/chili_shit",
+      "y": 90
+    },
+    "facing=north,stage=0": {
       "model": "poopsky:block/chili_shit"
     },
-    "facing=south": {
+    "facing=north,stage=1": {
+      "model": "poopsky:block/chili_shit"
+    },
+    "facing=south,stage=0": {
       "model": "poopsky:block/chili_shit",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,stage=1": {
+      "model": "poopsky:block/chili_shit",
+      "y": 180
+    },
+    "facing=west,stage=0": {
+      "model": "poopsky:block/chili_shit",
+      "y": 270
+    },
+    "facing=west,stage=1": {
       "model": "poopsky:block/chili_shit",
       "y": 270
     }

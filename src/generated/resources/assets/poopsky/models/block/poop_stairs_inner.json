@@ -1,6 +1,8 @@
 {
-  "parent": "poopsky:block/inner_stairs_template",
+  "parent": "minecraft:block/inner_stairs",
   "textures": {
-    "texture": "poopsky:block/poop_block"
+    "bottom": "poopsky:block/poop_block",
+    "side": "poopsky:block/poop_block",
+    "top": "poopsky:block/poop_block"
   }
 }

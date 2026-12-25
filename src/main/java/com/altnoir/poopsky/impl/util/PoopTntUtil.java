@@ -1,10 +1,10 @@
 package com.altnoir.poopsky.impl.util;
 
-import com.altnoir.poopsky.content.recipe.PoRecipeLookup;
 import com.altnoir.poopsky.compat.PoMods;
 import com.altnoir.poopsky.compat.sable.SableCompat;
 import com.altnoir.poopsky.content.block.p.PoopTntBlock;
 import com.altnoir.poopsky.content.recipe.POPExplosionRecipe;
+import com.altnoir.poopsky.content.recipe.PoRecipeLookup;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoParticles;
@@ -21,9 +21,11 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.IdentityHashMap;
@@ -40,7 +42,10 @@ public class PoopTntUtil {
         if (!(entity.level() instanceof ServerLevel level)) return;
 
         BlockPos center = entity.blockPosition();
-        Explosion explosion = level.explode(entity, entity.getX(), entity.getY(0.0625), entity.getZ(), radius, Level.ExplosionInteraction.NONE);
+        Vec3 location = new Vec3(entity.getX(), entity.getY(0.0625), entity.getZ());
+        Explosion explosion = new ServerExplosion(level, entity, null, null, location, radius,
+                false, Explosion.BlockInteraction.KEEP);
+        level.explode(entity, location.x, location.y, location.z, radius, Level.ExplosionInteraction.NONE);
 
         var transforms = new ExplosionTransforms(PoRecipeLookup.all(level, PoRecipes.POP_EXPLOSION.type().get()), radius);
         scanBlocks(level, center, radius, explosion, transforms, null);

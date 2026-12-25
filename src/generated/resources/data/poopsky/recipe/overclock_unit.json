@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "O": {
-      "item": "poopsky:ominous_filthy_ingot"
-    },
-    "P": {
-      "item": "poopsky:power_slug"
-    }
+    "O": "poopsky:ominous_filthy_ingot",
+    "P": "poopsky:power_slug"
   },
   "pattern": [
     "O",
@@ -15,7 +11,6 @@
     "O"
   ],
   "result": {
-    "count": 1,
     "id": "poopsky:overclock_unit"
   }
 }

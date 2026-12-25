@@ -1,25 +1,21 @@
 package com.altnoir.poopsky.content.entity.renderer;
 
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import com.altnoir.poopsky.client.render.FlyRenderState;
 import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.client.render.FlyRenderState;
 import com.altnoir.poopsky.client.renderer.MaggotModelRenderer;
 import com.altnoir.poopsky.content.entity.model.FlyModel;
 import com.altnoir.poopsky.content.entity.p.FlyEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 
 import java.util.EnumMap;
@@ -88,7 +84,7 @@ public class FlyRenderer extends MobRenderer<FlyEntity, FlyRenderState, FlyModel
             if (!state.saddled || state.isInvisible) return;
             poses.pushPose();
             this.getParentModel().setupAnim(state);
-            this.getParentModel().translateToSaddle(poses);
+            this.getParentModel().root().translateAndRotate(poses);
             collector.submitModelPart(saddle, poses, RenderTypes.entityCutout(SADDLE_TEXTURE),
                     light, LivingEntityRenderer.getOverlayCoords(state, 0.0F), null);
             poses.popPose();

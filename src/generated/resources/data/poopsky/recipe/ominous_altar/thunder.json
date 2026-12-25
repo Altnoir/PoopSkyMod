@@ -7,33 +7,15 @@
     "amount": 16000,
     "id": "minecraft:water"
   },
-  "input": {
-    "item": "minecraft:lightning_rod"
-  },
+  "input": "minecraft:lightning_rod",
   "pedestals": [
-    {
-      "item": "minecraft:gunpowder"
-    },
-    {
-      "item": "minecraft:packed_ice"
-    },
-    {
-      "item": "minecraft:gunpowder"
-    },
-    {
-      "item": "minecraft:packed_ice"
-    },
-    {
-      "item": "minecraft:gunpowder"
-    },
-    {
-      "item": "minecraft:packed_ice"
-    },
-    {
-      "item": "minecraft:gunpowder"
-    },
-    {
-      "item": "minecraft:packed_ice"
-    }
+    "minecraft:gunpowder",
+    "minecraft:packed_ice",
+    "minecraft:gunpowder",
+    "minecraft:packed_ice",
+    "minecraft:gunpowder",
+    "minecraft:packed_ice",
+    "minecraft:gunpowder",
+    "minecraft:packed_ice"
   ]
 }

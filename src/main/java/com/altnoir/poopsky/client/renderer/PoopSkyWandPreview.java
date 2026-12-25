@@ -1,15 +1,16 @@
 package com.altnoir.poopsky.client.renderer;
 
-import net.minecraft.server.level.progress.LevelLoadListener.Stage;
 import com.altnoir.poopsky.content.item.p.PoopSkyWandItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -17,10 +18,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.model.IQuadTransformer;
-import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.joml.Vector3f;
+
+import java.util.ArrayList;
 
 public final class PoopSkyWandPreview {
     private static final int PULSE_TICKS = 48;
@@ -45,64 +46,50 @@ public final class PoopSkyWandPreview {
         preview = active(mc) ? PoopSkyWandItem.findPlacement(mc.player) : null;
     }
 
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || preview == null) return;
+    public static void onRenderLevel(SubmitCustomGeometryEvent event) {
+        if (preview == null) return;
         Minecraft mc = Minecraft.getInstance();
         if (!active(mc) || mc.level == null || preview.state().getRenderShape() != RenderShape.MODEL) return;
-
-        var pos = preview.pos();
-        if (!event.getFrustum().isVisible(new AABB(pos))) return;
-        var camera = event.getCamera().getPosition();
+        var position = preview.pos();
+        var camera = event.getLevelRenderState().cameraRenderState;
+        if (!camera.cullFrustum.isVisible(new AABB(position))) return;
         var poses = event.getPoseStack();
+        var collector = event.getSubmitNodeCollector();
+        var level = mc.level;
+        var state = preview.state();
         poses.pushPose();
-        try {
-            poses.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-            var buffers = mc.renderBuffers().bufferSource();
-            var solid = buffers.getBuffer(Sheets.solidBlockSheet());
-            var overlay = buffers.getBuffer(RenderType.debugStructureQuads());
-            // 沿视线将标记略微前移。纯色批次只测试深度，不写回，避免共面的斜纹和底色相互遮挡。
-            var markingPose = poses.last().copy();
-            markingPose.pose().scaleLocal(0.99975586F, 0.99975586F, 0.99975586F);
-            var state = preview.state();
-            var model = mc.getBlockRenderer().getBlockModel(state);
-            int light = LevelRenderer.getLightColor(mc.level, pos);
-            // 整数刻先取模再插值，长时间运行时仍能平滑移动。只改变标记，保留方块本身的光照。
-            float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-            float phase = (event.getRenderTick() % PULSE_TICKS + partial) / PULSE_TICKS;
-            float pulse = 0.5F - 0.5F * Mth.cos(Mth.TWO_PI * phase);
-            int wash = ARGB.color(Math.round(14 + 44 * pulse), 255, 118, 0);
-            int stripe = ARGB.color(Math.round(24 + 34 * pulse), 255, 147, 0);
-            float scroll = (event.getRenderTick() % SCROLL_TICKS + partial) / SCROLL_TICKS * STRIPE_GAP;
-            long seed = state.getSeed(pos);
-            RANDOM.setSeed(seed);
-            for (var layer : model.getRenderTypes(state, RANDOM, ModelData.EMPTY)) {
-                // null 对应不参与面剔除的四边形，楼梯、栅栏等模型也需要这一组。
+        poses.translate(position.getX() - camera.pos.x, position.getY() - camera.pos.y, position.getZ() - camera.pos.z);
+        var block = new BlockModelRenderState();
+        mc.getBlockModelResolver().update(block, state, BlockDisplayContext.create());
+        block.submit(poses, collector, LevelRenderer.getLightCoords(level, position), OverlayTexture.NO_OVERLAY, 0);
+
+        var parts = new ArrayList<BlockStateModelPart>();
+        var model = mc.getModelManager().getBlockStateModelSet().get(state);
+        RANDOM.setSeed(state.getSeed(position));
+        model.collectParts(level, position, state, RANDOM, parts);
+        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        long gameTime = level.getGameTime();
+        float phase = (gameTime % PULSE_TICKS + partial) / PULSE_TICKS;
+        float pulse = 0.5F - 0.5F * Mth.cos(Mth.TWO_PI * phase);
+        int wash = ARGB.color(Math.round(14 + 44 * pulse), 255, 118, 0);
+        int stripe = ARGB.color(Math.round(24 + 34 * pulse), 255, 147, 0);
+        float scroll = (gameTime % SCROLL_TICKS + partial) / SCROLL_TICKS * STRIPE_GAP;
+        poses.last().pose().scaleLocal(0.99975586F, 0.99975586F, 0.99975586F);
+        collector.submitCustomGeometry(poses, RenderTypes.debugQuads(), (pose, overlay) -> {
+            for (var part : parts) {
                 for (int i = 0; i <= FACES.length; i++) {
                     Direction face = i < FACES.length ? FACES[i] : null;
-                    RANDOM.setSeed(seed);
-                    for (var quad : model.getQuads(state, face, RANDOM, ModelData.EMPTY, layer)) {
-                        int color = quad.isTinted() ? mc.getBlockColors().getColor(state, mc.level, pos, quad.getTintIndex()) : -1;
-                        solid.putBulkData(poses.last(), quad, ARGB.red(color) / 255.0F,
-                                ARGB.green(color) / 255.0F, ARGB.blue(color) / 255.0F,
-                                1.0F, light, OverlayTexture.NO_OVERLAY);
-                        drawMarkings(markingPose, overlay, quad, wash, stripe, scroll);
-                    }
+                    for (var quad : part.getQuads(face)) drawMarkings(pose, overlay, quad, wash, stripe, scroll);
                 }
             }
-            buffers.endBatch(Sheets.solidBlockSheet());
-            buffers.endBatch(RenderType.debugStructureQuads());
-        } finally {
-            poses.popPose();
-        }
+        });
+        poses.popPose();
     }
 
     private static void drawMarkings(PoseStack.Pose pose, VertexConsumer out, BakedQuad quad,
                                      int wash, int stripe, float scroll) {
-        int[] data = quad.getVertices();
         for (int i = 0; i < 4; i++) {
-            int offset = i * IQuadTransformer.STRIDE + IQuadTransformer.POSITION;
-            POINTS[i].set(Float.intBitsToFloat(data[offset]), Float.intBitsToFloat(data[offset + 1]),
-                    Float.intBitsToFloat(data[offset + 2]));
+            POINTS[i].set(quad.position(i));
             var point = POINTS[i];
             out.addVertex(pose, point.x, point.y, point.z).setColor(wash);
         }

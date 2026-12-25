@@ -12,9 +12,9 @@ import com.altnoir.poopsky.content.recipe.SieveRecipe;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.MapCodec;
 import dev.latvian.mods.kubejs.KubeJSPaths;
 import dev.latvian.mods.kubejs.client.LangKubeEvent;
-import dev.latvian.mods.kubejs.core.RecipeManagerKJS;
 import dev.latvian.mods.kubejs.event.EventGroupRegistry;
 import dev.latvian.mods.kubejs.generator.KubeAssetGenerator;
 import dev.latvian.mods.kubejs.generator.KubeDataGenerator;
@@ -99,11 +99,11 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
 
     @Override
     public void registerRecipeComponents(RecipeComponentTypeRegistry registry) {
-        registry.register(KubeJSRecipeComponents.SIEVE_OUTPUT_TYPE);
-        registry.register(KubeJSRecipeComponents.BLOCK_OR_ITEM_TYPE);
-        registry.register(KubeJSRecipeComponents.FLY_BARREL_RESULT_TYPE);
-        registry.register(KubeJSRecipeComponents.FLY_BARREL_FLUID_TYPE);
-        registry.register(KubeJSRecipeComponents.COBBLESTONER_SIDE_INPUT_TYPE);
+        registry.register(KubeJSRecipeComponents.SIEVE_OUTPUT_TYPE, MapCodec.unit(KubeJSRecipeComponents.SIEVE_OUTPUT));
+        registry.register(KubeJSRecipeComponents.BLOCK_OR_ITEM_TYPE, MapCodec.unit(KubeJSRecipeComponents.BLOCK_OR_ITEM));
+        registry.register(KubeJSRecipeComponents.FLY_BARREL_RESULT_TYPE, MapCodec.unit(KubeJSRecipeComponents.FLY_BARREL_RESULT));
+        registry.register(KubeJSRecipeComponents.FLY_BARREL_FLUID_TYPE, MapCodec.unit(KubeJSRecipeComponents.FLY_BARREL_FLUID));
+        registry.register(KubeJSRecipeComponents.COBBLESTONER_SIDE_INPUT_TYPE, MapCodec.unit(KubeJSRecipeComponents.COBBLESTONER_SIDE_INPUT));
     }
 
     @Override
@@ -127,7 +127,7 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
     }
 
     @Override
-    public void beforeRecipeLoading(RecipesKubeEvent event, RecipeManagerKJS manager, Map<Identifier, JsonElement> recipes) {
+    public void beforeRecipeLoading(RecipesKubeEvent event, Map<Identifier, JsonElement> recipes) {
         syncKubeJsFlyTypes(true);
         int injected = 0;
         for (FlyTypeBuilder builder : PoFlyTypes.INSTANCE.builders()) {
@@ -146,11 +146,11 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
         PoFlyTypes.INSTANCE.store(PoFlyTypes.INSTANCE.definitions());
         FlyTypeManager.INSTANCE.replaceKubeJsDefinitions(PoFlyTypes.INSTANCE.storedDefinitions());
         if (rebuildCreativeTab
-                && FMLLoader.getDist().isClient()
+                && FMLLoader.getCurrent().getDist().isClient()
                 && PoItemGroups.POOPSKY_TAB.get() instanceof SectionedCreativeModeTab tab) {
             tab.rebuild();
         }
-        if (FMLLoader.getDist().isClient()) {
+        if (FMLLoader.getCurrent().getDist().isClient()) {
             writeKubeJsModels();
         }
     }
@@ -218,7 +218,7 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
         var poopsky = registry.namespace("poopsky");
 
         RecipeKey<Ingredient> sieveInput = IngredientComponent.INGREDIENT.inputKey("input");
-        RecipeKey<java.util.List<SieveRecipe.ChanceItemStack>> sieveOutputs =
+        RecipeKey<List<SieveRecipe.ChanceItemStack>> sieveOutputs =
                 KubeJSRecipeComponents.SIEVE_OUTPUT.asList().outputKey("outputs");
         RecipeKey<Integer> sieveTime = NumberComponent.NON_NEGATIVE_INT
                 .otherKey("processingTime")
@@ -288,7 +288,7 @@ public final class PoKubeJSPlugin implements KubeJSPlugin {
                 .constructor(cobblestonerInputs, cobblestonerResult, cobblestonerBelow));
 
         RecipeKey<Ingredient> altarInput = IngredientComponent.INGREDIENT.inputKey("input");
-        RecipeKey<List<Ingredient>> altarPedestals = IngredientComponent.INGREDIENT.instance().asList().inputKey("pedestals");
+        RecipeKey<List<Ingredient>> altarPedestals = IngredientComponent.INGREDIENT.asList().inputKey("pedestals");
         RecipeKey<FluidStack> altarFluid = FluidStackComponent.FLUID_STACK.inputKey("fluid").defaultOptional();
         RecipeKey<ItemStack> altarResult = ItemStackComponent.ITEM_STACK.outputKey("result");
         RecipeKey<Integer> altarDuration = NumberComponent.NON_NEGATIVE_INT.otherKey("duration").optional(200);

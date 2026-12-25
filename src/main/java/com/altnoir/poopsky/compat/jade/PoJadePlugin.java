@@ -1,16 +1,16 @@
 package com.altnoir.poopsky.compat.jade;
 
 import com.altnoir.poopsky.PoopSky;
-import com.altnoir.poopsky.content.block.entity.PenroseReceiverBlockEntity;
-import com.altnoir.poopsky.content.block.p.PenroseReceiverBlock;
 import com.altnoir.poopsky.content.block.entity.CobblestonerBlockEntity;
+import com.altnoir.poopsky.content.block.entity.PenroseReceiverBlockEntity;
 import com.altnoir.poopsky.content.block.p.CobblestonerBlock;
 import com.altnoir.poopsky.content.block.p.MealPlateBlock;
+import com.altnoir.poopsky.content.block.p.PenroseReceiverBlock;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import snownee.jade.api.*;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.JadeUI;
 
 import java.util.List;
 
@@ -20,7 +20,7 @@ public final class PoJadePlugin implements IWailaPlugin, IBlockComponentProvider
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(PenroseJadeProvider.INSTANCE, PenroseReceiverBlockEntity.class);
+        registration.registerBlockDataProvider(PenroseJadeDataProvider.INSTANCE, PenroseReceiverBlockEntity.class);
     }
 
     @Override
@@ -39,8 +39,7 @@ public final class PoJadePlugin implements IWailaPlugin, IBlockComponentProvider
         }
         ItemStack result = cobblestoner.getDisplayStack();
         if (!result.isEmpty()) {
-            IElementHelper helper = IElementHelper.get();
-            tooltip.add(List.of(helper.smallItem(result), helper.text(result.getHoverName())));
+            tooltip.add(List.of(JadeUI.smallItem(result), JadeUI.text(result.getHoverName())));
         }
     }
 

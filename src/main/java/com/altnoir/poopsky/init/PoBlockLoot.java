@@ -1,13 +1,13 @@
 package com.altnoir.poopsky.init;
 
-import net.minecraft.core.component.predicates.DataComponentPredicates;
-import net.minecraft.core.component.predicates.EnchantmentsPredicate;
 import com.altnoir.abysslib.reginth.providers.loot.ReginthBlockLootTables;
 import com.altnoir.poopsky.content.SetToiletTypeFunction;
 import com.altnoir.poopsky.content.block.ChiliVines;
 import com.altnoir.poopsky.content.block.PigstyPart;
 import com.altnoir.poopsky.content.block.p.*;
 import net.minecraft.advancements.criterion.*;
+import net.minecraft.core.component.predicates.DataComponentPredicates;
+import net.minecraft.core.component.predicates.EnchantmentsPredicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
@@ -269,7 +269,7 @@ final class PoBlockLoot {
         var registrylookup = loot.getRegistries().lookupOrThrow(Registries.ENCHANTMENT);
         return MatchTool.toolMatches(
                 ItemPredicate.Builder.item()
-                        .withComponents(net.minecraft.core.component.DataComponentMatchers.Builder.components().partial(
+                        .withComponents(DataComponentMatchers.Builder.components().partial(
                                 DataComponentPredicates.ENCHANTMENTS,
                                 EnchantmentsPredicate.enchantments(
                                         List.of(new EnchantmentPredicate(registrylookup.getOrThrow(Enchantments.SILK_TOUCH), MinMaxBounds.Ints.atLeast(1)))

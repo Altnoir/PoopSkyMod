@@ -1,15 +1,17 @@
 package com.altnoir.poopsky.impl;
 
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.saveddata.SavedDataType;
 import com.altnoir.poopsky.impl.network.VoidBlackHolePayload;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class VoidBlackHoleSavedData extends SavedData {
@@ -110,7 +112,7 @@ public final class VoidBlackHoleSavedData extends SavedData {
             sync();
             if (active) {
                 for (var player : server.getPlayerList().getPlayers()) {
-                    player.playNotifySound(SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F);
+                    player.connection.send(new ClientboundSoundPacket(Holder.direct(SoundEvents.END_PORTAL_SPAWN), SoundSource.HOSTILE, player.getX(), player.getY(), player.getZ(), 1.0F, 1.0F, player.getRandom().nextLong()));
                 }
             }
         }

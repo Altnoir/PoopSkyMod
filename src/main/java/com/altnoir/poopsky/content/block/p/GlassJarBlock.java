@@ -5,6 +5,7 @@ import com.altnoir.poopsky.content.block.entity.GlassJarBlockEntity;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
@@ -90,7 +92,10 @@ public class GlassJarBlock extends AbstractWaterloggedEntityBlock {
                 if (stack.is(asItem())) {
                     var contents = jar.saveWithoutMetadata(builder.getLevel().registryAccess());
                     contents.remove("identity");
-                    BlockItem.setBlockEntityData(stack, PoBlockEntityType.GLASS_JAR.get(), contents);
+                    var output = TagValueOutput.createWithContext(
+                            ProblemReporter.DISCARDING, builder.getLevel().registryAccess());
+                    output.store(contents);
+                    BlockItem.setBlockEntityData(stack, PoBlockEntityType.GLASS_JAR.get(), output);
                 }
             }
         }

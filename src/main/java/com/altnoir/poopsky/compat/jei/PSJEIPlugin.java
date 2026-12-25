@@ -1,7 +1,5 @@
 package com.altnoir.poopsky.compat.jei;
 
-import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.client.Minecraft;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.recipe.ToiletShapedRecipe;
@@ -15,6 +13,7 @@ import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.registration.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 
 //import com.altnoir.poopsky.compat.PoMods;
@@ -81,18 +80,16 @@ public class PSJEIPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        Level level = Minecraft.getInstance().level;
-        RecipeManager recipeManager = level.getServer().getRecipeManager();
 
         // Load other recipes
-        registration.addRecipes(CompooperRecipeCategory.TYPE, recipeManager.getAllRecipesFor(PoRecipes.COMPOOPER.type().get()));
-        registration.addRecipes(SieveRecipeCategory.TYPE, recipeManager.getAllRecipesFor(PoRecipes.SIEVE.type().get()));
-        registration.addRecipes(POPExplosionRecipeCategory.TYPE, recipeManager.getAllRecipesFor(PoRecipes.POP_EXPLOSION.type().get()));
-        registration.addRecipes(AnalPressingRecipeCategory.TYPE, recipeManager.getAllRecipesFor(PoRecipes.ANAL_PRESSING.type().get()));
-        registration.addRecipes(CobblestonerRecipeCategory.TYPE, recipeManager.getAllRecipesFor(PoRecipes.COBBLESTONER.type().get()));
-        registration.addRecipes(AltarRecipeCategory.TYPE, recipeManager.getAllRecipesFor(PoRecipes.ALTAR.type().get()));
-        registration.addRecipes(FlyBarrelRecipeCategory.TYPE, recipeManager.getAllRecipesFor(PoRecipes.FLY_BARREL.type().get()));
-        registration.addRecipes(BreedingChestRecipeCategory.TYPE, recipeManager.getAllRecipesFor(PoRecipes.BREEDING_CHEST.type().get()));
+        registration.addRecipes(CompooperRecipeCategory.TYPE, PSJeiRecipeCache.getAll(PoRecipes.COMPOOPER.type().get()));
+        registration.addRecipes(SieveRecipeCategory.TYPE, PSJeiRecipeCache.getAll(PoRecipes.SIEVE.type().get()));
+        registration.addRecipes(POPExplosionRecipeCategory.TYPE, PSJeiRecipeCache.getAll(PoRecipes.POP_EXPLOSION.type().get()));
+        registration.addRecipes(AnalPressingRecipeCategory.TYPE, PSJeiRecipeCache.getAll(PoRecipes.ANAL_PRESSING.type().get()));
+        registration.addRecipes(CobblestonerRecipeCategory.TYPE, PSJeiRecipeCache.getAll(PoRecipes.COBBLESTONER.type().get()));
+        registration.addRecipes(AltarRecipeCategory.TYPE, PSJeiRecipeCache.getAll(PoRecipes.ALTAR.type().get()));
+        registration.addRecipes(FlyBarrelRecipeCategory.TYPE, PSJeiRecipeCache.getAll(PoRecipes.FLY_BARREL.type().get()));
+        registration.addRecipes(BreedingChestRecipeCategory.TYPE, PSJeiRecipeCache.getAll(PoRecipes.BREEDING_CHEST.type().get()));
 
         registration.addRecipes(LiquidInteractionRecipeCategory.TYPE, LiquidInteractionRecipes.all());
         registration.addRecipes(ArcadeLootRecipeCategory.TYPE, ArcadeLootRecipes.all());
@@ -134,8 +131,5 @@ public class PSJEIPlugin implements IModPlugin {
             registration.addRecipeCatalyst(new ItemStack(arcade.get()), ArcadeLootRecipeCategory.TYPE);
         }
 
-        if (PoMods.CREATE.isLoaded()) {
-            createCategories.forEach(category -> category.registerCatalysts(registration));
-        }
     }
 }

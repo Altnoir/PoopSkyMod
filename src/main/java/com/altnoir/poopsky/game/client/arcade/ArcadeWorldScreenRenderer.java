@@ -13,6 +13,10 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -301,18 +305,18 @@ public final class ArcadeWorldScreenRenderer {
         }
 
         @Override
-        public com.mojang.blaze3d.textures.GpuTexture getTexture() {
+        public GpuTexture getTexture() {
             return target.getColorTexture();
         }
 
         @Override
-        public com.mojang.blaze3d.textures.GpuTextureView getTextureView() {
+        public GpuTextureView getTextureView() {
             return target.getColorTextureView();
         }
 
         @Override
-        public com.mojang.blaze3d.textures.GpuSampler getSampler() {
-            return RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.NEAREST);
+        public GpuSampler getSampler() {
+            return RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         }
     }
 }

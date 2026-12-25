@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "type": "farmersdelight:cutting",
+  "ingredients": [
+    "poopsky:pooburger_meat"
+  ],
+  "result": [
+    {
+      "item": {
+        "count": 2,
+        "id": "poopsky:poop_pasta"
+      }
+    }
+  ],
+  "tool": "#c:tools/knife"
+}

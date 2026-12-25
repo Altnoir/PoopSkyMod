@@ -56,7 +56,7 @@ public class ClientGame extends Game {
         graphics.pose().pushMatrix();
         graphics.pose().translate(center, y);
         graphics.pose().scale(scale);
-        graphics.text(font, text, -length / 2, 0, color, false);
+        graphics.text(font, text, -length / 2, 0, opaque(color), false);
         graphics.pose().popMatrix();
     }
 
@@ -110,7 +110,9 @@ public class ClientGame extends Game {
             return;
         }
 
-        graphics.blit(SCORE_BOARD, posX + (WIDTH - 140) / 2, posY + (HEIGHT - 100) / 2, 0, 0, 140, 100, 140, 100);
+        graphics.nextStratum();
+        graphics.blit(RenderPipelines.GUI_TEXTURED, SCORE_BOARD,
+                posX + (WIDTH - 140) / 2, posY + (HEIGHT - 100) / 2, 0, 0, 140, 100, 140, 100);
 
         boolean died = stage == GameStage.DIED;
         drawResult(graphics, font, posX, posY, died);

@@ -1,6 +1,5 @@
 package com.altnoir.poopsky.data;
 
-import net.minecraft.data.tags.TagAppender;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.ReginthItemTagsProvider;
@@ -8,7 +7,7 @@ import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoItems;
-import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
+import net.minecraft.data.tags.TagAppender;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -31,6 +30,26 @@ public final class ItemTagGen {
 
     private static void generate(ReginthItemTagsProvider provider) {
         ItemTagGen.provider = provider;
+        tag(PoTags.Items.REPAIRS_OMEN_ARMOR).add(PoItems.OMINOUS_FILTHY_INGOT.get());
+        tag(PoTags.Items.DUNG_BEETLE_TRIM_TEMPLATES).add(
+                Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE);
         tag(PoTags.Items.SNAIL_SHELLS).add(PoItems.SNAIL_SHELL.get(), PoItems.RED_SNAIL_SHELL.get(),
                 PoItems.BROWN_SNAIL_SHELL.get(), PoItems.BLACK_SNAIL_SHELL.get());
         tag(PoTags.Items.POOPS)

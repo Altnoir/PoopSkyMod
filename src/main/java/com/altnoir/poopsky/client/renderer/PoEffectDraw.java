@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
@@ -31,7 +32,7 @@ final class PoEffectDraw {
                 pass.setPipeline(type.pipeline());
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", RenderSystem.getDynamicUniforms().writeTransform(
-                        RenderSystem.getModelViewMatrix(), new Vector4f(1), new Vector3f(), new org.joml.Matrix4f()));
+                        RenderSystem.getModelViewMatrix(), new Vector4f(1), new Vector3f(), new Matrix4f()));
                 bind.accept(pass);
                 pass.setVertexBuffer(0, vertices);
                 pass.setIndexBuffer(indexBuffer, indices.type());

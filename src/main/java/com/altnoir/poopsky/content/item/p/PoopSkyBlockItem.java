@@ -2,6 +2,8 @@ package com.altnoir.poopsky.content.item.p;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -50,12 +52,11 @@ public class PoopSkyBlockItem extends BlockItem {
         InteractionResult result = place(context);
         if (result.consumesAction() && player instanceof ServerPlayer serverPlayer) {
             SoundType soundType = level.getBlockState(target).getSoundType(level, target, serverPlayer);
-            serverPlayer.playNotifySound(
-                    soundType.getPlaceSound(),
-                    SoundSource.BLOCKS,
-                    (soundType.getVolume() + 1.0F) / 2.0F,
-                    soundType.getPitch() * 0.8F
-            );
+            serverPlayer.connection.send(new ClientboundSoundPacket(
+                    Holder.direct(soundType.getPlaceSound()), SoundSource.BLOCKS,
+                    target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5,
+                    (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F,
+                    serverPlayer.getRandom().nextLong()));
         }
         return result.consumesAction() ? InteractionResult.SUCCESS_SERVER : InteractionResult.PASS;
     }

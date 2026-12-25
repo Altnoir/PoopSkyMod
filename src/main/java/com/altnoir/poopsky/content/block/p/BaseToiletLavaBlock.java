@@ -1,7 +1,6 @@
 package com.altnoir.poopsky.content.block.p;
 
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
-import com.altnoir.poopsky.impl.util.ToiletUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -42,7 +41,7 @@ public abstract class BaseToiletLavaBlock extends AbstractToiletBlock {
 
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-        ToiletUtil.lavaToiletStepOn(level, pos, state, entity, false);
+        super.stepOn(level, pos, state, entity);
     }
 
     @Override

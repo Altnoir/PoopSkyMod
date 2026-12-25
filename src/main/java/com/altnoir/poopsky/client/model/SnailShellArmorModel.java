@@ -4,9 +4,9 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 
-public class SnailShellArmorModel extends HumanoidModel<net.minecraft.client.renderer.entity.state.HumanoidRenderState> {
+public class SnailShellArmorModel extends HumanoidModel<HumanoidRenderState> {
     public SnailShellArmorModel() {
         super(createRoot());
         ModelPart shell = body.getChild("shell");

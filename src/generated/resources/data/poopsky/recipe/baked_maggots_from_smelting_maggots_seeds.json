@@ -4,9 +4,7 @@
   "cookingtime": 200,
   "experience": 0.35,
   "group": "maggots_seeds",
-  "ingredient": {
-    "tag": "poopsky:maggots"
-  },
+  "ingredient": "#poopsky:maggots",
   "result": {
     "id": "poopsky:baked_maggots"
   }

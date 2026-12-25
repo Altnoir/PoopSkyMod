@@ -8,10 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 public final class PoAnimationSavedData extends SavedData {
     private static final String PLAYED_PLAYERS_TAG = "played_players";
@@ -84,7 +81,7 @@ public final class PoAnimationSavedData extends SavedData {
     }
 
     private static List<String> uuidStrings(Iterable<UUID> values) {
-        List<String> result = new java.util.ArrayList<>();
+        List<String> result = new ArrayList<>();
         values.forEach(value -> result.add(value.toString()));
         return result;
     }

@@ -33,7 +33,8 @@ public record FlushToiletCartInputPayload(
                         payload.backward(),
                         payload.left(),
                         payload.right(),
-                        payload.fast()
+                        payload.fast(),
+                        payload.jump()
                 );
             }
         });

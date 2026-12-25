@@ -7,22 +7,22 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
-    @WrapMethod(method = "hurt")
-    private boolean poopsky$ignoreProjectiles(DamageSource source, float amount, Operation<Boolean> original) {
+    @WrapMethod(method = "hurtServer")
+    private boolean poopsky$ignoreProjectiles(ServerLevel level, DamageSource source, float amount, Operation<Boolean> original) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.hasEffect(PoEffects.SEEDBED_CURSE) && source.is(DamageTypeTags.IS_PROJECTILE)) {
             return false;
         }
-        return original.call(source, amount);
+        return original.call(level, source, amount);
     }
 
     @WrapOperation(
@@ -41,7 +41,7 @@ public class LivingEntityMixin {
         return original.call(entity, source, amount);
     }
 
-    @ModifyReturnValue(method = "hurt", at = @At("TAIL"))
+    @ModifyReturnValue(method = "hurtServer", at = @At("TAIL"))
     private boolean poopsky$removeInvulnerabilityDuringTimeFreeze(boolean original) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (original && !self.level().isClientSide() && TimeBellItem.isTimeBellFreeze()) {

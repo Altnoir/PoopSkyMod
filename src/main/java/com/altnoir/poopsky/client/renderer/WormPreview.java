@@ -3,32 +3,36 @@ package com.altnoir.poopsky.client.renderer;
 import com.altnoir.poopsky.content.block.entity.AnusBlockEntity;
 import com.altnoir.poopsky.content.block.p.AnusBlock;
 import com.altnoir.poopsky.impl.WormNetwork.Link;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.OutlineBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
-import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -123,59 +127,24 @@ public final class WormPreview extends Button {
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor g, int mx, int my, float partial) {
+    public void extractContents(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Link link = current.get();
         if (link == null || mc.level == null) return;
         frame(link);
         BlockPos target = link.other(port.getBlockPos()).machine();
         BlockPos hover = isMouseOver(mx, my) && pressed == null ? pickMachine(mx, my) : null;
         g.fillGradient(getX(), getY(), getRight(), getBottom(), 0xFF19191E, 0xFF37383F);
-        g.flush();
-        g.enableScissor(getX(), getY(), getRight(), getBottom());
-        PoseStack pose = g.pose();
-        pose.pushPose();
-        try {
-            pose.translate(screenX(), screenY(), 150);
-            // Reserve a narrow depth interval between the panel and tooltips, even at maximum zoom.
-            pose.last().pose().scale(1, 1, Math.min(1, 3.5F / scale));
-            pose.scale(scale, -scale, scale);
-            pose.mulPose(rotation);
-            var buffers = g.bufferSource();
-            RenderSystem.enableDepthTest();
-            RenderSystem.setShaderLights(new Vector3f(-0.4F, -0.8F, 0.7F).normalize(), new Vector3f(0.5F, -0.2F, 0.7F).normalize());
-            RenderSystem.setShaderColor(0.54F, 0.54F, 0.58F, 1);
-            for (BlockPos pos : machines) {
-                if (!pos.equals(origin) && !pos.equals(target)) drawBlock(pose, buffers, pos, state(pos));
-            }
-            buffers.endBatch();
-            RenderSystem.setShaderColor(1, 1, 1, 1);
-            drawBlock(pose, buffers, origin, state(origin));
-            drawBlock(pose, buffers, target, state(target));
-            drawBlock(pose, buffers, link.from.pos(), port.getBlockState().setValue(AnusBlock.FACING, link.from.face()));
-            drawBlock(pose, buffers, link.to.pos(), port.getBlockState().setValue(AnusBlock.FACING, link.to.face()));
-            outline(pose, buffers, target, 1, 0.81F, 0.32F);
-            if (hover != null && !hover.equals(target)) outline(pose, buffers, hover, 1, 1, 1);
-            buffers.endBatch();
-            RenderSystem.setShaderLights(new Vector3f(0, 0, 1), new Vector3f(0, 1, 0));
-            pathOffset = offset(link.from.pos()).subtract(0.5, 0.5, 0.5);
-            pose.translate(pathOffset.x, pathOffset.y, pathOffset.z);
-            path = WormRenderer.tube(buffers, pose, link, mc.level.getGameTime() + partial, 0,
-                    new WormRenderer.View(rotation.conjugate(new Quaternionf()), scale));
-            buffers.endBatch();
-        } finally {
-            RenderSystem.setShaderColor(1, 1, 1, 1);
-            Lighting.setupFor3DItems();
-            pose.popPose();
-            g.disableScissor();
-        }
+        pathOffset = offset(link.from.pos()).subtract(0.5, 0.5, 0.5);
+        g.submitPictureInPictureRenderState(new Viewport(this, link, target, hover,
+                mc.level.getGameTime() + partial, getX(), getY(), getRight(), getBottom(), g.peekScissorStack()));
         if (pressed == null && isMouseOver(mx, my) && mc.screen != null) {
             if (hover != null) {
                 Component name = mc.level.hasChunkAt(hover) && mc.level.getBlockEntity(hover) instanceof Nameable named
                         ? named.getDisplayName() : state(hover).getBlock().getName();
                 String location = String.format(Locale.ROOT, "%s  ·  %.1f m", hover.toShortString(), Math.sqrt(origin.distSqr(hover)));
-                mc.screen.setTooltipForNextRenderPass(name.copy().append("\n").append(Component.literal(location).withStyle(ChatFormatting.GRAY)));
+                g.setTooltipForNextFrame(name.copy().append("\n").append(Component.literal(location).withStyle(ChatFormatting.GRAY)), mx, my);
             } else if (overPath(mx, my)) {
-                mc.screen.setTooltipForNextRenderPass(link.item().getDescription().copy().append(" · ").append(getMessage()));
+                g.setTooltipForNextFrame(link.item().getName(link.item().getDefaultInstance()).copy().append(" · ").append(getMessage()), mx, my);
             }
         }
     }
@@ -188,19 +157,94 @@ public final class WormPreview extends Button {
         return port.getBlockState();
     }
 
-    private void drawBlock(PoseStack pose, MultiBufferSource buffers, BlockPos pos, BlockState state) {
-        Vec3 p = offset(pos);
+    private void drawViewport(Viewport viewport, PoseStack pose, SubmitNodeCollector collector) {
         pose.pushPose();
-        pose.translate(p.x - 0.5, p.y - 0.5, p.z - 0.5);
-        // The item form of a chest loses its facing and double-chest half.
-        var entity = state.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED ? mc.level.getBlockEntity(pos) : null;
-        if (entity instanceof ChestBlockEntity || entity instanceof EnderChestBlockEntity || entity instanceof ShulkerBoxBlockEntity) {
-            mc.getBlockEntityRenderDispatcher().item(entity, pose, buffers, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        } else {
-            mc.getBlockRenderer().renderSingleBlock(state, pose, buffers, LightCoordsUtil.FULL_BRIGHT,
-                    OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+        pose.translate(screenX() - (getX() + width / 2F), viewport.y1() - screenY(), 0);
+        pose.last().pose().scale(1, 1, Math.min(1, 3.5F / scale));
+        pose.scale(scale, scale, scale);
+        pose.mulPose(rotation);
+        for (BlockPos pos : machines) {
+            if (!pos.equals(origin) && !pos.equals(viewport.target)) drawBlock(pose, collector, pos, state(pos), false);
         }
+        drawBlock(pose, collector, origin, state(origin), true);
+        drawBlock(pose, collector, viewport.target, state(viewport.target), true);
+        var link = viewport.link;
+        drawBlock(pose, collector, link.from.pos(), port.getBlockState().setValue(AnusBlock.FACING, link.from.face()), true);
+        drawBlock(pose, collector, link.to.pos(), port.getBlockState().setValue(AnusBlock.FACING, link.to.face()), true);
+        outline(pose, collector, viewport.target, 1, 0.81F, 0.32F);
+        if (viewport.hover != null && !viewport.hover.equals(viewport.target)) outline(pose, collector, viewport.hover, 1, 1, 1);
+        pose.translate(pathOffset.x, pathOffset.y, pathOffset.z);
+        path = WormRenderer.tube(collector, pose, link, viewport.time, 0,
+                new WormRenderer.View(rotation.conjugate(new Quaternionf()), scale));
         pose.popPose();
+    }
+
+    private void drawBlock(PoseStack pose, SubmitNodeCollector collector, BlockPos pos, BlockState state, boolean selected) {
+        Vec3 point = offset(pos);
+        pose.pushPose();
+        pose.translate(point.x - 0.5, point.y - 0.5, point.z - 0.5);
+        var renderState = new BlockModelRenderState();
+        mc.getBlockModelResolver().update(renderState, state, BlockDisplayContext.create());
+        renderState.submit(pose, collector, selected ? LightCoordsUtil.FULL_BRIGHT : LightCoordsUtil.pack(9, 9),
+                OverlayTexture.NO_OVERLAY, 0);
+        pose.popPose();
+    }
+
+    public static void registerViewport(RegisterPictureInPictureRenderersEvent event) {
+        event.register(Viewport.class, ViewportRenderer::new);
+    }
+
+    private record Viewport(WormPreview owner, Link link, BlockPos target, BlockPos hover, double time,
+                            int x0, int y0, int x1, int y1, ScreenRectangle scissorArea) implements PictureInPictureRenderState {
+        @Override
+        public float scale() {
+            return 1;
+        }
+
+        @Override
+        public ScreenRectangle bounds() {
+            return PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea);
+        }
+    }
+
+    private static final class ViewportRenderer extends PictureInPictureRenderer<Viewport> {
+        private final FeatureRenderDispatcher features;
+
+        private ViewportRenderer(MultiBufferSource.BufferSource buffers) {
+            super(buffers);
+            var mc = Minecraft.getInstance();
+            features = new FeatureRenderDispatcher(new SubmitNodeStorage(), mc.getModelManager(), buffers,
+                    mc.getAtlasManager(), new OutlineBufferSource(), buffers, mc.font, mc.gameRenderer.getGameRenderState());
+        }
+
+        @Override
+        public Class<Viewport> getRenderStateClass() {
+            return Viewport.class;
+        }
+
+        @Override
+        protected float getTranslateY(int height, int guiScale) {
+            return 0;
+        }
+
+        @Override
+        protected void renderToTexture(Viewport viewport, PoseStack pose) {
+            if (viewport.owner.mc.level == null) return;
+            viewport.owner.drawViewport(viewport, pose, features.getSubmitNodeStorage());
+            features.renderAllFeatures();
+            features.endFrame();
+        }
+
+        @Override
+        protected String getTextureLabel() {
+            return "PoopSky roundworm network";
+        }
+
+        @Override
+        public void close() {
+            features.close();
+            super.close();
+        }
     }
 
     private AABB bounds(BlockPos pos) {
@@ -209,17 +253,19 @@ public final class WormPreview extends Button {
         return box.move(offset(pos)).move(-0.5, -0.5, -0.5);
     }
 
-    private void outline(PoseStack pose, MultiBufferSource buffers, BlockPos pos, float r, float g, float b) {
+    private void outline(PoseStack pose, SubmitNodeCollector collector, BlockPos pos, float r, float g, float b) {
         // Vanilla world lines apply a view-space depth bias that exposes the back edges at GUI scale.
         Vec3 eye = new Vec3(rotation.transformInverse(new Vector3f(0, 0, 1)));
-        var out = buffers.getBuffer(RenderTypes.debugQuads());
-        var matrix = pose.last().pose();
-        Shapes.create(bounds(pos).inflate(0.015)).forAllEdges((x0, y0, z0, x1, y1, z1) -> {
+        var shape = Shapes.create(bounds(pos).inflate(0.015));
+        collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (point, out) -> {
+        var matrix = point.pose();
+        shape.forAllEdges((x0, y0, z0, x1, y1, z1) -> {
             Vec3 side = new Vec3(x1 - x0, y1 - y0, z1 - z0).cross(eye).normalize().scale(0.34 / scale);
             out.addVertex(matrix, (float) (x0 - side.x), (float) (y0 - side.y), (float) (z0 - side.z)).setColor(r, g, b, 1);
             out.addVertex(matrix, (float) (x0 + side.x), (float) (y0 + side.y), (float) (z0 + side.z)).setColor(r, g, b, 1);
             out.addVertex(matrix, (float) (x1 + side.x), (float) (y1 + side.y), (float) (z1 + side.z)).setColor(r, g, b, 1);
             out.addVertex(matrix, (float) (x1 - side.x), (float) (y1 - side.y), (float) (z1 - side.z)).setColor(r, g, b, 1);
+        });
         });
     }
 
@@ -258,8 +304,9 @@ public final class WormPreview extends Button {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        if (button != 0 || !isMouseOver(mx, my) || displayed == null) return false;
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mx = event.x(), my = event.y();
+        if (event.button() != 0 || !isMouseOver(mx, my) || displayed == null) return false;
         startX = mx;
         startY = my;
         // Capture before the animated curve moves, but commit only after a stationary release.
@@ -271,7 +318,8 @@ public final class WormPreview extends Button {
     }
 
     @Override
-    protected void onDrag(double mx, double my, double dx, double dy) {
+    protected void onDrag(MouseButtonEvent event, double dx, double dy) {
+        double mx = event.x(), my = event.y();
         if (pressed == null) return;
         if (!dragged && Mth.lengthSquared(mx - startX, my - startY) < 4) return;
         dragged = true;
@@ -280,7 +328,8 @@ public final class WormPreview extends Button {
     }
 
     @Override
-    public void onRelease(double mx, double my) {
+    public void onRelease(MouseButtonEvent event) {
+        double mx = event.x(), my = event.y();
         UUID id = pressed;
         pressed = null;
         Link link = current.get();
@@ -301,7 +350,7 @@ public final class WormPreview extends Button {
                 }
             }
         } else if (pressedPath) {
-            onPress();
+            onPress(event);
             playDownSound(mc.getSoundManager());
         }
     }

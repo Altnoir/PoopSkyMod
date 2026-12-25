@@ -11,8 +11,8 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.IElement;
-import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.Element;
+import snownee.jade.api.ui.JadeUI;
 
 final class MealPlateProvider implements IBlockComponentProvider {
     private static final Identifier UID = PoopSky.loc("meal_plate_contents");
@@ -24,13 +24,13 @@ final class MealPlateProvider implements IBlockComponentProvider {
     }
 
     @Override
-    public IElement getIcon(BlockAccessor accessor, IPluginConfig config, IElement currentIcon) {
+    public Element getIcon(BlockAccessor accessor, IPluginConfig config, Element currentIcon) {
         if (!(accessor.getBlockEntity() instanceof MealPlateBlockEntity plate) || plate.meal().isEmpty()) {
             return null;
         }
         var stack = new ItemStack(PoBlocks.MEAL_PLATE.asItem());
         stack.set(PoComponents.MEAL.get(), plate.meal());
-        return IElementHelper.get().item(stack);
+        return JadeUI.item(stack);
     }
 
     @Override
@@ -41,10 +41,9 @@ final class MealPlateProvider implements IBlockComponentProvider {
         var foods = meal.summary();
         int visible = accessor.showDetails() ? foods.size() : Math.min(COLUMNS, foods.size());
         tooltip.add(meal.name());
-        var helper = IElementHelper.get();
         for (int i = 0; i < visible; i++) {
             var food = foods.get(i);
-            var icon = helper.item(food, 1F, Integer.toString(food.getCount()));
+            var icon = JadeUI.item(food, 1F, Integer.toString(food.getCount()));
             if (i % COLUMNS == 0) tooltip.add(icon);
             else tooltip.append(icon);
         }

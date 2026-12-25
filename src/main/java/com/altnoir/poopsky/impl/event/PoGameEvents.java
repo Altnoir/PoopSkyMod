@@ -1,13 +1,10 @@
 package com.altnoir.poopsky.impl.event;
 
-import com.altnoir.poopsky.content.ToiletTypeManager;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
-import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
-import com.altnoir.poopsky.impl.PoAdvancements;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.client.inventory.PoopCraftingMenu;
 import com.altnoir.poopsky.content.FlyTypeManager;
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.ToiletTypeManager;
 import com.altnoir.poopsky.content.block.entity.Overclockable;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
 import com.altnoir.poopsky.content.block.p.PigstyBlock;
@@ -17,12 +14,8 @@ import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
 import com.altnoir.poopsky.content.item.p.ScalePelletItem;
 import com.altnoir.poopsky.content.item.p.SnailShellItem;
 import com.altnoir.poopsky.content.item.p.TimeBellItem;
-import com.altnoir.poopsky.content.item.p.ToiletBlockItem;
 import com.altnoir.poopsky.content.villager.PVillagerBehaviors;
-import com.altnoir.poopsky.content.villager.PVillagerTrades;
-import com.altnoir.poopsky.impl.PenroseReceiverCleanup;
-import com.altnoir.poopsky.impl.PoAnimationSavedData;
-import com.altnoir.poopsky.impl.VoidBlackHoleSavedData;
+import com.altnoir.poopsky.impl.*;
 import com.altnoir.poopsky.impl.command.PoCommands;
 import com.altnoir.poopsky.impl.network.PoAnimation;
 import com.altnoir.poopsky.impl.network.UnpoopingTotemActivationPayload;
@@ -32,7 +25,6 @@ import com.altnoir.poopsky.impl.util.TotemEffectUtil;
 import com.altnoir.poopsky.init.*;
 import com.altnoir.poopsky.worldgen.PoVoidChunkGenerator;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -77,13 +69,14 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
-import com.altnoir.poopsky.impl.PoTags;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -110,6 +103,7 @@ public class PoGameEvents {
         gameEventBus.addListener(PoGameEvents::onProjectileImpact);
         gameEventBus.addListener(PoGameEvents::onMobEffectApplicable);
         gameEventBus.addListener(PoGameEvents::onAddReloadListener);
+        gameEventBus.addListener(PoGameEvents::onDatapackSync);
         gameEventBus.addListener(PoGameEvents::onEntityTick);
         gameEventBus.addListener(PoGameEvents::onPigstyPigTick);
         gameEventBus.addListener(PoGameEvents::onPenroseMaterialTick);
@@ -548,6 +542,8 @@ public class PoGameEvents {
                 PoRecipes.SIEVE.type().get(),
                 PoRecipes.POP_EXPLOSION.type().get(),
                 PoRecipes.ANAL_PRESSING.type().get(),
+                PoRecipes.COBBLESTONER.type().get(),
+                PoRecipes.ALTAR.type().get(),
                 PoRecipes.FLY_BARREL.type().get(),
                 PoRecipes.BREEDING_CHEST.type().get()
         );

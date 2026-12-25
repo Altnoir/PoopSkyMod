@@ -6,6 +6,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 public class DeathBlightParticle extends DragonBreathParticle {
     private static final float YELLOW_PARTICLE_CHANCE = 0.18F;
@@ -31,7 +32,7 @@ public class DeathBlightParticle extends DragonBreathParticle {
 
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
-                                       double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random) {
+                                       double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new DeathBlightParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
         }
     }

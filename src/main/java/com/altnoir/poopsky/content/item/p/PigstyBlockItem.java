@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,9 +20,11 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.TagValueOutput;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 public class PigstyBlockItem extends BlockItem {
     public PigstyBlockItem(Block block, Properties properties) {
@@ -35,8 +38,9 @@ public class PigstyBlockItem extends BlockItem {
             return InteractionResult.PASS;
         }
         if (!player.level().isClientSide()) {
-            CompoundTag data = new CompoundTag();
-            if (!pig.saveAsPassenger(data)) return InteractionResult.FAIL;
+            var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, pig.registryAccess());
+            if (!pig.saveAsPassenger(output)) return InteractionResult.FAIL;
+            CompoundTag data = output.buildResult();
             ItemStack captured = stack.copyWithCount(1);
             captured.set(PoComponents.PIGSTY_PIG, CustomData.of(data));
             if (stack.getCount() == 1) {
@@ -57,7 +61,7 @@ public class PigstyBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, tooltip, flag);
         if (stack.has(PoComponents.PIGSTY_PIG)) {
             tooltip.accept(Component.translatable("tooltip.poopsky.pigsty.captured").withStyle(ChatFormatting.GRAY));

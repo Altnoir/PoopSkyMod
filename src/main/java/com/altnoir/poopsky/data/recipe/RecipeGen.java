@@ -1,6 +1,5 @@
 package com.altnoir.poopsky.data.recipe;
 
-import net.minecraft.resources.ResourceKey;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.generators.ReginthRecipeProvider;
 import com.altnoir.abysslib.reginth.util.entry.BlockEntry;
@@ -14,6 +13,8 @@ import com.altnoir.poopsky.content.recipe.*;
 import com.altnoir.poopsky.content.recipe.CobblestonerRecipe.SideInput;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.*;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
@@ -22,9 +23,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -37,9 +42,6 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -82,7 +84,7 @@ public final class RecipeGen {
 
     private static void cobblestonerRecipe(RecipeOutput recipeOutput, String name, SideInput first, SideInput second,
                                            @Nullable Block below, Block result) {
-        var recipe = new CobblestonerRecipe(List.of(first, second), Optional.ofNullable(below), new ItemStack(result));
+        var recipe = new CobblestonerRecipe(List.of(first, second), Optional.ofNullable(below), new ItemStackTemplate(result.asItem()));
         recipeOutput.accept(ResourceKey.create(Registries.RECIPE, PoopSky.loc(PoRecipes.COBBLESTONER.folder() + "/" + name)), recipe, null);
     }
 
@@ -165,7 +167,7 @@ public final class RecipeGen {
                 )
                 .group(group)
                 .unlockedBy(getHasName(ingredientName), has(ingredient))
-                .save(recipeOutput, PoopSky.loc(getItemName(result) + suffix + "_" + getItemName(ingredientName).toString()));
+                .save(recipeOutput, ResourceKey.create(Registries.RECIPE, PoopSky.loc(getItemName(result) + suffix + "_" + getItemName(ingredientName))));
     }
 
     private static void buildVanillaRecipes(RecipeOutput recipeOutput) {

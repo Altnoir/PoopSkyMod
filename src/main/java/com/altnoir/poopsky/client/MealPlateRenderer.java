@@ -1,22 +1,24 @@
 package com.altnoir.poopsky.client;
 
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.altnoir.poopsky.content.block.Meal;
 import com.altnoir.poopsky.content.block.entity.MealPlateBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MealPlateRenderer implements BlockEntityRenderer<MealPlateBlockEntity, MealPlateRenderer.State> {
     private static final Placement[] PLACEMENTS = createPlacements();
@@ -94,6 +96,6 @@ public class MealPlateRenderer implements BlockEntityRenderer<MealPlateBlockEnti
     private record Placement(double x, double y, double z, float yaw, float tilt) {}
 
     public static final class State extends BlockEntityRenderState {
-        private final java.util.List<Serving> servings = new java.util.ArrayList<>();
+        private final List<Serving> servings = new ArrayList<>();
     }
 }

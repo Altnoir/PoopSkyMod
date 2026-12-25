@@ -2,12 +2,12 @@ package com.altnoir.poopsky.client.model;
 
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.ToiletFluid;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -16,6 +16,7 @@ import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DynamicToiletBlockStateModel implements DynamicBlockStateModel {
     private final BlockStateModel fallbackModel;
@@ -23,7 +24,7 @@ public class DynamicToiletBlockStateModel implements DynamicBlockStateModel {
     private final ToiletFluid fluid;
     private final TextureAtlasSprite water;
     private final boolean portal;
-    private final Map<Surface, BlockStateModelPart> partsWithFluid = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<Surface, BlockStateModelPart> partsWithFluid = new ConcurrentHashMap<>();
 
     public DynamicToiletBlockStateModel(BlockStateModel fallbackModel, Map<ToiletType, BlockStateModel> variantModels,
                                         ToiletFluid fluid, boolean portal, TextureAtlasSprite water) {

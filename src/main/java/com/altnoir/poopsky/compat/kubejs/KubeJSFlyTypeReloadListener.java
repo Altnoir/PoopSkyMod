@@ -1,9 +1,8 @@
 package com.altnoir.poopsky.compat.kubejs;
 
+import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.FlyTypeManager;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 
 import java.util.concurrent.CompletableFuture;
@@ -16,16 +15,14 @@ public final class KubeJSFlyTypeReloadListener implements PreparableReloadListen
     }
 
     public static void onAddReloadListener(AddServerReloadListenersEvent event) {
-        event.addListener(INSTANCE);
+        event.addListener(PoopSky.loc("kubejs_fly_types"), INSTANCE);
     }
 
     @Override
     public CompletableFuture<Void> reload(
-            PreparationBarrier preparationBarrier,
-            ResourceManager resourceManager,
-            ProfilerFiller preparationsProfiler,
-            ProfilerFiller reloadProfiler,
+            SharedState sharedState,
             Executor backgroundExecutor,
+            PreparationBarrier preparationBarrier,
             Executor gameExecutor) {
         return preparationBarrier.wait(null).thenRunAsync(
                 () -> FlyTypeManager.INSTANCE.replaceKubeJsDefinitions(PoFlyTypes.INSTANCE.definitions()),

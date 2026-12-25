@@ -5,8 +5,8 @@ import net.minecraft.client.particle.GlowParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 public class DungBeetleGoldParticle extends GlowParticle {
     private DungBeetleGoldParticle(ClientLevel level, double x, double y, double z,
@@ -17,15 +17,11 @@ public class DungBeetleGoldParticle extends GlowParticle {
         this.setLifetime(10 + level.getRandom().nextInt(30));
     }
 
-    @Override
-    public int getLightColor(float partialTick) {
-        return LightCoordsUtil.FULL_BRIGHT;
-    }
 
     public record Provider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
-                                       double vx, double vy, double vz, net.minecraft.util.RandomSource random) {
+                                       double vx, double vy, double vz, RandomSource random) {
             return new DungBeetleGoldParticle(level, x, y, z, vx, vy, vz, this.sprites);
         }
     }

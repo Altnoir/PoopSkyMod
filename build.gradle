@@ -24,6 +24,10 @@ repositories {
     maven { url = "https://maven.gegy.dev/releases" } // Registrate
     maven { url = "https://maven.blamejared.com" } // JEI
     maven { url = "https://cursemaven.com" }
+    maven {
+        url = "https://maven.latvian.dev/releases"
+        content { includeGroup 'dev.latvian.mods' }
+    }
     maven { url = "https://api.modrinth.com/maven" } // Simple Bedrock Model
 }
 
@@ -54,6 +58,7 @@ neoForge {
         }
 
         clientData {
+            gameDirectory = layout.buildDirectory.dir('run-data').get().asFile
             type = "clientData"
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
@@ -169,10 +174,8 @@ configurations {
 sourceSets {
     main {
         java {
-            exclude 'com/altnoir/poopsky/compat/farmersdelight'
             exclude 'com/altnoir/poopsky/compat/create'
             exclude 'com/altnoir/poopsky/compat/jei/create'
-            exclude 'com/altnoir/poopsky/compat/kubejs'
             exclude 'com/altnoir/poopsky/compat/maid'
         }
     }
@@ -191,6 +194,7 @@ dependencies {
     implementation "com.altnoir:abysslib-${minecraft_version}:${abysslib_version}"
     compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
     runtimeOnly "com.tterrag.registrate:Registrate:${registrate_version}"
+    compileOnly "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
     compileOnly "maven.modrinth:jade:${jade_version}"
     localRuntime "maven.modrinth:jade:${jade_version}"
     localRuntime "maven.modrinth:appleskin:${appleskin_version}"

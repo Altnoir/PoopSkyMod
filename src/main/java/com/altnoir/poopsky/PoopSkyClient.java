@@ -16,6 +16,7 @@ import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
 import com.altnoir.poopsky.content.entity.renderer.PoBoatRenderer;
 import com.altnoir.poopsky.content.item.p.MealPlateItem;
 import com.altnoir.poopsky.content.item.p.SnailShellItem;
+import com.altnoir.poopsky.content.item.renderer.GlassJarItemRenderer;
 import com.altnoir.poopsky.game.client.ArcadeControlSession;
 import com.altnoir.poopsky.game.client.arcade.ArcadeWorldScreenRenderer;
 import com.altnoir.poopsky.impl.network.PlugActionPayload;
@@ -36,7 +37,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -78,15 +78,21 @@ public class PoopSkyClient {
 
     public static void registerMod(IEventBus modEventBus) {
         BakedModelEventHandler.register(modEventBus);
-        modEventBus.addListener(com.altnoir.poopsky.init.PoRenderTypes::registerPipelines);
+        modEventBus.addListener(PoRenderTypes::registerPipelines);
         modEventBus.addListener(PoKeyBoardInput::registerKeyMappings);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onRegisterReloadListeners);
         modEventBus.addListener(PoBedrockModelResources::onRegisterV2BedrockResources);
         modEventBus.addListener(ClientModEvents::modLoad);
         modEventBus.addListener(ClientModEvents::registerLayers);
         modEventBus.addListener(ChamberProjection::setup);
+        modEventBus.addListener(WormPreview::registerViewport);
         modEventBus.addListener(ClientModEvents::registerRenderers);
         modEventBus.addListener(ClientModEvents::registerItemProperties);
+        modEventBus.addListener((RegisterSpecialModelRendererEvent event) -> {
+            event.register(PoopSky.loc("toilet_plug"), ToiletPlugItemRenderer.Unbaked.MAP_CODEC);
+            event.register(PoopSky.loc("glass_jar"), GlassJarItemRenderer.Unbaked.MAP_CODEC);
+            event.register(PoopSky.loc("gachapon"), GachaponItemRenderer.Unbaked.MAP_CODEC);
+        });
         modEventBus.addListener(PoGuiRenderPipelines::register);
         modEventBus.addListener(ClientModEvents::registerParticleProviders);
         modEventBus.addListener(ClientModEvents::registerBlockColors);
@@ -102,7 +108,9 @@ public class PoopSkyClient {
     public static void registerGame(IEventBus modEventBus) {
         BlackHoleBlockEntity.setClientLoadListener(BlackHoleAmbientSound::track);
         modEventBus.addListener(BlackHoleAmbientSound::onClientTick);
-        modEventBus.addListener(EventPriority.LOWEST, BlackHoleLens::onRenderLevel);
+        modEventBus.addListener(EventPriority.LOWEST, RenderLevelStageEvent.AfterSky.class, BlackHoleLens::onRenderLevel);
+        modEventBus.addListener(EventPriority.LOWEST, RenderLevelStageEvent.AfterTranslucentFeatures.class, BlackHoleLens::onRenderLevel);
+        modEventBus.addListener(EventPriority.LOWEST, RenderLevelStageEvent.AfterLevel.class, BlackHoleLens::onRenderLevel);
         modEventBus.addListener(BlackHoleLens::onLoggingOut);
         modEventBus.addListener(ClientGameEvents::onScreenOpen);
         modEventBus.addListener(ClientGameEvents::onClientTick);
@@ -127,7 +135,9 @@ public class PoopSkyClient {
         modEventBus.addListener(ArcadeWorldScreenRenderer::onLoggingOut);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onLevelUnload);
         modEventBus.addListener(ToiletHighlightRenderer::onRenderLevel);
-        modEventBus.addListener(VoidBlackHoleRenderer::onRenderLevel);
+        modEventBus.addListener(RenderLevelStageEvent.AfterSky.class, VoidBlackHoleRenderer::onRenderLevel);
+        modEventBus.addListener(RenderLevelStageEvent.AfterOpaqueBlocks.class, VoidBlackHoleRenderer::onRenderLevel);
+        modEventBus.addListener(RenderLevelStageEvent.AfterLevel.class, VoidBlackHoleRenderer::onRenderLevel);
         modEventBus.addListener(VoidBlackHoleRenderer::onLoggingOut);
         modEventBus.addListener(PoopSkyWandPreview::onClientTick);
         modEventBus.addListener(PoopSkyWandPreview::onRenderLevel);
@@ -135,9 +145,6 @@ public class PoopSkyClient {
         modEventBus.addListener(IntroController::onLoggingOut);
         modEventBus.addListener(IntroController::onSelectMusic);
         modEventBus.addListener(PoAnimationController::onLoggingOut);
-        modEventBus.addListener(ArcadeControlSession::onKeyInput);
-        modEventBus.addListener(ArcadeWorldScreenRenderer::onRenderFrame);
-        modEventBus.addListener(ArcadeWorldScreenRenderer::onLoggingOut);
         modEventBus.addListener(PSJeiRecipeCache::update);
     }
 
@@ -214,7 +221,6 @@ public class PoopSkyClient {
 
         public static void registerBlockRenderBuffers(RegisterRenderBuffersEvent event) {
             event.registerRenderBuffer(PoRenderTypes.blackHole());
-            event.registerRenderBuffer(RenderTypes.lightning());
             event.registerRenderBuffer(PoRenderTypes.chunkLoaderGlow());
         }
 
@@ -270,8 +276,9 @@ public class PoopSkyClient {
         }
     }
 
-    private static final class MealPlateProperty implements RangeSelectItemModelProperty {
-        private static final MapCodec<MealPlateProperty> CODEC = MapCodec.unit(new MealPlateProperty());
+    public static final class MealPlateProperty implements RangeSelectItemModelProperty {
+        public static final MealPlateProperty INSTANCE = new MealPlateProperty();
+        private static final MapCodec<MealPlateProperty> CODEC = MapCodec.unit(INSTANCE);
 
         @Override
         public float get(ItemStack stack, ClientLevel level, ItemOwner owner, int seed) {

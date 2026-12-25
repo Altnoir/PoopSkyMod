@@ -2,12 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "poopsky:maggots_seeds_red"
-    }
+    "poopsky:maggots_seeds_red"
   ],
   "result": {
-    "count": 1,
     "id": "minecraft:red_dye"
   }
 }

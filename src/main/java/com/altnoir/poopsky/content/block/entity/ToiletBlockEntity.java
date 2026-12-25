@@ -125,6 +125,12 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
     }
 
     // 管道会缓存能力实例。液体由当前方块状态决定，只在访问时补满，保留同一刻内的抽取上限。
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (level instanceof ServerLevel) clearLinkedBlock();
+        super.preRemoveSideEffects(pos, state);
+    }
+
     private final class ToiletTank extends PoFluidTank {
         private Fluid lastSource;
         private long lastChange;

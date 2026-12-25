@@ -1,6 +1,5 @@
 package com.altnoir.poopsky.client.renderer;
 
-import net.minecraft.server.level.progress.LevelLoadListener.Stage;
 import com.altnoir.poopsky.content.block.entity.AnusBlockEntity;
 import com.altnoir.poopsky.content.block.p.AnusBlock;
 import com.altnoir.poopsky.content.block.renderer.GlassJarBlockEntityRenderer;
@@ -13,11 +12,13 @@ import com.altnoir.poopsky.init.PoComponents;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
@@ -26,12 +27,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> {
+import java.util.List;
+
+public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity, WormRenderer.State> {
     private static final double FLUID_RADIUS = 0.079;
     private static final int RESTING = 0xFFFFDFBA;
     private static final double TICKS_PER_BLOCK = 5;
@@ -41,8 +44,7 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
 
     public WormRenderer(BlockEntityRendererProvider.Context context) {}
 
-    public static void preview(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+    public static void preview(SubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         var stack = mc.player.getMainHandItem();
@@ -50,25 +52,26 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
         var start = stack.get(PoComponents.WORM_START);
         if (start == null) return;
         var tag = start.copyTag();
-        if (!mc.level.dimension().identifier().toString().equals(tag.getString("Dim"))) return;
+        if (!mc.level.dimension().identifier().toString().equals(tag.getStringOr("Dim", ""))) return;
         Port a = new Port(BlockPos.of(tag.getLongOr("Pos", 0L)), Direction.from3DDataValue(tag.getIntOr("Face", 0)));
         if (!a.pos().closerToCenterThan(mc.player.position(), WormNetwork.RANGE + 8)) return;
         if (!a.equals(Port.at(mc.level, a.pos()))) return;
         var pose = event.getPoseStack();
-        var buffers = mc.renderBuffers().bufferSource();
-        var out = buffers.getBuffer(RenderTypes.debugQuads());
-        Vec3 relative = Vec3.atLowerCornerOf(a.pos()).subtract(event.getCamera().getPosition());
+        var collector = event.getSubmitNodeCollector();
+        Vec3 relative = Vec3.atLowerCornerOf(a.pos()).subtract(event.getLevelRenderState().cameraRenderState.pos);
         pose.pushPose();
         pose.translate(relative.x, relative.y, relative.z);
-        var matrix = pose.last().pose();
         Vec3 n = a.face().getUnitVec3();
         Vec3 right = n.cross(n.y == 0 ? UP : EAST).scale(0.25);
         Vec3 up = n.cross(right);
         Vec3 center = new Vec3(0.5, 0.5, 0.5).subtract(n.scale(FACE_OFFSET - 0.001));
+        collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (point, out) -> {
+        var matrix = point.pose();
         vertex(out, matrix, center.subtract(right).subtract(up), 0xA068FFD4);
         vertex(out, matrix, center.add(right).subtract(up), 0xA068FFD4);
         vertex(out, matrix, center.add(right).add(up), 0xA068FFD4);
         vertex(out, matrix, center.subtract(right).add(up), 0xA068FFD4);
+        });
         if (mc.player.isShiftKeyDown() && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
             Port b = Port.at(mc.level, hit.getBlockPos());
             if (b != null && !a.pos().equals(b.pos())) {
@@ -86,11 +89,10 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
                     }
                 }
                 Link preview = new Link(mc.player.getUUID(), a, b, item.kind(), false);
-                tube(buffers, pose, preview, mc.level.getGameTime(), valid ? 0x8868FFD4 : 0x88FF4141);
+                tube(collector, pose, preview, mc.level.getGameTime(), valid ? 0x8868FFD4 : 0x88FF4141);
             }
         }
         pose.popPose();
-        buffers.endLastBatch();
     }
 
     // Use the local connector's complete list, including incoming branches. UUID order
@@ -120,12 +122,12 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
         return center.add(right.scale(radius * Math.cos(angle))).add(vertical.scale(radius * Math.sin(angle)));
     }
 
-    private static void tube(MultiBufferSource buffers, PoseStack pose, Link link, double time, int preview) {
-        tube(buffers, pose, link, time, preview, null);
+    private static void tube(SubmitNodeCollector collector, PoseStack pose, Link link, double time, int preview) {
+        tube(collector, pose, link, time, preview, null);
     }
 
     // Return the rendered centerline in source-port coordinates for picking in the mini viewport.
-    static Vec3[] tube(MultiBufferSource buffers, PoseStack pose, Link link, double time, int preview, View view) {
+    static Vec3[] tube(SubmitNodeCollector collector, PoseStack pose, Link link, double time, int preview, View view) {
         Vec3 n = link.from.face().getUnitVec3();
         Vec3 m = link.to.face().getUnitVec3();
         Vec3 a = socket(link.from, link, n);
@@ -138,7 +140,7 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
         double age = time - link.pulse;
         boolean energy = link.kind == 2;
         boolean fluid = link.kind == 1;
-        Vec3 camera = view == null ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()
+        Vec3 camera = view == null ? Minecraft.getInstance().gameRenderer.getMainCamera().position()
                 .subtract(Vec3.atLowerCornerOf(link.from.pos()))
                 : new Vec3(view.camera().transform(new Vector3f(0, 0, 10000)));
         double distance = view == null ? Math.max(0, camera.distanceTo(new Vec3(0.5, 0.5, 0.5)) - length) : 0;
@@ -198,13 +200,13 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
             }
         }
         if (link.kind == 0) {
-            MaggotTrail.draw(buffers, pose, link, path, time, preview, view);
+            MaggotTrail.draw(collector, pose, link, path, time, preview, view);
             return path;
         }
         if (fluid && preview == 0 && view == null) tintFlow(link, path, colors, time);
         WormRibbon ribbon = new WormRibbon(steps, radius * 2 / 8);
         ribbon.build(path, widths, colors, camera);
-        ribbon.draw(buffers, pose.last().pose(), link.kind);
+        ribbon.draw(collector, pose, link.kind);
         return path;
     }
 
@@ -246,13 +248,26 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
     }
 
     @Override
-    public void render(AnusBlockEntity port, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        double time = port.getLevel().getGameTime() + partial;
-        for (var link : port.view) {
-            if (link.from.pos().equals(port.getBlockPos())) {
-                tube(buffers, pose, link, time, 0);
-            }
-        }
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(AnusBlockEntity port, State state, float partial, Vec3 camera,
+                                   ModelFeatureRenderer.CrumblingOverlay overlay) {
+        BlockEntityRenderer.super.extractRenderState(port, state, partial, camera, overlay);
+        state.time = port.getLevel().getGameTime() + partial;
+        state.links = port.view.stream().filter(link -> link.from.pos().equals(port.getBlockPos())).toList();
+    }
+
+    @Override
+    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        for (var link : state.links) tube(collector, pose, link, state.time, 0);
+    }
+
+    public static class State extends BlockEntityRenderState {
+        private double time;
+        private List<Link> links = List.of();
     }
 
     @Override

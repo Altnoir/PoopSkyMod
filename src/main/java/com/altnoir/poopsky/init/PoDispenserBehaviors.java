@@ -7,14 +7,14 @@ import com.altnoir.poopsky.content.item.p.JinKeLaItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
+import net.minecraft.core.dispenser.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.BoneMealItem;
+import net.minecraft.world.item.DispensibleContainerItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.LevelEvent;
@@ -30,9 +30,9 @@ public final class PoDispenserBehaviors {
         DispenserBlock.registerProjectileBehavior(PoItems.WITHER_POOP_BALL);
         DispenserBlock.registerProjectileBehavior(PoItems.GACHAPON);
         DispenserBlock.registerBehavior(PoBlocks.BLACK_HOLE.asItem(), PoDispenserBehaviors::dispenseBlackHole);
-        DispenserBlock.registerBehavior(PoBlocks.SHIT.asItem(), ArmorItem.DISPENSE_ITEM_BEHAVIOR);
-        DispenserBlock.registerBehavior(PoBlocks.CHILI_SHIT.asItem(), ArmorItem.DISPENSE_ITEM_BEHAVIOR);
-        DispenserBlock.registerBehavior(PoBlocks.GOLDEN_SHIT.asItem(), ArmorItem.DISPENSE_ITEM_BEHAVIOR);
+        DispenserBlock.registerBehavior(PoBlocks.SHIT.asItem(), EquipmentDispenseItemBehavior.INSTANCE);
+        DispenserBlock.registerBehavior(PoBlocks.CHILI_SHIT.asItem(), EquipmentDispenseItemBehavior.INSTANCE);
+        DispenserBlock.registerBehavior(PoBlocks.GOLDEN_SHIT.asItem(), EquipmentDispenseItemBehavior.INSTANCE);
         DispenserBlock.registerBehavior(PoItems.POOP.get(), new OptionalDispenseItemBehavior() {
             @Override
             protected ItemStack execute(BlockSource blockSource, ItemStack item) {

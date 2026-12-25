@@ -1,15 +1,15 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.Meal;
 import com.altnoir.poopsky.impl.util.ItemStackUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoComponents;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -21,6 +21,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,13 +51,13 @@ public class MealPlateBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput input) {
+    protected void applyImplicitComponents(DataComponentGetter input) {
         super.applyImplicitComponents(input);
         meal = input.getOrDefault(PoComponents.MEAL.get(), Meal.EMPTY);
     }
 
     @Override
-    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
         if (!meal.isEmpty()) builder.set(PoComponents.MEAL.get(), meal);
     }
@@ -145,7 +147,7 @@ public class MealPlateBlockEntity extends BlockEntity {
         long due = dining == null ? now + Meal.FIRST_TICKS : dining.nextBite;
         if (dining != null && dining.lastUse == now) return;
         diners.put(id, new Dining(now, now >= due ? now + Meal.NEXT_TICKS : due));
-        level.playSound(null, worldPosition, SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 0.45F, 1);
+        level.playSound(null, worldPosition, SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 0.45F, 1);
         if (now < due) return;
 
         int index = meal.nextBite(level.getRandom());

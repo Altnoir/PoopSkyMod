@@ -2,18 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "poopsky:shit"
-    },
-    {
-      "item": "poopsky:shit"
-    },
-    {
-      "item": "poopsky:shit"
-    }
+    "poopsky:shit",
+    "poopsky:shit",
+    "poopsky:shit"
   ],
   "result": {
-    "count": 1,
     "id": "poopsky:feces"
   }
 }

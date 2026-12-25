@@ -4,31 +4,37 @@ import com.altnoir.poopsky.init.PoRecipes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 
 import java.util.List;
+import java.util.Optional;
 
-public record AltarRecipe(Ingredient input, List<Ingredient> pedestals, FluidStack fluid,
-                          int duration, ItemStack result, String command,
+public record AltarRecipe(Ingredient input, List<Ingredient> pedestals, Optional<FluidStackTemplate> fluidTemplate,
+                          int duration, Optional<ItemStackTemplate> resultTemplate, String command,
                           String description) implements Recipe<AltarRecipe.Input> {
     public AltarRecipe {
         pedestals = List.copyOf(pedestals);
         if (pedestals.isEmpty() || pedestals.size() > 8 || duration <= 0
-                || (result.isEmpty() && command.isBlank())) {
+                || (resultTemplate.isEmpty() && command.isBlank())) {
             throw new IllegalArgumentException("Invalid altar recipe");
         }
     }
 
+    public FluidStack fluid() {
+        return fluidTemplate.map(FluidStackTemplate::create).orElse(FluidStack.EMPTY);
+    }
+
     public boolean requiresFluid() {
-        return !fluid.isEmpty();
+        return fluidTemplate.isPresent();
     }
 
     @Override
@@ -80,11 +86,15 @@ public record AltarRecipe(Ingredient input, List<Ingredient> pedestals, FluidSta
 
     @Override
     public ItemStack assemble(Input input) {
-        return result.copy();
+        return result();
+    }
+
+    public ItemStack result() {
+        return resultTemplate.map(ItemStackTemplate::create).orElse(ItemStack.EMPTY);
     }
 
     public ItemStack getResultItem() {
-        return result.copy();
+        return result();
     }
 
     @Override
@@ -120,9 +130,9 @@ public record AltarRecipe(Ingredient input, List<Ingredient> pedestals, FluidSta
         private static final MapCodec<AltarRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.fieldOf("input").forGetter(AltarRecipe::input),
                 Ingredient.CODEC.listOf(1, 8).fieldOf("pedestals").forGetter(AltarRecipe::pedestals),
-                FluidStack.CODEC.optionalFieldOf("fluid", FluidStack.EMPTY).forGetter(AltarRecipe::fluid),
+                FluidStackTemplate.CODEC.optionalFieldOf("fluid").forGetter(AltarRecipe::fluidTemplate),
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("duration", 200).forGetter(AltarRecipe::duration),
-                ItemStack.CODEC.optionalFieldOf("result", ItemStack.EMPTY).forGetter(AltarRecipe::result),
+                ItemStackTemplate.CODEC.optionalFieldOf("result").forGetter(AltarRecipe::resultTemplate),
                 Codec.STRING.optionalFieldOf("command", "").forGetter(AltarRecipe::command),
                 Codec.STRING.optionalFieldOf("description", "").forGetter(AltarRecipe::description)
         ).apply(instance, AltarRecipe::new));

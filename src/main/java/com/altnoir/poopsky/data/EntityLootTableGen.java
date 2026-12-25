@@ -1,6 +1,5 @@
 package com.altnoir.poopsky.data;
 
-import net.minecraft.resources.Identifier;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.loot.ReginthEntityLootTables;
@@ -66,7 +65,7 @@ public final class EntityLootTableGen {
                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
                         .setRolls(ConstantValue.exactly(1))
                         .add(NestedLootTable.inlineLootTable(oneItemFromTag(ItemTags.DECORATED_POT_SHERDS)).setWeight(70))
-                        .add(NestedLootTable.inlineLootTable(oneItemFromTag(TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("trim_templates")))).setWeight(30))));
+                        .add(NestedLootTable.inlineLootTable(oneItemFromTag(PoTags.Items.DUNG_BEETLE_TRIM_TEMPLATES)).setWeight(30))));
         loot.add(PoEntityType.DUNG_BEETLE.get(), DungBeetleEntity.LootTier.EPIC.lootTable(),
                 LootTable.lootTable().withPool(LootPool.lootPool()
                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
@@ -173,6 +172,8 @@ public final class EntityLootTableGen {
         loot.add(PoEntityType.GINKGO_CHEST_BOAT.get(), LootTable.lootTable());
         loot.add(PoEntityType.PRIMO_CHEST_BOAT.get(), LootTable.lootTable());
         loot.add(PoEntityType.GACHAPON.get(), LootTable.lootTable());
+        loot.add(PoEntityType.BLACK_HOLE.get(), LootTable.lootTable());
+        loot.add(PoEntityType.DUNG_BEETLE.get(), LootTable.lootTable());
     }
 
     private static AnyOfCondition.Builder shouldSmeltLoot(HolderLookup.Provider registries) {

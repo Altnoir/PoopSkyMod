@@ -1,10 +1,5 @@
 package com.altnoir.poopsky.content.block.p;
 
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.InsideBlockEffectApplier;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.ToiletPortal;
@@ -19,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -108,12 +104,6 @@ public class HardToiletBlock extends AbstractToiletBlock {
         }
     }
 
-    @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        InteractionResult result = handleVariantReplacement(stack, level, pos, player, ToiletType.Category.HARD);
-        if (result != null) return result;
-        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
-    }
 
     @Override
     public BlockState applyToiletType(BlockState state, ToiletType toiletType) {

@@ -1,8 +1,5 @@
 package com.altnoir.poopsky.content.recipe;
 
-import net.minecraft.world.item.crafting.RecipeBookCategories;
-import net.minecraft.world.item.crafting.PlacementInfo;
-import net.minecraft.world.item.crafting.RecipeBookCategory;
 import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.init.PoRecipes;
@@ -10,17 +7,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,7 +24,7 @@ import net.minecraft.world.level.material.Fluids;
 import java.util.List;
 import java.util.Optional;
 
-public record CobblestonerRecipe(List<SideInput> inputs, Optional<Block> below, ItemStack result)
+public record CobblestonerRecipe(List<SideInput> inputs, Optional<Block> below, ItemStackTemplate resultTemplate)
         implements Recipe<CobblestonerRecipe.Input> {
     public CobblestonerRecipe {
         inputs = List.copyOf(inputs);
@@ -107,11 +101,15 @@ public record CobblestonerRecipe(List<SideInput> inputs, Optional<Block> below, 
 
     @Override
     public ItemStack assemble(Input input) {
-        return result.copy();
+        return result();
+    }
+
+    public ItemStack result() {
+        return resultTemplate.create();
     }
 
     public ItemStack getResultItem() {
-        return result.copy();
+        return result();
     }
 
     @Override
@@ -211,13 +209,13 @@ public record CobblestonerRecipe(List<SideInput> inputs, Optional<Block> below, 
         private static final MapCodec<CobblestonerRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 SideInput.CODEC.listOf(2, 2).fieldOf("inputs").forGetter(CobblestonerRecipe::inputs),
                 BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("below").forGetter(CobblestonerRecipe::below),
-                ItemStack.CODEC.fieldOf("result").forGetter(CobblestonerRecipe::result)
+                ItemStackTemplate.CODEC.fieldOf("result").forGetter(CobblestonerRecipe::resultTemplate)
         ).apply(instance, CobblestonerRecipe::new));
 
         private static final StreamCodec<RegistryFriendlyByteBuf, CobblestonerRecipe> STREAM_CODEC = StreamCodec.composite(
                 SideInput.STREAM_CODEC.apply(ByteBufCodecs.list(2)), CobblestonerRecipe::inputs,
                 ByteBufCodecs.optional(ByteBufCodecs.registry(Registries.BLOCK)), CobblestonerRecipe::below,
-                ItemStack.STREAM_CODEC, CobblestonerRecipe::result,
+                ItemStackTemplate.STREAM_CODEC, CobblestonerRecipe::resultTemplate,
                 CobblestonerRecipe::new);
 
     }

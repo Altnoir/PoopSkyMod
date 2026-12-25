@@ -170,7 +170,7 @@ public final class CustomBossBuilder {
             throw new IllegalArgumentException("Invalid item id: " + itemId);
         }
 
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(item));
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(item));
         if (stack.isEmpty()) {
             throw new IllegalArgumentException("Boss loot cannot be empty: " + itemId);
         }

@@ -1,22 +1,6 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "cases": [
-      {
-        "model": {
-          "type": "minecraft:model",
-          "model": "poopsky:block/golden_shit"
-        },
-        "when": [
-          "ground",
-          "head"
-        ]
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "poopsky:item/golden_shit"
-    },
-    "property": "minecraft:display_context"
+    "type": "minecraft:model",
+    "model": "poopsky:block/golden_shit"
   }
 }

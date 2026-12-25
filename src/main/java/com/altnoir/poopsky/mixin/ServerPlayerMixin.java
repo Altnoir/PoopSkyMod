@@ -21,7 +21,7 @@ public abstract class ServerPlayerMixin implements CloneManager.Destination {
     }
 
     // This read follows the cancellable death hook and precedes the combat kill packet.
-    @Inject(method = "die", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/GameRules;RULE_SHOWDEATHMESSAGES:Lnet/minecraft/world/level/GameRules$Key;"))
+    @Inject(method = "die", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/gamerules/GameRules;SHOW_DEATH_MESSAGES:Lnet/minecraft/world/level/gamerules/GameRule;"))
     private void poopsky$prepareClone(DamageSource cause, CallbackInfo ci) {
         CloneManager.prepare((ServerPlayer) (Object) this);
     }

@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.handler.codec.DecoderException;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
@@ -103,7 +104,7 @@ public final class Meal {
 
     public static void consume(Player player, ItemStack original) {
         var stack = original.copyWithCount(1);
-        if (nested(stack) || stack.get(net.minecraft.core.component.DataComponents.FOOD) == null) return;
+        if (nested(stack) || stack.get(DataComponents.FOOD) == null) return;
         var result = stack.finishUsingItem(player.level(), player);
         if (!player.hasInfiniteMaterials() && !result.isEmpty()) ItemStackUtil.giveOrDrop(player, result);
     }

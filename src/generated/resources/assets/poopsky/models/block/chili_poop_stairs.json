@@ -1,6 +1,8 @@
 {
-  "parent": "poopsky:block/stairs_template",
+  "parent": "minecraft:block/stairs",
   "textures": {
-    "texture": "poopsky:block/chili_poop_block"
+    "bottom": "poopsky:block/chili_poop_block",
+    "side": "poopsky:block/chili_poop_block",
+    "top": "poopsky:block/chili_poop_block"
   }
 }

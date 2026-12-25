@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "poopsky:roundworm"
-    },
-    {
-      "item": "minecraft:iron_ingot"
-    }
+    "poopsky:roundworm",
+    "minecraft:iron_ingot"
   ],
   "result": {
     "count": 2,

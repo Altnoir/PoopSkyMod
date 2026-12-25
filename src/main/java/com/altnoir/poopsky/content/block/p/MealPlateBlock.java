@@ -5,6 +5,7 @@ import com.altnoir.poopsky.content.item.p.MealPlateItem;
 import com.altnoir.poopsky.init.PoComponents;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -51,7 +52,7 @@ public class MealPlateBlock extends BaseEntityBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.getItem() instanceof MealPlateItem) return InteractionResult.FAIL;
-        if (stack.isEmpty() || stack.get(net.minecraft.core.component.DataComponents.FOOD) == null) {
+        if (stack.isEmpty() || stack.get(DataComponents.FOOD) == null) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (!(level.getBlockEntity(pos) instanceof MealPlateBlockEntity plate)

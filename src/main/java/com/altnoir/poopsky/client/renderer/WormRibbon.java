@@ -1,14 +1,16 @@
 package com.altnoir.poopsky.client.renderer;
 
 import com.altnoir.poopsky.PoopSky;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
@@ -58,11 +60,13 @@ final class WormRibbon {
         }
     }
 
-    void draw(MultiBufferSource buffers, Matrix4f matrix, int kind) {
+    void draw(SubmitNodeCollector collector, PoseStack poses, int kind) {
         Identifier skin = kind == 1 ? FLUID : ENERGY;
         // The GUI atlas animates narrow sprites without reducing the block atlas mip level.
-        var sprite = Minecraft.getInstance().getGuiSprites().getSprite(skin);
-        VertexConsumer out = sprite.wrap(buffers.getBuffer(RenderType.entityCutoutNoCull(sprite.atlasLocation())));
+        var sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.GUI).getSprite(skin);
+        collector.submitCustomGeometry(poses, RenderTypes.entityCutout(sprite.atlasLocation()), (pose, vertices) -> {
+        var out = sprite.wrap(vertices);
+        var matrix = pose.pose();
         for (int i = 1; i < edges.length; i++) {
             Edge a = edges[i - 1], b = edges[i];
             // Atlas coordinates cannot wrap into neighboring sprites. Split at exact
@@ -76,6 +80,7 @@ final class WormRibbon {
             }
             quad(out, matrix, a, b, a.v - tile, b.v - tile);
         }
+        });
     }
 
     private record Edge(Vec3 left, Vec3 right, float v, int color) {

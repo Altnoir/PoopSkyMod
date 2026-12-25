@@ -16,11 +16,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 public final class RoundwormPipeItem extends Item {
     private final int kind;
@@ -47,7 +48,7 @@ public final class RoundwormPipeItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         CustomData start = stack.get(PoComponents.WORM_START);
         if (start == null) lines.accept(Component.translatable("gui.poopsky.worm.hint"));
         else lines.accept(Component.translatable("gui.poopsky.worm.start",

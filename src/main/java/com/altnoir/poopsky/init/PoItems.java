@@ -1,10 +1,5 @@
 package com.altnoir.poopsky.init;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.component.TypedEntityData;
-import java.util.stream.IntStream;
-import net.minecraft.world.item.equipment.ArmorType;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.util.entry.ItemEntry;
@@ -31,11 +26,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class PoItems {
     private static final Reginth REGISTRATE = PoopSky.registrate();
@@ -82,12 +79,12 @@ public class PoItems {
     // 作物与虫类材料
     public static final ItemEntry<FeedableBlockItem> MAGGOTS_SEEDS = PoCreativeItems.place(
             registerItem("maggots_seeds", props -> new FeedableBlockItem(
-                    PoBlocks.MAGGOTS.get(), new Item.Properties().food(PFoods.MAGGOTS_SEEDS).stacksTo(88))),
+                    PoBlocks.MAGGOTS.get(), props.food(PFoods.MAGGOTS_SEEDS).stacksTo(88))),
             Placement.HIDDEN);
     public static final Map<DyeColor, ItemEntry<Item>> COLORED_MAGGOTS = registerColoredMaggots();
 
     public static final ItemEntry<FeedableBlockItem> ROUNDWORM = registerItem("roundworm",
-            props -> new FeedableBlockItem(PoBlocks.ROUNDWORM_VINES.get(), new Item.Properties().food(PFoods.ROUNDWORM).stacksTo(88)));
+            props -> new FeedableBlockItem(PoBlocks.ROUNDWORM_VINES.get(), props.food(PFoods.ROUNDWORM).stacksTo(88)));
     public static final ItemEntry<ChiliItem> DRAGON_BREATH_CHILI = registerItem("dragon_breath_chili",
             props -> new ChiliItem(PoBlocks.CHILI_VINES.get(), PFoods.apply(props, PFoods.DRAGON_BREATH_CHILI)));
     public static final ItemEntry<DragonFruitRItem> KING_OF_DRAGON_FRUIT = registerItem("king_of_dragon_fruit",
@@ -158,7 +155,7 @@ public class PoItems {
     public static final ItemEntry<TokenItem> TOKEN = registerItem("token",
             props -> new TokenItem(props.stacksTo(88)));
     public static final ItemEntry<GachaponItem> GACHAPON = PoCreativeItems.place(
-            registerItem("gachapon", props -> new GachaponItem(props.stacksTo(16))),
+            registerItemNoModel("gachapon", props -> new GachaponItem(props.stacksTo(16))),
             Placement.GACHAPON_COLORS);
     public static final ItemEntry<RoundwormPipeItem> ITEM_ROUNDWORM = REGISTRATE
             .item("item_roundworm", props -> new RoundwormPipeItem(props, 0))
@@ -294,10 +291,10 @@ public class PoItems {
                 "flush_toilet", "golden_flush_toilet", "ginkgo_toilet", "portable_toilet", "urine_liquid"
         );
         Map<String, Integer> ranks = IntStream.range(0, migratedOrder.size()).boxed()
-                .collect(java.util.stream.Collectors.toMap(migratedOrder::get, index -> index));
+                .collect(Collectors.toMap(migratedOrder::get, index -> index));
         List<Item> migrated = ordered.stream()
                 .filter(item -> ranks.containsKey(BuiltInRegistries.ITEM.getKey(item).getPath()))
-                .sorted(java.util.Comparator.comparingInt(item -> ranks.get(BuiltInRegistries.ITEM.getKey(item).getPath())))
+                .sorted(Comparator.comparingInt(item -> ranks.get(BuiltInRegistries.ITEM.getKey(item).getPath())))
                 .toList();
         int migratedIndex = 0;
         for (int index = 0; index < ordered.size(); index++) {

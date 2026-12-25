@@ -1,12 +1,5 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.UUIDUtil;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.client.inventory.CloneInventoryMenu;
 import com.altnoir.poopsky.content.block.p.RegenerationChamberBlock;
@@ -18,8 +11,10 @@ import com.altnoir.poopsky.impl.network.ChamberViewPayload;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoComponents;
 import com.altnoir.poopsky.init.PoItems;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -27,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -34,9 +30,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import java.util.UUID;
 
@@ -58,7 +59,9 @@ public class RegenerationChamberBlockEntity extends BlockEntity implements Energ
     }
 
     private static CompoundTag visibleEquipment(StoredBody stored, HolderLookup.Provider registries) {
-        return ContainerHelper.saveAllItems(new CompoundTag(), stored.equipment(), registries);
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        ContainerHelper.saveAllItems(output, stored.equipment());
+        return output.buildResult();
     }
 
     public UUID owner() { return owner; }
@@ -79,7 +82,7 @@ public class RegenerationChamberBlockEntity extends BlockEntity implements Energ
 
     private void attach(StoredBody stored) {
         body = stored;
-        stored.addListener(changed -> {
+        stored.setChangeListener(changed -> {
             if (body == changed && level instanceof ServerLevel && !isRemoved()) sync();
         });
     }

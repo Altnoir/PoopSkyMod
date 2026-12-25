@@ -1,86 +1,99 @@
 package com.altnoir.poopsky.compat.farmersdelight;
 
-import com.altnoir.abysslib.AbyssLib;
-import com.altnoir.abysslib.reginth.providers.ReginthRecipeProvider;
 import com.altnoir.poopsky.compat.PoMods;
-import com.altnoir.poopsky.impl.PoTags;
-import com.altnoir.poopsky.init.PoBlocks;
-import com.altnoir.poopsky.init.PoItems;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.ItemLike;
-import vectorwing.farmersdelight.client.recipebook.CookingPotRecipeBookTab;
-import vectorwing.farmersdelight.common.registry.ModItems;
-import vectorwing.farmersdelight.common.tag.CommonTags;
-import vectorwing.farmersdelight.data.builder.CookingPotRecipeBuilder;
-import vectorwing.farmersdelight.data.builder.CuttingBoardRecipeBuilder;
 
-public class FarmersDelightRecipeGen {
+import java.util.Arrays;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
-    public static void buildRecipes(RecipeOutput output) {
-        CookingPotRecipeBuilder.cookingPotRecipe(PoItems.POOP_VEGETABLE_STICKS.get(), 1, 100, 0.35F)
-                .addIngredient(CommonTags.Items.CROPS_CABBAGE)
-                .addIngredient(PoItems.POOP.get())
-                .setRecipeBookTab(CookingPotRecipeBookTab.MEALS)
-                .unlockedBy(getItemName(PoItems.POOP.get()), has(PoItems.POOP.get()))
-                .save(output, loc("cooking/poop_vegetable_sticks"));
+public final class FarmersDelightRecipeGen implements DataProvider {
+    private final PackOutput.PathProvider output;
 
-        CookingPotRecipeBuilder.cookingPotRecipe(PoItems.POOP_SOUP.get(), 1, 200, 1.0F, Items.BOWL)
-                .addIngredient(PoItems.POOP.get())
-                .addIngredient(PoTags.Items.MAGGOTS)
-                .addIngredient(PoItems.URINE_BOTTLE.get())
-                .setRecipeBookTab(CookingPotRecipeBookTab.MEALS)
-                .unlockedBy(getItemName(PoItems.POOP.get()), has(PoItems.POOP.get()))
-                .save(output, loc("cooking/poop_soup"));
-
-        CookingPotRecipeBuilder.cookingPotRecipe(PoItems.POOP_DUMPLINGS.get(), 1, 80, 0.35F)
-                .addIngredient(ItemTags.LEAVES)
-                .addIngredient(PoItems.POOP_BALL.get())
-                .setRecipeBookTab(CookingPotRecipeBookTab.MEALS)
-                .unlockedBy("has_poop_ball", has(PoItems.POOP_BALL.get()))
-                .save(output, loc("cooking/poop_dumplings"));
-
-        CuttingBoardRecipeBuilder.cuttingRecipe(
-                        Ingredient.of(PoItems.POOBURGER_MEAT.get()),
-                        Ingredient.of(CommonTags.Items.TOOLS_KNIFE),
-                        PoItems.POOP_PASTA.get(), 2)
-                .unlockedBy(getItemName(PoItems.POOBURGER_MEAT.get()), has(PoItems.POOBURGER_MEAT.get()))
-                .save(output, loc("cutting/poop_pasta"));
-
-        CuttingBoardRecipeBuilder.cuttingRecipe(
-                        Ingredient.of(PoItems.POP_TNT_MINECART.get()),
-                        Ingredient.of(ItemTags.HOES),
-                        Items.MINECART, 1)
-                .addResult(PoBlocks.POP)
-                .unlockedBy(getItemName(PoItems.POP_TNT_MINECART.get()), has(PoItems.POP_TNT_MINECART.get()))
-                .save(output, loc("cutting/poop_tnt_minecart"));
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModItems.ORGANIC_COMPOST.get())
-                .requires(ItemTags.DIRT)
-                .requires(PoItems.POOP.get())
-                .requires(PoItems.POOP.get())
-                .requires(PoItems.POOP.get())
-                .requires(PoItems.POOP.get())
-                .unlockedBy(getItemName(PoItems.POOP.get()), has(PoItems.POOP.get()))
-                .save(output, loc("organic_compost_from_poop"));
+    public FarmersDelightRecipeGen(PackOutput output) {
+        this.output = output.createPathProvider(PackOutput.Target.DATA_PACK, "recipe");
     }
 
-    public static String getItemName(ItemLike itemLike) {
-        return ReginthRecipeProvider.getItemName(itemLike);
+    @Override
+    public String getName() {
+        return "PoopSky Farmer's Delight recipes";
     }
 
-    private static Criterion<InventoryChangeTrigger.TriggerInstance> has(ItemLike itemLike) {
-        return ReginthRecipeProvider.has(itemLike);
+    @Override
+    public CompletableFuture<?> run(CachedOutput cache) {
+        var recipes = Map.of(
+                "cooking/poop_vegetable_sticks", cooking("poopsky:poop_vegetable_sticks", 100, 0.35F, false,
+                        "#c:crops/cabbage", "poopsky:poop"),
+                "cooking/poop_soup", cooking("poopsky:poop_soup", 200, 1.0F, true,
+                        "poopsky:poop", "#poopsky:maggots", "poopsky:urine_bottle"),
+                "cooking/poop_dumplings", cooking("poopsky:poop_dumplings", 80, 0.35F, false,
+                        "#minecraft:leaves", "poopsky:poop_ball"),
+                "cutting/poop_pasta", cutting("poopsky:pooburger_meat", "#c:tools/knife",
+                        stack("poopsky:poop_pasta", 2)),
+                "cutting/poop_tnt_minecart", cutting("poopsky:pop_tnt_minecart", "#minecraft:hoes",
+                        stack("minecraft:minecart", 1), stack("poopsky:poop_tnt", 1)),
+                "organic_compost_from_poop", organicCompost());
+        return CompletableFuture.allOf(recipes.entrySet().stream().map(entry ->
+                DataProvider.saveStable(cache, entry.getValue(),
+                        output.json(Identifier.fromNamespaceAndPath(PoMods.FARMERSDELIGHT.id(), entry.getKey()))))
+                .toArray(CompletableFuture[]::new));
     }
 
-    public static Identifier loc(String path) {
-        return AbyssLib.modloc(PoMods.FARMERSDELIGHT.id(), path);
+    private static JsonObject cooking(String result, int time, float experience, boolean bowl, String... ingredients) {
+        var recipe = recipe("farmersdelight:cooking", ingredients);
+        recipe.addProperty("cookingtime", time);
+        recipe.addProperty("experience", experience);
+        recipe.addProperty("recipe_book_tab", "meals");
+        if (bowl) recipe.add("container", stack("minecraft:bowl", 1));
+        recipe.add("result", stack(result, 1));
+        return recipe;
+    }
+
+    private static JsonObject cutting(String ingredient, String tool, JsonObject... results) {
+        var recipe = recipe("farmersdelight:cutting", ingredient);
+        recipe.addProperty("tool", tool);
+        var output = new JsonArray();
+        for (var result : results) {
+            var entry = new JsonObject();
+            entry.add("item", result);
+            output.add(entry);
+        }
+        recipe.add("result", output);
+        return recipe;
+    }
+
+    private static JsonObject organicCompost() {
+        var recipe = recipe("minecraft:crafting_shapeless", "#minecraft:dirt", "poopsky:poop", "poopsky:poop",
+                "poopsky:poop", "poopsky:poop");
+        recipe.addProperty("category", "building");
+        recipe.add("result", stack("farmersdelight:organic_compost", 1));
+        return recipe;
+    }
+
+    private static JsonObject recipe(String type, String... ingredients) {
+        var recipe = new JsonObject();
+        var condition = new JsonObject();
+        condition.addProperty("type", "neoforge:mod_loaded");
+        condition.addProperty("modid", PoMods.FARMERSDELIGHT.id());
+        var conditions = new JsonArray();
+        conditions.add(condition);
+        recipe.add("neoforge:conditions", conditions);
+        recipe.addProperty("type", type);
+        var inputs = new JsonArray();
+        Arrays.stream(ingredients).forEach(inputs::add);
+        recipe.add("ingredients", inputs);
+        return recipe;
+    }
+
+    private static JsonObject stack(String id, int count) {
+        var stack = new JsonObject();
+        stack.addProperty("id", id);
+        if (count != 1) stack.addProperty("count", count);
+        return stack;
     }
 }

@@ -1,11 +1,7 @@
 package com.altnoir.poopsky.content.entity.renderer;
 
-import com.altnoir.poopsky.PoopSky;
-import com.mojang.datafixers.util.Pair;
 import com.altnoir.abysslib.reginth.util.nullness.NonNullFunction;
-import net.minecraft.client.model.object.boat.BoatModel;
-import net.minecraft.client.model.ChestBoatModel;
-import net.minecraft.client.model.ListModel;
+import com.altnoir.poopsky.PoopSky;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.BoatRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;

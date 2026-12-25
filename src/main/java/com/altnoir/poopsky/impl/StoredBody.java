@@ -1,39 +1,51 @@
 package com.altnoir.poopsky.impl;
 
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.nbt.NbtOps;
 import com.altnoir.poopsky.compat.curios.CloneAccessories;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public final class StoredBody extends SimpleContainer {
     public static final int SIZE = 41;
     private final CompoundTag stats;
     private final ListTag accessories;
     private final int selected;
+    private Consumer<StoredBody> changeListener;
+
+    public void setChangeListener(Consumer<StoredBody> listener) {
+        changeListener = listener;
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        if (changeListener != null) changeListener.accept(this);
+    }
 
     public StoredBody() {
         this(new CompoundTag());
@@ -68,15 +80,15 @@ public final class StoredBody extends SimpleContainer {
         tag.put("Effects", effects);
         ListTag accessories = new ListTag();
         CloneAccessories.slots(player).forEach((key, handler) -> {
-            for (int i = 0; i < handler.getSlots(); i++) {
-                ItemStack stack = handler.getStackInSlot(i);
+            for (int i = 0; i < handler.size(); i++) {
+                ItemStack stack = handler.getResource(i).toStack(handler.getAmountAsInt(i));
                 if (stack.isEmpty()) continue;
                 CompoundTag entry = new CompoundTag();
                 entry.putString("Group", key);
                 entry.putInt("Slot", i);
                 entry.store("Item", ItemStack.CODEC, player.registryAccess().createSerializationContext(NbtOps.INSTANCE), stack);
                 accessories.add(entry);
-                handler.setStackInSlot(i, ItemStack.EMPTY);
+                handler.set(i, ItemResource.EMPTY, 0);
             }
         });
         tag.put("Accessories", accessories);
@@ -128,12 +140,14 @@ public final class StoredBody extends SimpleContainer {
         for (Tag raw : accessories) {
             CompoundTag entry = (CompoundTag) raw;
             ItemStack stack = entry.read("Item", ItemStack.OPTIONAL_CODEC, player.registryAccess().createSerializationContext(NbtOps.INSTANCE)).orElse(ItemStack.EMPTY);
+            if (stack.isEmpty()) continue;
             var handler = slots.get(entry.getStringOr("Group", ""));
             int index = entry.getIntOr("Slot", 0);
-            if (handler != null && index >= 0 && index < handler.getSlots() && handler.getStackInSlot(index).isEmpty()
-                    && handler.isItemValid(index, stack)) {
-                handler.setStackInSlot(index, stack);
-            } else if (!stack.isEmpty()) {
+            ItemResource resource = ItemResource.of(stack);
+            if (handler != null && index >= 0 && index < handler.size() && handler.getResource(index).isEmpty()
+                    && handler.isValid(index, resource)) {
+                handler.set(index, resource, stack.getCount());
+            } else {
                 overflow.add(stack);
             }
         }

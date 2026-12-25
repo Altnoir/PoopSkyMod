@@ -5,37 +5,18 @@
     "amount": 8000,
     "id": "poopsky:urine"
   },
-  "input": {
-    "item": "minecraft:stick"
-  },
+  "input": "minecraft:stick",
   "pedestals": [
-    {
-      "item": "poopsky:fly"
-    },
-    {
-      "item": "minecraft:breeze_rod"
-    },
-    {
-      "item": "minecraft:breeze_rod"
-    },
-    {
-      "item": "poopsky:ominous_filthy_ingot"
-    },
-    {
-      "item": "poopsky:ominous_filthy_ingot"
-    },
-    {
-      "item": "poopsky:ominous_filthy_ingot"
-    },
-    {
-      "item": "minecraft:breeze_rod"
-    },
-    {
-      "item": "minecraft:breeze_rod"
-    }
+    "poopsky:fly",
+    "minecraft:breeze_rod",
+    "minecraft:breeze_rod",
+    "poopsky:ominous_filthy_ingot",
+    "poopsky:ominous_filthy_ingot",
+    "poopsky:ominous_filthy_ingot",
+    "minecraft:breeze_rod",
+    "minecraft:breeze_rod"
   ],
   "result": {
-    "count": 1,
     "id": "poopsky:toilet_plug"
   }
 }

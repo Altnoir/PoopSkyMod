@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "minecraft:golden_apple"
-    },
-    "G": {
-      "item": "minecraft:glass"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "P": {
-      "item": "poopsky:poop_block"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    }
+    "A": "minecraft:golden_apple",
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot",
+    "P": "poopsky:poop_block",
+    "R": "minecraft:redstone"
   },
   "pattern": [
     "IRI",
@@ -24,7 +14,6 @@
     "IPI"
   ],
   "result": {
-    "count": 1,
     "id": "poopsky:regeneration_chamber"
   }
 }

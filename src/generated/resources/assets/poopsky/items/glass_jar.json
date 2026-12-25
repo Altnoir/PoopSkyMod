@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "poopsky:block/glass_jar",
+    "model": {
+      "type": "poopsky:glass_jar"
+    }
+  }
+}

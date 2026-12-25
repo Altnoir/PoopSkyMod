@@ -6,6 +6,7 @@ import com.altnoir.poopsky.game.client.ClientGame;
 import com.altnoir.poopsky.game.model.StarMergeGameState;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -39,7 +40,7 @@ public final class ClientStarMergeGame extends ClientGame {
     private static void tile(GuiGraphicsExtractor graphics, int rank, int x, int y, int size) {
         int u = (rank - 1) % 4 * TILE_SIZE;
         int v = (rank - 1) / 4 * TILE_SIZE;
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TILES, x, y, (float) u, (float) v, size, size, TILE_SIZE, TILE_SIZE, 128, 96);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TILES, x, y, (float) u, (float) v, size, size, TILE_SIZE, TILE_SIZE, 128, 96);
     }
 
     @Override

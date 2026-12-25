@@ -145,7 +145,7 @@ final class PoBlockRegistration {
     static <T extends Block> BlockBuilder<T, Reginth> block(
             String name, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<ReginthBlockLootTables, T> loot
     ) {
-        return REGISTRATE.block(name, factory)
+        return REGISTRATE.block(name, properties -> PoBlocks.createBlock(name, factory, properties))
                 .blockstate(() -> NonNullBiConsumer.noop())
                 .loot(loot);
     }
@@ -171,7 +171,7 @@ final class PoBlockRegistration {
     }
 
     private static BlockBehaviour.Properties familyProperties(Block base) {
-        return BlockBehaviour.Properties.ofFullCopy(base)
+        return PoBlocks.registeredProperties(BlockBehaviour.Properties.ofFullCopy(base))
                 .isValidSpawn(PoBlockRegistration::defaultSpawnable);
     }
 

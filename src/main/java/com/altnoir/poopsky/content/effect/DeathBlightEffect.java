@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.effect;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,7 +11,7 @@ public class DeathBlightEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(net.minecraft.server.level.ServerLevel level, LivingEntity livingEntity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity livingEntity, int amplifier) {
         livingEntity.hurt(livingEntity.damageSources().wither(), 2.0F + amplifier);
         return true;
     }
