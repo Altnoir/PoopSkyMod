@@ -26,6 +26,24 @@ public final class LangGen {
         provider.add("item.poopsky.meal.single", "%s Meal");
         provider.add("item.poopsky.meal.pair", "%1$s and %2$s Meal");
         LangGen.provider = provider;
+        provider.add("gui.poopsky.worm.hint", "Right-click the output port, then sneak-right-click the input port");
+        provider.add("gui.poopsky.worm.start", "Start %s · Sneak right-click to link, aim at air to cancel");
+        provider.add("gui.poopsky.worm.invalid", "Check ports, duplicate links and range (%s blocks max.)");
+        provider.add("gui.poopsky.worm.allow", "Allow list");
+        provider.add("gui.poopsky.worm.deny", "Deny list");
+        provider.add("gui.poopsky.worm.reverse", "Reverse");
+        provider.add("gui.poopsky.worm.clear", "Clear filters");
+        provider.add("tooltip.poopsky.clay_figure.bound", "Bound to: %s");
+        provider.add("container.poopsky.clone", "%s's body");
+        provider.add("message.poopsky.chamber.empty", "No bodies available.");
+        provider.add("message.poopsky.chamber.unavailable", "Check the target body and the space outside its chamber.");
+        provider.add("message.poopsky.chamber.insert", "Right-click with a Clay Figure to insert it.");
+        provider.add("message.poopsky.chamber.cancel", "Clay Figure returned. Charge lost.");
+        provider.add("message.poopsky.chamber.status", "%s · Charge %s/%s FE · %s%%");
+        provider.add("message.poopsky.chamber.return", "Consciousness transferred. Clones remaining: %s");
+        provider.add("poopsky.configuration.regenerationChamberEnergy", "Energy per clone (FE)");
+        provider.add("poopsky.configuration.regenerationChamberAllowHardcore", "Allow clones in Hardcore");
+        provider.add("poopsky.configuration.regenerationChamberCrossDimension", "Allow cross-dimensional recovery");
         addAdvancements();
         addToiletTypes();
         addFlyTypes();
@@ -431,6 +449,16 @@ public final class LangGen {
         provider.add("container.poopsky.breeding_chest", "Breeding Box");
         provider.add("container.poopsky.flush_toilet", "Flush Toilet");
         provider.add("container.poopsky.portable_toilet", "Portable Toilet");
+        provider.add("gui.poopsky.penrose_receiver.progress", "Total");
+        provider.add("gui.poopsky.penrose_receiver.stage_progress", "Stage");
+        provider.add("gui.poopsky.penrose_receiver.complete", "Complete");
+        provider.add("gui.poopsky.penrose_receiver.black_hole_missing", "Black hole not found");
+        provider.add("gui.poopsky.penrose_receiver.part.frame", "Frame");
+        provider.add("gui.poopsky.penrose_receiver.part.membrane", "Structural membrane %s/%s");
+        provider.add("gui.poopsky.penrose_receiver.part.ring", "Twin outer rings");
+        provider.add("gui.poopsky.penrose_receiver.generation", "Generation");
+        provider.add("gui.poopsky.penrose_receiver.output", "Usage");
+        provider.add("message.poopsky.penrose_receiver.incomplete", "The Penrose Receiver is incomplete or some parts are unloaded.");
 
         // Painting
         provider.add("painting.poopsky.poop.title", "Poop");
@@ -576,6 +604,7 @@ public final class LangGen {
     }
 
     private static void addConfigs() {
+        provider.add("config.jade.plugin_poopsky.penrose_receiver", "Penrose Receiver");
         provider.add("config.jade.plugin_poopsky.cobblestoner_output", "Cobblestoner Output");
         provider.add("config.jade.plugin_poopsky.meal_plate_contents", "Meal Plate Contents");
         addConfig("title", "%s Options");

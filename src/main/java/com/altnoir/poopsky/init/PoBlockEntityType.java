@@ -51,6 +51,26 @@ public class PoBlockEntityType {
             .validBlock(PoBlocks.OMINOUS_ALTAR)
             .register();
 
+    public static final BlockEntityEntry<AnusBlockEntity> ANUS = REGISTRATE
+            .<AnusBlockEntity>blockEntity("anus", (type, pos, state) -> new AnusBlockEntity(pos, state))
+            .validBlock(PoBlocks.ANUS)
+            .register();
+
+    public static final BlockEntityEntry<RegenerationChamberBlockEntity> REGENERATION_CHAMBER = REGISTRATE
+            .<RegenerationChamberBlockEntity>blockEntity("regeneration_chamber", (type, pos, state) -> new RegenerationChamberBlockEntity(pos, state))
+            .validBlock(PoBlocks.REGENERATION_CHAMBER)
+            .register();
+
+    public static final BlockEntityEntry<BlackHoleBlockEntity> BLACK_HOLE = REGISTRATE
+            .<BlackHoleBlockEntity>blockEntity("black_hole", (type, pos, state) -> new BlackHoleBlockEntity(pos, state))
+            .validBlock(PoBlocks.BLACK_HOLE)
+            .register();
+
+    public static final BlockEntityEntry<PenroseReceiverBlockEntity> PENROSE_RECEIVER = REGISTRATE
+            .<PenroseReceiverBlockEntity>blockEntity("penrose_receiver", (type, pos, state) -> new PenroseReceiverBlockEntity(pos, state))
+            .validBlock(PoBlocks.PENROSE_RECEIVER)
+            .register();
+
     public static final BlockEntityEntry<MaggotsChunkLoaderBlockEntity> MAGGOTS_CHUNK_LOADER = REGISTRATE
             .<MaggotsChunkLoaderBlockEntity>blockEntity("maggots_chunk_loader", (type, pos, state) -> new MaggotsChunkLoaderBlockEntity(pos, state))
             .validBlock(PoBlocks.MAGGOTS_CHUNK_LOADER)

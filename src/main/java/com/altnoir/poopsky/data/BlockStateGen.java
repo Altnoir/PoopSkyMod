@@ -820,6 +820,23 @@ public class BlockStateGen extends ReginthBlockstateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+        var port = models().withExistingParent("anus", mcLoc("block/block"))
+                .texture("skin", modLoc("block/anus"))
+                .texture(PARTICLE, "#skin")
+                .element().from(4, 0, 4).to(12, AnusBlock.DEPTH, 12)
+                .allFaces((direction, face) -> face.texture("#skin"))
+                .end();
+        directionalBlock(PoBlocks.ANUS.get(), port);
+        itemModels().withExistingParent(getItemPath(PoBlocks.ANUS.get()), port.getLocation())
+                .transforms()
+                .transform(ItemDisplayContext.GUI)
+                .rotation(50, 225, 0)
+                .translation(0, 5, 0)
+                .scale(1.25F)
+                .end()
+                .end();
+        regenerationChamber();
+        simpleBlock(PoBlocks.BLACK_HOLE.get(), models().getBuilder("black_hole").texture("particle", modLoc("item/black_hole")));
         poopBlock();
         poopWoodSet();
         poopDecoSet();
@@ -1217,6 +1234,59 @@ public class BlockStateGen extends ReginthBlockstateProvider {
 
     private void simpleBlockItems(Block... blocks) {
         Arrays.stream(blocks).forEach(block -> simpleBlockItem(block, blockModel(block)));
+    }
+
+    private void regenerationChamber() {
+        Block block = PoBlocks.REGENERATION_CHAMBER.get();
+        BlockModelBuilder lower = chamberFrame("regeneration_chamber_lower", true, false);
+        BlockModelBuilder upper = chamberFrame("regeneration_chamber_upper", false, true);
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(RegenerationChamberBlock.HALF) == DoubleBlockHalf.UPPER ? upper : lower)
+                .rotationY(horizontalRotation(state.getValue(RegenerationChamberBlock.FACING)))
+                .build());
+        itemModels().withExistingParent(getItemPath(block), chamberFrame("regeneration_chamber", true, true).getLocation())
+                .transforms()
+                .transform(ItemDisplayContext.GUI)
+                .rotation(20, 210, 0)
+                .translation(0, -3, 0)
+                .scale(0.39F)
+                .end()
+                .end();
+    }
+
+    private BlockModelBuilder chamberFrame(String name, boolean bottom, boolean top) {
+        BlockModelBuilder model = models().withExistingParent(name, mcLoc("block/block"))
+                .renderType("cutout")
+                .texture("particle", mcLoc("block/polished_deepslate"))
+                .texture("frame", mcLoc("block/netherite_block"))
+                .texture("rim", mcLoc("block/iron_block"))
+                .texture("pipe", mcLoc("block/oxidized_copper"))
+                .texture("glass", mcLoc("block/glass"));
+        int h = bottom && top ? 32 : 16;
+        int min = bottom ? 3 : 0;
+        int max = top ? h - 3 : h;
+        if (bottom) {
+            chamberBox(model, "frame", 0, 0, 0, 16, 2, 16);
+            chamberBox(model, "rim", 1, 2, 1, 15, 3, 15);
+        }
+        if (top) {
+            chamberBox(model, "frame", 0, h - 2, 0, 16, h, 16);
+            chamberBox(model, "rim", 1, h - 3, 1, 15, h - 2, 15);
+        }
+        for (int x : new int[]{0, 14}) {
+            chamberBox(model, "frame", x, min, 1, x + 2, max, 3);
+            chamberBox(model, "frame", x, min, 13, x + 2, max, 15);
+            chamberBox(model, "pipe", x, min, 7, x + 2, max, 9);
+        }
+        chamberBox(model, "glass", 1, min, 1.1F, 15, max, 14.9F);
+        chamberBox(model, "pipe", 6, min, 15, 10, max, 16);
+        return model;
+    }
+
+    private void chamberBox(BlockModelBuilder model, String texture, float x, float y, float z, float u, float v, float w) {
+        model.element().from(x, y, z).to(u, v, w)
+                .allFaces((direction, face) -> face.texture("#" + texture).uvs(0, 0, 16, 16))
+                .end();
     }
 
     private int horizontalRotation(Direction direction) {

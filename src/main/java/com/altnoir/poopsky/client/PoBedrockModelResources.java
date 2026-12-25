@@ -17,12 +17,15 @@ public final class PoBedrockModelResources {
     public static final ResourceLocation POP_CHICKEN_MODEL = PoopSky.loc("pop_chicken.geo");
     public static final ResourceLocation DUNG_BEETLE_MODEL = PoopSky.loc("dung_beetle.geo");
     public static final ResourceLocation TOILET_PLUG_MODEL = PoopSky.loc("toilet_plug.geo");
+    public static final ResourceLocation PENROSE_RING = PoopSky.loc("penrose_ring.geo");
 
     private PoBedrockModelResources() {
     }
 
     public static void onRegisterV2BedrockResources(RegisterV2BedrockResourcesEvent event) {
         event.treeModel(FLUSH_TOILET_CART)
+                .register();
+        event.treeModel(PENROSE_RING)
                 .register();
         event.bakedModel(GACHAPON)
                 .register();

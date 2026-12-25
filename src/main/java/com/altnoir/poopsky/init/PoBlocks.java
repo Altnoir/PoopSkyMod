@@ -327,6 +327,44 @@ public class PoBlocks {
                     .strength(3.5F, 6.0F)
                     .sound(SoundType.NETHERITE_BLOCK)
                     .requiresCorrectToolForDrops().noOcclusion()));
+    public static final BlockEntry<AnusBlock> ANUS = registerBlockWithItem(
+            block("anus", props -> new AnusBlock(BlockBehaviour.Properties.of()
+                    .strength(0.4F)
+                    .sound(SoundType.SLIME_BLOCK)
+                    .noCollission()
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)), ReginthBlockLootTables::dropSelf)
+                    .lang("anus"),
+            DEFAULT_STACK_SIZE, BlockItem::new, Placement.FUNCTIONAL_BLOCKS);
+
+    public static final BlockEntry<RegenerationChamberBlock> REGENERATION_CHAMBER = registerBlock("regeneration_chamber",
+            props -> new RegenerationChamberBlock(BlockBehaviour.Properties.of()
+                    .dynamicShape()
+                    .strength(3.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)),
+            (loot, block) -> loot.add(block, loot.createDoorTable(block)));
+
+    public static final BlockEntry<BlackHoleBlock> BLACK_HOLE = registerBlock("black_hole",
+            props -> new BlackHoleBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(3.0F, 6.0F)
+                    .sound(BlackHoleBlock.SOUND_TYPE)
+                    .noCollission()
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isValidSpawn((state, level, pos, type) -> false)
+                    .pushReaction(PushReaction.BLOCK)));
+    public static final BlockEntry<PenroseReceiverBlock> PENROSE_RECEIVER = registerBlockWithItem("penrose_receiver", DEFAULT_STACK_SIZE,
+            props -> new PenroseReceiverBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isValidSpawn((state, level, pos, type) -> false)
+                    .pushReaction(PushReaction.BLOCK)),
+            ReginthBlockLootTables::dropSelf, PenroseReceiverItem::new);
     public static final BlockEntry<PedestalBlock> PEDESTAL = registerBlock("pedestal",
             props -> new PedestalBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_GREEN)
@@ -888,6 +926,11 @@ public class PoBlocks {
     }
 
     public static void register() {
+        var oldPort = PoopSky.loc("roundworm_connector");
+        BuiltInRegistries.BLOCK.addAlias(oldPort, ANUS.getId());
+        BuiltInRegistries.ITEM.addAlias(oldPort, ANUS.getId());
+        BuiltInRegistries.BLOCK_ENTITY_TYPE.addAlias(oldPort, ANUS.getId());
+
         BuiltInRegistries.BLOCK.addAlias(
                 PoopSky.loc("tile_block"),
                 PoopSky.loc("cyan_tile_block")

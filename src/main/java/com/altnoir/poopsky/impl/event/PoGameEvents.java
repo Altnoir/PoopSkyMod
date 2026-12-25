@@ -15,7 +15,9 @@ import com.altnoir.poopsky.content.item.p.SnailShellItem;
 import com.altnoir.poopsky.content.item.p.TimeBellItem;
 import com.altnoir.poopsky.content.villager.PVillagerBehaviors;
 import com.altnoir.poopsky.content.villager.PVillagerTrades;
+import com.altnoir.poopsky.impl.PenroseReceiverCleanup;
 import com.altnoir.poopsky.impl.PoAnimationSavedData;
+import com.altnoir.poopsky.impl.VoidBlackHoleSavedData;
 import com.altnoir.poopsky.impl.command.PoCommands;
 import com.altnoir.poopsky.impl.network.PlayAnimationPayload;
 import com.altnoir.poopsky.impl.network.PoAnimation;
@@ -46,6 +48,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -105,6 +108,7 @@ public class PoGameEvents {
         gameEventBus.addListener(PoGameEvents::onMobEffectApplicable);
         gameEventBus.addListener(PoGameEvents::onEntityTick);
         gameEventBus.addListener(PoGameEvents::onPigstyPigTick);
+        gameEventBus.addListener(PoGameEvents::onPenroseMaterialTick);
         gameEventBus.addListener(PoGameEvents::onFinalizeSpawn);
         gameEventBus.addListener(PoGameEvents::onLivingDeath);
         gameEventBus.addListener(PoGameEvents::onBonemeal);
@@ -116,6 +120,7 @@ public class PoGameEvents {
         gameEventBus.addListener(PoGameEvents::onPlayerTick);
         gameEventBus.addListener(PoGameEvents::onDiskEquipped);
         gameEventBus.addListener(PoGameEvents::onServerTick);
+        gameEventBus.addListener(PenroseReceiverCleanup::cleanLoadedParts);
         gameEventBus.addListener(PoGameEvents::onChunkLoad);
         gameEventBus.addListener(PoGameEvents::onChunkUnload);
         gameEventBus.addListener(PoCommands::register);
@@ -266,6 +271,18 @@ public class PoGameEvents {
         if (event.getEntity() instanceof Pig pig) PigstyBlock.tickPig(pig);
     }
 
+    public static void onPenroseMaterialTick(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ItemEntity item) || !item.isAlive()
+                || !(item.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
+                || item.getY() > level.getMinBuildHeight() - VoidBlackHoleSavedData.VOID_TRIGGER_DEPTH
+                || !item.getItem().is(PoItems.PENROSE_MATERIAL.get())) {
+            return;
+        }
+        if (VoidBlackHoleSavedData.get(level.getServer()).absorbPenroseMaterials(item.getItem().getCount())) {
+            item.discard();
+        }
+    }
+
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
         if (event.getLevel().isClientSide() || !Config.desperateWorld) return;
         Mob mob = event.getEntity();
@@ -314,7 +331,9 @@ public class PoGameEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         TimeBellItem.onLogin(player);
-        ServerLevel overworld = Objects.requireNonNull(player.getServer()).overworld();
+        var server = Objects.requireNonNull(player.getServer());
+        PacketDistributor.sendToPlayer(player, VoidBlackHoleSavedData.get(server).createPayload());
+        ServerLevel overworld = server.overworld();
         if (!(overworld.getChunkSource().getGenerator() instanceof PoVoidChunkGenerator)) return;
 
         PoAnimationSavedData legacy = PoAnimationSavedData.get(overworld);

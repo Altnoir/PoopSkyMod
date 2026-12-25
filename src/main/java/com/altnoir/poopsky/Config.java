@@ -93,6 +93,16 @@ public class Config {
     private static final ModConfigSpec.BooleanValue FREEZE_FILTER = booleanOption("timeStop", "freezeFilter", true,
             "Whether to Disable the freeze filter");
 
+    public static final ModConfigSpec.IntValue CLONE_ENERGY = BUILDER
+            .translation("poopsky.configuration.regenerationChamberEnergy")
+            .defineInRange("regenerationChamberEnergy", 1_536_000, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.BooleanValue CLONE_HARDCORE = BUILDER
+            .translation("poopsky.configuration.regenerationChamberAllowHardcore")
+            .define("regenerationChamberAllowHardcore", true);
+    public static final ModConfigSpec.BooleanValue CLONE_DIMENSIONS = BUILDER
+            .translation("poopsky.configuration.regenerationChamberCrossDimension")
+            .define("regenerationChamberCrossDimension", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     public static void onLoad(ModConfig config) {

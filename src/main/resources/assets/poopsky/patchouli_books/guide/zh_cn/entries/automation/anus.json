@@ -1,0 +1,39 @@
+{
+  "name": "anus 与管道",
+  "icon": "poopsky:anus",
+  "category": "poopsky:automation",
+  "read_by_default": false,
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:anus",
+      "text": "在两台机器上各贴一个 anus。箱子等能打开的方块需要潜行放置。两端相距不能超过 24 格。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "从哪来，到哪去",
+      "text": "手持管道右击输出接口，再潜行右击输入接口。每条连接消耗一个管道。$(br2)起点会保留，可以继续连接其他终点。潜行右击空气取消选择。每个接口最多连接 16 条管道，三种管道可以共用同一个接口。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:item_roundworm",
+      "text": "每条线路每秒从一个物品栏槽位搬走至多一整组，装不下的留在原槽。搬运蛆沿微光路径每秒爬 2 格。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:fluid_roundworm",
+      "text": "蛔虫管道随流体染色。停止输送后，颜色从输出端开始退去。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:energy_roundworm",
+      "text": "大肠管道输送能量。红色脉冲越密，输送越忙。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "调整连接",
+      "text": "空手右击接口。在预览中按住左键拖动可旋转视角，滚轮缩放。点击容器或翻页选择连接，点击连线反转传输方向。$(br2)每条物品或流体管道的两端共用一份黑白名单。点击背包中的物品或装有流体的容器添加条件，点击过滤槽移除。"
+    }
+  ]
+}

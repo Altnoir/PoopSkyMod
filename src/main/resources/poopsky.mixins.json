@@ -9,12 +9,16 @@
     "FishingHookMixin",
     "LivingEntityMixin",
     "NoiseBasedChunkGeneratorMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerPlayerMixin",
     "TradeWithVillagerMixin",
     "VillagerMixin"
   ],
   "client": [
     "ClientPacketListenerMixin",
-    "HumanoidArmorLayerMixin"
+    "HumanoidArmorLayerMixin",
+    "LocalPlayerMixin",
+    "TransferCameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1

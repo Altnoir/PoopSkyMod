@@ -1,6 +1,8 @@
 package com.altnoir.poopsky.compat.jade;
 
 import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.content.block.entity.PenroseReceiverBlockEntity;
+import com.altnoir.poopsky.content.block.p.PenroseReceiverBlock;
 import com.altnoir.poopsky.content.block.entity.CobblestonerBlockEntity;
 import com.altnoir.poopsky.content.block.p.CobblestonerBlock;
 import com.altnoir.poopsky.content.block.p.MealPlateBlock;
@@ -17,7 +19,13 @@ public final class PoJadePlugin implements IWailaPlugin, IBlockComponentProvider
     private static final ResourceLocation UID = PoopSky.loc("cobblestoner_output");
 
     @Override
+    public void register(IWailaCommonRegistration registration) {
+        registration.registerBlockDataProvider(PenroseJadeProvider.INSTANCE, PenroseReceiverBlockEntity.class);
+    }
+
+    @Override
     public void registerClient(IWailaClientRegistration registration) {
+        registration.registerBlockComponent(PenroseJadeProvider.INSTANCE, PenroseReceiverBlock.class);
         registration.registerBlockComponent(this, CobblestonerBlock.class);
         var mealPlate = new MealPlateProvider();
         registration.registerBlockComponent(mealPlate, MealPlateBlock.class);

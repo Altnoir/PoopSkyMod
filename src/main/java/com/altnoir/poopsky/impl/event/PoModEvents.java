@@ -3,10 +3,13 @@ package com.altnoir.poopsky.impl.event;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.entity.MaggotsChunkLoaderBlockEntity;
+import com.altnoir.poopsky.content.block.entity.RegenerationChamberBlockEntity;
+import com.altnoir.poopsky.content.block.p.RegenerationChamberBlock;
 import com.altnoir.poopsky.content.entity.p.*;
 import com.altnoir.poopsky.impl.DataGenerators;
 import com.altnoir.poopsky.impl.network.PoNetworking;
 import com.altnoir.poopsky.init.PoBlockEntityType;
+import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoEntityType;
 import com.altnoir.poopsky.init.PoItems;
 import net.minecraft.core.Direction;
@@ -16,6 +19,7 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -69,6 +73,15 @@ public class PoModEvents {
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, entity, side) -> {
+            var lower = state.getValue(RegenerationChamberBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+            return level.getBlockEntity(lower) instanceof RegenerationChamberBlockEntity chamber ? chamber : null;
+        }, PoBlocks.REGENERATION_CHAMBER.get());
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                PoBlockEntityType.PENROSE_RECEIVER.get(),
+                (receiver, side) -> receiver.canOutput(side) ? receiver : null
+        );
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 PoBlockEntityType.FECES.get(),

@@ -61,6 +61,37 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
     @Override
     protected void buildRecipes(@NotNull RecipeOutput recipeOutput) {
         this.registries = this.registriesFuture.join();
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoBlocks.ANUS.get(), 2)
+                .requires(PoItems.ROUNDWORM.get())
+                .requires(Items.IRON_INGOT)
+                .unlockedBy("has_roundworm", has(PoItems.ROUNDWORM.get()))
+                .save(recipeOutput);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoItems.ITEM_ROUNDWORM.get())
+                .requires(PoItems.MAGGOTS_SEEDS.get())
+                .requires(Items.CHEST)
+                .unlockedBy("has_maggot", has(PoItems.MAGGOTS_SEEDS.get()))
+                .save(recipeOutput);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoItems.FLUID_ROUNDWORM.get())
+                .requires(PoItems.ROUNDWORM.get())
+                .requires(Items.GLASS_BOTTLE)
+                .unlockedBy("has_roundworm", has(PoItems.ROUNDWORM.get()))
+                .save(recipeOutput);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, PoItems.ENERGY_ROUNDWORM.get())
+                .requires(PoItems.ROUNDWORM.get())
+                .requires(Items.REDSTONE)
+                .unlockedBy("has_roundworm", has(PoItems.ROUNDWORM.get()))
+                .save(recipeOutput);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PoBlocks.REGENERATION_CHAMBER)
+                .pattern("IRI")
+                .pattern("GAG")
+                .pattern("IPI")
+                .define('I', Items.IRON_INGOT)
+                .define('R', Items.REDSTONE)
+                .define('G', Blocks.GLASS)
+                .define('A', Items.GOLDEN_APPLE)
+                .define('P', PoBlocks.POOP_BLOCK)
+                .unlockedBy("has_poop_block", has(PoBlocks.POOP_BLOCK))
+                .save(recipeOutput);
         buildSmeltingRecipes(recipeOutput);
         buildItemRecipes(recipeOutput);
         buildMaggotDyeRecipes(recipeOutput);
@@ -787,6 +818,11 @@ public class RecipeGen extends ReginthRecipeProvider implements IConditionBuilde
                         Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART, Items.NETHER_WART)
                 .fluid(PoFluids.URINE.get(), 1000)
                 .save(recipeOutput, PoItems.GROWING_PELLET.getId().getPath());
+        AltarRecipeBuilder.altar(Blocks.CLAY, PoItems.CLAY_FIGURE)
+                .pedestals(PoItems.POOP, Items.CLAY_BALL, PoItems.POOP, Items.CLAY_BALL,
+                        PoItems.POOP, Items.CLAY_BALL, PoItems.POOP, Items.CLAY_BALL)
+                .duration(200)
+                .save(recipeOutput, PoItems.CLAY_FIGURE.getId().getPath());
 
         AltarRecipeBuilder.altar(Items.STICK, PoItems.TOILET_PLUG)
                 .pedestals(PoItems.FLY, Items.BREEZE_ROD, Items.BREEZE_ROD, PoItems.OMINOUS_FILTHY_INGOT,

@@ -2,6 +2,7 @@ package com.altnoir.poopsky.content.block.p;
 
 import com.altnoir.poopsky.content.block.abs.AbstractWaterloggedEntityBlock;
 import com.altnoir.poopsky.content.block.entity.OminousAltarBlockEntity;
+import com.altnoir.poopsky.content.item.p.ClayFigureItem;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
 import com.mojang.serialization.MapCodec;
@@ -85,7 +86,7 @@ public class OminousAltarBlock extends AbstractWaterloggedEntityBlock {
                     }
                 }
                 if (!altar.getOutput().isEmpty()) {
-                    player.getInventory().placeItemBackInInventory(altar.takeItem());
+                    player.getInventory().placeItemBackInInventory(ClayFigureItem.bind(altar.takeItem(), player));
                     level.playSound(null, pos, PoSoundEvents.BLOCK_OMINOUS_ALTAR_REMOVE.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
                 }
             }
@@ -99,7 +100,7 @@ public class OminousAltarBlock extends AbstractWaterloggedEntityBlock {
         if (level.getBlockEntity(pos) instanceof OminousAltarBlockEntity altar
                 && (!altar.getInput().isEmpty() || !altar.getOutput().isEmpty())) {
             if (!level.isClientSide) {
-                player.getInventory().placeItemBackInInventory(altar.takeItem());
+                player.getInventory().placeItemBackInInventory(ClayFigureItem.bind(altar.takeItem(), player));
                 level.playSound(null, pos, PoSoundEvents.BLOCK_OMINOUS_ALTAR_REMOVE.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);

@@ -10,6 +10,8 @@ public enum PoMods {
     SABLE,
     SABLECOMPANION,
     JEI,
+    IRIS,
+    CURIOS,
     CREATE,
     FARMERSDELIGHT,
     SKYBLOCKBUILDER,

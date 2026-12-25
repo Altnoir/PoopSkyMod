@@ -6,9 +6,25 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public class PoNetworking {
     private static final String VERSION = "1";
     private static final String ARCADE_SNAPSHOT_VERSION = "2";
+    private static final String VOID_BLACK_HOLE_VERSION = "6";
 
     public static void registerNetworking(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(PoopSky.MOD_ID).versioned(VERSION);
+        registrar.playToServer(
+                WormActionPayload.TYPE,
+                WormActionPayload.STREAM_CODEC,
+                WormActionPayload::handle
+        );
+        registrar.playToClient(
+                TransferViewPayload.TYPE,
+                TransferViewPayload.STREAM_CODEC,
+                TransferViewPayload::handle
+        );
+        registrar.playToClient(
+                ChamberViewPayload.TYPE,
+                ChamberViewPayload.STREAM_CODEC,
+                ChamberViewPayload::handle
+        );
         registrar.playToServer(
                 PlugActionPayload.TYPE,
                 PlugActionPayload.CODEC,
@@ -78,6 +94,11 @@ public class PoNetworking {
                 ArcadeGameSnapshotPacket.TYPE,
                 ArcadeGameSnapshotPacket.STREAM_CODEC,
                 ArcadeGameSnapshotPacket::handle
+        );
+        registrar.versioned(VOID_BLACK_HOLE_VERSION).playToClient(
+                VoidBlackHolePayload.TYPE,
+                VoidBlackHolePayload.STREAM_CODEC,
+                VoidBlackHolePayload::handle
         );
     }
 }

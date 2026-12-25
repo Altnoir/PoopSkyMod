@@ -1,0 +1,53 @@
+package com.altnoir.poopsky.content.item.p;
+
+import com.altnoir.poopsky.init.PoComponents;
+import com.altnoir.poopsky.init.PoItems;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+
+import java.util.List;
+import java.util.UUID;
+
+public final class ClayFigureItem extends Item {
+    public ClayFigureItem(Properties properties) {
+        super(properties);
+    }
+
+    public static ItemStack bind(ItemStack stack, Player player) {
+        if (!player.level().isClientSide && stack.is(PoItems.CLAY_FIGURE.get()) && !stack.has(PoComponents.CLONE_OWNER)) {
+            stack.set(PoComponents.CLONE_OWNER, new Owner(player.getUUID(), player.getGameProfile().getName()));
+        }
+        return stack;
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (entity instanceof Player player) bind(stack, player);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        Owner owner = stack.get(PoComponents.CLONE_OWNER);
+        if (owner != null) lines.add(Component.translatable("tooltip.poopsky.clay_figure.bound", owner.name()));
+    }
+
+    public record Owner(UUID id, String name) {
+        public static final Codec<Owner> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                UUIDUtil.CODEC.fieldOf("id").forGetter(Owner::id),
+                Codec.STRING.fieldOf("name").forGetter(Owner::name)
+        ).apply(instance, Owner::new));
+        public static final StreamCodec<ByteBuf, Owner> STREAM_CODEC = StreamCodec.composite(
+                UUIDUtil.STREAM_CODEC, Owner::id, ByteBufCodecs.STRING_UTF8, Owner::name, Owner::new);
+    }
+}
