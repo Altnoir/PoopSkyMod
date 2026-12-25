@@ -152,7 +152,7 @@ public class SieveBlockEntity extends BlockEntity implements Overclockable {
         boolean powered = state.getValue(SieveBlock.POWERED);
         be.autoMode = powered;
         if (!powered) return;
-        if (!be.hasRecipe(be.itemHandler.getStackInSlot(INPUT_SLOT))) {
+        if (!be.hasRecipe(be.itemHandler.getResource(INPUT_SLOT).toStack(be.itemHandler.getAmountAsInt(INPUT_SLOT)))) {
             be.advanceProgress(1, true);
             return;
         }
@@ -191,7 +191,7 @@ public class SieveBlockEntity extends BlockEntity implements Overclockable {
     private void advanceProgress(int amount, boolean automatic) {
         autoMode = automatic;
         while (amount > 0) {
-            Optional<SieveRecipe> recipe = findRecipe(itemHandler.getStackInSlot(INPUT_SLOT));
+            Optional<SieveRecipe> recipe = findRecipe(itemHandler.getResource(INPUT_SLOT).toStack(itemHandler.getAmountAsInt(INPUT_SLOT)));
             if (recipe.isEmpty()) {
                 resetProgress();
                 return;

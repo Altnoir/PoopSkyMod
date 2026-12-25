@@ -1,5 +1,9 @@
 package com.altnoir.poopsky.impl;
 
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.nbt.NbtOps;
 import com.altnoir.poopsky.compat.curios.CloneAccessories;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -7,7 +11,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
+import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ContainerHelper;
@@ -38,27 +42,29 @@ public final class StoredBody extends SimpleContainer {
     private StoredBody(CompoundTag stats) {
         super(SIZE);
         this.stats = stats;
-        selected = Math.clamp(stats.getInt("Selected"), 0, 8);
-        accessories = stats.getList("Accessories", Tag.TAG_COMPOUND);
+        selected = Math.clamp(stats.getIntOr("Selected", 0), 0, 8);
+        accessories = stats.getListOrEmpty("Accessories");
     }
 
     public static StoredBody load(CompoundTag tag, HolderLookup.Provider registries) {
-        StoredBody body = new StoredBody(tag.getCompound("Stats"));
-        ContainerHelper.loadAllItems(tag, body.getItems(), registries);
+        StoredBody body = new StoredBody(tag.getCompoundOrEmpty("Stats"));
+        ContainerHelper.loadAllItems(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag), body.getItems());
         return body;
     }
 
     public static StoredBody take(ServerPlayer player) {
         CompoundTag tag = new CompoundTag();
-        tag.putInt("Selected", player.getInventory().selected);
+        tag.putInt("Selected", player.getInventory().getSelectedSlot());
         tag.putFloat("Health", player.getHealth());
         tag.putFloat("Absorption", player.getAbsorptionAmount());
         tag.putInt("Level", player.experienceLevel);
         tag.putInt("Total", player.totalExperience);
         tag.putFloat("Progress", player.experienceProgress);
-        player.getFoodData().addAdditionalSaveData(tag);
+        var foodOutput = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
+        player.getFoodData().addAdditionalSaveData(foodOutput);
+        tag.merge(foodOutput.buildResult());
         ListTag effects = new ListTag();
-        for (var effect : player.getActiveEffects()) effects.add(effect.save());
+        for (var effect : player.getActiveEffects()) effects.add(MobEffectInstance.CODEC.encodeStart(player.registryAccess().createSerializationContext(NbtOps.INSTANCE), effect).getOrThrow());
         tag.put("Effects", effects);
         ListTag accessories = new ListTag();
         CloneAccessories.slots(player).forEach((key, handler) -> {
@@ -68,7 +74,7 @@ public final class StoredBody extends SimpleContainer {
                 CompoundTag entry = new CompoundTag();
                 entry.putString("Group", key);
                 entry.putInt("Slot", i);
-                entry.put("Item", stack.save(player.registryAccess()));
+                entry.store("Item", ItemStack.CODEC, player.registryAccess().createSerializationContext(NbtOps.INSTANCE), stack);
                 accessories.add(entry);
                 handler.setStackInSlot(i, ItemStack.EMPTY);
             }
@@ -93,9 +99,10 @@ public final class StoredBody extends SimpleContainer {
     }
 
     public CompoundTag save(HolderLookup.Provider registries) {
-        CompoundTag tag = new CompoundTag();
-        tag.put("Stats", stats.copy());
-        return ContainerHelper.saveAllItems(tag, getItems(), registries);
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        output.store("Stats", CompoundTag.CODEC, stats);
+        ContainerHelper.saveAllItems(output, getItems());
+        return output.buildResult();
     }
 
     // Only the selected hand, offhand and armour are sent to nearby clients.
@@ -120,9 +127,9 @@ public final class StoredBody extends SimpleContainer {
         var slots = CloneAccessories.slots(player);
         for (Tag raw : accessories) {
             CompoundTag entry = (CompoundTag) raw;
-            ItemStack stack = ItemStack.parseOptional(player.registryAccess(), entry.getCompound("Item"));
-            var handler = slots.get(entry.getString("Group"));
-            int index = entry.getInt("Slot");
+            ItemStack stack = entry.read("Item", ItemStack.OPTIONAL_CODEC, player.registryAccess().createSerializationContext(NbtOps.INSTANCE)).orElse(ItemStack.EMPTY);
+            var handler = slots.get(entry.getStringOr("Group", ""));
+            int index = entry.getIntOr("Slot", 0);
             if (handler != null && index >= 0 && index < handler.getSlots() && handler.getStackInSlot(index).isEmpty()
                     && handler.isItemValid(index, stack)) {
                 handler.setStackInSlot(index, stack);
@@ -131,14 +138,14 @@ public final class StoredBody extends SimpleContainer {
             }
         }
         for (ItemStack stack : overflow) inventory.placeItemBackInInventory(stack);
-        inventory.selected = selected;
-        player.connection.send(new ClientboundSetCarriedItemPacket(selected));
+        inventory.setSelectedSlot(selected);
+        player.connection.send(new ClientboundSetHeldSlotPacket(selected));
         player.inventoryMenu.broadcastFullState();
 
         int retained = respawn ? currentPoints(player) : 0;
-        player.setExperienceLevels(stats.getInt("Level"));
-        player.totalExperience = stats.getInt("Total");
-        player.experienceProgress = stats.getFloat("Progress");
+        player.setExperienceLevels(stats.getIntOr("Level", 0));
+        player.totalExperience = stats.getIntOr("Total", 0);
+        player.experienceProgress = stats.getFloatOr("Progress", 0.0F);
         if (retained > 0) {
             long points = (long) retained + currentPoints(player);
             int low = 0, high = 65536;
@@ -152,14 +159,13 @@ public final class StoredBody extends SimpleContainer {
             player.totalExperience = (int) Math.min(Integer.MAX_VALUE, (long) player.totalExperience + retained);
         }
         player.removeAllEffects();
-        for (Tag raw : stats.getList("Effects", Tag.TAG_COMPOUND)) {
-            var effect = MobEffectInstance.load((CompoundTag) raw);
+        for (Tag raw : stats.getListOrEmpty("Effects")) {
+            var effect = MobEffectInstance.CODEC.parse(player.registryAccess().createSerializationContext(NbtOps.INSTANCE), raw).result().orElse(null);
             if (effect != null) player.addEffect(effect);
         }
-        if (!stats.contains("foodLevel")) new FoodData().addAdditionalSaveData(stats);
-        player.getFoodData().readAdditionalSaveData(stats);
-        player.setHealth(stats.contains("Health") ? Math.max(1, stats.getFloat("Health")) : player.getMaxHealth());
-        player.setAbsorptionAmount(stats.getFloat("Absorption"));
+        player.getFoodData().readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, player.registryAccess(), stats));
+        player.setHealth(stats.contains("Health") ? Math.max(1, stats.getFloatOr("Health", 0.0F)) : player.getMaxHealth());
+        player.setAbsorptionAmount(stats.getFloatOr("Absorption", 0.0F));
         player.clearFire();
         player.setTicksFrozen(0);
         player.setAirSupply(player.getMaxAirSupply());
@@ -169,12 +175,12 @@ public final class StoredBody extends SimpleContainer {
     public void die(ServerLevel level, BlockPos pos) {
         var drops = removeAllItems();
         for (Tag raw : accessories) {
-            drops.add(ItemStack.parseOptional(level.registryAccess(), ((CompoundTag) raw).getCompound("Item")));
+            drops.add(((CompoundTag) raw).read("Item", ItemStack.OPTIONAL_CODEC, level.registryAccess().createSerializationContext(NbtOps.INSTANCE)).orElse(ItemStack.EMPTY));
         }
         drops.removeIf(stack -> EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP));
         for (ItemStack stack : drops) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
         if (level.getGameRules().get(GameRules.MOB_DROPS)) {
-            ExperienceOrb.award(level, Vec3.atCenterOf(pos), Math.min(100, 7 * stats.getInt("Level")));
+            ExperienceOrb.award(level, Vec3.atCenterOf(pos), Math.min(100, 7 * stats.getIntOr("Level", 0)));
         }
     }
 }

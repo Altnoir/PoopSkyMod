@@ -28,6 +28,9 @@ public class DataGenerators {
         DataGenerator generators = event.getGenerator();
         PackOutput packOutput = generators.getPackOutput();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+        if (event instanceof GatherDataEvent.Client) {
+            generators.addProvider(true, new com.altnoir.poopsky.data.AtlasGen(packOutput, lookupProvider));
+        }
 
         event.addProvider(new FlyTypeData(packOutput));
         event.addProvider(new ToiletTypeData(packOutput));

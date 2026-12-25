@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -29,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public final class PenroseReceiverBlock extends BaseEntityBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<PenroseReceiverPart> PART = EnumProperty.create("part", PenroseReceiverPart.class);
     private static final MapCodec<PenroseReceiverBlock> CODEC = simpleCodec(PenroseReceiverBlock::new);
 
@@ -80,12 +79,5 @@ public final class PenroseReceiverBlock extends BaseEntityBlock {
         return List.of();
     }
 
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level instanceof ServerLevel server && !server.restoringBlockSnapshots
-                && server.getBlockEntity(pos) instanceof PenroseReceiverBlockEntity part && part.isLinked()) {
-            PenroseReceiverCleanup.dismantle(server, part);
-        }
-        super.onRemove(state, level, pos, newState, movedByPiston);
-    }
+    
 }

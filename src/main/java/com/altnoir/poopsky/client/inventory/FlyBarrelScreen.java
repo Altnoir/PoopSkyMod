@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.client.inventory;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.entity.FlyBarrelBlockEntity;
 import com.mojang.blaze3d.systems.RenderSystem;

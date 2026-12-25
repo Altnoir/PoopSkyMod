@@ -71,7 +71,7 @@ public class FlyBarrelBlock extends AbsDirEntityBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection())) {
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }

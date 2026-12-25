@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.data;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponentExactPredicate;
+import net.minecraft.core.component.DataComponentPatch;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.ReginthAdvancementProvider;
@@ -29,6 +32,8 @@ public final class AdvancementGen {
     }
 
     private static void generate(ReginthAdvancementProvider provider) {
+        var items = provider.getProvider().lookupOrThrow(Registries.ITEM);
+        var entityTypes = provider.getProvider().lookupOrThrow(Registries.ENTITY_TYPE);
         AdvancementHolder root = Advancement.Builder.advancement()
                 .display(
                         PoBlocks.WOODEN_TOILET.get(),
@@ -621,7 +626,7 @@ public final class AdvancementGen {
         obtain(provider, cart, "golden_flush_toilet_cart", PoItems.GOLDEN_FLUSH_TOILET_CART.get(), AdvancementType.GOAL);
 
         var arcade = display(ingot, "arcade", PoBlocks.RED_ARCADE.get(), AdvancementType.TASK, false)
-                .addCriterion("arcade", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(PoTags.Items.ARCADES)))
+                .addCriterion("arcade", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(items, PoTags.Items.ARCADES)))
                 .save(provider, modId("arcade"));
         action(provider, arcade, PoAdvancements.FIRST_GACHA, PoItems.GACHAPON.get(), AdvancementType.TASK, false);
         var disk = action(provider, toilet_plug, PoAdvancements.GAME_DISK, PoItems.GAME_DISK_ROUNDWORM.get(), AdvancementType.TASK, false);

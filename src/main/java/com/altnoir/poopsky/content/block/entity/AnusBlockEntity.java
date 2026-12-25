@@ -1,5 +1,10 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.content.block.p.AnusBlock;
 import com.altnoir.poopsky.impl.WormNetwork;
 import com.altnoir.poopsky.impl.WormNetwork.Dispatch;
@@ -23,14 +28,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
-import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
 
 public final class AnusBlockEntity extends BlockEntity {
     public final List<Link> view = new ArrayList<>();
@@ -41,63 +42,40 @@ public final class AnusBlockEntity extends BlockEntity {
     }
 
     private static ItemStack items(ServerLevel level, Link link) {
-        var source = level.getCapability(Capabilities.ItemHandler.BLOCK, link.from.machine(), link.from.face());
-        var sink = level.getCapability(Capabilities.ItemHandler.BLOCK, link.to.machine(), link.to.face());
+        var source = level.getCapability(Capabilities.Item.BLOCK, link.from.machine(), link.from.face());
+        var sink = level.getCapability(Capabilities.Item.BLOCK, link.to.machine(), link.to.face());
         if (source == null || sink == null || source == sink) return ItemStack.EMPTY;
-        int slots = source.getSlots();
+        int slots = source.size();
         for (int i = 0; i < Math.min(slots, 32); i++) {
             int slot = Math.floorMod(link.slot++, slots);
-            int available = source.getStackInSlot(slot).getCount();
-            if (available == 0) continue;
-            ItemStack offer = source.extractItem(slot, available, true);
-            if (offer.isEmpty()) continue;
-            if (!link.filters.isEmpty() && !link.accepts(BuiltInRegistries.ITEM.getKey(offer.getItem()).toString())) continue;
-            int amount = offer.getCount() - ItemHandlerHelper.insertItemStacked(sink, offer, true).getCount();
-            if (amount <= 0) continue;
-            var taken = source.extractItem(slot, amount, false);
-            if (taken.isEmpty()) continue;
-            var rest = ItemHandlerHelper.insertItemStacked(sink, taken, false);
-            boolean sent = rest.getCount() < taken.getCount();
-            if (!rest.isEmpty()) {
-                rest = source.insertItem(slot, rest, false);
-                if (!rest.isEmpty()) Block.popResource(level, link.from.pos(), rest);
+            var resource = source.getResource(slot);
+            int available = source.getAmountAsInt(slot);
+            if (resource.isEmpty() || available <= 0
+                    || !link.accepts(BuiltInRegistries.ITEM.getKey(resource.getItem()).toString())) continue;
+            try (var transaction = Transaction.openRoot()) {
+                int inserted = ResourceHandlerUtil.insertStacking(sink, resource, available, transaction);
+                if (inserted > 0 && source.extract(slot, resource, inserted, transaction) == inserted) {
+                    transaction.commit();
+                    return resource.toStack(inserted);
+                }
             }
-            if (sent) return taken;
         }
         return ItemStack.EMPTY;
     }
 
     private static FluidStack fluid(ServerLevel level, Link link) {
-        IFluidHandler source = level.getCapability(Capabilities.FluidHandler.BLOCK, link.from.machine(), link.from.face());
-        IFluidHandler sink = level.getCapability(Capabilities.FluidHandler.BLOCK, link.to.machine(), link.to.face());
+        var source = level.getCapability(Capabilities.Fluid.BLOCK, link.from.machine(), link.from.face());
+        var sink = level.getCapability(Capabilities.Fluid.BLOCK, link.to.machine(), link.to.face());
         if (source == null || sink == null || source == sink) return FluidStack.EMPTY;
-        for (int i = 0; i < source.getTanks(); i++) {
-            FluidStack fluid = source.getFluidInTank(i);
-            if (fluid.isEmpty()) continue;
-            if (!link.filters.isEmpty() && !link.accepts(BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString())) continue;
-            FluidStack offer = source.drain(fluid.copyWithAmount(400), SIMULATE);
-            if (offer.isEmpty()) continue;
-            int amount = sink.fill(offer, SIMULATE);
-            if (amount <= 0) continue;
-            FluidStack taken = source.drain(offer.copyWithAmount(amount), EXECUTE);
-            if (taken.isEmpty()) continue;
-            int filled = sink.fill(taken, EXECUTE);
-            if (filled < taken.getAmount()) source.fill(taken.copyWithAmount(taken.getAmount() - filled), EXECUTE);
-            return filled > 0 ? taken : FluidStack.EMPTY;
-        }
-        return FluidStack.EMPTY;
+        var moved = ResourceHandlerUtil.moveFirst(source, sink,
+                resource -> link.accepts(BuiltInRegistries.FLUID.getKey(resource.getFluid()).toString()), 400, null);
+        return moved == null ? FluidStack.EMPTY : moved.resource().toStack(moved.amount());
     }
 
     private static int energy(ServerLevel level, Link link) {
-        var source = level.getCapability(Capabilities.EnergyStorage.BLOCK, link.from.machine(), link.from.face());
-        var sink = level.getCapability(Capabilities.EnergyStorage.BLOCK, link.to.machine(), link.to.face());
-        if (source == null || sink == null || source == sink) return 0;
-        int amount = sink.receiveEnergy(source.extractEnergy(4000, true), true);
-        if (amount <= 0) return 0;
-        int taken = source.extractEnergy(amount, false);
-        int filled = sink.receiveEnergy(taken, false);
-        if (filled < taken) source.receiveEnergy(taken - filled, false);
-        return filled;
+        var source = level.getCapability(Capabilities.Energy.BLOCK, link.from.machine(), link.from.face());
+        var sink = level.getCapability(Capabilities.Energy.BLOCK, link.to.machine(), link.to.face());
+        return source == null || sink == null || source == sink ? 0 : EnergyHandlerUtil.move(source, sink, 4000, null);
     }
 
     public void tick(ServerLevel server) {
@@ -159,7 +137,7 @@ public final class AnusBlockEntity extends BlockEntity {
                 CompoundTag entry = link.save();
                 if (link.from.pos().equals(worldPosition)) {
                     entry.putLong("Pulse", link.pulse);
-                    if (!link.displayFluid.isEmpty()) entry.put("Fluid", link.displayFluid.save(registries));
+                    if (!link.displayFluid.isEmpty()) entry.store("Fluid", FluidStack.CODEC, link.displayFluid);
                     // Only the item type is public. Never broadcast a container's contents to bystanders.
                     if (link.cargo != Items.AIR) entry.putString("Cargo", BuiltInRegistries.ITEM.getKey(link.cargo).toString());
                 }
@@ -171,14 +149,16 @@ public final class AnusBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
         var previous = List.copyOf(view);
         view.clear();
-        for (Tag raw : tag.getList("Links", Tag.TAG_COMPOUND)) {
+        for (Tag raw : tag.getListOrEmpty("Links")) {
             CompoundTag entry = (CompoundTag) raw;
             Link link = Link.read(entry);
-            link.pulse = entry.getLong("Pulse");
+            link.pulse = entry.getLongOr("Pulse", 0L);
             view.add(link);
             if (!link.from.pos().equals(worldPosition)) continue;
             for (Link old : previous) {
@@ -189,7 +169,7 @@ public final class AnusBlockEntity extends BlockEntity {
                 }
             }
             if (link.kind == 1) {
-                link.displayFluid = FluidStack.parseOptional(registries, entry.getCompound("Fluid"));
+                link.displayFluid = entry.read("Fluid", FluidStack.CODEC).orElse(FluidStack.EMPTY);
                 var history = link.flowHistory;
                 if (history.isEmpty() || history.getLast().tick() != link.pulse
                         || !FluidStack.isSameFluidSameComponents(history.getLast().fluid(), link.displayFluid)) {
@@ -201,7 +181,7 @@ public final class AnusBlockEntity extends BlockEntity {
                 }
             } else if (link.pulse > 0 && (link.dispatches.isEmpty() || link.dispatches.getLast().tick() < link.pulse)) {
                 ItemStack cargo = link.kind == 0 && entry.contains("Cargo")
-                        ? BuiltInRegistries.ITEM.get(Identifier.parse(entry.getString("Cargo"))).getDefaultInstance()
+                        ? BuiltInRegistries.ITEM.getValue(Identifier.parse(entry.getStringOr("Cargo", ""))).getDefaultInstance()
                         : ItemStack.EMPTY;
                 var batches = new ArrayList<>(link.dispatches);
                 if (batches.size() >= (link.kind == 0 ? WormNetwork.MAX_CARRIERS : 12)) batches.removeFirst();

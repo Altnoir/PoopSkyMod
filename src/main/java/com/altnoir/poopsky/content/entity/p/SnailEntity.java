@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.content.entity.p;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
@@ -117,7 +120,7 @@ public class SnailEntity extends Animal {
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isClimbing() && this.horizontalCollision && !this.isInWaterOrBubble()) {
+        if (this.isClimbing() && this.horizontalCollision && !this.isInWater()) {
             Vec3 velocity = this.getDeltaMovement();
             if (velocity.y > MAX_CLIMB_SPEED) {
                 this.setDeltaMovement(velocity.x, MAX_CLIMB_SPEED, velocity.z);
@@ -188,7 +191,7 @@ public class SnailEntity extends Animal {
     @Nullable
     @Override
     public SnailEntity getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        SnailEntity child = PoEntityType.SNAIL.get().create(level);
+        SnailEntity child = PoEntityType.SNAIL.get().create(level, EntitySpawnReason.BREEDING);
         if (child != null) {
             child.setColor(Color.byId(this.random.nextInt(COLOR_COUNT)));
         }
@@ -196,17 +199,20 @@ public class SnailEntity extends Animal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        CompoundTag tag = new CompoundTag();
         tag.putInt("Color", this.getColor().ordinal());
         tag.putBoolean("powered", this.isPowered());
+        output.store(tag);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        this.setColor(Color.byId(tag.getInt("Color")));
-        this.setPowered(tag.getBoolean("powered"));
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        this.setColor(Color.byId(tag.getIntOr("Color", 0)));
+        this.setPowered(tag.getBooleanOr("powered", false));
     }
 
     public enum Color {

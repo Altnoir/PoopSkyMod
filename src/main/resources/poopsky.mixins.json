@@ -15,6 +15,7 @@
     "VillagerMixin"
   ],
   "client": [
+    "ClientInputMixin",
     "ClientPacketListenerMixin",
     "HumanoidArmorLayerMixin",
     "LocalPlayerMixin",

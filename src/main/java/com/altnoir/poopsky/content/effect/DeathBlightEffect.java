@@ -10,7 +10,7 @@ public class DeathBlightEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
+    public boolean applyEffectTick(net.minecraft.server.level.ServerLevel level, LivingEntity livingEntity, int amplifier) {
         livingEntity.hurt(livingEntity.damageSources().wither(), 2.0F + amplifier);
         return true;
     }

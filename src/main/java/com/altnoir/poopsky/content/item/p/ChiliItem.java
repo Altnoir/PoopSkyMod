@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.content.item.p;
 
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.server.level.ServerLevel;
 import com.altnoir.poopsky.content.entity.p.FlyEntity;
 import com.altnoir.poopsky.content.item.IFeedable;
 import net.minecraft.world.InteractionHand;
@@ -7,7 +9,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;

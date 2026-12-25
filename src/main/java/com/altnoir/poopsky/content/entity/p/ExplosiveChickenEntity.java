@@ -1,5 +1,9 @@
 package com.altnoir.poopsky.content.entity.p;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.impl.util.PoopTntUtil;
 import com.altnoir.poopsky.init.PoEntityType;
@@ -145,7 +149,7 @@ public class ExplosiveChickenEntity extends Chicken {
                 this.ignite();
                 stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             }
-            return InteractionResult.sidedSuccess(this.level().isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
     }
@@ -181,21 +185,24 @@ public class ExplosiveChickenEntity extends Chicken {
     @Nullable
     @Override
     public Chicken getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return PoEntityType.POP_CHICKEN.get().create(level);
+        return PoEntityType.POP_CHICKEN.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        CompoundTag compound = new CompoundTag();
         compound.putBoolean("ignited", this.ignited);
         compound.putInt("fuse", this.getFuse());
+        output.store(compound);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.ignited = compound.getBoolean("ignited");
-        this.setFuse(compound.getInt("fuse"));
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        CompoundTag compound = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        this.ignited = compound.getBooleanOr("ignited", false);
+        this.setFuse(compound.getIntOr("fuse", 0));
     }
 
     private class SwellGoal extends Goal {

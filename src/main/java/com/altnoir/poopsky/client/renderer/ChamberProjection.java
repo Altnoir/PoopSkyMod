@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.client.renderer;
 
+import net.minecraft.client.model.Model;
+import net.minecraft.server.level.progress.LevelLoadListener.Stage;
+import net.minecraft.core.UUIDUtil;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.entity.RegenerationChamberBlockEntity;
 import com.altnoir.poopsky.impl.ChamberSelector;
@@ -71,25 +74,25 @@ public final class ChamberProjection {
     }
 
     private static Avatar avatar(ClientLevel level, CompoundTag tag) {
-        return new Avatar(level, tag.getUUID("Owner"), tag.getString("Name"), tag.getCompound("Equipment"));
+        return new Avatar(level, tag.read("Owner", UUIDUtil.CODEC).orElseThrow(), tag.getString("Name"), tag.getCompoundOrEmpty("Equipment"));
     }
 
     public static void receive(ChamberViewPayload packet) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         CompoundTag view = packet.view();
-        if (view.getBoolean("Death")) {
+        if (view.getBooleanOr("Death", false)) {
             DEATHS.add(new Death(packet.pos(), avatar(level, view),
-                    Direction.from2DDataValue(view.getInt("Facing")).toYRot(), level.getGameTime()));
+                    Direction.from2DDataValue(view.getIntOr("Facing", 0)).toYRot(), level.getGameTime()));
             return;
         }
-        step = view.getInt("Step");
+        step = view.getIntOr("Step", 0);
         start = level.getGameTime();
         door = view.contains("0") ? packet.pos() : null;
         List<Preview> next = new ArrayList<>();
         for (int slot = -1; slot <= 1; slot++) {
             var tag = view.getCompound(Integer.toString(slot));
-            if (tag.hasUUID("Clone")) next.add(new Preview(tag.getUUID("Clone"), avatar(level, tag), slot));
+            if (tag.read("Clone", UUIDUtil.CODEC).isPresent()) next.add(new Preview(tag.read("Clone", UUIDUtil.CODEC).orElseThrow(), avatar(level, tag), slot));
         }
         outgoing = step == 0 || next.size() < 3 ? List.of() : visible.stream()
                 .filter(old -> old.slot == -step).toList();
@@ -108,7 +111,7 @@ public final class ChamberProjection {
             if (mc.level != death.avatar.level()) return true;
             if (mc.level.getGameTime() - death.start < 20) return false;
             for (int i = 0; i < 16; i++) {
-                Vec3 pos = Vec3.atCenterOf(death.pos).offsetRandom(mc.level.random, 1);
+                Vec3 pos = Vec3.atCenterOf(death.pos).offsetRandom(mc.level.getRandom(), 1);
                 mc.level.addParticle(ParticleTypes.POOF, pos.x, pos.y, pos.z, 0, 0.02, 0);
             }
             return true;
@@ -220,7 +223,7 @@ public final class ChamberProjection {
         if (Minecraft.getInstance().hitResult instanceof BlockHitResult hit) {
             Vec3 relative = hit.getLocation().subtract(Vec3.atBottomCenterOf(door));
             if (Math.abs(relative.y - ChamberSelector.HEIGHT) < 0.064) {
-                hoverX = relative.dot(Vec3.atLowerCornerOf(front.getClockWise().getNormal()));
+                hoverX = relative.dot(front.getClockWise().getUnitVec3());
             }
         }
         for (Preview preview : visible) {

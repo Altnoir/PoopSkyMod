@@ -6,7 +6,6 @@ import com.altnoir.poopsky.init.PoComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
@@ -50,29 +49,10 @@ public class MealPlateItem extends BlockItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
-        if (Meal.of(stack).isEmpty() || player.isSecondaryUseActive()) return InteractionResultHolder.pass(stack);
+        if (Meal.of(stack).isEmpty() || player.isSecondaryUseActive()) return InteractionResult.PASS;
         return ItemUtils.startUsingInstantly(level, player, hand);
-    }
-
-    // Report only nutrition. Each original food handles its effects and container on completion.
-    @Override
-    @Nullable
-    public FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity eater) {
-        var meal = Meal.of(stack);
-        if (meal.isEmpty()) return null;
-
-        int nutrition = 0;
-        float saturation = 0;
-        for (int i = 0; i < meal.kinds(); i++) {
-            var food = meal.template(i).getFoodProperties(eater);
-            if (food == null) continue;
-            nutrition += food.nutrition() * meal.count(i);
-            saturation += food.saturation() * meal.count(i);
-        }
-        return new FoodProperties(nutrition, saturation, true, duration(meal) / 20F,
-                Optional.empty(), List.of());
     }
 
     @Override

@@ -147,7 +147,7 @@ public class TimeBellItem extends Item {
         if (player.getUUID().equals(owner)) {
             player.removeEffect(PoEffects.MOMENT_OF_PTYME);
             restore(player);
-            executeUnfreeze(player.server, player);
+            executeUnfreeze(player.level().getServer(), player);
         } else {
             restore(player);
         }

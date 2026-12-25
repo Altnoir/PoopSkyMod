@@ -59,7 +59,7 @@ public final class ChamberSelector {
                 PacketDistributor.sendToPlayer(player, new TransferViewPayload(Phase.LAND, player.blockPosition(), false));
             } else {
                 cancel(player);
-                player.displayClientMessage(Component.translatable("message.poopsky.chamber.unavailable"), true);
+                player.sendOverlayMessage(Component.translatable("message.poopsky.chamber.unavailable"));
             }
             reset();
         } else if (level.getGameTime() % 20 == 0) {
@@ -80,7 +80,7 @@ public final class ChamberSelector {
         Direction front = chamber.getBlockState().getValue(RegenerationChamberBlock.FACING);
         Vec3 origin = Vec3.atBottomCenterOf(pos);
         Vec3 relative = hit.subtract(origin);
-        Vec3 axis = Vec3.atLowerCornerOf(front.getNormal());
+        Vec3 axis = front.getUnitVec3();
         if (!inside(player, pos) || player.level() != chamber.getLevel() || chamber.owner() != null
                 || player.getLookAngle().dot(axis) < 0.25 || relative.dot(axis) < 0.36) return;
         long time = player.level().getGameTime();
@@ -93,33 +93,33 @@ public final class ChamberSelector {
             return;
         }
         if (time < nextClick || selected == null) return;
-        double x = relative.dot(Vec3.atLowerCornerOf(front.getClockWise().getNormal()));
+        double x = relative.dot(front.getClockWise().getUnitVec3());
         double y = Math.abs(relative.y - HEIGHT);
         if (Math.abs(Math.abs(x) - ARROW) < 0.052 && y < 0.064) {
             show(chamber, player, x < 0 ? -1 : 1, true);
         } else if (Math.abs(x) < 0.088 && y < 0.19) {
             var target = CloneManager.find(player, Long.MAX_VALUE, selected);
             if (target == null) {
-                player.displayClientMessage(Component.translatable("message.poopsky.chamber.unavailable"), true);
+                player.sendOverlayMessage(Component.translatable("message.poopsky.chamber.unavailable"));
                 show(chamber, player, 0, true);
             } else {
                 transferAt = time + TransferViewPayload.TRANSFER_TICK;
                 PacketDistributor.sendToPlayer(player, new TransferViewPayload(Phase.LIFT,
-                        BlockPos.containing(target.transition().pos()), target.transition().newLevel() != player.level()));
+                        BlockPos.containing(target.transition().position()), target.transition().newLevel() != player.level()));
             }
         }
         nextClick = time + SLIDE_TICKS;
     }
 
     private void show(RegenerationChamberBlockEntity chamber, ServerPlayer player, int step, boolean force) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         List<CloneSavedData.Entry> choices = CloneSavedData.get(level.getServer())
                 .candidates(player.getUUID(), Long.MAX_VALUE).stream()
                 .filter(entry -> Config.CLONE_DIMENSIONS.get() || entry.dimension() == level.dimension())
                 .filter(entry -> level.getServer().getLevel(entry.dimension()) != null)
                 .toList();
         if (choices.isEmpty()) {
-            if (force) player.displayClientMessage(Component.translatable("message.poopsky.chamber.empty"), true);
+            if (force) player.sendOverlayMessage(Component.translatable("message.poopsky.chamber.empty"));
             PacketDistributor.sendToPlayer(player, new ChamberViewPayload(chamber.getBlockPos(), new CompoundTag()));
             reset();
             return;

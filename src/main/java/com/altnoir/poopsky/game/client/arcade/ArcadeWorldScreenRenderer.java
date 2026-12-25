@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.game.client.arcade;
 
+import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.entity.ArcadeBlockEntity;
 import com.altnoir.poopsky.content.item.p.GameDiskItem;

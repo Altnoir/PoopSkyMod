@@ -20,7 +20,7 @@ public final class FluidTagsGen {
     }
 
     private static void generate(ReginthTagsProvider.IntrinsicImpl<Fluid> provider) {
-        provider.addTag(FluidTags.WATER)
+        provider.tag(FluidTags.WATER)
                 .add(PoFluids.URINE.get())
                 .add(PoFluids.FLOWING_URINE.get());
 

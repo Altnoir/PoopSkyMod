@@ -109,7 +109,7 @@ public final class PenroseReceiverRenderer implements BlockEntityRenderer<Penros
     public boolean shouldRender(PenroseReceiverBlockEntity block, Vec3 eye) {
         if (block.getBlockState().getValue(PenroseReceiverBlock.PART) != PenroseReceiverPart.C_MIDDLE) return false;
         Vec3 delta = eye.subtract(Vec3.atCenterOf(block.getBlockPos()));
-        return delta.lengthSqr() < 48 * 48 && delta.dot(Vec3.atLowerCornerOf(block.facing().getNormal())) > 1.5;
+        return delta.lengthSqr() < 48 * 48 && delta.dot(block.facing().getUnitVec3()) > 1.5;
     }
 
     @Override

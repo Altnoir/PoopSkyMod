@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.content.entity.p;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.impl.VoidBlackHoleSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -52,7 +55,7 @@ public class BlackHoleEntity extends Projectile {
                 narrowTicksRemaining--;
             }
 
-            if (nextY + getBbHeight() * 0.5 <= level.getMinBuildHeight() - VoidBlackHoleSavedData.VOID_TRIGGER_DEPTH) {
+            if (nextY + getBbHeight() * 0.5 <= level.getMinY() - VoidBlackHoleSavedData.VOID_TRIGGER_DEPTH) {
                 if (level.dimension() == Level.OVERWORLD) {
                     VoidBlackHoleSavedData.get(level.getServer()).absorbBlackHole(level.getServer());
                 }
@@ -67,8 +70,8 @@ public class BlackHoleEntity extends Projectile {
 
     private void clearPath(ServerLevel level, double nextY, int horizontalReach) {
         // For a centered shot, the nine block centers of the expanded cross-section are within 1.5 blocks.
-        int top = Math.min(level.getMaxBuildHeight(), Mth.ceil(getY() + getBbHeight())) - 1;
-        int bottom = Math.max(level.getMinBuildHeight(), Mth.floor(nextY));
+        int top = Math.min(level.getMaxY() + 1, Mth.ceil(getY() + getBbHeight())) - 1;
+        int bottom = Math.max(level.getMinY(), Mth.floor(nextY));
         int x = blockPosition().getX();
         int z = blockPosition().getZ();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -83,7 +86,7 @@ public class BlackHoleEntity extends Projectile {
                     }
                     if (state.hasBlockEntity()) {
                         // Inventory contents would otherwise drop from the block's removal callback.
-                        Clearable.tryClear(level.getBlockEntity(pos));
+                        if (level.getBlockEntity(pos) instanceof Clearable clearable) clearable.clearContent();
                     }
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
                 }
@@ -92,19 +95,22 @@ public class BlackHoleEntity extends Projectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        CompoundTag tag = new CompoundTag();
         tag.putInt("NarrowTicksRemaining", narrowTicksRemaining);
+        output.store(tag);
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
         if (tag.contains("NarrowTicksRemaining")) {
-            narrowTicksRemaining = Mth.clamp(tag.getInt("NarrowTicksRemaining"), 0, NARROW_PATH_TICKS);
+            narrowTicksRemaining = Mth.clamp(tag.getIntOr("NarrowTicksRemaining", 0), 0, NARROW_PATH_TICKS);
         } else if (tag.contains("GraceTicksRemaining")) {
             // The previous countdown began at ten, so it still records the elapsed flight time.
-            int elapsed = 10 - Mth.clamp(tag.getInt("GraceTicksRemaining"), 0, 10);
+            int elapsed = 10 - Mth.clamp(tag.getIntOr("GraceTicksRemaining", 0), 0, 10);
             narrowTicksRemaining = Math.max(0, NARROW_PATH_TICKS - elapsed);
         }
     }

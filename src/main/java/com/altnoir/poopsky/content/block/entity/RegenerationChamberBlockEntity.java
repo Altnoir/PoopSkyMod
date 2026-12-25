@@ -1,5 +1,12 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.UUIDUtil;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.client.inventory.CloneInventoryMenu;
 import com.altnoir.poopsky.content.block.p.RegenerationChamberBlock;
@@ -28,12 +35,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.UUID;
 
-public class RegenerationChamberBlockEntity extends BlockEntity implements IEnergyStorage {
+public class RegenerationChamberBlockEntity extends BlockEntity implements EnergyHandler {
     private final ChamberSelector selector = new ChamberSelector();
     private StoredBody body;
     private CompoundTag appearance = new CompoundTag();
@@ -79,7 +86,7 @@ public class RegenerationChamberBlockEntity extends BlockEntity implements IEner
 
     public void store(ServerPlayer player, StoredBody stored) {
         owner = player.getUUID();
-        name = player.getGameProfile().getName();
+        name = player.getGameProfile().name();
         required = energy = Config.CLONE_ENERGY.get();
         attach(stored);
         finish((ServerLevel) level);
@@ -107,7 +114,7 @@ public class RegenerationChamberBlockEntity extends BlockEntity implements IEner
         }
         if (owner == null) {
             if (!stack.is(PoItems.CLAY_FIGURE.get())) {
-                player.displayClientMessage(Component.translatable("message.poopsky.chamber.insert"), true);
+                player.sendOverlayMessage(Component.translatable("message.poopsky.chamber.insert"));
                 return;
             }
             if (!server.getEntitiesOfClass(Player.class, new AABB(worldPosition).expandTowards(0, 1, 0),
@@ -122,43 +129,53 @@ public class RegenerationChamberBlockEntity extends BlockEntity implements IEner
             sync();
         } else if (growing() && stack.isEmpty() && player.isShiftKeyDown() && owner.equals(player.getUUID())) {
             clear(server, true);
-            player.displayClientMessage(Component.translatable("message.poopsky.chamber.cancel"), true);
+            player.sendOverlayMessage(Component.translatable("message.poopsky.chamber.cancel"));
             return;
         }
-        player.displayClientMessage(Component.translatable("message.poopsky.chamber.status",
-                name, energy, required, 100L * energy / required), true);
+        player.sendOverlayMessage(Component.translatable("message.poopsky.chamber.status",
+                name, energy, required, 100L * energy / required));
     }
 
-    @Override
-    public int receiveEnergy(int offered, boolean simulate) {
-        if (offered <= 0 || !canReceive() || !(level instanceof ServerLevel server)) return 0;
-        int accepted = Math.min(offered, required - energy);
-        if (simulate) return accepted;
-        energy += accepted;
-        if (energy == required) {
-            attach(new StoredBody());
-            finish(server);
-        } else {
-            setChanged();
-            pendingSync = true;
+    private final SnapshotJournal<Integer> energyJournal = new SnapshotJournal<>() {
+        @Override
+        protected Integer createSnapshot() {
+            return energy;
         }
+
+        @Override
+        protected void revertToSnapshot(Integer snapshot) {
+            energy = snapshot;
+        }
+
+        @Override
+        protected void onRootCommit(Integer previousEnergy) {
+            if (energy == required && level instanceof ServerLevel server) {
+                attach(new StoredBody());
+                finish(server);
+            } else {
+                setChanged();
+                pendingSync = true;
+            }
+        }
+    };
+
+    @Override
+    public int insert(int offered, TransactionContext transaction) {
+        if (offered <= 0 || isRemoved() || !growing() || energy >= required || !(level instanceof ServerLevel)) return 0;
+        int accepted = Math.min(offered, required - energy);
+        energyJournal.updateSnapshots(transaction);
+        energy += accepted;
         return accepted;
     }
 
     @Override
-    public boolean canReceive() { return !isRemoved() && growing() && energy < required; }
+    public long getAmountAsLong() { return energy; }
 
     @Override
-    public int getEnergyStored() { return energy; }
+    public long getCapacityAsLong() { return required; }
 
     @Override
-    public int getMaxEnergyStored() { return required; }
-
-    @Override
-    public boolean canExtract() { return false; }
-
-    @Override
-    public int extractEnergy(int requested, boolean simulate) { return 0; }
+    public int extract(int requested, TransactionContext transaction) { return 0; }
 
     public void tick(ServerLevel server) {
         refundLegacy(server);
@@ -209,42 +226,47 @@ public class RegenerationChamberBlockEntity extends BlockEntity implements IEner
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
         if (body != null) tag.put("Body", body.save(registries));
         writeState(tag);
+        output.store(tag);
     }
 
     private void writeState(CompoundTag tag) {
         if (legacyPoop > 0) tag.putInt("Amount", legacyPoop);
         if (owner == null) return;
-        tag.putUUID("Owner", owner);
+        tag.store("Owner", UUIDUtil.CODEC, owner);
         tag.putString("Name", name);
-        if (cloneId != null) tag.putUUID("Clone", cloneId);
+        if (cloneId != null) tag.store("Clone", UUIDUtil.CODEC, cloneId);
         tag.putInt("RequiredFE", required);
         tag.putInt("Energy", energy);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
-        name = tag.getString("Name");
-        cloneId = tag.hasUUID("Clone") ? tag.getUUID("Clone") : null;
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
+        owner = tag.read("Owner", UUIDUtil.CODEC).isPresent() ? tag.read("Owner", UUIDUtil.CODEC).orElseThrow() : null;
+        name = tag.getStringOr("Name", "");
+        cloneId = tag.read("Clone", UUIDUtil.CODEC).isPresent() ? tag.read("Clone", UUIDUtil.CODEC).orElseThrow() : null;
         body = null;
-        appearance = tag.getCompound("Equipment");
+        appearance = tag.getCompoundOrEmpty("Equipment");
         if (cloneId != null && !tag.contains("Equipment")) {
-            attach(StoredBody.load(tag.getCompound("Body"), registries));
+            attach(StoredBody.load(tag.getCompoundOrEmpty("Body"), registries));
         }
         legacyPoop = 0;
-        required = tag.getInt("RequiredFE");
+        required = tag.getIntOr("RequiredFE", 0);
         if (required <= 0 && cloneId == null) {
             owner = null;
             name = "";
-            legacyPoop = Math.clamp(tag.getInt("Amount"), 0, 88);
+            legacyPoop = Math.clamp(tag.getIntOr("Amount", 0), 0, 88);
         }
         if (cloneId != null && required <= 0) required = 1;
-        energy = cloneId != null ? required : Math.clamp(tag.getInt("Energy"), 0, required);
+        energy = cloneId != null ? required : Math.clamp(tag.getIntOr("Energy", 0), 0, required);
     }
 
     @Override
@@ -260,4 +282,11 @@ public class RegenerationChamberBlockEntity extends BlockEntity implements IEner
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level instanceof ServerLevel server) clear(server, true);
+    }
+
 }

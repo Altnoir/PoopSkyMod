@@ -71,7 +71,7 @@ public final class BlackHoleAmbientSound extends AbstractTickableSoundInstance {
 
     private static boolean isInRange(Minecraft game, BlackHoleBlockEntity blackHole) {
         var pos = blackHole.getBlockPos();
-        return game.gameRenderer.getMainCamera().getPosition()
+        return game.gameRenderer.getMainCamera().position()
                 .distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) < AUDIBLE_RANGE_SQUARED;
     }
 

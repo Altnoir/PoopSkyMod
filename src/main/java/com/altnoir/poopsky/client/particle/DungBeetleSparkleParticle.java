@@ -20,7 +20,7 @@ public class DungBeetleSparkleParticle extends SimpleAnimatedParticle {
     public record Provider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
-                                       double vx, double vy, double vz) {
+                                       double vx, double vy, double vz, net.minecraft.util.RandomSource random) {
             return new DungBeetleSparkleParticle(level, x, y, z, vx, vy, vz, this.sprites);
         }
     }

@@ -519,13 +519,13 @@ public class ArcadeBlockEntity extends BlockEntity {
                 clientSnapshot = null;
             }
             if (clientSnapshot == null && tag.contains("game_snapshot")) {
-                clientSnapshot = tag.getCompound("game_snapshot");
+                clientSnapshot = tag.getCompoundOrEmpty("game_snapshot");
             }
         }
 
-        CompoundTag scores = tag.getCompound("best_scores");
+        CompoundTag scores = tag.getCompoundOrEmpty("best_scores");
         for (String playerId : scores.getAllKeys()) {
-            CompoundTag playerScores = scores.getCompound(playerId);
+            CompoundTag playerScores = scores.getCompoundOrEmpty(playerId);
             Map<String, Integer> scoresByGame = new HashMap<>();
             for (String game : playerScores.getAllKeys()) {
                 scoresByGame.put(game, playerScores.getInt(game));

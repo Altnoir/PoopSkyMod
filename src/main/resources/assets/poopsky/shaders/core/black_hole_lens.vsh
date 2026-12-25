@@ -1,10 +1,11 @@
 #version 150
 
+#moj_import <minecraft:projection.glsl>
+#moj_import <minecraft:dynamictransforms.glsl>
+const float LensRadius = 1.2;
+
 in vec3 Position;
 in vec4 Color;
-uniform mat4 ModelViewMat;
-uniform mat4 ProjMat;
-uniform float LensRadius;
 
 out vec3 ray;
 flat out vec3 center;

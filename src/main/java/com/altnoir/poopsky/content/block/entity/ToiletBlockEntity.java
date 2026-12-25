@@ -1,5 +1,9 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.ToiletPortal;
@@ -89,11 +93,13 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
         loadLinkedData(tag);
         if (tag.contains("ToiletType")) {
-            String id = tag.getString("ToiletType");
+            String id = tag.getStringOr("ToiletType", "");
             ToiletType type = ToiletType.byId(id);
             if (type != null) {
                 this.toiletType = type;
@@ -106,12 +112,15 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
         saveLinkedData(tag);
         if (toiletType != null) {
             tag.putString("ToiletType", toiletType.id());
         }
+        output.store(tag);
     }
 
     @Nullable

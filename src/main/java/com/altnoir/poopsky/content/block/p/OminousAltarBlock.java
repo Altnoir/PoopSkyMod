@@ -89,7 +89,7 @@ public class OminousAltarBlock extends AbstractWaterloggedEntityBlock {
                     level.playSound(null, pos, PoSoundEvents.BLOCK_OMINOUS_ALTAR_REMOVE.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
                 }
             }
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }
@@ -102,17 +102,12 @@ public class OminousAltarBlock extends AbstractWaterloggedEntityBlock {
                 player.getInventory().placeItemBackInInventory(ClayFigureItem.bind(altar.takeItem(), player));
                 level.playSound(null, pos, PoSoundEvents.BLOCK_OMINOUS_ALTAR_REMOVE.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }
 
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof OminousAltarBlockEntity altar)
-            altar.dropContents();
-        super.onRemove(state, level, pos, newState, movedByPiston);
-    }
+    
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {

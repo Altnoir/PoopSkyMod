@@ -2,7 +2,7 @@
 
 in vec3 Position;
 
-uniform mat4 InverseSkyMatrix;
+#moj_import <poopsky:void_sky_parameters.glsl>
 
 out vec3 skyDirection;
 

@@ -84,7 +84,7 @@ public class PoKeyBoardInput {
     }
 
     public static class ArcadeKeyMapping extends KeyMapping {
-        public ArcadeKeyMapping(String description, IKeyConflictContext conflictContext, InputConstants.Type type, int keyCode, String category) {
+        public ArcadeKeyMapping(String description, IKeyConflictContext conflictContext, InputConstants.Type type, int keyCode, Category category) {
             super(description, conflictContext, type, keyCode, category);
         }
 

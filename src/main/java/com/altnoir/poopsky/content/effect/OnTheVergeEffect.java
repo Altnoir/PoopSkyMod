@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.effect;
 
+import net.minecraft.server.level.ServerLevel;
 import com.altnoir.poopsky.content.recipe.AnalPressingRecipe;
 import com.altnoir.poopsky.impl.util.PoopTntUtil;
 import com.altnoir.poopsky.init.PoEffects;

@@ -84,7 +84,7 @@ public class PoopIslandStructure extends Structure {
             BlockPos registeredCenter
     ) {
         BlockPos center = registeredCenter != null ? registeredCenter : getGuaranteedSpawnIslandCenter(seed);
-        if (!chunk.getPos().equals(new ChunkPos(center))) {
+        if (!chunk.getPos().equals(ChunkPos.containing(center))) {
             return;
         }
 

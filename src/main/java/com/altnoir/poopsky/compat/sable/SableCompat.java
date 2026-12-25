@@ -26,7 +26,7 @@ public final class SableCompat {
             if (!state.is(PoTags.Blocks.EMPTY_LOGS) || !state.hasProperty(DirectionalBlock.FACING)) return null;
 
             // Sable already transfers the carrier's velocity when spawning an entity.
-            var local = Vec3.atLowerCornerOf(state.getValue(DirectionalBlock.FACING).getNormal());
+            var local = state.getValue(DirectionalBlock.FACING).getUnitVec3();
             return structure.logicalPose().transformNormal(local).normalize();
         });
     }

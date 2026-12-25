@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.client.renderer;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.client.PoBedrockModelResources;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.baked.BakedBedrockModel;
@@ -55,6 +56,14 @@ public final class MaggotModelRenderer {
         instance.resetPose();
         instance.applyPose(BLENDER.blend(instance.getBindPose(), createSilverfishPose(age)));
         instance.renderToBuffer(pose, buffers.getBuffer(RenderTypes.entityCutout(texture(color))), light, overlay);
+    }
+
+    public void submit(PoseStack pose, SubmitNodeCollector collector, DyeColor color, float age, int light, int overlay) {
+        collector.submitCustomGeometry(pose, RenderTypes.entityCutout(texture(color)), (transform, vertices) -> {
+            PoseStack modelPose = new PoseStack();
+            modelPose.last().set(transform);
+            render(modelPose, ignored -> vertices, color, age, light, overlay);
+        });
     }
 
     private Pose createSilverfishPose(float ageInTicks) {

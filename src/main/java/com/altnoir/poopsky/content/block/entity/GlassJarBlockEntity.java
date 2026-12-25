@@ -1,5 +1,9 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.UUIDUtil;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.impl.util.BlockEntityUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import net.minecraft.core.BlockPos;
@@ -68,17 +72,22 @@ public class GlassJarBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
         tag.put("tank", tank.writeToNBT(registries, new CompoundTag()));
-        tag.putUUID("identity", identity);
+        tag.store("identity", UUIDUtil.CODEC, identity);
+        output.store(tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        tank.readFromNBT(registries, tag.getCompound("tank"));
-        if (tag.hasUUID("identity")) identity = tag.getUUID("identity");
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
+        tank.readFromNBT(registries, tag.getCompoundOrEmpty("tank"));
+        if (tag.read("identity", UUIDUtil.CODEC).isPresent()) identity = tag.read("identity", UUIDUtil.CODEC).orElseThrow();
         updateLightIfPresenceChanged();
     }
 

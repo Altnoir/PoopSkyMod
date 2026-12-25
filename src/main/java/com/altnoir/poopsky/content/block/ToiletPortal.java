@@ -37,11 +37,11 @@ public final class ToiletPortal {
 
     // 激活状态属于放置后的方块，不能存到同材质厕所共享的 ToiletType 中。
     public static boolean isEndPortal(BlockState state) {
-        return state.getValues().getOrDefault(PART, Part.NONE) != Part.NONE;
+        return state.getOptionalValue(PART).orElse(Part.NONE) != Part.NONE;
     }
 
     public static boolean isCenter(BlockState state) {
-        return state.getValues().get(PART) == Part.CENTER;
+        return state.getOptionalValue(PART).orElse(Part.NONE) == Part.CENTER;
     }
 
     // 渲染和传送判定共享内口尺寸，坐标以中心方块的西北下角为原点。
@@ -99,7 +99,7 @@ public final class ToiletPortal {
         for (Part part : PARTS) {
             BlockPos target = part.position(center, facing);
             BlockState state = level.getBlockState(target);
-            if (state.getValues().get(PART) == part && state.getValue(FACING) == facing) {
+            if (state.getOptionalValue(PART).orElse(Part.NONE) == part && state.getValue(FACING) == facing) {
                 level.setBlock(target, state.setValue(PART, Part.NONE), Block.UPDATE_CLIENTS);
             }
         }

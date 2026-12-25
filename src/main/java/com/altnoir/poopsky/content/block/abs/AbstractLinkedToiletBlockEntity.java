@@ -39,8 +39,8 @@ public abstract class AbstractLinkedToiletBlockEntity extends BlockEntity {
         var targetWorld = server.getLevel(ResourceKey.create(Registries.DIMENSION, targetDimension));
         if (targetWorld == null) return;
 
-        var chunkPos = new ChunkPos(linkedPos);
-        targetWorld.getChunkSource().getChunk(chunkPos.x, chunkPos.z, ChunkStatus.FULL, true);
+        var chunkPos = ChunkPos.containing(linkedPos);
+        targetWorld.getChunkSource().getChunk(chunkPos.x(), chunkPos.z(), ChunkStatus.FULL, true);
 
         if (targetWorld.getBlockEntity(linkedPos) instanceof AbstractLinkedToiletBlockEntity be) {
             be.setLinkedPos(BlockPos.ZERO, "");
@@ -55,7 +55,7 @@ public abstract class AbstractLinkedToiletBlockEntity extends BlockEntity {
 
     public void setLinkedPos(BlockPos pos, ServerLevel serverLevel) {
         this.linkedPos = pos;
-        this.linkedDim = serverLevel.dimension().location().toString();
+        this.linkedDim = serverLevel.dimension().identifier().toString();
         this.setChanged();
     }
 
@@ -68,8 +68,8 @@ public abstract class AbstractLinkedToiletBlockEntity extends BlockEntity {
 
     protected void loadLinkedData(CompoundTag tag) {
         if (tag.contains("LinkedPos")) {
-            this.linkedPos = BlockPos.of(tag.getLong("LinkedPos"));
-            this.linkedDim = tag.getString("LinkedDim");
+            this.linkedPos = BlockPos.of(tag.getLongOr("LinkedPos", 0L));
+            this.linkedDim = tag.getStringOr("LinkedDim", "");
         }
     }
 }

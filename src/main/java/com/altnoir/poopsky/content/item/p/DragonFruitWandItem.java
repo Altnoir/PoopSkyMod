@@ -1,6 +1,5 @@
 package com.altnoir.poopsky.content.item.p;
 
-import com.altnoir.poopsky.content.item.PToolTiers;
 import com.altnoir.poopsky.content.recipe.AnalPressingRecipe;
 import com.altnoir.poopsky.impl.PoTags;
 import net.minecraft.core.BlockPos;
@@ -16,7 +15,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -28,12 +28,12 @@ import net.minecraft.world.phys.HitResult;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DragonFruitWandItem extends DiggerItem {
+public class DragonFruitWandItem extends Item {
     private static final int BLOCK_BREAK_EFFECT = 2001;
     private boolean miningArea;
 
     public DragonFruitWandItem(Properties properties) {
-        super(PToolTiers.MILOS, PoTags.Blocks.DRAGON_FRUIT_WAND_MINEABLE, properties);
+        super(ToolMaterial.NETHERITE.applyToolProperties(properties, PoTags.Blocks.DRAGON_FRUIT_WAND_MINEABLE, 1.0F, -2.8F, 0.0F));
     }
 
     public static List<BlockPos> adjacentMiningTargets(Level level, Player player, ItemStack stack, BlockHitResult hit) {
@@ -51,7 +51,7 @@ public class DragonFruitWandItem extends DiggerItem {
                 };
                 if (level.isInWorldBounds(target) && level.hasChunkAt(target)
                         && level.getWorldBorder().isWithinBounds(target) && level.mayInteract(player, target)
-                        && player.canInteractWithBlock(target, 1.0D)
+                        && player.isWithinBlockInteractionRange(target, 1.0D)
                         && canMine(stack, level, target, level.getBlockState(target))) {
                     targets.add(target);
                 }

@@ -2,16 +2,11 @@ package com.altnoir.poopsky.client.renderer;
 
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoRenderTypes;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 
 public final class BlackHoleRenderer {
     public static final Identifier ICON = PoopSky.loc("textures/item/black_hole.png");
@@ -25,29 +20,14 @@ public final class BlackHoleRenderer {
             {0, 2, 6, 4}, {1, 5, 7, 3},
             {0, 4, 5, 1}, {2, 3, 7, 6}
     };
-    private static ShaderInstance shader;
 
     private BlackHoleRenderer() {
     }
 
-    public static void registerShader(RegisterShadersEvent event) {
-        try {
-            event.registerShader(
-                    new ShaderInstance(event.getResourceProvider(), PoopSky.loc("black_hole"), DefaultVertexFormat.POSITION_COLOR),
-                    instance -> shader = instance
-            );
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Failed to load the black hole shader", exception);
-        }
-    }
-
-    public static ShaderInstance getShader() {
-        return shader;
-    }
-
-    public static void render(PoseStack poseStack, MultiBufferSource buffers, float centerX, float centerY, float centerZ) {
+    public static void render(PoseStack poseStack, SubmitNodeCollector collector, float centerX, float centerY, float centerZ) {
         if (BlackHoleLens.queue(poseStack, centerX, centerY, centerZ)) return;
-        emitProxy(buffers.getBuffer(PoRenderTypes.blackHole()), poseStack.last(), centerX, centerY, centerZ, PROXY_HALF_EXTENT);
+        collector.submitCustomGeometry(poseStack, PoRenderTypes.blackHole(), (pose, vertices) ->
+                emitProxy(vertices, pose, centerX, centerY, centerZ, PROXY_HALF_EXTENT));
     }
 
     static void emitProxy(VertexConsumer vertices, PoseStack.Pose pose, float centerX, float centerY, float centerZ, float extent) {

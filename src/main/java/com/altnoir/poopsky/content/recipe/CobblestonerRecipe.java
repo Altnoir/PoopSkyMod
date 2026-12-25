@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.content.recipe;
 
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.init.PoRecipes;
@@ -73,32 +76,51 @@ public record CobblestonerRecipe(List<SideInput> inputs, Optional<Block> below, 
     }
 
     @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    @Override
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     public boolean matches(Input input, Level level) {
         return matchingPairs(input) > 0;
     }
 
     @Override
-    public ItemStack assemble(Input input, HolderLookup.Provider registries) {
+    public ItemStack assemble(Input input) {
+        return result.copy();
+    }
+
+    public ItemStack getResultItem() {
         return result.copy();
     }
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries) {
-        return result.copy();
-    }
-
-    @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return false;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<CobblestonerRecipe> getSerializer() {
         return PoRecipes.COBBLESTONER.serializer().get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<CobblestonerRecipe> getType() {
         return PoRecipes.COBBLESTONER.type().get();
     }
 
@@ -182,7 +204,10 @@ public record CobblestonerRecipe(List<SideInput> inputs, Optional<Block> below, 
         }
     }
 
-    public static class Serializer implements RecipeSerializer<CobblestonerRecipe> {
+    public static final RecipeSerializer<CobblestonerRecipe> SERIALIZER =
+            new RecipeSerializer<>(Serializer.CODEC, Serializer.STREAM_CODEC);
+
+    private static final class Serializer {
         private static final MapCodec<CobblestonerRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 SideInput.CODEC.listOf(2, 2).fieldOf("inputs").forGetter(CobblestonerRecipe::inputs),
                 BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("below").forGetter(CobblestonerRecipe::below),
@@ -195,14 +220,5 @@ public record CobblestonerRecipe(List<SideInput> inputs, Optional<Block> below, 
                 ItemStack.STREAM_CODEC, CobblestonerRecipe::result,
                 CobblestonerRecipe::new);
 
-        @Override
-        public MapCodec<CobblestonerRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, CobblestonerRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
     }
 }

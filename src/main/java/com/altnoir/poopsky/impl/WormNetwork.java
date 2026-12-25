@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.impl;
 
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.core.UUIDUtil;
 import com.altnoir.poopsky.content.block.entity.AnusBlockEntity;
 import com.altnoir.poopsky.content.block.p.AnusBlock;
 import com.altnoir.poopsky.init.PoItems;
@@ -27,21 +30,23 @@ public final class WormNetwork extends SavedData {
     public static final double CARRIER_SPEED = 2.0 / 20;
     // Allow for the curved path and arrival flash at maximum range.
     public static final int MAX_CARRIERS = (int) Math.ceil((RANGE + 4) / (CARRIER_SPEED * ITEM_INTERVAL));
-    private static final Factory<WormNetwork> FACTORY = new Factory<>(WormNetwork::new, WormNetwork::load);
+    private static final SavedDataType<WormNetwork> TYPE = new SavedDataType<>(
+            Identifier.withDefaultNamespace("poopsky_worms"), ignored -> new WormNetwork(),
+            level -> CompoundTag.CODEC.xmap(tag -> load(tag, level.registryAccess()),
+                    data -> data.save(new CompoundTag(), level.registryAccess())));
     private final Map<BlockPos, List<Link>> index = new HashMap<>();
 
     public static WormNetwork get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(FACTORY, "poopsky_worms");
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     private static WormNetwork load(CompoundTag tag, HolderLookup.Provider registries) {
         WormNetwork data = new WormNetwork();
-        for (Tag entry : tag.getList("Links", Tag.TAG_COMPOUND)) data.add(Link.read((CompoundTag) entry));
+        for (Tag entry : tag.getListOrEmpty("Links")) data.add(Link.read((CompoundTag) entry));
         return data;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    private CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         index.forEach((pos, links) -> {
             for (Link link : links) if (pos.equals(link.from.pos)) list.add(link.save());
@@ -121,12 +126,12 @@ public final class WormNetwork extends SavedData {
         }
 
         public static Link read(CompoundTag t) {
-            Link link = new Link(t.getUUID("Id"),
-                    new Port(BlockPos.of(t.getLong("A")), Direction.from3DDataValue(t.getInt("FaceA"))),
-                    new Port(BlockPos.of(t.getLong("B")), Direction.from3DDataValue(t.getInt("FaceB"))),
-                    t.getInt("Kind"), t.getBoolean("Refund"));
-            link.deny = t.getBoolean("Deny");
-            if (!t.getString("Filter").isEmpty()) Collections.addAll(link.filters, t.getString("Filter").split(","));
+            Link link = new Link(t.read("Id", UUIDUtil.CODEC).orElseThrow(),
+                    new Port(BlockPos.of(t.getLongOr("A", 0L)), Direction.from3DDataValue(t.getIntOr("FaceA", 0))),
+                    new Port(BlockPos.of(t.getLongOr("B", 0L)), Direction.from3DDataValue(t.getIntOr("FaceB", 0))),
+                    t.getIntOr("Kind", 0), t.getBooleanOr("Refund", false));
+            link.deny = t.getBooleanOr("Deny", false);
+            if (!t.getStringOr("Filter", "").isEmpty()) Collections.addAll(link.filters, t.getStringOr("Filter", "").split(","));
             return link;
         }
 
@@ -148,7 +153,7 @@ public final class WormNetwork extends SavedData {
 
         public CompoundTag save() {
             CompoundTag t = new CompoundTag();
-            t.putUUID("Id", id);
+            t.store("Id", UUIDUtil.CODEC, id);
             t.putLong("A", from.pos.asLong());
             t.putLong("B", to.pos.asLong());
             t.putInt("FaceA", from.face.ordinal());

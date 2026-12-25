@@ -56,7 +56,7 @@ public final class CloneInventoryMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return chamber == null || (!chamber.isRemoved() && chamber.body() == body
-                && chamber.getLevel() == player.level() && player.canInteractWithBlock(chamber.getBlockPos(), 4));
+                && chamber.getLevel() == player.level() && player.isWithinBlockInteractionRange(chamber.getBlockPos(), 4));
     }
 
     @Override

@@ -4,8 +4,7 @@
 #moj_import <poopsky:penrose_depth.glsl>
 #moj_import <poopsky:void_noise.glsl>
 
-uniform float Phase;
-uniform vec2 RingScale;
+#moj_import <poopsky:vortex_parameters.glsl>
 in vec3 gasCoord;
 in vec3 projectedOffset;
 in float ringDepth;

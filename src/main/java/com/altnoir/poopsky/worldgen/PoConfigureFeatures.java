@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.worldgen;
 
+import java.util.Optional;
+import com.altnoir.poopsky.worldgen.feature.PoHugeFungusConfiguration;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoBlocks;

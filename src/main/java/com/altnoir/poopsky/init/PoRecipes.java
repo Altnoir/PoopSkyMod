@@ -16,14 +16,14 @@ public class PoRecipes {
     public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(BuiltInRegistries.RECIPE_SERIALIZER, PoopSky.MOD_ID);
     public static final DeferredRegister<RecipeType<?>> TYPES = DeferredRegister.create(BuiltInRegistries.RECIPE_TYPE, PoopSky.MOD_ID);
 
-    public static final RecipeEntry<SieveRecipe.Serializer, SieveRecipe> SIEVE = register("sieve", SieveRecipe.Serializer::new);
-    public static final RecipeEntry<FlyBarrelRecipe.Serializer, FlyBarrelRecipe> FLY_BARREL = register("fly_barrel", FlyBarrelRecipe.Serializer::new);
-    public static final RecipeEntry<BreedingChestRecipe.Serializer, BreedingChestRecipe> BREEDING_CHEST = register("breeding_chest", BreedingChestRecipe.Serializer::new);
-    public static final RecipeEntry<POPExplosionRecipe.Serializer, POPExplosionRecipe> POP_EXPLOSION = register("pop_explosion", POPExplosionRecipe.Serializer::new);
-    public static final RecipeEntry<AnalPressingRecipe.Serializer, AnalPressingRecipe> ANAL_PRESSING = register("anal_pressing", AnalPressingRecipe.Serializer::new);
-    public static final RecipeEntry<CompooperRecipe.Serializer, CompooperRecipe> COMPOOPER = register("compooper", CompooperRecipe.Serializer::new);
-    public static final RecipeEntry<CobblestonerRecipe.Serializer, CobblestonerRecipe> COBBLESTONER = register("cobblestoner", CobblestonerRecipe.Serializer::new);
-    public static final RecipeEntry<AltarRecipe.Serializer, AltarRecipe> ALTAR = register("ominous_altar", AltarRecipe.Serializer::new);
+    public static final RecipeEntry<RecipeSerializer<SieveRecipe>, SieveRecipe> SIEVE = register("sieve", () -> SieveRecipe.SERIALIZER);
+    public static final RecipeEntry<RecipeSerializer<FlyBarrelRecipe>, FlyBarrelRecipe> FLY_BARREL = register("fly_barrel", () -> FlyBarrelRecipe.SERIALIZER);
+    public static final RecipeEntry<RecipeSerializer<BreedingChestRecipe>, BreedingChestRecipe> BREEDING_CHEST = register("breeding_chest", () -> BreedingChestRecipe.SERIALIZER);
+    public static final RecipeEntry<RecipeSerializer<POPExplosionRecipe>, POPExplosionRecipe> POP_EXPLOSION = register("pop_explosion", () -> POPExplosionRecipe.SERIALIZER);
+    public static final RecipeEntry<RecipeSerializer<AnalPressingRecipe>, AnalPressingRecipe> ANAL_PRESSING = register("anal_pressing", () -> AnalPressingRecipe.SERIALIZER);
+    public static final RecipeEntry<RecipeSerializer<CompooperRecipe>, CompooperRecipe> COMPOOPER = register("compooper", () -> CompooperRecipe.SERIALIZER);
+    public static final RecipeEntry<RecipeSerializer<CobblestonerRecipe>, CobblestonerRecipe> COBBLESTONER = register("cobblestoner", () -> CobblestonerRecipe.SERIALIZER);
+    public static final RecipeEntry<RecipeSerializer<AltarRecipe>, AltarRecipe> ALTAR = register("ominous_altar", () -> AltarRecipe.SERIALIZER);
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ToiletShapedRecipe>> TOILET_SHAPED_SERIALIZER =
             registerSerializer("toilet_shaped", () -> ToiletShapedRecipe.SERIALIZER);

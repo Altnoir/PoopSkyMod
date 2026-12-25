@@ -27,7 +27,7 @@ public enum PoAdvancements {
 
     public void award(Player player) {
         if (!(player instanceof ServerPlayer serverPlayer)) return;
-        var advancement = serverPlayer.server.getAdvancements().get(id);
+        var advancement = serverPlayer.level().getServer().getAdvancements().get(id);
         if (advancement != null) serverPlayer.getAdvancements().award(advancement, ACTION);
     }
 }

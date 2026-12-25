@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.block.fluid;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import com.altnoir.poopsky.init.PoFluidInteractions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,7 +33,7 @@ public class EndMatterLiquidBlock extends LiquidBlock {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {
         if (!level.isClientSide() && entity instanceof LivingEntity living && !living.isSpectator()
                 && !living.hasEffect(MobEffects.LEVITATION)
                 && FluidContact.intersects(state, level, pos, living)) {

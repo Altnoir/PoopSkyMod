@@ -35,8 +35,8 @@ public record WormActionPayload(BlockPos pos, UUID id, int action) implements Cu
     }
 
     private void apply(ServerPlayer player) {
-        var level = player.serverLevel();
-        if (!player.isAlive() || !player.mayBuild() || !player.canInteractWithBlock(pos, 1)
+        var level = player.level();
+        if (!player.isAlive() || !player.mayBuild() || !player.isWithinBlockInteractionRange(pos, 1)
                 || !level.mayInteract(player, pos) || WormNetwork.Port.at(level, pos) == null) return;
         var network = WormNetwork.get(level);
         for (var link : network.links(pos)) {

@@ -1,5 +1,14 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import com.altnoir.poopsky.impl.PenroseReceiverCleanup;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.UUIDUtil;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.content.block.PenroseReceiverPart;
 import com.altnoir.poopsky.content.block.p.PenroseReceiverBlock;
 import com.altnoir.poopsky.impl.VoidBlackHoleSavedData;
@@ -17,14 +26,14 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public final class PenroseReceiverBlockEntity extends BlockEntity implements IEnergyStorage {
+public final class PenroseReceiverBlockEntity extends BlockEntity implements EnergyHandler {
     private @Nullable UUID structure;
     private boolean disabled;
     private long checkedTick = Long.MIN_VALUE;
@@ -32,7 +41,7 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements IEn
     private long outputTick = Long.MIN_VALUE;
     private long sentThisTick;
     private long sentLastTick;
-    private final List<BlockCapabilityCache<IEnergyStorage, Direction>> outputs = new ArrayList<>();
+    private final List<BlockCapabilityCache<EnergyHandler, Direction>> outputs = new ArrayList<>();
     private int nextOutput;
     // Older machines have five open cells. Never claim blocks players placed there.
     private boolean openFrame;
@@ -175,7 +184,7 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements IEn
             BlockPos pos = member.at(base);
             for (Direction side : Direction.values()) {
                 if (side == facing() || !member.isOutsideFace(side)) continue;
-                outputs.add(BlockCapabilityCache.create(Capabilities.EnergyStorage.BLOCK, server,
+                outputs.add(BlockCapabilityCache.create(Capabilities.Energy.BLOCK, server,
                         pos.relative(side), side.getOpposite(), () -> !isRemoved(), () -> {}));
             }
         }
@@ -193,12 +202,13 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements IEn
         for (int i = 0; i < outputs.size() && offer > 0; i++) {
             var port = outputs.get(nextOutput);
             nextOutput = (nextOutput + 1) % outputs.size();
-            IEnergyStorage input = port.getCapability();
-            if (input == null || !input.canReceive()) continue;
-            int sent = 0;
+            EnergyHandler input = port.getCapability();
+            if (input == null || input == this) continue;
             sentThisTick += offer;
-            try {
-                sent = Mth.clamp(input.receiveEnergy(offer, false), 0, offer);
+            int sent = 0;
+            try (var transaction = Transaction.openRoot()) {
+                sent = input.insert(offer, transaction);
+                transaction.commit();
             } finally {
                 sentThisTick += (long) sent - offer;
             }
@@ -206,45 +216,44 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements IEn
         }
     }
 
-    @Override
-    public int extractEnergy(int maxExtract, boolean simulate) {
-        PenroseReceiverBlockEntity controller = getController();
-        if (controller == null || maxExtract <= 0) {
-            return 0;
+    private final SnapshotJournal<Long> outputJournal = new SnapshotJournal<>() {
+        @Override
+        protected Long createSnapshot() {
+            return sentThisTick;
         }
+
+        @Override
+        protected void revertToSnapshot(Long snapshot) {
+            sentThisTick = snapshot;
+        }
+    };
+
+    @Override
+    public int extract(int maxExtract, TransactionContext transaction) {
+        PenroseReceiverBlockEntity controller = getController();
+        if (controller == null || maxExtract <= 0) return 0;
         int extracted = Math.min(maxExtract, controller.available());
-        if (!simulate) {
+        if (extracted > 0) {
+            controller.outputJournal.updateSnapshots(transaction);
             controller.sentThisTick += extracted;
         }
         return extracted;
     }
 
     @Override
-    public int getEnergyStored() {
+    public long getAmountAsLong() {
         PenroseReceiverBlockEntity controller = getController();
         return controller == null ? 0 : controller.available();
     }
 
     @Override
-    public int getMaxEnergyStored() {
+    public long getCapacityAsLong() {
         PenroseReceiverBlockEntity controller = getController();
         return controller != null && controller.isOperational() ? controller.getPenrosePower() : 0;
     }
 
     @Override
-    public boolean canExtract() {
-        return getMaxEnergyStored() > 0;
-    }
-
-    @Override
-    public int receiveEnergy(int maxReceive, boolean simulate) {
-        return 0;
-    }
-
-    @Override
-    public boolean canReceive() {
-        return false;
-    }
+    public int insert(int maxReceive, TransactionContext transaction) { return 0; }
 
     private void syncDisplay(ServerLevel server, boolean operational) {
         VoidBlackHoleSavedData data = VoidBlackHoleSavedData.get(server.getServer());
@@ -273,26 +282,40 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements IEn
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
         if (structure != null) {
-            tag.putUUID("structure", structure);
+            tag.store("structure", UUIDUtil.CODEC, structure);
             if (part() == PenroseReceiverPart.C_MIDDLE) tag.putBoolean("ClosedFrame", !openFrame);
         }
+        output.store(tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
         if (tag.contains("Materials")) {
-            display = new Display(tag.getBoolean("Complete"), tag.getBoolean("Active"),
-                    tag.getInt("Materials"), tag.getLong("Output"));
+            display = new Display(tag.getBooleanOr("Complete", false), tag.getBooleanOr("Active", false),
+                    tag.getIntOr("Materials", 0), tag.getLongOr("Output", 0));
             return;
         }
-        openFrame = part() == PenroseReceiverPart.C_MIDDLE && tag.hasUUID("structure") && !tag.getBoolean("ClosedFrame");
-        structure = tag.hasUUID("structure") ? tag.getUUID("structure") : null;
+        openFrame = part() == PenroseReceiverPart.C_MIDDLE && tag.read("structure", UUIDUtil.CODEC).isPresent() && !tag.getBooleanOr("ClosedFrame", false);
+        structure = tag.read("structure", UUIDUtil.CODEC).isPresent() ? tag.read("structure", UUIDUtil.CODEC).orElseThrow() : null;
         checkedTick = Long.MIN_VALUE;
     }
 
     public record Display(boolean complete, boolean active, int materials, long output) {}
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level instanceof ServerLevel server && !server.restoringBlockSnapshots && isLinked()) {
+            PenroseReceiverCleanup.dismantle(server, this);
+        }
+    }
+
 }

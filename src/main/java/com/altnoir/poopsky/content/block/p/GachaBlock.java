@@ -63,7 +63,7 @@ public class GachaBlock extends AbsHorDirBlock {
         }
 
         level.setBlock(pos, state.setValue(STEP, 0), 3);
-        return dispense(level, state, pos, level.random);
+        return dispense(level, state, pos, level.getRandom());
     }
 
     public void resetTokenSpin(Level level, BlockPos pos) {

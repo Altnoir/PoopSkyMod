@@ -1,6 +1,9 @@
 package com.altnoir.poopsky.client.model;
 
 import com.altnoir.poopsky.content.ToiletType;
+import com.altnoir.poopsky.content.block.ToiletFluid;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -17,10 +20,18 @@ import java.util.Map;
 public class DynamicToiletBlockStateModel implements DynamicBlockStateModel {
     private final BlockStateModel fallbackModel;
     private final Map<ToiletType, BlockStateModel> variantModels;
+    private final ToiletFluid fluid;
+    private final TextureAtlasSprite water;
+    private final boolean portal;
+    private final Map<Surface, BlockStateModelPart> partsWithFluid = new java.util.concurrent.ConcurrentHashMap<>();
 
-    public DynamicToiletBlockStateModel(BlockStateModel fallbackModel, Map<ToiletType, BlockStateModel> variantModels) {
+    public DynamicToiletBlockStateModel(BlockStateModel fallbackModel, Map<ToiletType, BlockStateModel> variantModels,
+                                        ToiletFluid fluid, boolean portal, TextureAtlasSprite water) {
         this.fallbackModel = fallbackModel;
-        this.variantModels = variantModels;
+        this.variantModels = Map.copyOf(variantModels);
+        this.fluid = fluid;
+        this.portal = portal;
+        this.water = water;
     }
 
     private BlockStateModel selectModel(BlockAndTintGetter level, BlockPos pos) {
@@ -35,12 +46,22 @@ public class DynamicToiletBlockStateModel implements DynamicBlockStateModel {
 
     @Override
     public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
-        return selectModel(level, pos).createGeometryKey(level, pos, state, random);
+        return selectModel(level, pos);
     }
 
     @Override
     public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
-        selectModel(level, pos).collectParts(level, pos, state, random, parts);
+        BlockStateModel variant = selectModel(level, pos);
+        BlockStateModel geometry = portal ? fallbackModel : variant;
+        int first = parts.size();
+        geometry.collectParts(level, pos, state, random, parts);
+        if (portal || fluid == ToiletFluid.WATER || fluid == ToiletFluid.EMPTY) {
+            var material = variant.particleMaterial();
+            for (int i = first; i < parts.size(); i++) {
+                var key = new Surface(parts.get(i), material);
+                parts.set(i, partsWithFluid.computeIfAbsent(key, part -> new ToiletBakedModel(part.source, part.material, fluid, water)));
+            }
+        }
     }
 
     @Override
@@ -50,7 +71,8 @@ public class DynamicToiletBlockStateModel implements DynamicBlockStateModel {
 
     @Override
     public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state) {
-        return selectModel(level, pos).materialFlags(level, pos, state);
+        return (portal ? fallbackModel : selectModel(level, pos)).materialFlags(level, pos, state)
+                | (fluid == ToiletFluid.WATER ? BakedQuad.FLAG_TRANSLUCENT | BakedQuad.FLAG_ANIMATED : 0);
     }
 
     @Override
@@ -67,4 +89,5 @@ public class DynamicToiletBlockStateModel implements DynamicBlockStateModel {
     public int materialFlags() {
         return fallbackModel.materialFlags();
     }
+    private record Surface(BlockStateModelPart source, Material.Baked material) {}
 }

@@ -57,7 +57,7 @@ public class PFlyRecipes {
     private static volatile Index clientIndex;
 
     private static Index index(Level level) {
-        RecipeManager recipes = level.getRecipeManager();
+        RecipeManager recipes = level.getServer().getRecipeManager();
         // 1.21.1 replaces the immutable byName map on reload, including replaceRecipes on the same manager.
         var snapshot = recipes.getRecipes();
         Index cached = level.isClientSide() ? clientIndex : serverIndex;
@@ -77,12 +77,12 @@ public class PFlyRecipes {
 
         private Index(RecipeManager recipes, Object snapshot) {
             this.snapshot = new WeakReference<>(snapshot);
-            for (var holder : recipes.getAllRecipesFor(PoRecipes.FLY_BARREL.type().get())) {
+            for (var holder : recipes.recipeMap().byType(PoRecipes.FLY_BARREL.type().get())) {
                 FlyBarrelRecipe recipe = holder.value();
                 barrels.computeIfAbsent(recipe.flyTypeId(), ignored -> new ArrayList<>())
                         .add(new BarrelEntry(holder, recipe.fluidInputs().toStack().getFluid()));
             }
-            for (var holder : recipes.getAllRecipesFor(PoRecipes.BREEDING_CHEST.type().get())) {
+            for (var holder : recipes.recipeMap().byType(PoRecipes.BREEDING_CHEST.type().get())) {
                 BreedingChestRecipe recipe = holder.value();
                 addPair(recipe.parent1(), recipe.parent2(), recipe);
                 addPair(recipe.parent2(), recipe.parent1(), recipe);
@@ -102,10 +102,10 @@ public class PFlyRecipes {
         }
 
         public FlyType.Type roll(Level level, FlyType.Type parent1, FlyType.Type parent2) {
-            if (recipe != null && level.random.nextFloat() < recipe.chance()) {
+            if (recipe != null && level.getRandom().nextFloat() < recipe.chance()) {
                 return FlyType.byId(recipe.result());
             }
-            return level.random.nextBoolean() ? parent1 : parent2;
+            return level.getRandom().nextBoolean() ? parent1 : parent2;
         }
     }
 }

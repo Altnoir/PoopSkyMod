@@ -61,10 +61,10 @@ public class PoolimeMaggotsBlock extends Block {
         level.getEntities(type, new AABB(spawnPos).inflate(64.0D), mob -> true, nearby, LOCAL_LIMIT);
         if (nearby.size() >= LOCAL_LIMIT) return;
 
-        PoolimeEntity poolime = type.create(level);
+        PoolimeEntity poolime = type.create(level, EntitySpawnReason.TRIGGERED);
         if (poolime == null) return;
         poolime.setSize(random.nextInt(4) + 1, true);
-        poolime.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, 0, 0);
+        poolime.snapTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, 0, 0);
         if (poolime.checkSpawnRules(level, EntitySpawnReason.NATURAL) && level.noCollision(poolime, poolime.getBoundingBox())) {
             level.addFreshEntity(poolime);
         }

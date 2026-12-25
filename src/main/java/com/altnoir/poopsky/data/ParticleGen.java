@@ -6,7 +6,6 @@ import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoParticles;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.client.data.ParticleDescriptionProvider;
 
 public final class ParticleGen extends ParticleDescriptionProvider {

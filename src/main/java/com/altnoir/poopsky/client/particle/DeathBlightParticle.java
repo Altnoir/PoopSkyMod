@@ -31,7 +31,7 @@ public class DeathBlightParticle extends DragonBreathParticle {
 
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
-                                       double xSpeed, double ySpeed, double zSpeed) {
+                                       double xSpeed, double ySpeed, double zSpeed, net.minecraft.util.RandomSource random) {
             return new DeathBlightParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
         }
     }

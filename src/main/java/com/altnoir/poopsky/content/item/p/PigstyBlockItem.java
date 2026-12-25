@@ -53,14 +53,14 @@ public class PigstyBlockItem extends BlockItem {
             }
             pig.discard();
         }
-        return InteractionResult.sidedSuccess(player.level().isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
         if (stack.has(PoComponents.PIGSTY_PIG)) {
-            tooltip.add(Component.translatable("tooltip.poopsky.pigsty.captured").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("tooltip.poopsky.pigsty.captured").withStyle(ChatFormatting.GRAY));
         }
     }
 }

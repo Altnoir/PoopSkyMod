@@ -71,7 +71,7 @@ public final class CompooperRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(@NotNull RecipeOutput recipeOutput) {
-        String itemId = AbyssLib.getItemPath(output.getItem());
+        String itemId = AbyssLib.getItemPath(output.item().value());
         save(recipeOutput, itemId);
     }
 

@@ -74,37 +74,37 @@ public class PoModEvents {
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, entity, side) -> {
+        event.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, entity, side) -> {
             var lower = state.getValue(RegenerationChamberBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
             return level.getBlockEntity(lower) instanceof RegenerationChamberBlockEntity chamber ? chamber : null;
         }, PoBlocks.REGENERATION_CHAMBER.get());
         event.registerBlockEntity(
-                Capabilities.EnergyStorage.BLOCK,
+                Capabilities.Energy.BLOCK,
                 PoBlockEntityType.PENROSE_RECEIVER.get(),
                 (receiver, side) -> receiver.canOutput(side) ? receiver : null
         );
         event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
+                Capabilities.Item.BLOCK,
                 PoBlockEntityType.FECES.get(),
                 (blockEntity, direction) -> blockEntity.getInventory()
         );
         event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
+                Capabilities.Item.BLOCK,
                 PoBlockEntityType.OMINOUS_ALTAR.get(),
                 (blockEntity, direction) -> blockEntity.getHandler(direction)
         );
         event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
+                Capabilities.Item.BLOCK,
                 PoBlockEntityType.PEDESTAL.get(),
                 (blockEntity, direction) -> blockEntity.getHandler(direction)
         );
         event.registerBlockEntity(
-                Capabilities.FluidHandler.BLOCK,
+                Capabilities.Fluid.BLOCK,
                 PoBlockEntityType.GLASS_JAR.get(),
                 (blockEntity, direction) -> blockEntity.getTank()
         );
         event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
+                Capabilities.Item.BLOCK,
                 PoBlockEntityType.PIGSTY.get(),
                 (blockEntity, direction) -> blockEntity.getOutputHandler()
         );
@@ -124,7 +124,7 @@ public class PoModEvents {
                 (blockEntity, side) -> blockEntity.getFluidHandler()
         );
         event.registerBlockEntity(
-                Capabilities.FluidHandler.BLOCK,
+                Capabilities.Fluid.BLOCK,
                 PoBlockEntityType.FLY_BARREL.get(),
                 (blockEntity, side) -> blockEntity.getFluidHandler()
         );

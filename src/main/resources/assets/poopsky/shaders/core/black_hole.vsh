@@ -1,17 +1,21 @@
 #version 150
 
+#moj_import <minecraft:projection.glsl>
+#moj_import <minecraft:dynamictransforms.glsl>
+
 in vec3 Position;
 in vec4 Color;
 
-uniform mat4 ModelViewMat;
-uniform mat4 ProjMat;
+#ifdef SAMPLE_OPAQUE_DEPTH
 uniform sampler2D OpaqueDepth;
-uniform float LensRadius;
+const float LensRadius = 1.2;
+#endif
 
 out vec3 surfacePosition;
 flat out vec3 eyePosition;
 flat out float opening;
 
+#ifdef SAMPLE_OPAQUE_DEPTH
 float exposed(vec3 point) {
     vec4 clip = ProjMat * vec4(point, 1.0);
     if (clip.w <= 0.05) return 0.0;
@@ -39,9 +43,15 @@ float discOpening(vec3 center) {
     return smoothstep(0.0, 5.0, count);
 }
 
+#endif
+
 void main() {
     surfacePosition = (2.0 * Color.rgb - vec3(1.0)) * 0.5625;
     eyePosition = surfacePosition - Position;
+#ifdef SAMPLE_OPAQUE_DEPTH
     opening = discOpening((ModelViewMat * vec4(-eyePosition, 1.0)).xyz);
+#else
+    opening = 0.0;
+#endif
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
 }

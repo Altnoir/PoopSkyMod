@@ -15,7 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
-public class MilosSwordItem extends SwordItem {
+public class MilosSwordItem extends Item {
     public static final Identifier BASE_INTERACTION_RANGE_ID = AbyssLib.mcloc("base_interaction_range");
 
     public MilosSwordItem(Properties properties) {

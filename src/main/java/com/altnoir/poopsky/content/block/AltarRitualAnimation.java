@@ -48,7 +48,7 @@ public final class AltarRitualAnimation {
     }
 
     public static void spawnSpark(Level level, Vec3 position) {
-        var random = level.random;
+        var random = level.getRandom();
         level.addParticle(ParticleTypes.END_ROD,
                 position.x + (random.nextDouble() - 0.5D) * 0.16D,
                 position.y - 0.2D + (random.nextDouble() - 0.5D) * 0.16D,

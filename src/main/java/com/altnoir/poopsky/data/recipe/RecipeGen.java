@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.data.recipe;
 
+import net.minecraft.resources.ResourceKey;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.generators.ReginthRecipeProvider;
 import com.altnoir.abysslib.reginth.util.entry.BlockEntry;
@@ -82,7 +83,7 @@ public final class RecipeGen {
     private static void cobblestonerRecipe(RecipeOutput recipeOutput, String name, SideInput first, SideInput second,
                                            @Nullable Block below, Block result) {
         var recipe = new CobblestonerRecipe(List.of(first, second), Optional.ofNullable(below), new ItemStack(result));
-        recipeOutput.accept(PoopSky.loc(PoRecipes.COBBLESTONER.folder() + "/" + name), recipe, null);
+        recipeOutput.accept(ResourceKey.create(Registries.RECIPE, PoopSky.loc(PoRecipes.COBBLESTONER.folder() + "/" + name)), recipe, null);
     }
 
     private static void generate(ReginthRecipeProvider recipeOutput) {
@@ -142,7 +143,7 @@ public final class RecipeGen {
 
     private static void smelting(RecipeOutput recipeOutput, TagKey<Item> ingredient, ItemLike ingredientName, RecipeCategory category,
                                  ItemLike result, float experience, int cookingTime, String group) {
-        cooking(recipeOutput, RecipeSerializer.SMELTING_RECIPE, SmeltingRecipe::new, ingredient, ingredientName,
+        cooking(recipeOutput, SmeltingRecipe::new, ingredient, ingredientName,
                 category, result, experience, cookingTime, group, "_from_smelting");
     }
 
@@ -156,15 +157,15 @@ public final class RecipeGen {
     }
 
     private static <T extends AbstractCookingRecipe> void cooking(
-            RecipeOutput recipeOutput, RecipeSerializer<T> serializer, AbstractCookingRecipe.Factory<T> recipeFactory,
+            RecipeOutput recipeOutput, AbstractCookingRecipe.Factory<T> recipeFactory,
             TagKey<Item> ingredient, ItemLike ingredientName, RecipeCategory category, ItemLike result, float experience, int cookingTime,
             String group, String suffix) {
         SimpleCookingRecipeBuilder.generic(
-                        Ingredient.of(ingredient), category, result, experience, cookingTime, serializer, recipeFactory
+                        Ingredient.of(provider.itemLookup().getOrThrow(ingredient)), category, cookingCategory(category), result, experience, cookingTime, recipeFactory
                 )
                 .group(group)
                 .unlockedBy(getHasName(ingredientName), has(ingredient))
-                .save(recipeOutput, PoopSky.loc(getItemName(result) + suffix + "_" + getItemName(ingredientName)));
+                .save(recipeOutput, PoopSky.loc(getItemName(result) + suffix + "_" + getItemName(ingredientName).toString()));
     }
 
     private static void buildVanillaRecipes(RecipeOutput recipeOutput) {
@@ -275,7 +276,7 @@ public final class RecipeGen {
                 .define('G', Blocks.GREEN_CONCRETE)
                 .define('B', Blocks.BLUE_CONCRETE)
                 .unlockedBy(getItemName(PoItems.POOP), has(PoItems.POOP))
-                .save(recipeOutput, PoopSky.loc("hard_toilet_from_rainbow").toString());
+                .save(recipeOutput, PoopSky.loc("hard_toilet_from_rainbow").toString().toString());
 
         provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.GINKGO_TOILET)
                 .pattern("B")
@@ -402,7 +403,7 @@ public final class RecipeGen {
                     .save(recipeOutput, getModConversionRecipeName(entry.input(), entry.output()));
         }
 
-        recipeOutput.accept(PoopSky.loc(PoRecipes.ANAL_PRESSING.folder() + "/toilet_end_portal"),
+        recipeOutput.accept(ResourceKey.create(Registries.RECIPE, PoopSky.loc(PoRecipes.ANAL_PRESSING.folder() + "/toilet_end_portal")),
                 new AnalPressingRecipe(Ingredient.of(PoBlocks.SHADOW_BLOCK), AnalPressingRecipe.Structure.HARD_TOILET), null);
 
         AnalPressingRecipeBuilder.analPressing(Blocks.COAL_BLOCK, Blocks.WITHER_SKELETON_SKULL)
@@ -549,7 +550,7 @@ public final class RecipeGen {
         smelting(recipeOutput, PoItems.ROUNDWORM, RecipeCategory.MISC, Items.STRING, 0.35F, 200, "roundworm");
         campfireCooking(recipeOutput, PoItems.ROUNDWORM, RecipeCategory.MISC, Items.STRING, 0.35F, 200, "roundworm");
         smelting(recipeOutput, PoTags.Items.MAGGOTS, PoItems.MAGGOTS_SEEDS, RecipeCategory.BUILDING_BLOCKS, PoItems.BAKED_MAGGOTS, 0.35F, 200, "maggots_seeds");
-        cooking(recipeOutput, RecipeSerializer.SMOKING_RECIPE, SmokingRecipe::new, PoTags.Items.MAGGOTS, PoItems.MAGGOTS_SEEDS,
+        cooking(recipeOutput, SmokingRecipe::new, PoTags.Items.MAGGOTS, PoItems.MAGGOTS_SEEDS,
                 RecipeCategory.BUILDING_BLOCKS, PoItems.BAKED_MAGGOTS, 0.35F, 100, "maggots_seeds", "_from_smoking");
         smelting(recipeOutput, PoBlocks.ROUNDWORM_BLOCK, RecipeCategory.BUILDING_BLOCKS, Items.SAND, 0.1F, 200, "roundworm_block");
     }
@@ -811,7 +812,7 @@ public final class RecipeGen {
     }
 
     private static void buildAltarRecipes(RecipeOutput recipeOutput) {
-        Ingredient primoFungus = Ingredient.of(PoTags.Items.PRIMO_FUNGI);
+        Ingredient primoFungus = Ingredient.of(provider.itemLookup().getOrThrow(PoTags.Items.PRIMO_FUNGI));
         AltarRecipeBuilder.altar(primoFungus, PoItems.SHRINKING_PELLET, 8)
                 .pedestals(Items.KELP, Items.KELP, Items.KELP, Items.KELP,
                         Items.KELP, Items.KELP, Items.KELP, Items.KELP)
@@ -1023,7 +1024,7 @@ public final class RecipeGen {
                 .define('P', PoItems.POOP.get())
                 .define('#', block)
                 .unlockedBy(getItemName(PoItems.POOP), has(PoItems.POOP.get()))
-                .save(recipeOutput, PoopSky.loc(getItemName(toilet) + "_from_" + toiletType.id()).toString());
+                .save(recipeOutput, PoopSky.loc(getItemName(toilet) + "_from_" + toiletType.id().toString()).toString());
     }
 
     private static void spallToolRecipes(RecipeOutput recipeOutput) {
@@ -1370,14 +1371,14 @@ public final class RecipeGen {
         provider.shapeless(RecipeCategory.MISC, Items.WHITE_DYE)
                 .requires(PoItems.MAGGOTS_SEEDS)
                 .unlockedBy(getHasName(PoItems.MAGGOTS_SEEDS), has(PoItems.MAGGOTS_SEEDS))
-                .save(output, PoopSky.loc("white_dye_from_maggots"));
+                .save(output, PoopSky.loc("white_dye_from_maggots").toString());
         for (DyeColor color : DyeColor.values()) {
             if (color == DyeColor.WHITE) continue;
             ItemLike maggots = PoItems.COLORED_MAGGOTS.get(color);
-            provider.shapeless(RecipeCategory.MISC, DyeItem.byColor(color))
+            provider.shapeless(RecipeCategory.MISC, BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(color.getName() + "_dye")))
                     .requires(maggots)
                     .unlockedBy(getHasName(maggots), has(maggots))
-                    .save(output, PoopSky.loc(color.getName() + "_dye_from_maggots"));
+                    .save(output, PoopSky.loc(color.getName() + "_dye_from_maggots").toString());
         }
     }
 
@@ -1402,7 +1403,7 @@ public final class RecipeGen {
                 )
                 .group(group)
                 .unlockedBy(getHasName(ingredient), has(ingredient))
-                .save(recipeOutput, PoopSky.loc(getItemName(result) + suffix + "_" + getItemName(ingredient)).toString());
+                .save(recipeOutput, PoopSky.loc(getItemName(result) + suffix + "_" + getItemName(ingredient).toString()).toString());
     }
 
     private static CookingBookCategory cookingCategory(RecipeCategory category) {
@@ -1449,14 +1450,14 @@ public final class RecipeGen {
         provider.shapeless(RecipeCategory.MISC, PoItems.MAGGOTS_SEEDS, 9)
                 .requires(PoBlocks.MAGGOTS_BLOCK)
                 .unlockedBy(getHasName(PoBlocks.MAGGOTS_BLOCK), has(PoBlocks.MAGGOTS_BLOCK))
-                .save(recipeOutput, PoopSky.loc("maggots_seeds_from_maggots_block"));
+                .save(recipeOutput, PoopSky.loc("maggots_seeds_from_maggots_block").toString());
         provider.shaped(RecipeCategory.BUILDING_BLOCKS, PoBlocks.MAGGOTS_BLOCK)
                 .define('#', PoTags.Items.MAGGOTS)
                 .pattern("###")
                 .pattern("###")
                 .pattern("###")
                 .unlockedBy(getHasName(PoItems.MAGGOTS_SEEDS), has(PoTags.Items.MAGGOTS))
-                .save(recipeOutput, PoopSky.loc("maggots_block_from_maggots_seeds"));
+                .save(recipeOutput, PoopSky.loc("maggots_block_from_maggots_seeds").toString());
         nineBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.ROUNDWORM, RecipeCategory.BUILDING_BLOCKS, PoBlocks.ROUNDWORM_BLOCK);
 
         threeBlockStorageRecipes(recipeOutput, RecipeCategory.MISC, PoItems.POOP, RecipeCategory.BUILDING_BLOCKS, PoBlocks.SHIT);
@@ -1744,8 +1745,8 @@ public final class RecipeGen {
     }
 
     private static void nineBlockStorageRecipes(RecipeOutput recipeOutput, RecipeCategory unpackedCategory, ItemLike unpacked, RecipeCategory packedCategory, ItemLike packed, String packedName, String unpackedName) {
-        provider.shapeless(unpackedCategory, unpacked, 9).requires(packed).unlockedBy(getHasName(packed), has(packed)).save(recipeOutput, PoopSky.loc(unpackedName).toString());
-        provider.shaped(packedCategory, packed).define('#', unpacked).pattern("###").pattern("###").pattern("###").unlockedBy(getHasName(unpacked), has(unpacked)).save(recipeOutput, PoopSky.loc(packedName).toString());
+        provider.shapeless(unpackedCategory, unpacked, 9).requires(packed).unlockedBy(getHasName(packed), has(packed)).save(recipeOutput, PoopSky.loc(unpackedName).toString().toString());
+        provider.shaped(packedCategory, packed).define('#', unpacked).pattern("###").pattern("###").pattern("###").unlockedBy(getHasName(unpacked), has(unpacked)).save(recipeOutput, PoopSky.loc(packedName).toString().toString());
     }
 
     private static void threeBlockStorageRecipes(RecipeOutput recipeOutput, RecipeCategory unpackedCategory, ItemLike unpacked, RecipeCategory packedCategory, ItemLike packed) {
@@ -1753,8 +1754,8 @@ public final class RecipeGen {
     }
 
     private static void threeBlockStorageRecipes(RecipeOutput recipeOutput, RecipeCategory unpackedCategory, ItemLike unpacked, RecipeCategory packedCategory, ItemLike packed, String packedName, String unpackedName) {
-        provider.shapeless(packedCategory, packed, 1).requires(unpacked, 3).unlockedBy(getHasName(unpacked), has(unpacked)).save(recipeOutput, PoopSky.loc(packedName).toString());
-        provider.shapeless(unpackedCategory, unpacked, 3).requires(packed).unlockedBy(getHasName(packed), has(packed)).save(recipeOutput, PoopSky.loc(unpackedName).toString());
+        provider.shapeless(packedCategory, packed, 1).requires(unpacked, 3).unlockedBy(getHasName(unpacked), has(unpacked)).save(recipeOutput, PoopSky.loc(packedName).toString().toString());
+        provider.shapeless(unpackedCategory, unpacked, 3).requires(packed).unlockedBy(getHasName(packed), has(packed)).save(recipeOutput, PoopSky.loc(unpackedName).toString().toString());
     }
 
     private static String getConversionRecipeName(ItemLike result) {

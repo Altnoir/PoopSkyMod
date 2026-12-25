@@ -1,10 +1,13 @@
 package com.altnoir.poopsky.client.renderer;
 
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.phys.Vec2;
+import com.altnoir.poopsky.mixin.ClientInputMixin;
 import com.altnoir.poopsky.impl.network.TransferViewPayload;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -27,9 +30,9 @@ public final class TransferCamera {
     private float haze;
     private TransferCamera(Camera camera, TransferViewPayload packet) {
         death = packet.phase() == Phase.DEATH;
-        origin = camera.getPosition();
-        yaw = camera.getYRot();
-        pitch = camera.getXRot();
+        origin = camera.position();
+        yaw = camera.yRot();
+        pitch = camera.xRot();
         target = Vec3.atBottomCenterOf(packet.destination());
         double range = Minecraft.getInstance().options.getEffectiveRenderDistance() * 12.0;
         distant = packet.crossDimension() || origin.distanceToSqr(target) > range * range;
@@ -65,7 +68,7 @@ public final class TransferCamera {
             flight = null;
             return;
         }
-        if (flight.landing && mc.screen instanceof ReceivingLevelScreen) return;
+        if (flight.landing && mc.screen instanceof LevelLoadingScreen) return;
         flight.ticks++;
         // Vanilla requests immediate respawn before the camera can leave the death location.
         if (returning && flight.ticks == TRANSFER_TICK) player.respawn();
@@ -89,13 +92,11 @@ public final class TransferCamera {
             var gui = event.getGuiGraphics();
             int width = gui.guiWidth(), height = gui.guiHeight();
             gui.fill(0, 0, width, height, ((int) (255 * flight.haze) << 24) | 0xB1C7DD);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            gui.setColor(1, 1, 1, 0.38F * flight.haze);
-            gui.blit(CLOUDS, 0, 0, width, height, flight.drift, 32, 84, 84 * height / width, 256, 256);
-            gui.blit(CLOUDS, 0, 0, width, height, 92 + flight.drift * 0.7F, 109, 46, 46 * height / width, 256, 256);
-            gui.setColor(1, 1, 1, 1);
-            RenderSystem.disableBlend();
+            int tint = ((int) (255 * 0.38F * flight.haze) << 24) | 0xFFFFFF;
+            gui.blit(RenderPipelines.GUI_TEXTURED, CLOUDS, 0, 0, flight.drift, 32, width, height,
+                    84, 84 * height / width, 256, 256, tint);
+            gui.blit(RenderPipelines.GUI_TEXTURED, CLOUDS, 0, 0, 92 + flight.drift * 0.7F, 109, width, height,
+                    46, 46 * height / width, 256, 256, tint);
         }
     }
 
@@ -106,8 +107,8 @@ public final class TransferCamera {
     public static void move(MovementInputUpdateEvent event) {
         if (!active()) return;
         var input = event.getInput();
-        input.forwardImpulse = input.leftImpulse = 0;
-        input.up = input.down = input.left = input.right = input.jumping = input.shiftKeyDown = false;
+        input.keyPresses = Input.EMPTY;
+        ((ClientInputMixin) input).poopsky$setMoveVector(Vec2.ZERO);
     }
 
     public static void interact(InputEvent.InteractionKeyMappingTriggered event) {
@@ -122,7 +123,7 @@ public final class TransferCamera {
         float pan = landing ? 0.5F + 0.5F * Mth.clamp(time / HALF_PAN_TICKS, 0, 1)
                 : 0.5F * Mth.clamp((time - LIFT_TICKS) / HALF_PAN_TICKS, 0, 1);
         float tilt = landing ? 1 - smooth((time - TRANSFER_TICK + 11) / 11) : smooth(time / 10);
-        Vec3 end = landing ? camera.getPosition() : target;
+        Vec3 end = landing ? camera.position() : target;
         Vec3 ground = origin.lerp(end, smooth(pan));
         // Across dimensions or unloaded terrain, cover the midpoint without requesting remote chunks.
         if (distant) {
@@ -132,14 +133,14 @@ public final class TransferCamera {
         } else {
             haze = 0;
         }
-        double ceiling = Minecraft.getInstance().level.getMaxBuildHeight();
+        double ceiling = Minecraft.getInstance().level.getMaxY() + 1;
         double height = Mth.lerp(lift * lift, ground.y, ceiling);
         // Vanilla culls sections beyond the vertical view distance, even directly below the camera.
         double view = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0;
         haze = Math.max(haze, smooth((float) ((height - ground.y - view + 48) / 48)));
         drift = 64 * smooth(pan);
-        float heading = landing ? Mth.rotLerp(smooth(time / HALF_PAN_TICKS), yaw, camera.getYRot()) : yaw;
-        float angle = Mth.lerp(tilt, landing ? camera.getXRot() : pitch, 90);
+        float heading = landing ? Mth.rotLerp(smooth(time / HALF_PAN_TICKS), yaw, camera.yRot()) : yaw;
+        float angle = Mth.lerp(tilt, landing ? camera.xRot() : pitch, 90);
         return new Frame(new Vec3(ground.x, height, ground.z), heading, angle);
     }
 

@@ -1,15 +1,20 @@
 package com.altnoir.poopsky.client.renderer;
 
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.altnoir.poopsky.content.block.entity.CobblestonerBlockEntity;
-import com.altnoir.poopsky.impl.util.ClientUtil;
+import com.altnoir.poopsky.client.renderer.FloatingItemRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,11 +23,11 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-public class CobblestonerBlockEntityRenderer implements BlockEntityRenderer<CobblestonerBlockEntity> {
-    private final ItemRenderer itemRenderer;
+public class CobblestonerBlockEntityRenderer implements BlockEntityRenderer<CobblestonerBlockEntity, CobblestonerBlockEntityRenderer.State> {
+    private final ItemModelResolver items;
 
     public CobblestonerBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
-        itemRenderer = context.getItemRenderer();
+        items = context.itemModelResolver();
     }
 
     private static int getOpeningLight(Level level, BlockPos pos, int packedLight) {
@@ -30,7 +35,7 @@ public class CobblestonerBlockEntityRenderer implements BlockEntityRenderer<Cobb
         int blockLight = LightCoordsUtil.block(packedLight);
         int skyLight = LightCoordsUtil.sky(packedLight);
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            int sideLight = LevelRenderer.getLightColor(level, pos.relative(direction));
+            int sideLight = LevelRenderer.getLightCoords(level, pos.relative(direction));
             blockLight = Math.max(blockLight, LightCoordsUtil.block(sideLight));
             skyLight = Math.max(skyLight, LightCoordsUtil.sky(sideLight));
         }
@@ -38,26 +43,29 @@ public class CobblestonerBlockEntityRenderer implements BlockEntityRenderer<Cobb
     }
 
     @Override
-    public void render(CobblestonerBlockEntity blockEntity, float partialTick, PoseStack poseStack,
-                       MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        Level level = blockEntity.getLevel();
-        ItemStack stack = blockEntity.getDisplayStack();
-        if (level == null || stack.isEmpty()) {
-            return;
-        }
+    public State createRenderState() {
+        return new State();
+    }
 
-        double time = level.getGameTime() + (double) partialTick;
-        float spin = (float) (time / 40.0D % Mth.TWO_PI);
-        var model = itemRenderer.getModel(stack, level, null, 0);
-        var offset = ClientUtil.getGroundTransformOffset(model);
-        int light = getOpeningLight(level, blockEntity.getBlockPos(), packedLight);
+    @Override
+    public void extractRenderState(CobblestonerBlockEntity machine, State state, float partialTick,
+                                   Vec3 camera, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(machine, state, partialTick, camera, breakProgress);
+        Level level = machine.getLevel();
+        items.updateForTopItem(state.item, level == null ? ItemStack.EMPTY : machine.getDisplayStack(),
+                ItemDisplayContext.GROUND, level, null, 0);
+        if (level == null) return;
+        state.time = level.getGameTime() + (double) partialTick;
+        state.lightCoords = getOpeningLight(level, machine.getBlockPos(), state.lightCoords);
+    }
 
-        poseStack.pushPose();
-        poseStack.translate(0.5D, 0.5D, 0.5D);
-        poseStack.scale(2.0F, 2.0F, 2.0F);
-        poseStack.mulPose(Axis.YP.rotation(spin));
-        poseStack.translate(-offset.x(), -offset.y(), -offset.z());
-        itemRenderer.render(stack, ItemDisplayContext.GROUND, false, poseStack, bufferSource, light, OverlayTexture.NO_OVERLAY, model);
-        poseStack.popPose();
+    @Override
+    public void submit(State state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
+        FloatingItemRenderer.submit(state.item, poses, collector, state.lightCoords, new Vec3(0.5, 0.5, 0.5), state.time, 2.0F, 40);
+    }
+
+    public static final class State extends BlockEntityRenderState {
+        private final ItemStackRenderState item = new ItemStackRenderState();
+        private double time;
     }
 }

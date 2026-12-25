@@ -1,5 +1,13 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import com.altnoir.poopsky.impl.util.PoItemStorage;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.content.block.PigstyPart;
 import com.altnoir.poopsky.content.block.p.PigstyBlock;
 import com.altnoir.poopsky.init.PoBlockEntityType;
@@ -14,55 +22,28 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 public class PigstyBlockEntity extends BlockEntity {
-    private final ItemStackHandler inventory = new ItemStackHandler(1) {
+    private final PoItemStorage inventory = new PoItemStorage(1) {
         @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
+        public boolean isValid(int slot, ItemResource resource) {
+            ItemStack stack = resource.toStack(1);
             return slot == 0 && (stack.is(PoItems.POOP.get()) || stack.is(PoItems.CHILI_POOP.get()));
         }
 
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onContentsChanged(int slot, ItemStack previousContents) {
             setChanged();
         }
     };
 
-    private final IItemHandler output = new IItemHandler() {
+    private final ResourceHandler<ItemResource> output = new RangedResourceHandler<>(inventory, 0, 1) {
         @Override
-        public int getSlots() {
-            return 2;
-        }
+        public boolean isValid(int slot, ItemResource resource) { return false; }
 
         @Override
-        public ItemStack getStackInSlot(int slot) {
-            PigstyBlockEntity target = getTarget(slot);
-            return target == null ? ItemStack.EMPTY : target.inventory.getStackInSlot(0);
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return stack;
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            PigstyBlockEntity target = getTarget(slot);
-            return target == null ? ItemStack.EMPTY : target.inventory.extractItem(0, amount, simulate);
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return Item.ABSOLUTE_MAX_STACK_SIZE;
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return false;
-        }
+        public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) { return 0; }
     };
 
     public PigstyBlockEntity(BlockPos pos, BlockState state) {
@@ -97,7 +78,7 @@ public class PigstyBlockEntity extends BlockEntity {
         return new PairPositions(backPos, frontPos);
     }
 
-    public IItemHandler getOutputHandler() {
+    public ResourceHandler<ItemResource> getOutputHandler() {
         return output;
     }
 
@@ -127,14 +108,26 @@ public class PigstyBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put("inventory", inventory.serializeNBT(registries));
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
+        output.putChild("inventory", inventory);
+        output.store(tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        inventory.deserializeNBT(registries, tag.getCompound("inventory"));
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
+        input.readChild("inventory", inventory);
     }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null) dropContents(level, pos);
+    }
+
 }

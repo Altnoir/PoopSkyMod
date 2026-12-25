@@ -105,11 +105,14 @@ public record FlyBarrelRecipe(String flyTypeId, Output result, FluidInput fluidI
                 ByteBufCodecs.VAR_INT, FluidInput::amount, FluidInput::new);
 
         public FluidStack toStack() {
-            return new FluidStack(BuiltInRegistries.FLUID.get(fluid), amount);
+            return new FluidStack(BuiltInRegistries.FLUID.getValue(fluid), amount);
         }
     }
 
-    public static class Serializer implements RecipeSerializer<FlyBarrelRecipe> {
+    public static final RecipeSerializer<FlyBarrelRecipe> SERIALIZER =
+            new RecipeSerializer<>(Serializer.CODEC, Serializer.STREAM_CODEC);
+
+    private static final class Serializer {
         public static final MapCodec<FlyBarrelRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
                 ExtraCodecs.NON_EMPTY_STRING.fieldOf("fly_type").forGetter(FlyBarrelRecipe::flyTypeId),
                 Output.CODEC.fieldOf("result").forGetter(FlyBarrelRecipe::result),
@@ -123,14 +126,5 @@ public record FlyBarrelRecipe(String flyTypeId, Output result, FluidInput fluidI
                         FluidInput.STREAM_CODEC, FlyBarrelRecipe::fluidInputs,
                         FlyBarrelRecipe::new);
 
-        @Override
-        public MapCodec<FlyBarrelRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, FlyBarrelRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
     }
 }

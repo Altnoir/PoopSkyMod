@@ -135,7 +135,7 @@ final class PoBlockRegistration {
     ) {
         BlockEntry<T> entry = builder
                 .item((registeredBlock, properties) -> itemFactory.apply(registeredBlock, properties.stacksTo(stackSize)))
-                .model(NonNullBiConsumer.noop())
+                .model(() -> NonNullBiConsumer.noop())
                 .build()
                 .register();
         PoCreativeItems.place(entry.getId(), placement);
@@ -146,7 +146,7 @@ final class PoBlockRegistration {
             String name, NonNullFunction<BlockBehaviour.Properties, T> factory, NonNullBiConsumer<ReginthBlockLootTables, T> loot
     ) {
         return REGISTRATE.block(name, factory)
-                .blockstate(NonNullBiConsumer.noop())
+                .blockstate(() -> NonNullBiConsumer.noop())
                 .loot(loot);
     }
 

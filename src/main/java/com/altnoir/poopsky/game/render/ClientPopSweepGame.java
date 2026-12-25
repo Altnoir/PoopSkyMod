@@ -26,18 +26,18 @@ public final class ClientPopSweepGame extends ClientGame {
     private long revealStart;
 
     private static void sprite(GuiGraphicsExtractor graphics, int tile, int x, int y, int size) {
-        graphics.blit(TILES, x, y, size, size, tile % COLUMNS * 16.0F, tile / COLUMNS * 16.0F, 16, 16, COLUMNS * 16, 32);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TILES, x, y, tile % COLUMNS * 16.0F, tile / COLUMNS * 16.0F, size, size, 16, 16, COLUMNS * 16, 32);
     }
 
     @Override
     public void applySnapshot(CompoundTag tag) {
         if (tag == null) return;
-        byte[] updated = tag.getByteArray("cells");
+        byte[] updated = tag.getByteArray("cells").orElseGet(() -> new byte[0]);
         if (updated.length != PopSweepGameState.CELLS) return;
 
         GameStage oldStage = stage;
         super.applySnapshot(tag);
-        int newOpened = tag.getInt("opened");
+        int newOpened = tag.getIntOr("opened", 0);
         if (oldStage == GameStage.PLAYING && (newOpened > opened || stage == GameStage.DIED)) {
             previous = cells;
             revealStart = System.nanoTime();
@@ -46,8 +46,8 @@ public final class ClientPopSweepGame extends ClientGame {
         }
         cells = updated;
         opened = newOpened;
-        cursor = tag.getInt("cursor");
-        flags = tag.getInt("flags");
+        cursor = tag.getIntOr("cursor", 0);
+        flags = tag.getIntOr("flags", 0);
     }
 
     @Override

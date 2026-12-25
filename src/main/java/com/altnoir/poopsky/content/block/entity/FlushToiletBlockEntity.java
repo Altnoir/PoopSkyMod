@@ -1,5 +1,15 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import com.altnoir.poopsky.impl.util.PoItemStorage;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.client.inventory.FlushToiletMenu;
 import com.altnoir.poopsky.content.block.abs.AbstractLinkedToiletBlockEntity;
 import com.altnoir.poopsky.impl.util.BlockEntityUtil;
@@ -18,15 +28,12 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 import org.jetbrains.annotations.Nullable;
 
 public class FlushToiletBlockEntity extends AbstractLinkedToiletBlockEntity implements MenuProvider {
     public static final int SLOT_COUNT = 1;
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(SLOT_COUNT) {
+    private final PoItemStorage itemHandler = new PoItemStorage(SLOT_COUNT) {
         @Override
         protected void onContentsChanged(int index, ItemStack previousContents) {
             setChanged();
@@ -157,16 +164,21 @@ public class FlushToiletBlockEntity extends AbstractLinkedToiletBlockEntity impl
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put("inventory", itemHandler.serializeNBT(registries));
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
+        output.putChild("inventory", itemHandler);
         saveLinkedData(tag);
+        output.store(tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        itemHandler.deserializeNBT(registries, tag.getCompound("inventory"));
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
+        input.readChild("inventory", itemHandler);
         loadLinkedData(tag);
     }
 

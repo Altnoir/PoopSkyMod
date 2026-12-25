@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
@@ -61,7 +61,7 @@ public class FilthySeedbedBlockEntity extends BlockEntity {
             return;
         }
 
-        EntityType<?> entityType = spawnData.get().type;
+        EntityType<?> entityType = spawnData.get().type();
         Vec3 spawn = Vec3.atBottomCenterOf(spawnPos);
         if (!entityType.canSummon()
                 || !SpawnPlacements.isSpawnPositionOk(entityType, serverLevel, spawnPos)
@@ -70,11 +70,11 @@ public class FilthySeedbedBlockEntity extends BlockEntity {
             return;
         }
 
-        if (!(entityType.create(serverLevel) instanceof Mob mob)) {
+        if (!(entityType.create(serverLevel, EntitySpawnReason.SPAWNER) instanceof Mob mob)) {
             return;
         }
 
-        mob.moveTo(spawn, random.nextFloat() * 360.0F, 0.0F);
+        mob.snapTo(spawn, random.nextFloat() * 360.0F, 0.0F);
         if (!EventHooks.checkSpawnPosition(mob, serverLevel, EntitySpawnReason.NATURAL)) {
             return;
         }
@@ -128,7 +128,7 @@ public class FilthySeedbedBlockEntity extends BlockEntity {
 
     private static Optional<MobSpawnSettings.SpawnerData> getRandomSpawnData(
             ServerLevel level, BlockPos pos, RandomSource random) {
-        WeightedRandomList<MobSpawnSettings.SpawnerData> spawns = level.getChunkSource()
+        WeightedList<MobSpawnSettings.SpawnerData> spawns = level.getChunkSource()
                 .getGenerator()
                 .getMobsAt(level.getBiome(pos), level.structureManager(), MobCategory.MONSTER, pos);
         return EventHooks.getPotentialSpawns(level, MobCategory.MONSTER, pos, spawns).getRandom(random);

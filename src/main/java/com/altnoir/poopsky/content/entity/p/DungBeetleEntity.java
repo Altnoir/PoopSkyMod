@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.content.entity.p;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoParticles;
@@ -106,16 +109,19 @@ public class DungBeetleEntity extends PathfinderMob {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        CompoundTag tag = new CompoundTag();
         tag.putString("Variant", this.getVariant().getSerializedName());
         tag.putString("LootTier", this.getLootTier().getSerializedName());
+        output.store(tag);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        this.entityData.set(VARIANT, Variant.byName(tag.getString("Variant")).getSerializedName());
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        this.entityData.set(VARIANT, Variant.byName(tag.getStringOr("Variant", "")).getSerializedName());
         this.entityData.set(EPIC_LOOT, LootTier.EPIC.getSerializedName().equals(tag.getString("LootTier")));
     }
 

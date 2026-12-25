@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.init;
 
+import net.minecraft.core.component.predicates.DataComponentPredicates;
+import net.minecraft.core.component.predicates.EnchantmentsPredicate;
 import com.altnoir.abysslib.reginth.providers.loot.ReginthBlockLootTables;
 import com.altnoir.poopsky.content.SetToiletTypeFunction;
 import com.altnoir.poopsky.content.block.ChiliVines;
@@ -259,7 +261,7 @@ final class PoBlockLoot {
     }
 
     private static LootItemCondition.Builder hasShearsOrSilkTouch(ReginthBlockLootTables loot) {
-        return MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS))
+        return MatchTool.toolMatches(ItemPredicate.Builder.item().of(loot.getRegistries().lookupOrThrow(Registries.ITEM), Items.SHEARS))
                 .or(hasSilkTouch(loot));
     }
 
@@ -267,12 +269,12 @@ final class PoBlockLoot {
         var registrylookup = loot.getRegistries().lookupOrThrow(Registries.ENCHANTMENT);
         return MatchTool.toolMatches(
                 ItemPredicate.Builder.item()
-                        .withSubPredicate(
-                                ItemSubPredicates.ENCHANTMENTS,
-                                ItemEnchantmentsPredicate.enchantments(
+                        .withComponents(net.minecraft.core.component.DataComponentMatchers.Builder.components().partial(
+                                DataComponentPredicates.ENCHANTMENTS,
+                                EnchantmentsPredicate.enchantments(
                                         List.of(new EnchantmentPredicate(registrylookup.getOrThrow(Enchantments.SILK_TOUCH), MinMaxBounds.Ints.atLeast(1)))
                                 )
-                        ));
+                        ).build()));
     }
 
     static LootTable.Builder createSaltpeterClusterDrop(ReginthBlockLootTables loot, Block block) {
@@ -281,7 +283,7 @@ final class PoBlockLoot {
                 LootItem.lootTableItem(PoItems.SALTPETER_SHARD.get())
                         .apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F)))
                         .apply(ApplyBonusCount.addOreBonusCount(registrylookup.getOrThrow(Enchantments.FORTUNE)))
-                        .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(ItemTags.CLUSTER_MAX_HARVESTABLES)))
+                        .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(loot.getRegistries().lookupOrThrow(Registries.ITEM), ItemTags.CLUSTER_MAX_HARVESTABLES)))
                         .otherwise(loot.applyExplosionDecay(block,
                                 LootItem.lootTableItem(PoItems.SALTPETER_SHARD.get()).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))))));
     }

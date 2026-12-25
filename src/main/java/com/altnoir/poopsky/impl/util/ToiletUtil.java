@@ -301,8 +301,8 @@ public class ToiletUtil {
         if (player.getData(PoAttachments.SEEN_POEM.get())) {
             return false;
         }
-        PoAnimationSavedData legacy = PoAnimationSavedData.get(player.getServer().overworld());
-        if (legacy.hasPlayed(PoAnimation.POEM, player.getUUID(), player.getGameProfile().getName())) {
+        PoAnimationSavedData legacy = PoAnimationSavedData.get(player.level().getServer().overworld());
+        if (legacy.hasPlayed(PoAnimation.POEM, player.getUUID(), player.getGameProfile().name())) {
             player.setData(PoAttachments.SEEN_POEM.get(), true);
             return false;
         }
@@ -325,7 +325,7 @@ public class ToiletUtil {
             return;
         }
 
-        enterEndToilet(player.serverLevel(), pending.toiletPos(), player);
+        enterEndToilet(player.level(), pending.toiletPos(), player);
     }
 
     public static void clearPendingEndToiletTeleport(ServerPlayer player) {

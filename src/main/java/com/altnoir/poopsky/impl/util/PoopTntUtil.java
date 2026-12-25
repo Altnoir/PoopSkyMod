@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.impl.util;
 
+import com.altnoir.poopsky.content.recipe.PoRecipeLookup;
 import com.altnoir.poopsky.compat.PoMods;
 import com.altnoir.poopsky.compat.sable.SableCompat;
 import com.altnoir.poopsky.content.block.p.PoopTntBlock;
@@ -41,7 +42,7 @@ public class PoopTntUtil {
         BlockPos center = entity.blockPosition();
         Explosion explosion = level.explode(entity, entity.getX(), entity.getY(0.0625), entity.getZ(), radius, Level.ExplosionInteraction.NONE);
 
-        var transforms = new ExplosionTransforms(level.getRecipeManager().getAllRecipesFor(PoRecipes.POP_EXPLOSION.type().get()), radius);
+        var transforms = new ExplosionTransforms(PoRecipeLookup.all(level, PoRecipes.POP_EXPLOSION.type().get()), radius);
         scanBlocks(level, center, radius, explosion, transforms, null);
         if (PoMods.SABLE.isLoaded() && PoMods.SABLECOMPANION.isLoaded()) {
             SableCompat.forEachBlastCenter(level, entity.position(), radius,

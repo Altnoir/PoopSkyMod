@@ -11,6 +11,6 @@ float fieldInfluence(vec3 center, vec3 direction, float depth) {
 float fieldVisibility(float distanceToHole) {
     float nearFade = smoothstep(0.50, 0.98, distanceToHole);
     float farFade = 1.0 - smoothstep(20.0, 32.0, distanceToHole);
-    float fog = smoothstep(FogStart, max(FogStart + 0.001, FogEnd), distanceToHole);
+    float fog = smoothstep(FogRenderDistanceStart, max(FogRenderDistanceStart + 0.001, FogRenderDistanceEnd), distanceToHole);
     return nearFade * farFade * (1.0 - fog);
 }

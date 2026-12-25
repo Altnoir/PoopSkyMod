@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.item.p;
 
+import net.minecraft.server.level.ServerLevel;
 import com.altnoir.poopsky.content.FlyType;
 import com.altnoir.poopsky.content.entity.p.FlyEntity;
 import com.altnoir.poopsky.init.FlyTypes;

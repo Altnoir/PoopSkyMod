@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.content.block.p;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import com.altnoir.poopsky.content.block.PigstyPart;
 import com.altnoir.poopsky.content.block.entity.PigstyBlockEntity;
 import com.altnoir.poopsky.impl.util.ToiletUtil;
@@ -81,7 +84,7 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
         pig.setNoGravity(true);
         fixBodyRotation(pig, facing.getOpposite().toYRot());
         pig.setYHeadRot(facing.getOpposite().toYRot());
-        pig.setPos(data.getDouble("x"), pos.getY() + 0.0625, data.getDouble("z"));
+        pig.setPos(data.getDoubleOr("x", 0.0D), pos.getY() + 0.0625, data.getDoubleOr("z", 0.0D));
     }
 
     public static boolean isConfined(Pig pig) {
@@ -105,10 +108,10 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
         }
         if (!isConfined(pig)) return;
         Level level = pig.level();
-        CompoundTag data = pig.getPersistentData().getCompound(PIGSTY_DATA);
-        BlockPos pos = BlockPos.of(data.getLong("pos"));
+        CompoundTag data = pig.getPersistentData().getCompoundOrEmpty(PIGSTY_DATA);
+        BlockPos pos = BlockPos.of(data.getLongOr("pos", 0L));
         pig.setDeltaMovement(0, 0, 0);
-        pig.setPos(data.getDouble("x"), pos.getY() + 0.0625, data.getDouble("z"));
+        pig.setPos(data.getDoubleOr("x", 0.0D), pos.getY() + 0.0625, data.getDoubleOr("z", 0.0D));
         if (!level.hasChunkAt(pos)) return;
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof PigstyBlock) || state.getValue(PART) != PigstyPart.BACK) {
@@ -138,7 +141,7 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
             }
         }
         float headYaw = data.contains("head_yaw") ? data.getFloat("head_yaw") : pig.getYRot();
-        float headPitch = data.getFloat("head_pitch");
+        float headPitch = data.getFloatOr("head_pitch", 0.0F);
         headYaw = approachAngle(headYaw, targetHeadYaw, HEAD_TURN_SPEED);
         headPitch = approachAngle(headPitch, targetPitch, HEAD_TURN_SPEED);
         data.putFloat("head_yaw", headYaw);
@@ -149,7 +152,7 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
             data.putLong("last_production", level.getGameTime());
         }
         int interval = pig.hasEffect(PoEffects.FECAL_INCONTINENCE) ? 1 : PRODUCTION_INTERVAL;
-        if (level.getGameTime() - data.getLong("last_production") >= interval
+        if (level.getGameTime() - data.getLongOr("last_production", 0L) >= interval
                 && level instanceof ServerLevel serverLevel && produce(serverLevel, pos, pig)) {
             data.putLong("last_production", level.getGameTime());
         }
@@ -173,7 +176,7 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
         if (!PigstyBlockEntity.insertProduct(pair, product)) {
             ToiletUtil.onPoop(level, pig, product, 0.05F, 0.5F, true);
         } else {
-            ToiletUtil.playPoopEffects(level, pig.getX(), pig.getY() + 0.05, pig.getZ(), level.random.nextFloat() + 0.5F);
+            ToiletUtil.playPoopEffects(level, pig.getX(), pig.getY() + 0.05, pig.getZ(), level.getRandom().nextFloat() + 0.5F);
         }
         return true;
     }
@@ -207,10 +210,10 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor,
-                                     LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess shapeTicks, BlockPos pos,
+                                     Direction direction, BlockPos neighborPos, BlockState neighbor, RandomSource shapeRandom) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            shapeTicks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
         Direction partner = state.getValue(PART) == PigstyPart.BACK
                 ? state.getValue(FACING).getOpposite()
@@ -221,7 +224,7 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
                     ? state
                     : state.getFluidState().createLegacyBlock();
         }
-        return super.updateShape(state, direction, neighbor, level, pos, neighborPos);
+        return super.updateShape(state, level, shapeTicks, pos, direction, neighborPos, neighbor, shapeRandom);
     }
 
     @Override
@@ -260,9 +263,9 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
     }
 
     private static void release(Pig pig) {
-        CompoundTag data = pig.getPersistentData().getCompound(PIGSTY_DATA);
-        pig.setNoAi(data.getBoolean("no_ai"));
-        pig.setNoGravity(data.getBoolean("no_gravity"));
+        CompoundTag data = pig.getPersistentData().getCompoundOrEmpty(PIGSTY_DATA);
+        pig.setNoAi(data.getBooleanOr("no_ai", false));
+        pig.setNoGravity(data.getBooleanOr("no_gravity", false));
         pig.getPersistentData().remove(PIGSTY_DATA);
     }
 
@@ -277,7 +280,7 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
                 break;
             }
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -329,7 +332,7 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
 
     private static boolean belongsTo(Pig pig, BlockPos pos) {
         return pig.isAlive() && isConfined(pig)
-                && BlockPos.of(pig.getPersistentData().getCompound(PIGSTY_DATA).getLong("pos")).equals(pos);
+                && BlockPos.of(pig.getPersistentData().getCompoundOrEmpty(PIGSTY_DATA).getLong("pos")).equals(pos);
     }
 
     private static java.util.List<Pig> findPigs(Level level, BlockPos pos) {
@@ -337,13 +340,10 @@ public class PigstyBlock extends HorizontalDirectionalBlock implements EntityBlo
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!level.isClientSide() && !state.is(newState.getBlock())) {
-            BlockPos main = mainPos(state, pos);
-            for (Pig pig : findPigs(level, main)) release(pig);
-            if (level.getBlockEntity(pos) instanceof PigstyBlockEntity pigsty) pigsty.dropContents(level, pos);
-        }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        BlockPos main = mainPos(state, pos);
+        for (Pig pig : findPigs(level, main)) release(pig);
     }
 
     @Override

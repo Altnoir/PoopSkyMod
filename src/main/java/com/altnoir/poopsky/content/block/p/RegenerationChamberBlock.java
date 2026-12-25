@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.content.block.p;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import com.altnoir.poopsky.content.block.entity.RegenerationChamberBlockEntity;
 import com.altnoir.poopsky.impl.ChamberSelector;
 import com.altnoir.poopsky.init.PoItems;
@@ -27,16 +29,15 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class RegenerationChamberBlock extends Block implements EntityBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 
     private static final VoxelShape SHELL = Shapes.or(
@@ -97,7 +98,7 @@ public class RegenerationChamberBlock extends Block implements EntityBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos pos = context.getClickedPos();
         Level level = context.getLevel();
-        if (pos.getY() < level.getMaxBuildHeight() - 1 && level.getBlockState(pos.above()).canBeReplaced(context)) {
+        if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
             return this.defaultBlockState()
                     .setValue(FACING, context.getHorizontalDirection().getOpposite())
                     .setValue(HALF, DoubleBlockHalf.LOWER);
@@ -111,12 +112,13 @@ public class RegenerationChamberBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess shapeTicks, BlockPos currentPos,
+                                     Direction facing, BlockPos facingPos, BlockState facingState, RandomSource shapeRandom) {
         DoubleBlockHalf half = state.getValue(HALF);
         if (facing.getAxis() != Direction.Axis.Y || half == DoubleBlockHalf.LOWER != (facing == Direction.UP)) {
             return half == DoubleBlockHalf.LOWER && facing == Direction.DOWN && !state.canSurvive(level, currentPos)
                     ? Blocks.AIR.defaultBlockState()
-                    : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+                    : super.updateShape(state, level, shapeTicks, currentPos, facing, facingPos, facingState, shapeRandom);
         }
         if (facingState.is(this) && facingState.getValue(HALF) != half) {
             return state;
@@ -143,7 +145,7 @@ public class RegenerationChamberBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
         interact(state, level, pos, player, ItemStack.EMPTY);
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -155,11 +157,11 @@ public class RegenerationChamberBlock extends Block implements EntityBlock {
             if (player instanceof ServerPlayer serverPlayer && hand == InteractionHand.MAIN_HAND) {
                 chamber.selector().click(chamber, serverPlayer, hit.getLocation());
             }
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
         if (!stack.is(PoItems.CLAY_FIGURE.get())) return InteractionResult.TRY_WITH_EMPTY_HAND;
         interact(state, level, pos, player, stack);
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     private void interact(BlockState state, Level level, BlockPos pos, Player player, ItemStack stack) {
@@ -178,12 +180,5 @@ public class RegenerationChamberBlock extends Block implements EntityBlock {
         }
     }
 
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
-        if (!next.is(this) && level instanceof ServerLevel server
-                && level.getBlockEntity(pos) instanceof RegenerationChamberBlockEntity chamber) {
-            chamber.clear(server, true);
-        }
-        super.onRemove(state, level, pos, next, moving);
-    }
+    
 }

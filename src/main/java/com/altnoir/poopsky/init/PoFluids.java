@@ -85,7 +85,7 @@ public final class PoFluids {
             .fluidProperties(properties -> properties.block(PoFluids.END_MATTER_BLOCK))
             .setData(ProviderType.LANG, NonNullBiConsumer.noop())
             .bucket()
-            .model((ctx, prov) -> {
+            .model(() -> (ctx, prov) -> {
             })
             .build()
             .register();
@@ -96,14 +96,14 @@ public final class PoFluids {
             .block("end_matter", properties -> new EndMatterLiquidBlock(END_MATTER.get(), BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_PURPLE)
                     .replaceable()
-                    .noCollission()
+                    .noCollision()
                     .strength(100.0F)
                     .lightLevel(state -> 7)
                     .pushReaction(PushReaction.DESTROY)
                     .noLootTable()
                     .liquid()
                     .sound(SoundType.EMPTY)))
-            .blockstate((ctx, prov) -> {
+            .blockstate(() -> (ctx, prov) -> {
             })
             .register();
 
@@ -111,7 +111,7 @@ public final class PoFluids {
     private static BaseFlowingFluid.Source createSourceEndMatter(BaseFlowingFluid.Properties properties) {
         return new BaseFlowingFluid.Source(properties) {
             @Override
-            public void tick(Level level, BlockPos pos, FluidState state) {
+            public void tick(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState blockState, FluidState state) {
             }
 
             @Override
@@ -124,7 +124,7 @@ public final class PoFluids {
     private static BaseFlowingFluid.Flowing createFlowingEndMatter(BaseFlowingFluid.Properties properties) {
         return new BaseFlowingFluid.Flowing(properties) {
             @Override
-            public void tick(Level level, BlockPos pos, FluidState state) {
+            public void tick(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState blockState, FluidState state) {
             }
 
             @Override

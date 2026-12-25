@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.content.recipe.CobblestonerRecipe;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoRecipes;
@@ -118,18 +121,23 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        displayStack = ItemStack.parseOptional(registries, tag.getCompound(DISPLAY_STACK_TAG));
-        pendingOutput = ItemStack.parseOptional(registries, tag.getCompound(PENDING_OUTPUT_TAG));
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
+        displayStack = ItemStack.parseOptional(registries, tag.getCompoundOrEmpty(DISPLAY_STACK_TAG));
+        pendingOutput = ItemStack.parseOptional(registries, tag.getCompoundOrEmpty(PENDING_OUTPUT_TAG));
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
         if (!pendingOutput.isEmpty()) {
             tag.put(PENDING_OUTPUT_TAG, pendingOutput.save(registries));
         }
+        output.store(tag);
     }
 
     private void updateDisplayStack(Level level, ItemStack result) {
@@ -145,7 +153,7 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
         BlockPos above = worldPosition.above();
         IItemHandler output = null;
         if (!level.getBlockState(above).isAir()) {
-            output = level.getCapability(Capabilities.ItemHandler.BLOCK, above, Direction.DOWN);
+            output = level.getCapability(Capabilities.Item.BLOCK, above, Direction.DOWN);
             if (output == null) {
                 updateDisplayStack(level, ItemStack.EMPTY);
                 return;
@@ -156,7 +164,7 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
             return;
         }
 
-        RecipeManager recipes = level.getRecipeManager();
+        RecipeManager recipes = level.getServer().getRecipeManager();
         ItemStack checkedResult = ItemStack.EMPTY;
         if (output != null) {
             if (!recipeInputsDirty && activeRecipe != null
@@ -272,4 +280,11 @@ public class CobblestonerBlockEntity extends BlockEntity implements Overclockabl
 
     private record Match(RecipeHolder<CobblestonerRecipe> recipe, int pairs) {
     }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null) dropPendingOutput(level);
+    }
+
 }

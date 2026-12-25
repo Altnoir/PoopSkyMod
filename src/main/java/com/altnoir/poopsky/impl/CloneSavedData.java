@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.impl;
 
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.core.UUIDUtil;
 import com.altnoir.poopsky.content.block.entity.RegenerationChamberBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -22,25 +24,28 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class CloneSavedData extends SavedData {
-    private static final Factory<CloneSavedData> FACTORY = new Factory<>(CloneSavedData::new, CloneSavedData::load);
+    private static final SavedDataType<CloneSavedData> TYPE = new SavedDataType<>(
+            Identifier.withDefaultNamespace("poopsky_clones"), ignored -> new CloneSavedData(),
+            level -> CompoundTag.CODEC.xmap(tag -> load(tag, level.registryAccess()),
+                    data -> data.save(new CompoundTag(), level.registryAccess())));
     private final Map<UUID, Entry> clones = new LinkedHashMap<>();
     private final Map<UUID, LinkedHashSet<Entry>> byOwner = new HashMap<>();
     private long sequence;
 
     public static CloneSavedData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "poopsky_clones");
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
     private static CloneSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         CloneSavedData data = new CloneSavedData();
-        data.sequence = tag.getLong("Sequence");
-        for (Tag raw : tag.getList("Clones", Tag.TAG_COMPOUND)) {
+        data.sequence = tag.getLongOr("Sequence", 0L);
+        for (Tag raw : tag.getListOrEmpty("Clones")) {
             CompoundTag item = (CompoundTag) raw;
-            UUID id = item.getUUID("Id");
-            Identifier dimension = Identifier.tryParse(item.getString("Dimension"));
+            UUID id = item.read("Id", UUIDUtil.CODEC).orElseThrow();
+            Identifier dimension = Identifier.tryParse(item.getStringOr("Dimension", ""));
             if (dimension != null) {
-                data.index(new Entry(id, item.getUUID("Owner"), ResourceKey.create(Registries.DIMENSION, dimension),
-                        BlockPos.of(item.getLong("Position")), item.getLong("Order")));
+                data.index(new Entry(id, item.read("Owner", UUIDUtil.CODEC).orElseThrow(), ResourceKey.create(Registries.DIMENSION, dimension),
+                        BlockPos.of(item.getLongOr("Position", 0L)), item.getLongOr("Order", 0L)));
             }
         }
         return data;
@@ -81,15 +86,14 @@ public final class CloneSavedData extends SavedData {
                 .toList();
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    private CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putLong("Sequence", sequence);
         ListTag list = new ListTag();
         for (Entry entry : clones.values()) {
             CompoundTag item = new CompoundTag();
-            item.putUUID("Id", entry.id);
-            item.putUUID("Owner", entry.owner);
-            item.putString("Dimension", entry.dimension.location().toString());
+            item.store("Id", UUIDUtil.CODEC, entry.id);
+            item.store("Owner", UUIDUtil.CODEC, entry.owner);
+            item.putString("Dimension", entry.dimension.identifier().toString());
             item.putLong("Position", entry.pos.asLong());
             item.putLong("Order", entry.order);
             list.add(item);

@@ -78,7 +78,7 @@ public class PedestalBlock extends AbstractWaterloggedEntityBlock {
                     pedestal.insertOne(previous);
                 }
             }
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }
@@ -90,18 +90,12 @@ public class PedestalBlock extends AbstractWaterloggedEntityBlock {
                 player.getInventory().placeItemBackInInventory(pedestal.removeItem());
                 level.playSound(null, pos, PoSoundEvents.BLOCK_PEDESTAL_REMOVE.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }
 
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof PedestalBlockEntity pedestal) {
-            pedestal.dropContents();
-        }
-        super.onRemove(state, level, pos, newState, movedByPiston);
-    }
+    
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {

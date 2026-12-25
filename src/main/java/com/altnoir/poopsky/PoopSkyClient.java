@@ -1,5 +1,18 @@
 package com.altnoir.poopsky;
 
+import java.util.Set;
+import java.util.List;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.ARGB;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.color.block.BlockTintSources;
+import com.altnoir.poopsky.compat.jei.PSJeiRecipeCache;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.client.multiplayer.ClientLevel;
 import com.altnoir.poopsky.client.*;
 import com.altnoir.poopsky.client.model.BakedModelEventHandler;
 import com.altnoir.poopsky.client.model.SnailShellArmorModel;
@@ -33,7 +46,6 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.model.object.boat.BoatModel;
-import net.minecraft.client.model.ChestBoatModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -82,6 +94,7 @@ public class PoopSkyClient {
 
     public static void registerMod(IEventBus modEventBus) {
         BakedModelEventHandler.register(modEventBus);
+        modEventBus.addListener(com.altnoir.poopsky.init.PoRenderTypes::registerPipelines);
         modEventBus.addListener(PoKeyBoardInput::registerKeyMappings);
         modEventBus.addListener(ArcadeWorldScreenRenderer::onRegisterReloadListeners);
         modEventBus.addListener(PoBedrockModelResources::onRegisterV2BedrockResources);
@@ -89,13 +102,7 @@ public class PoopSkyClient {
         modEventBus.addListener(ClientModEvents::registerLayers);
         modEventBus.addListener(ChamberProjection::setup);
         modEventBus.addListener(ClientModEvents::registerRenderers);
-        modEventBus.addListener(BlackHoleRenderer::registerShader);
-        modEventBus.addListener(BlackHoleLens::registerShader);
-        modEventBus.addListener(VoidBlackHoleRenderer::registerShader);
-        modEventBus.addListener(VoidPenroseBlockRenderer::registerShader);
-        modEventBus.addListener(ClientModEvents::registerFluidRenderTypes);
         modEventBus.addListener(ClientModEvents::registerItemProperties);
-        modEventBus.addListener(ClientModEvents::registerRenderTypes);
         modEventBus.addListener(PoGuiRenderPipelines::register);
         modEventBus.addListener(ClientModEvents::registerParticleProviders);
         modEventBus.addListener(ClientModEvents::registerBlockColors);
@@ -118,7 +125,6 @@ public class PoopSkyClient {
         modEventBus.addListener(DragonFruitWandMiningOverlay::onClientTick);
         modEventBus.addListener(ArcadeControlSession::onKeyInput);
         modEventBus.addListener(ClientGameEvents::onComputeFov);
-        modEventBus.addListener(EventPriority.LOWEST, VoidBlackHoleRenderer::onComputeFov);
         modEventBus.addListener(ClientGameEvents::onComputeFogColor);
         modEventBus.addListener(ClientGameEvents::onRenderFog);
         modEventBus.addListener(ClientGameEvents::onPlayerHeartType);
@@ -157,12 +163,12 @@ public class PoopSkyClient {
         }
 
         public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-            event.registerLayerDefinition(FlyModel.LAYER_LOCATION, FlyModel::createFlyBodyLayer);
-            event.registerLayerDefinition(FlyModel.SADDLE_LAYER_LOCATION, FlyModel::createSaddleLayer);
-            event.registerLayerDefinition(PoBoatRenderer.boatLayer("ginkgo"), BoatModel::createBodyModel);
-            event.registerLayerDefinition(PoBoatRenderer.chestBoatLayer("ginkgo"), ChestBoatModel::createBodyModel);
-            event.registerLayerDefinition(PoBoatRenderer.boatLayer("primo"), BoatModel::createBodyModel);
-            event.registerLayerDefinition(PoBoatRenderer.chestBoatLayer("primo"), ChestBoatModel::createBodyModel);
+            event.registerLayerDefinition(FlyModel.LAYER_LOCATION, FlyModel::createBodyLayer);
+            event.registerLayerDefinition(FlyModel.SADDLE_LAYER_LOCATION, FlyModel::createBodyLayer);
+            event.registerLayerDefinition(PoBoatRenderer.boatLayer("ginkgo"), BoatModel::createBoatModel);
+            event.registerLayerDefinition(PoBoatRenderer.chestBoatLayer("ginkgo"), BoatModel::createChestBoatModel);
+            event.registerLayerDefinition(PoBoatRenderer.boatLayer("primo"), BoatModel::createBoatModel);
+            event.registerLayerDefinition(PoBoatRenderer.chestBoatLayer("primo"), BoatModel::createChestBoatModel);
         }
 
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -177,53 +183,13 @@ public class PoopSkyClient {
             event.registerBlockEntityRenderer(PoBlockEntityType.BLACK_HOLE.get(), BlackHoleBlockEntityRenderer::new);
         }
 
-        public static void registerFluidRenderTypes(FMLClientSetupEvent event) {
-            event.enqueueWork(() -> {
-                ItemBlockRenderTypes.setRenderLayer(PoFluids.URINE.get(), RenderType.translucent());
-                ItemBlockRenderTypes.setRenderLayer(PoFluids.FLOWING_URINE.get(), RenderType.translucent());
-                ItemBlockRenderTypes.setRenderLayer(PoFluids.END_MATTER.get(), RenderType.translucent());
-                ItemBlockRenderTypes.setRenderLayer(PoFluids.FLOWING_END_MATTER.get(), RenderType.translucent());
-                ItemBlockRenderTypes.setRenderLayer(PoBlocks.GLASS_JAR.get(), RenderType.translucent());
-            });
-        }
-
         public static void registerGuiOverlays(RegisterGuiLayersEvent event) {
             event.registerBelow(VanillaGuiLayers.CAMERA_OVERLAYS, PoopSky.loc("time_bell_overlay"), TimeBellOverlay::render);
         }
 
         public static void registerItemProperties(RegisterRangeSelectItemModelPropertyEvent event) {
             event.register(PoopSky.loc("toilet_type"), ToiletTypeProperty.MAP_CODEC);
-        }
-
-        public static void registerRecipeBookCategories(RegisterRecipeBookCategoriesEvent event) {
-            event.registerRecipeCategoryFinder(PoRecipes.SIEVE.type().get(), recipe -> RecipeBookCategories.UNKNOWN);
-            event.registerRecipeCategoryFinder(PoRecipes.FLY_BARREL.type().get(), recipe -> RecipeBookCategories.UNKNOWN);
-            event.registerRecipeCategoryFinder(PoRecipes.BREEDING_CHEST.type().get(), recipe -> RecipeBookCategories.UNKNOWN);
-            event.registerRecipeCategoryFinder(PoRecipes.POP_EXPLOSION.type().get(), recipe -> RecipeBookCategories.UNKNOWN);
-            event.registerRecipeCategoryFinder(PoRecipes.ANAL_PRESSING.type().get(), recipe -> RecipeBookCategories.UNKNOWN);
-        }
-
-        public static void registerItemProperties(FMLClientSetupEvent event) {
-            event.enqueueWork(() -> {
-                ItemProperties.register(PoBlocks.MEAL_PLATE.asItem(), PoopSky.loc("filled"),
-                        (stack, level, entity, seed) -> Meal.of(stack).isEmpty() ? 0F : 1F);
-                for (Item item : PoItems.getAllItems()) {
-                    if (item instanceof ToiletBlockItem && item != Items.AIR) {
-                        ItemProperties.register(item, PoopSky.loc("toilet_type"),
-                                (stack, level, entity, seed) -> {
-                                    ToiletType type = stack.get(PoComponents.TOILET_TYPE.get());
-                                    if (type == null) return 0;
-                                    var categoryTypes = ToiletType.getByCategory(type.category());
-                                    int localIndex = 0;
-                                    for (var entry : categoryTypes.entrySet()) {
-                                        if (entry.getValue().equals(type)) return (float) localIndex;
-                                        localIndex++;
-                                    }
-                                    return 0;
-                                });
-                    }
-                }
-            });
+            event.register(PoopSky.loc("filled"), MealPlateProperty.CODEC);
         }
 
         public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
@@ -232,7 +198,7 @@ public class PoopSkyClient {
             event.registerSpriteSet(PoParticles.DEATH_BLIGHT.get(), DeathBlightParticle.Provider::new);
             event.registerSpriteSet(PoParticles.DUNG_BEETLE_SPARKLE.get(), DungBeetleSparkleParticle.Provider::new);
             event.registerSpriteSet(PoParticles.DUNG_BEETLE_GOLD_SPARKLE.get(), DungBeetleGoldParticle.Provider::new);
-            event.registerSpriteSet(PoParticles.LEAVES_PARTICLE.get(), LeavesParticle.provider());
+            event.registerSpriteSet(PoParticles.LEAVES_PARTICLE.get(), LeavesParticle.Provider::new);
         }
 
         public static void registerBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
@@ -264,8 +230,7 @@ public class PoopSkyClient {
 
         public static void registerBlockRenderBuffers(RegisterRenderBuffersEvent event) {
             event.registerRenderBuffer(PoRenderTypes.blackHole());
-            event.registerRenderBuffer(RenderType.translucent());
-            event.registerRenderBuffer(RenderType.lightning());
+            event.registerRenderBuffer(RenderTypes.lightning());
             event.registerRenderBuffer(PoRenderTypes.chunkLoaderGlow());
         }
 
@@ -303,14 +268,46 @@ public class PoopSkyClient {
         }
     }
 
+    public static final class WaterCompooperTintSource implements ItemTintSource {
+        public static final WaterCompooperTintSource INSTANCE = new WaterCompooperTintSource();
+        public static final MapCodec<WaterCompooperTintSource> MAP_CODEC = MapCodec.unit(INSTANCE);
+
+        private WaterCompooperTintSource() {
+        }
+
+        @Override
+        public int calculate(ItemStack stack, ClientLevel level, LivingEntity entity) {
+            return ARGB.opaque(0x3F76E4);
+        }
+
+        @Override
+        public MapCodec<WaterCompooperTintSource> type() {
+            return MAP_CODEC;
+        }
+    }
+
+    private static final class MealPlateProperty implements RangeSelectItemModelProperty {
+        private static final MapCodec<MealPlateProperty> CODEC = MapCodec.unit(new MealPlateProperty());
+
+        @Override
+        public float get(ItemStack stack, ClientLevel level, ItemOwner owner, int seed) {
+            return Meal.of(stack).isEmpty() ? 0 : 1;
+        }
+
+        @Override
+        public MapCodec<MealPlateProperty> type() {
+            return CODEC;
+        }
+    }
+
     public static class ClientGameEvents {
         public static Holder<WorldPreset> originalDefaultWorldPreset;
 
         public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
-            if (!(event.getEntity().getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof SnailShellItem)) {
+            if (!(event.getRenderState().chestEquipment.getItem() instanceof SnailShellItem)) {
                 return;
             }
-            PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
+            if (!(event.getRenderer().getModel() instanceof PlayerModel model)) return;
             model.leftLeg.visible = false;
             model.rightLeg.visible = false;
             model.leftPants.visible = false;
@@ -367,20 +364,20 @@ public class PoopSkyClient {
             if (fog == FluidFog.END_MATTER) {
                 event.setNearPlaneDistance(-1.0F);
                 event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), 12.0F));
-                event.setCanceled(true);
+                
                 return;
             }
 
-            boolean hasOmener = camera.getEntity() instanceof LivingEntity livingEntity
+            boolean hasOmener = camera.entity() instanceof LivingEntity livingEntity
                     && livingEntity.hasEffect(PoEffects.OMENER);
             event.setNearPlaneDistance(hasOmener ? 0.0F : 0.25F);
             event.setFarPlaneDistance(hasOmener ? 5.0F : 1.0F);
-            event.setCanceled(true);
+            
         }
 
         private static FluidFog cameraFog(Camera camera) {
-            var level = camera.getEntity().level();
-            var pos = camera.getBlockPosition();
+            var level = camera.entity().level();
+            var pos = camera.blockPosition();
             var state = level.getFluidState(pos);
             if (state.isEmpty()) return FluidFog.NONE;
             var type = state.getFluidType();
@@ -392,7 +389,7 @@ public class PoopSkyClient {
             } else {
                 return FluidFog.NONE;
             }
-            return camera.getPosition().y < pos.getY() + state.getHeight(level, pos) ? fog : FluidFog.NONE;
+            return camera.position().y < pos.getY() + state.getHeight(level, pos) ? fog : FluidFog.NONE;
         }
 
         private enum FluidFog {

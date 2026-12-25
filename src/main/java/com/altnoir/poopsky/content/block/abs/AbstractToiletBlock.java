@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.block.abs;
 
+import net.minecraft.world.level.gamerules.GameRules;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.ToiletContainers;
 import com.altnoir.poopsky.content.block.ToiletFluid;
@@ -357,7 +358,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
             return;
         }
 
-        var snail = type.create(level);
+        var snail = type.create(level, EntitySpawnReason.TRIGGERED);
         if (snail == null) {
             return;
         }

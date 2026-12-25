@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.impl.event;
 
+import com.altnoir.poopsky.content.ToiletTypeManager;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import com.altnoir.poopsky.impl.PoAdvancements;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.client.inventory.PoopCraftingMenu;
@@ -61,7 +64,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.FungusBlock;
+import net.minecraft.world.level.block.NetherFungusBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -266,7 +269,7 @@ public class PoGameEvents {
     public static void onPenroseMaterialTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof ItemEntity item) || !item.isAlive()
                 || !(item.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
-                || item.getY() > level.getMinBuildHeight() - VoidBlackHoleSavedData.VOID_TRIGGER_DEPTH
+                || item.getY() > level.getMinY() - VoidBlackHoleSavedData.VOID_TRIGGER_DEPTH
                 || !item.getItem().is(PoItems.PENROSE_MATERIAL.get())) {
             return;
         }
@@ -296,8 +299,8 @@ public class PoGameEvents {
 
             if (Config.generatePoopIslands) {
                 BlockPos islandCenter = generator.registerGuaranteedSpawn(level.getSeed(), spawn);
-                ChunkPos islandChunk = new ChunkPos(islandCenter);
-                level.getChunk(islandChunk.x, islandChunk.z);
+                ChunkPos islandChunk = ChunkPos.containing(islandCenter);
+                level.getChunk(islandChunk.x(), islandChunk.z());
             }
         }
     }
@@ -323,7 +326,7 @@ public class PoGameEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         TimeBellItem.onLogin(player);
-        var server = Objects.requireNonNull(player.getServer());
+        var server = Objects.requireNonNull(player.level().getServer());
         PacketDistributor.sendToPlayer(player, VoidBlackHoleSavedData.get(server).createPayload());
         ServerLevel overworld = server.overworld();
         if (!(overworld.getChunkSource().getGenerator() instanceof PoVoidChunkGenerator)) return;
@@ -393,7 +396,7 @@ public class PoGameEvents {
 
     public static void onBonemeal(BonemealEvent event) {
         BlockState state = event.getState();
-        if (!(state.getBlock() instanceof FungusBlock)) {
+        if (!(state.getBlock() instanceof NetherFungusBlock)) {
             return;
         }
 

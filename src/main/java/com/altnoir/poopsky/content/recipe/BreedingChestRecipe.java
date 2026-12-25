@@ -92,7 +92,10 @@ public record BreedingChestRecipe(String parent1, String parent2, String result,
         return PoRecipes.BREEDING_CHEST.type().get();
     }
 
-    public static class Serializer implements RecipeSerializer<BreedingChestRecipe> {
+    public static final RecipeSerializer<BreedingChestRecipe> SERIALIZER =
+            new RecipeSerializer<>(Serializer.CODEC, Serializer.STREAM_CODEC);
+
+    private static final class Serializer {
         public static final MapCodec<BreedingChestRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
                 ExtraCodecs.NON_EMPTY_STRING.fieldOf("parent1").forGetter(BreedingChestRecipe::parent1),
                 ExtraCodecs.NON_EMPTY_STRING.fieldOf("parent2").forGetter(BreedingChestRecipe::parent2),
@@ -110,14 +113,5 @@ public record BreedingChestRecipe(String parent1, String parent2, String result,
                         ByteBufCodecs.VAR_INT, BreedingChestRecipe::level,
                         BreedingChestRecipe::new);
 
-        @Override
-        public MapCodec<BreedingChestRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, BreedingChestRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
     }
 }

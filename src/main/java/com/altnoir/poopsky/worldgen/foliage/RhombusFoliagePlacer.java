@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.worldgen.foliage;
 
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.level.LevelSimulatedReader;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -20,7 +22,7 @@ import java.util.List;
 public class RhombusFoliagePlacer extends FoliagePlacer {
     public static final MapCodec<RhombusFoliagePlacer> CODEC = RecordCodecBuilder.mapCodec(
             instance -> foliagePlacerParts(instance)
-                    .and(UniformInt.codec(0, 24).fieldOf("crown_height").forGetter(p -> p.crownHeight))
+                    .and(IntProvider.codec(0, 24).fieldOf("crown_height").forGetter(p -> p.crownHeight))
                     .and(Codec.intRange(0, 4).optionalFieldOf("crown_jitter", 2).forGetter(p -> p.crownJitter))
                     .apply(instance, RhombusFoliagePlacer::new)
     );
@@ -50,7 +52,7 @@ public class RhombusFoliagePlacer extends FoliagePlacer {
     }
 
     @Override
-    protected void createFoliage(LevelSimulatedReader reader, FoliageSetter placer, RandomSource random,
+    protected void createFoliage(WorldGenLevel reader, FoliageSetter placer, RandomSource random,
                                  TreeConfiguration config, int trunkHeight, FoliageAttachment attachment,
                                  int foliageHeight, int radius, int offset) {
         var top = attachment.pos();
@@ -108,7 +110,7 @@ public class RhombusFoliagePlacer extends FoliagePlacer {
         placeBranchClusters(reader, placer, random, config, top, trunkBottomY, bottomY, trunkSize);
     }
 
-    private static void placeBranchClusters(LevelSimulatedReader reader, FoliageSetter placer, RandomSource random,
+    private static void placeBranchClusters(WorldGenLevel reader, FoliageSetter placer, RandomSource random,
                                             TreeConfiguration config, BlockPos top, int trunkBottomY, int canopyBottomY,
                                             int trunkSize) {
         // 短枝叶簇落在树冠下方 2~4 格处，过低时夹到树干下部，保证矮树也能长出短枝
@@ -123,7 +125,7 @@ public class RhombusFoliagePlacer extends FoliagePlacer {
         }
     }
 
-    private static void placeBranchCluster(LevelSimulatedReader reader, FoliageSetter placer, RandomSource random,
+    private static void placeBranchCluster(WorldGenLevel reader, FoliageSetter placer, RandomSource random,
                                            TreeConfiguration config, BlockPos top, int y, int trunkSize) {
         var branches = 1 + random.nextInt(2);
         if (random.nextBoolean()) {

@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.content.block.p;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import com.altnoir.poopsky.content.block.entity.CobblestonerBlockEntity;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.mojang.serialization.MapCodec;
@@ -38,23 +41,16 @@ public class CobblestonerBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
-                                     LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess shapeTicks, BlockPos pos,
+                                     Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource shapeRandom) {
         if (direction != Direction.UP && !level.isClientSide()
                 && level.getBlockEntity(pos) instanceof CobblestonerBlockEntity cobblestoner) {
             cobblestoner.invalidateRecipeInputs();
         }
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+        return super.updateShape(state, level, shapeTicks, pos, direction, neighborPos, neighborState, shapeRandom);
     }
 
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!level.isClientSide() && !state.is(newState.getBlock())
-                && level.getBlockEntity(pos) instanceof CobblestonerBlockEntity cobblestoner) {
-            cobblestoner.dropPendingOutput(level);
-        }
-        super.onRemove(state, level, pos, newState, movedByPiston);
-    }
+    
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {

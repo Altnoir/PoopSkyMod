@@ -20,7 +20,7 @@ public final class EntityTypeTagsGen {
     }
 
     private static void generate(ReginthTagsProvider.IntrinsicImpl<EntityType<?>> provider) {
-        provider.addTag(PoTags.EntityTypes.GACHAPON_MOB)
+        provider.tag(PoTags.EntityTypes.GACHAPON_MOB)
                 .add(
                         EntityType.COW,
                         EntityType.MOOSHROOM,
@@ -61,11 +61,11 @@ public final class EntityTypeTagsGen {
         provider.tag(PoTags.EntityTypes.DESTROY_WITH_SUB_LEVEL)
                 .add(PoEntityType.STOOL.get(), PoEntityType.FLUSH_TOILET.get());
 
-        provider.addTag(EntityTypeTags.IGNORES_POISON_AND_REGEN)
+        provider.tag(EntityTypeTags.IGNORES_POISON_AND_REGEN)
                 .add(PoEntityType.POOLIME.get(), PoEntityType.FLY.get(),
                         PoEntityType.SNAIL.get(), PoEntityType.POP_CHICKEN.get(), PoEntityType.DUNG_BEETLE.get());
 
-        provider.addTag(EntityTypeTags.ARTHROPOD)
+        provider.tag(EntityTypeTags.ARTHROPOD)
                 .add(PoEntityType.FLY.get(), PoEntityType.DUNG_BEETLE.get());
     }
 }

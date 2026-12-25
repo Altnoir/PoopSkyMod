@@ -1,11 +1,11 @@
 #version 150
 
+#moj_import <minecraft:projection.glsl>
+const float LensRadius = 1.2;
+#moj_import <minecraft:fog.glsl>
+
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
-uniform mat4 ProjMat;
-uniform float LensRadius;
-uniform float FogStart;
-uniform float FogEnd;
 
 in vec3 ray;
 flat in vec3 center;

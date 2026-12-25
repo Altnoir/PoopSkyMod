@@ -4,11 +4,7 @@
 
 in vec3 Position;
 in vec2 UV0;
-uniform mat4 SkyProjection;
-uniform mat4 RingTransform;
-uniform vec2 RingScale;
-uniform float DiskEdge;
-uniform float Phase;
+#moj_import <poopsky:vortex_parameters.glsl>
 
 out vec3 gasCoord;
 out vec3 projectedOffset;

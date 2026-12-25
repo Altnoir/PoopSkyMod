@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.data;
 
+import net.minecraft.data.tags.TagAppender;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.ReginthItemTagsProvider;

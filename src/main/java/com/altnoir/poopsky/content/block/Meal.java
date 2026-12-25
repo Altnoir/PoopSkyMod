@@ -25,7 +25,7 @@ public final class Meal {
     public static final int NEXT_TICKS = 8;
     public static final Meal EMPTY = new Meal(List.of(), new byte[0]);
     public static final Codec<Meal> CODEC = RecordCodecBuilder.<Packed>create(instance -> instance.group(
-            ItemStack.SINGLE_ITEM_CODEC.listOf(0, CAPACITY).fieldOf("foods").forGetter(Packed::foods),
+            ItemStack.CODEC.listOf(0, CAPACITY).fieldOf("foods").forGetter(Packed::foods),
             Codec.BYTE_BUFFER.fieldOf("slots").forGetter(Packed::slots)
     ).apply(instance, Packed::new)).comapFlatMap(packed -> {
         var buffer = packed.slots();
@@ -103,7 +103,7 @@ public final class Meal {
 
     public static void consume(Player player, ItemStack original) {
         var stack = original.copyWithCount(1);
-        if (nested(stack) || stack.getFoodProperties(player) == null) return;
+        if (nested(stack) || stack.get(net.minecraft.core.component.DataComponents.FOOD) == null) return;
         var result = stack.finishUsingItem(player.level(), player);
         if (!player.hasInfiniteMaterials() && !result.isEmpty()) ItemStackUtil.giveOrDrop(player, result);
     }

@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.block.renderer;
 
+import net.minecraft.client.model.Model;
 import com.altnoir.poopsky.client.renderer.ChamberProjection;
 import com.altnoir.poopsky.content.block.entity.RegenerationChamberBlockEntity;
 import com.altnoir.poopsky.content.block.p.RegenerationChamberBlock;

@@ -1,5 +1,10 @@
 package com.altnoir.poopsky.init;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.TypedEntityData;
+import java.util.stream.IntStream;
+import net.minecraft.world.item.equipment.ArmorType;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.util.entry.ItemEntry;
@@ -26,7 +31,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.apache.commons.lang3.StringUtils;
 
@@ -76,7 +80,6 @@ public class PoItems {
     public static final ItemEntry<SimpleFeedableItem> POODDING = registerFood("poodding", PFoods.POODDING);
 
     // 作物与虫类材料
-    public static final ItemEntry<SimpleFeedableItem> BAKED_MAGGOTS = registerFood("baked_maggots", PFoods.BAKED_MAGGOTS);
     public static final ItemEntry<FeedableBlockItem> MAGGOTS_SEEDS = PoCreativeItems.place(
             registerItem("maggots_seeds", props -> new FeedableBlockItem(
                     PoBlocks.MAGGOTS.get(), new Item.Properties().food(PFoods.MAGGOTS_SEEDS).stacksTo(88))),
@@ -117,7 +120,7 @@ public class PoItems {
                     .stacksTo(1)));
 
     public static final ItemEntry<DragonFruitWandItem> DRAGON_FRUIT_WAND = registerHandheldItem("dragon_fruit_wand",
-            props -> new DragonFruitWandItem(props.attributes(PickaxeItem.createAttributes(PToolTiers.MILOS, 1.0F, -2.8F))));
+            props -> new DragonFruitWandItem(props));
 
     // 凶兆装备
     public static final ItemEntry<Item> OMINOUS_FILTHY_INGOT = registerItem("ominous_filthy_ingot", Item::new);
@@ -144,7 +147,7 @@ public class PoItems {
     public static final ItemEntry<FlyCatcherItem> FLY_CATCHER = registerItemNoModel("fly_catcher",
             props -> new FlyCatcherItem(props.stacksTo(1).durability(88)));
     public static final ItemEntry<Item> POOP_ON_A_STICK = registerItemNoModel("poop_on_a_stick",
-            props -> new FoodOnAStickItem<>(props.durability(64), PoEntityType.FLY.get(), 7));
+            props -> new FoodOnAStickItem<>(PoEntityType.FLY.get(), 7, props.durability(64)));
     public static final ItemEntry<JinKeLaItem> JINKELA = registerItem("jinkela", JinKeLaItem::new);
     public static final ItemEntry<ReturnTotemItem> RETURN_TOTEM = registerItem("return_totem",
             props -> new ReturnTotemItem(props.stacksTo(8)));
@@ -164,7 +167,7 @@ public class PoItems {
     public static final ItemEntry<RoundwormPipeItem> FLUID_ROUNDWORM = REGISTRATE
             .item("fluid_roundworm", props -> new RoundwormPipeItem(props, 1))
             .lang("Roundworm Pipe")
-            .model((ctx, prov) -> {})
+            .model(() -> (ctx, prov) -> {})
             .register();
     public static final ItemEntry<RoundwormPipeItem> ENERGY_ROUNDWORM = REGISTRATE
             .item("energy_roundworm", props -> new RoundwormPipeItem(props, 2))
@@ -173,7 +176,7 @@ public class PoItems {
     public static final ItemEntry<ClayFigureItem> CLAY_FIGURE = registerItemNoModel("clay_figure", ClayFigureItem::new);
     public static final ItemEntry<Item> PENROSE_MATERIAL = REGISTRATE.item("penrose_material", Item::new)
             .lang("Penrose Structure")
-            .model((ctx, prov) -> {})
+            .model(() -> (ctx, prov) -> {})
             .register();
 
     // 矿物与工具
@@ -253,15 +256,13 @@ public class PoItems {
             prop -> new SpawnEggItem(prop.spawnEgg(PoEntityType.FLY.get())));
 
     // 刷怪蛋与苍蝇
-    public static final ItemEntry<DeferredSpawnEggItem> POOLIME_SPAWN_EGG =
-            registerSpawnEgg("poolime_spawn_egg", PoEntityType.POOLIME, 0x7D5F36, 0x5E4228);
-    public static final ItemEntry<DeferredSpawnEggItem> FLY_SPAWN_EGG =
-            registerSpawnEgg("fly_spawn_egg", PoEntityType.FLY, 0x3B4346, 0x900D2D);
-    public static final ItemEntry<DeferredSpawnEggItem> POP_CHICKEN_SPAWN_EGG =
+
+
+    public static final ItemEntry<SpawnEggItem> POP_CHICKEN_SPAWN_EGG =
             registerSpawnEgg("pop_chicken_spawn_egg", PoEntityType.POP_CHICKEN, 0xA1A1A1, 0x8B5A2B);
-    public static final ItemEntry<DeferredSpawnEggItem> SNAIL_SPAWN_EGG =
+    public static final ItemEntry<SpawnEggItem> SNAIL_SPAWN_EGG =
             registerSpawnEgg("snail_spawn_egg", PoEntityType.SNAIL, 0xF2E9D3, 0xA09D90);
-    public static final ItemEntry<DeferredSpawnEggItem> DUNG_BEETLE_SPAWN_EGG =
+    public static final ItemEntry<SpawnEggItem> DUNG_BEETLE_SPAWN_EGG =
             registerSpawnEgg("dung_beetle_spawn_egg", PoEntityType.DUNG_BEETLE, 0x1E1D1B, 0x6F5138);
 
     public static final ItemEntry<FlyItem> FLY = PoCreativeItems.place(
@@ -323,11 +324,11 @@ public class PoItems {
         return Map.copyOf(items);
     }
 
-    private static ItemEntry<DeferredSpawnEggItem> registerSpawnEgg(
+    private static ItemEntry<SpawnEggItem> registerSpawnEgg(
             String name, NonNullSupplier<? extends EntityType<? extends Mob>> entityType, int backgroundColor, int highlightColor
     ) {
         return PoCreativeItems.place(
-                registerItemNoModel(name, props -> new DeferredSpawnEggItem(entityType, backgroundColor, highlightColor, props)),
+                registerItemNoModel(name, props -> new SpawnEggItem(props.spawnEgg(entityType.get()))),
                 Placement.MOBS);
     }
 
@@ -345,7 +346,7 @@ public class PoItems {
                                         new AttributeModifier(PoopSky.loc("snail_shell"), 4, AttributeModifier.Operation.ADD_VALUE),
                                         EquipmentSlotGroup.CHEST)
                                 .build()).rarity(Rarity.RARE)))
-                .model((ctx, prov) -> {
+                .model(() -> (ctx, prov) -> {
                 })
                 .lang("Snail Shell")
                 .register();
@@ -379,4 +380,7 @@ public class PoItems {
 
     public static void register() {
     }
+
+    public static final ItemEntry<SimpleFeedableItem> POOPSICLE = registerFood("poopsicle", PFoods.POOPSICLE);
+
 }

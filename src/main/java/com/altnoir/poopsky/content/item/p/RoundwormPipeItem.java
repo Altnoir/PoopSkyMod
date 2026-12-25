@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -48,19 +47,19 @@ public final class RoundwormPipeItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> lines, TooltipFlag flag) {
         CustomData start = stack.get(PoComponents.WORM_START);
-        if (start == null) lines.add(Component.translatable("gui.poopsky.worm.hint"));
-        else lines.add(Component.translatable("gui.poopsky.worm.start",
-                BlockPos.of(start.copyTag().getLong("Pos")).toShortString()));
+        if (start == null) lines.accept(Component.translatable("gui.poopsky.worm.hint"));
+        else lines.accept(Component.translatable("gui.poopsky.worm.start",
+                BlockPos.of(start.copyTag().getLongOr("Pos", 0)).toShortString()));
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!player.isShiftKeyDown() || !stack.has(PoComponents.WORM_START)) return InteractionResultHolder.pass(stack);
+        if (!player.isShiftKeyDown() || !stack.has(PoComponents.WORM_START)) return InteractionResult.PASS;
         stack.remove(PoComponents.WORM_START);
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -75,19 +74,19 @@ public final class RoundwormPipeItem extends Item {
             CustomData data = stack.get(PoComponents.WORM_START);
             if (!player.isShiftKeyDown() || data == null) {
                 CompoundTag tag = new CompoundTag();
-                tag.putString("Dim", level.dimension().location().toString());
+                tag.putString("Dim", level.dimension().identifier().toString());
                 tag.putLong("Pos", end.pos().asLong());
                 tag.putInt("Face", end.face().ordinal());
                 stack.set(PoComponents.WORM_START, CustomData.of(tag));
-                player.displayClientMessage(Component.translatable("gui.poopsky.worm.start", end.pos().toShortString()), true);
+                player.sendOverlayMessage(Component.translatable("gui.poopsky.worm.start", end.pos().toShortString()));
                 return InteractionResult.CONSUME;
             }
             CompoundTag tag = data.copyTag();
-            Port start = new Port(BlockPos.of(tag.getLong("Pos")), Direction.from3DDataValue(tag.getInt("Face")));
-            if (tag.getString("Dim").equals(level.dimension().location().toString())
+            Port start = new Port(BlockPos.of(tag.getLongOr("Pos", 0L)), Direction.from3DDataValue(tag.getIntOr("Face", 0)));
+            if (tag.getStringOr("Dim", "").equals(level.dimension().identifier().toString())
                     && connect(level, player, start, end, stack)) return InteractionResult.CONSUME;
         }
-        player.displayClientMessage(Component.translatable("gui.poopsky.worm.invalid", WormNetwork.RANGE), true);
+        player.sendOverlayMessage(Component.translatable("gui.poopsky.worm.invalid", WormNetwork.RANGE));
         return InteractionResult.FAIL;
     }
 

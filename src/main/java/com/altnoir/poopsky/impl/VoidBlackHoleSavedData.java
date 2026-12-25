@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.impl;
 
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import com.altnoir.poopsky.impl.network.VoidBlackHolePayload;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -17,8 +19,10 @@ public final class VoidBlackHoleSavedData extends SavedData {
 
     private static final boolean RADIUS_GROWTH_ENABLED = false;
     private static final String DATA_NAME = "poopsky_void_black_hole";
-    private static final Factory<VoidBlackHoleSavedData> FACTORY =
-            new Factory<>(VoidBlackHoleSavedData::new, VoidBlackHoleSavedData::load);
+    private static final SavedDataType<VoidBlackHoleSavedData> TYPE = new SavedDataType<>(
+            Identifier.withDefaultNamespace(DATA_NAME), ignored -> new VoidBlackHoleSavedData(),
+            level -> CompoundTag.CODEC.xmap(tag -> load(tag, level.registryAccess()),
+                    data -> data.save(new CompoundTag(), level.registryAccess())));
 
     private boolean active;
     private long activationTick = -1L;
@@ -27,19 +31,19 @@ public final class VoidBlackHoleSavedData extends SavedData {
     private int penrosePreviewStage;
 
     public static VoidBlackHoleSavedData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
     private static VoidBlackHoleSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         VoidBlackHoleSavedData data = new VoidBlackHoleSavedData();
-        data.active = tag.getBoolean("active");
+        data.active = tag.getBooleanOr("active", false);
         if (tag.contains("activation_tick")) {
-            data.activationTick = tag.getLong("activation_tick");
+            data.activationTick = tag.getLongOr("activation_tick", 0L);
         }
         if (tag.contains("radius_degrees")) {
-            data.radiusDegrees = Mth.clamp(tag.getInt("radius_degrees"), INITIAL_RADIUS_DEGREES, MAX_RADIUS_DEGREES);
+            data.radiusDegrees = Mth.clamp(tag.getIntOr("radius_degrees", 0), INITIAL_RADIUS_DEGREES, MAX_RADIUS_DEGREES);
         }
-        data.penroseMaterials = Mth.clamp(tag.getInt("penrose_materials"), 0, PenroseProgress.MAX_MATERIALS);
+        data.penroseMaterials = Mth.clamp(tag.getIntOr("penrose_materials", 0), 0, PenroseProgress.MAX_MATERIALS);
         return data;
     }
 
@@ -117,8 +121,7 @@ public final class VoidBlackHoleSavedData extends SavedData {
         PacketDistributor.sendToAllPlayers(createPayload());
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    private CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("active", active);
         tag.putLong("activation_tick", activationTick);
         tag.putInt("radius_degrees", radiusDegrees);

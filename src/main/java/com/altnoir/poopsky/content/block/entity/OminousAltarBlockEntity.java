@@ -1,5 +1,15 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import com.altnoir.poopsky.impl.util.PoItemStorage;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.UUIDUtil;
+import com.mojang.serialization.MapCodec;
+import com.altnoir.poopsky.content.recipe.PoRecipeLookup;
 import com.altnoir.poopsky.content.block.AltarRitualAnimation;
 import com.altnoir.poopsky.content.recipe.AltarRecipe;
 import com.altnoir.poopsky.impl.util.BlockEntityUtil;
@@ -27,9 +37,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -42,14 +49,14 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
     private static final int START_RETRY_INTERVAL = 20;
     private static final int INPUT = 0;
     private static final int OUTPUT = 1;
-    private final ItemStackHandler inventory = new ItemStackHandler(2) {
+    private final PoItemStorage inventory = new PoItemStorage(2) {
         @Override
-        public int getSlotLimit(int slot) {
+        protected int getCapacity(int slot, ItemResource resource) {
             return slot == INPUT ? 1 : 64;
         }
 
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onContentsChanged(int slot, ItemStack previousContents) {
             if (slot == INPUT) {
                 inputVersion++;
                 startRetryCooldown = 0;
@@ -58,52 +65,33 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
             BlockEntityUtil.syncToClient(OminousAltarBlockEntity.this, Block.UPDATE_CLIENTS);
         }
     };
-    private final IItemHandler top = new RangedWrapper(inventory, INPUT, INPUT + 1) {
+    private final ResourceHandler<ItemResource> top = new RangedResourceHandler<>(inventory, INPUT, INPUT + 1) {
         @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return ItemStack.EMPTY;
+        public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            return 0;
         }
     };
-    private final IItemHandler bottom = new RangedWrapper(inventory, OUTPUT, OUTPUT + 1) {
+    private final ResourceHandler<ItemResource> bottom = new RangedResourceHandler<>(inventory, OUTPUT, OUTPUT + 1) {
         @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return stack;
+        public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            return 0;
         }
 
         @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
+        public boolean isValid(int slot, ItemResource resource) {
+            ItemStack stack = resource.toStack(1);
             return false;
         }
     };
-    private final IItemHandler side = new IItemHandler() {
+    private final ResourceHandler<ItemResource> side = new RangedResourceHandler<>(inventory, INPUT, OUTPUT + 1) {
         @Override
-        public int getSlots() {
-            return 2;
+        public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            return slot == INPUT ? super.insert(slot, resource, amount, transaction) : 0;
         }
 
         @Override
-        public ItemStack getStackInSlot(int slot) {
-            return inventory.getStackInSlot(slot);
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return slot == INPUT ? inventory.insertItem(INPUT, stack, simulate) : stack;
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return slot == OUTPUT ? inventory.extractItem(OUTPUT, amount, simulate) : ItemStack.EMPTY;
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return inventory.getSlotLimit(slot);
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == INPUT;
+        public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            return slot == OUTPUT ? super.extract(slot, resource, amount, transaction) : 0;
         }
     };
     private final OverclockState overclockState = new OverclockState();
@@ -135,7 +123,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         else altar.tickServer();
     }
 
-    public IItemHandler getHandler(@Nullable Direction direction) {
+    public ResourceHandler<ItemResource> getHandler(@Nullable Direction direction) {
         if (direction == Direction.UP) return top;
         if (direction == Direction.DOWN) return bottom;
         return side;
@@ -199,12 +187,12 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
 
         double density = (double) clientProgress * clientProgress;
         double time = level.getGameTime();
-        if (level.random.nextDouble() < 0.04D + 0.14D * density) {
+        if (level.getRandom().nextDouble() < 0.04D + 0.14D * density) {
             AltarRitualAnimation.spawnSpark(level,
                     Vec3.atLowerCornerWithOffset(worldPosition, 0.5D, AltarRitualAnimation.altarItemY(time), 0.5D));
         }
         for (BlockPos pedestalPos : clientPedestals) {
-            if (level.random.nextDouble() < 0.015D + 0.065D * density
+            if (level.getRandom().nextDouble() < 0.015D + 0.065D * density
                     && level.hasChunkAt(pedestalPos)
                     && level.getBlockEntity(pedestalPos) instanceof PedestalBlockEntity pedestal
                     && !pedestal.getItem().isEmpty()) {
@@ -215,19 +203,19 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
     }
 
     private static boolean isSavedProgressValid(CompoundTag saved, ListTag sources, AltarRecipe recipe) {
-        int consumed = saved.getInt("consumed");
+        int consumed = saved.getIntOr("consumed", 0);
         if (recipe.requiresFluid()) {
             return !saved.contains("elapsed_ticks") && consumed >= 0 && consumed < recipe.fluid().getAmount();
         }
-        int elapsedTicks = saved.getInt("elapsed_ticks");
-        return saved.contains("elapsed_ticks", Tag.TAG_INT) && elapsedTicks >= 0 && elapsedTicks < recipe.duration()
+        int elapsedTicks = saved.getIntOr("elapsed_ticks", 0);
+        return saved.contains("elapsed_ticks") && elapsedTicks >= 0 && elapsedTicks < recipe.duration()
                 && consumed == 0 && sources.isEmpty();
     }
 
     private void tickServer() {
         if (pendingRitual != null && !restoreRitual()) return;
         if (active != null) {
-            if (level.getRecipeManager().byKey(active.id()).orElse(null) != active || !inputsUnchanged()
+            if (level.getServer().getRecipeManager().byKey(active.id()).orElse(null) != active || !inputsUnchanged()
                     || inputVersion != startInputVersion
                     || participants.entrySet().stream().anyMatch(entry ->
                     !level.hasChunkAt(entry.getKey()) || level.getBlockEntity(entry.getKey()) != entry.getValue()
@@ -247,7 +235,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
             startRetryCooldown = START_RETRY_INTERVAL;
             return;
         }
-        var match = level.getRecipeManager().getAllRecipesFor(PoRecipes.ALTAR.type().get()).stream()
+        var match = PoRecipeLookup.all(level, PoRecipes.ALTAR.type().get()).stream()
                 .filter(holder -> holder.value().matches(input, level))
                 .sorted(Comparator.comparing(holder -> holder.id().toString()))
                 .findFirst().orElse(null);
@@ -435,13 +423,15 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        inventory.deserializeNBT(registries, tag.getCompound("inventory"));
-        if (tag.contains("ritual", Tag.TAG_COMPOUND)) pendingRitual = tag.getCompound("ritual").copy();
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
+        input.readChild("inventory", inventory);
+        if (tag.getCompound("ritual").isPresent()) pendingRitual = tag.getCompoundOrEmpty("ritual").copy();
         else pendingRitual = null;
         if (level != null && level.isClientSide()) {
-            float nextProgress = tag.getFloat("ritual_progress");
+            float nextProgress = tag.getFloatOr("ritual_progress", 0.0F);
             long now = level.getGameTime();
             long elapsed = Math.max(1L, now - lastProgressSyncTick);
             clientProgressStep = nextProgress > lastSyncedProgress
@@ -464,9 +454,11 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put("inventory", inventory.serializeNBT(registries));
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
+        output.putChild("inventory", inventory);
         if (pendingRitual != null) {
             tag.put("ritual", pendingRitual.copy());
         } else if (active != null) {
@@ -487,7 +479,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
             for (var entry : participants.entrySet()) {
                 CompoundTag item = new CompoundTag();
                 item.putLong("pos", entry.getKey().asLong());
-                item.putUUID("id", entry.getValue().getIdentity());
+                item.store("id", UUIDUtil.CODEC, entry.getValue().getIdentity());
                 item.putLong("version", participantVersions.get(entry.getKey()));
                 pedestals.add(item);
             }
@@ -496,12 +488,13 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
             for (var entry : supplying.entrySet()) {
                 CompoundTag item = new CompoundTag();
                 item.putLong("pos", entry.getKey().asLong());
-                item.putUUID("id", entry.getValue().getIdentity());
+                item.store("id", UUIDUtil.CODEC, entry.getValue().getIdentity());
                 sources.add(item);
             }
             ritual.put("sources", sources);
             tag.put("ritual", ritual);
         }
+        output.store(tag);
     }
 
     @Override
@@ -527,28 +520,28 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
     @SuppressWarnings("unchecked")
     private boolean restoreRitual() {
         CompoundTag saved = pendingRitual;
-        ListTag pedestals = saved.getList("pedestals", Tag.TAG_COMPOUND);
-        ListTag sources = saved.getList("sources", Tag.TAG_COMPOUND);
+        ListTag pedestals = saved.getListOrEmpty("pedestals");
+        ListTag sources = saved.getListOrEmpty("sources");
         for (BlockPos offset : PEDESTAL_OFFSETS) {
             if (!level.hasChunkAt(worldPosition.offset(offset))) return false;
         }
         for (ListTag list : List.of(pedestals, sources)) {
             for (int i = 0; i < list.size(); i++) {
-                BlockPos pos = BlockPos.of(list.getCompound(i).getLong("pos"));
+                BlockPos pos = BlockPos.of(list.getCompoundOrEmpty(i).getLong("pos"));
                 if (!level.hasChunkAt(pos)) return false;
             }
         }
-        Identifier id = Identifier.tryParse(saved.getString("recipe"));
-        RecipeHolder<?> holder = id == null ? null : level.getRecipeManager().byKey(id).orElse(null);
-        if (saved.getBoolean("invalidated") || holder == null || !(holder.value() instanceof AltarRecipe recipe)
+        Identifier id = Identifier.tryParse(saved.getStringOr("recipe", ""));
+        RecipeHolder<?> holder = id == null ? null : level.getServer().getRecipeManager().byKey(id).orElse(null);
+        if (saved.getBooleanOr("invalidated", false) || holder == null || !(holder.value() instanceof AltarRecipe recipe)
                 || !isSavedProgressValid(saved, sources, recipe)) {
             cancel();
             return true;
         }
         List<ItemStack> items = new ArrayList<>();
-        ListTag savedItems = saved.getList("items", Tag.TAG_COMPOUND);
+        ListTag savedItems = saved.getListOrEmpty("items");
         for (int i = 0; i < savedItems.size(); i++) {
-            items.add(ItemStack.parseOptional(level.registryAccess(), savedItems.getCompound(i)));
+            items.add(ItemStack.parseOptional(level.registryAccess(), savedItems.getCompoundOrEmpty(i)));
         }
         if (items.size() != 9 || !ItemStack.listMatches(items, currentStacks())
                 || !recipe.matches(new AltarRecipe.Input(items.getFirst(),
@@ -559,11 +552,11 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         participants.clear();
         participantVersions.clear();
         for (int i = 0; i < pedestals.size(); i++) {
-            CompoundTag item = pedestals.getCompound(i);
-            BlockPos pos = BlockPos.of(item.getLong("pos"));
-            if (!item.hasUUID("id") || !(level.getBlockEntity(pos) instanceof PedestalBlockEntity pedestal)
-                    || !pedestal.getIdentity().equals(item.getUUID("id"))
-                    || pedestal.getContentsVersion() != item.getLong("version")) {
+            CompoundTag item = pedestals.getCompoundOrEmpty(i);
+            BlockPos pos = BlockPos.of(item.getLongOr("pos", 0L));
+            if (!item.read("id", UUIDUtil.CODEC).isPresent() || !(level.getBlockEntity(pos) instanceof PedestalBlockEntity pedestal)
+                    || !pedestal.getIdentity().equals(item.read("id", UUIDUtil.CODEC).orElseThrow())
+                    || pedestal.getContentsVersion() != item.getLongOr("version", 0L)) {
                 cancel();
                 return true;
             }
@@ -572,10 +565,10 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         }
         supplying.clear();
         for (int i = 0; i < sources.size(); i++) {
-            CompoundTag item = sources.getCompound(i);
-            BlockPos pos = BlockPos.of(item.getLong("pos"));
-            if (!item.hasUUID("id") || !(level.getBlockEntity(pos) instanceof GlassJarBlockEntity jar)
-                    || !jar.getIdentity().equals(item.getUUID("id"))) {
+            CompoundTag item = sources.getCompoundOrEmpty(i);
+            BlockPos pos = BlockPos.of(item.getLongOr("pos", 0L));
+            if (!item.read("id", UUIDUtil.CODEC).isPresent() || !(level.getBlockEntity(pos) instanceof GlassJarBlockEntity jar)
+                    || !jar.getIdentity().equals(item.read("id", UUIDUtil.CODEC).orElseThrow())) {
                 cancel();
                 return true;
             }
@@ -584,11 +577,18 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         active = (RecipeHolder<AltarRecipe>) holder;
         snapshot = List.copyOf(items);
         startInputVersion = inputVersion;
-        consumed = saved.getInt("consumed");
-        rateRemainder = Math.max(0, saved.getLong("remainder"));
-        elapsedTicks = saved.getInt("elapsed_ticks");
+        consumed = saved.getIntOr("consumed", 0);
+        rateRemainder = Math.max(0, saved.getLongOr("remainder", 0L));
+        elapsedTicks = saved.getIntOr("elapsed_ticks", 0);
         pendingRitual = null;
         BlockEntityUtil.syncToClient(this, Block.UPDATE_CLIENTS);
         return true;
     }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        dropContents();
+    }
+
 }

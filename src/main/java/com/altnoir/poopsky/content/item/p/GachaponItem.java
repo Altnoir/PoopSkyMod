@@ -113,7 +113,7 @@ public class GachaponItem extends Item implements ProjectileItem {
             Identifier id = AbyssLib.tryParse(mobId);
             var entityType = id != null ? BuiltInRegistries.ENTITY_TYPE.get(id) : null;
             MutableComponent name = entityType != null
-                    ? Component.translatable(entityType.getDescriptionId())
+                    ? entityType.getDescription()
                     : Component.literal(mobId);
             tooltip.accept(Component.translatable("tooltip.poopsky.gachapon")
                     .append(": ").append(name).withStyle(ChatFormatting.GRAY));

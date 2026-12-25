@@ -26,20 +26,20 @@ public final class ClayFigureItem extends Item {
 
     public static ItemStack bind(ItemStack stack, Player player) {
         if (!player.level().isClientSide() && stack.is(PoItems.CLAY_FIGURE.get()) && !stack.has(PoComponents.CLONE_OWNER)) {
-            stack.set(PoComponents.CLONE_OWNER, new Owner(player.getUUID(), player.getGameProfile().getName()));
+            stack.set(PoComponents.CLONE_OWNER, new Owner(player.getUUID(), player.getGameProfile().name()));
         }
         return stack;
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel level, Entity entity, net.minecraft.world.entity.EquipmentSlot slot) {
         if (entity instanceof Player player) bind(stack, player);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> lines, TooltipFlag flag) {
         Owner owner = stack.get(PoComponents.CLONE_OWNER);
-        if (owner != null) lines.add(Component.translatable("tooltip.poopsky.clay_figure.bound", owner.name()));
+        if (owner != null) lines.accept(Component.translatable("tooltip.poopsky.clay_figure.bound", owner.name()));
     }
 
     public record Owner(UUID id, String name) {

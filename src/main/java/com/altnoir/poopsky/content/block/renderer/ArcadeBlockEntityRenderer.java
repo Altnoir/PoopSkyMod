@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.content.block.renderer;
 
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.resources.Identifier;
 import com.altnoir.poopsky.content.block.entity.ArcadeBlockEntity;
 import com.altnoir.poopsky.content.block.p.ArcadeBlock;
 import com.altnoir.poopsky.game.client.arcade.ArcadeWorldScreenRenderer;

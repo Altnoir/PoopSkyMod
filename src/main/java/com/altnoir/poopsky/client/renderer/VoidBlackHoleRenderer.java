@@ -1,6 +1,9 @@
 package com.altnoir.poopsky.client.renderer;
 
-import com.altnoir.poopsky.PoopSky;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.systems.RenderSystem;
+import org.lwjgl.system.MemoryStack;
 import com.altnoir.poopsky.compat.PoMods;
 import com.altnoir.poopsky.impl.PenroseProgress;
 import com.altnoir.poopsky.impl.VoidBlackHoleSavedData;
@@ -9,20 +12,15 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.Tesselator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FogType;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 
 public final class VoidBlackHoleRenderer {
     private static final float OPENING_DURATION_TICKS = 150.0F;
@@ -31,52 +29,22 @@ public final class VoidBlackHoleRenderer {
     private static final Vector3f CORE_DIRECTION = new Vector3f();
     private static final double INITIAL_RADIUS_TANGENT = Math.tan(Math.toRadians(VoidBlackHoleSavedData.INITIAL_RADIUS_DEGREES));
     // Iris composites the sky separately. The vanilla pass can wait for solid and cutout depth.
-    private static final RenderLevelStageEvent.Stage RENDER_STAGE = PoMods.IRIS.isLoaded()
-            ? RenderLevelStageEvent.Stage.AFTER_SKY : RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS;
-    private static final RenderLevelStageEvent.Stage PENROSE_STAGE = PoMods.IRIS.isLoaded()
-            ? RenderLevelStageEvent.Stage.AFTER_LEVEL : RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS;
     private static final float[] VIEWPORT_X = {-1.0F, 1.0F, 1.0F, -1.0F};
     private static final float[] VIEWPORT_Y = {-1.0F, -1.0F, 1.0F, 1.0F};
     private static final Matrix4f SKY_ROTATION = new Matrix4f();
     private static final Matrix4f INVERSE_SKY_MATRIX = new Matrix4f();
 
-    private static ShaderInstance shader;
-    private static ShaderInstance receiverSkyShader;
     private static final float DRAIN_TICKS = 50.0F;
     private static boolean active;
     private static int penrosePreviewStage;
     private static int penroseBuiltStage;
     private static long activationTick = -1L;
     private static float inverseRadiusScale = 1.0F;
-    private static Matrix4f skyProjection;
     private static int drainingStage;
     private static long drainStart;
     private static float previousEdge;
 
     private VoidBlackHoleRenderer() {
-    }
-
-    public static void registerShader(RegisterShadersEvent event) {
-        try {
-            event.registerShader(
-                    new ShaderInstance(event.getResourceProvider(), PoopSky.loc("void_black_hole"), PoRenderTypes.voidBlackHole().format()),
-                    instance -> shader = instance
-            );
-            event.registerShader(
-                    new ShaderInstance(event.getResourceProvider(), PoopSky.loc("penrose_receiver_sky"), PoRenderTypes.receiverSky().format()),
-                    instance -> receiverSkyShader = instance
-            );
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Failed to load the void sky shaders", exception);
-        }
-    }
-
-    public static ShaderInstance getShader() {
-        return shader;
-    }
-
-    public static ShaderInstance getReceiverSkyShader() {
-        return receiverSkyShader;
     }
 
     public static void setState(boolean active, long activationTick, int radiusDegrees,
@@ -93,16 +61,7 @@ public final class VoidBlackHoleRenderer {
     }
 
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        skyProjection = null;
         setState(false, -1L, VoidBlackHoleSavedData.INITIAL_RADIUS_DEGREES, 0, 0);
-    }
-
-    public static void onComputeFov(ViewportEvent.ComputeFov event) {
-        // Capture the world lens before GameRenderer multiplies in view bobbing.
-        // The hand pass fires this event again with a different FOV.
-        if (active && event.usedConfiguredFov()) {
-            skyProjection = event.getRenderer().getProjectionMatrix(event.getFOV());
-        }
     }
 
     static int penroseStage() {
@@ -112,18 +71,21 @@ public final class VoidBlackHoleRenderer {
     public static void onRenderLevel(RenderLevelStageEvent event) {
         int penroseStage = penroseStage();
         boolean showStructure = penroseStage > 0;
-        if (!active || shader == null || event.getStage() != (showStructure ? PENROSE_STAGE : RENDER_STAGE)) {
+        boolean drawAtStage = PoMods.IRIS.isLoaded()
+                ? (showStructure ? event instanceof RenderLevelStageEvent.AfterLevel : event instanceof RenderLevelStageEvent.AfterSky)
+                : event instanceof RenderLevelStageEvent.AfterOpaqueBlocks;
+        if (!active || !drawAtStage) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.level.dimension() != Level.OVERWORLD
-                || event.getCamera().getFluidInCamera() != FogType.NONE
+                || event.getLevelRenderState().cameraRenderState.fogType != FogType.NONE
                 || minecraft.player != null && minecraft.player.hasEffect(MobEffects.BLINDNESS)) {
             return;
         }
 
         // Reconstruct a world-space sky direction for each screen pixel without camera translation.
-        Matrix4f projection = skyProjection != null ? skyProjection : event.getProjectionMatrix();
+        Matrix4f projection = event.getLevelRenderState().cameraRenderState.projectionMatrix;
         SKY_ROTATION.set(event.getModelViewMatrix()).setTranslation(0.0F, 0.0F, 0.0F);
         INVERSE_SKY_MATRIX.set(projection).mul(SKY_ROTATION).invert();
 
@@ -137,7 +99,7 @@ public final class VoidBlackHoleRenderer {
         }
 
         // A built shell surrounds the fully grown horizon, including after a debug reactivation.
-        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         long gameTime = minecraft.level.getGameTime();
         boolean renderRing = showStructure && VoidPenroseBlockRenderer.isReady();
         float edge = diskEdge(renderRing ? penroseStage : 0, gameTime, partialTick);
@@ -150,16 +112,11 @@ public final class VoidBlackHoleRenderer {
             return;
         }
         // Only the installation has parallax. Stars stay at infinity.
-        var eye = event.getCamera().getPosition();
+        var eye = event.getLevelRenderState().cameraRenderState.pos;
         CORE_DIRECTION.set((float) -eye.x, (float) -Math.max(1.0, CORE_DEPTH + eye.y), (float) -eye.z);
         float distance = CORE_DIRECTION.length();
         CORE_DIRECTION.div(distance);
         float apparentInverseScale = inverseRadiusScale * distance / CORE_DEPTH;
-        shader.safeGetUniform("CoreDirection").set(CORE_DIRECTION.x, CORE_DIRECTION.y, CORE_DIRECTION.z);
-        shader.safeGetUniform("InverseSkyMatrix").set(INVERSE_SKY_MATRIX);
-        shader.safeGetUniform("OpeningProgress").set(openingProgress);
-        shader.safeGetUniform("InverseRadiusScale").set(apparentInverseScale);
-        shader.safeGetUniform("DiskEdge").set(edge);
 
         RenderType type = showStructure ? PoRenderTypes.penroseSky() : PoRenderTypes.voidBlackHole();
         BufferBuilder buffer = Tesselator.getInstance().begin(type.mode(), type.format());
@@ -173,7 +130,14 @@ public final class VoidBlackHoleRenderer {
         }
         var sky = buffer.build();
         if (sky != null) {
-            type.draw(sky);
+            try (var stack = MemoryStack.stackPush()) {
+                var parameters = Std140Builder.onStack(stack, 96).putMat4f(INVERSE_SKY_MATRIX)
+                        .putVec4(CORE_DIRECTION.x, CORE_DIRECTION.y, CORE_DIRECTION.z, openingProgress)
+                        .putVec4(apparentInverseScale, edge, 0, 0).get();
+                try (var uniform = RenderSystem.getDevice().createBuffer(() -> "PoopSky void sky", GpuBuffer.USAGE_UNIFORM, parameters)) {
+                    PoEffectDraw.draw(type, sky, pass -> pass.setUniform("VoidSkyParameters", uniform));
+                }
+            }
         }
         if (renderRing) {
             VoidPenroseBlockRenderer.render(SKY_ROTATION, projection, CORE_DIRECTION, gameTime,

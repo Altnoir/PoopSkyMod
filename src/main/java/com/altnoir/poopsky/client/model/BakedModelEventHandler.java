@@ -3,20 +3,27 @@ package com.altnoir.poopsky.client.model;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
-import com.altnoir.poopsky.content.block.p.BaseToiletLavaBlock;
+import com.altnoir.poopsky.content.block.ToiletFluid;
+import com.altnoir.poopsky.content.block.ToiletPortal;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import com.altnoir.poopsky.init.PoBlocks;
-import com.altnoir.poopsky.init.PoItems;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelIdentifier;
-import net.minecraft.core.registries.BuiltInRegistries;
+import com.mojang.math.Quadrant;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.SingleVariant;
+import net.minecraft.client.renderer.block.dispatch.Variant;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ModelDebugName;
+import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelLoader;
+import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,28 +56,14 @@ public class BakedModelEventHandler {
     }
 
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        var models = event.getModels();
-        wrapToiletModels(models, PoBlocks.WOODEN_TOILET.getId(), "wooden_toilet", ToiletType.Category.WOOD, false);
-        wrapToiletModels(models, PoBlocks.HARD_TOILET.getId(), "hard_toilet", ToiletType.Category.HARD, true);
-        wrapToiletItemModel(models, PoBlocks.WOODEN_TOILET.get(), "wooden_toilet", ToiletType.Category.WOOD);
-        wrapToiletItemModel(models, PoBlocks.HARD_TOILET.get(), "hard_toilet", ToiletType.Category.HARD);
-        wrapFlyItemModel(models);
-        models.computeIfPresent(ModelIdentifier.inventory(PoBlocks.GLASS_JAR.getId()),
-                (key, original) -> new BakedModelWrapper<>(original) {
-                    @Override
-                    public boolean isCustomRenderer() {
-                        return true;
-                    }
-
-                    @Override
-                    public BakedModel applyTransform(ItemDisplayContext context, PoseStack poses, boolean leftHand) {
-                        originalModel.applyTransform(context, poses, leftHand);
-                        return this;
-                    }
-                });
+        Map<BlockState, BlockStateModel> models = event.getBakingResult().blockStateModels();
+        StandaloneModelLoader.BakedModels standaloneModels = event.getBakingResult().standaloneModels();
+        TextureAtlasSprite water = event.getTextureGetter().apply(Identifier.withDefaultNamespace("block/water_still"));
+        wrapToiletModels(models, standaloneModels, water, "wooden_toilet", ToiletType.Category.WOOD, false, PoBlocks.WOODEN_TOILET.get());
+        wrapToiletModels(models, standaloneModels, water, "hard_toilet", ToiletType.Category.HARD, true, PoBlocks.HARD_TOILET.get());
     }
 
-    private static void wrapToiletModels(Map<BlockState, BlockStateModel> models, StandaloneModelLoader.BakedModels standaloneModels, String blockPath, ToiletType.Category category, boolean hasLava, Block block) {
+    private static void wrapToiletModels(Map<BlockState, BlockStateModel> models, StandaloneModelLoader.BakedModels standaloneModels, TextureAtlasSprite water, String blockPath, ToiletType.Category category, boolean hasLava, Block block) {
         for (var entry : models.entrySet()) {
             BlockState state = entry.getKey();
             if (!state.is(block)) {
@@ -86,12 +79,12 @@ public class BakedModelEventHandler {
                     variants.put(type, new SingleVariant(part));
                 }
             }
-            entry.setValue(new DynamicToiletBlockStateModel(entry.getValue(), variants));
+            entry.setValue(new DynamicToiletBlockStateModel(entry.getValue(), variants, ToiletFluid.of(state), ToiletPortal.isEndPortal(state), water));
         }
     }
 
     private static String stateSuffix(BlockState state, boolean hasLava) {
-        String lavaSuffix = hasLava && state.getValue(BaseToiletLavaBlock.LAVA) ? "_lava" : "";
+        String lavaSuffix = hasLava && ToiletFluid.of(state) == ToiletFluid.LAVA ? "_lava" : "";
         return lavaSuffix + switch (state.getValue(AbstractToiletBlock.CONNECTION)) {
             case DEFAULT -> "";
             case FRONT, BACK -> "_n";

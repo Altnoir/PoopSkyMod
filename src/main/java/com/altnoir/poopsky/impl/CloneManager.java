@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.impl;
 
+import net.minecraft.core.particles.ColorParticleOption;
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.content.block.entity.RegenerationChamberBlockEntity;
 import com.altnoir.poopsky.content.block.p.RegenerationChamberBlock;
@@ -36,12 +37,12 @@ public final class CloneManager {
         // Persist the cutoff on the dying player so a delayed request cannot use a clone grown after death.
         player.getPersistentData().putLong(PENDING, target.entry.order());
         PacketDistributor.sendToPlayer(player, new TransferViewPayload(Phase.DEATH,
-                BlockPos.containing(target.transition.pos()), target.transition.newLevel() != player.level()));
+                BlockPos.containing(target.transition.position()), target.transition.newLevel() != player.level()));
         player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.IMMEDIATE_RESPAWN, 1));
     }
 
     public static Target claim(ServerPlayer player) {
-        long order = player.getPersistentData().getLong(PENDING);
+        long order = player.getPersistentData().getLongOr(PENDING, 0L);
         if (order <= 0) return null;
         player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.IMMEDIATE_RESPAWN,
                 player.level().getGameRules().get(GameRules.IMMEDIATE_RESPAWN) ? 1 : 0));
@@ -57,13 +58,13 @@ public final class CloneManager {
     }
 
     private static Target find(ServerPlayer player, long limit) {
-        var server = player.serverLevel().getServer();
+        var server = player.level().getServer();
         if (player.isSpectator() || (server.isHardcore() && !Config.CLONE_HARDCORE.get())) return null;
         return find(player, limit, null);
     }
 
     static Target find(ServerPlayer player, long limit, UUID selected) {
-        var server = player.serverLevel().getServer();
+        var server = player.level().getServer();
         CloneSavedData data = CloneSavedData.get(server);
         for (var entry : data.candidates(player.getUUID(), limit)) {
             if (selected != null && !entry.id().equals(selected)) continue;
@@ -106,38 +107,38 @@ public final class CloneManager {
                 || player.containerMenu != player.inventoryMenu) return false;
         Target target = find(player, Long.MAX_VALUE, selected);
         if (target == null || target.chamber.body() == null) return false;
-        ServerLevel origin = player.serverLevel();
+        ServerLevel origin = player.level();
         var originChunk = origin.getChunkAt(source.getBlockPos());
         var destination = target.transition;
-        Vec3 feet = destination.pos();
+        Vec3 feet = destination.position();
         player.stopUsingItem();
-        player.teleportTo(destination.newLevel(), feet.x, feet.y, feet.z, destination.yRot(), 0);
+        player.teleport(destination);
         // A mod can veto travel. Do not move any inventory until the actual transition has succeeded.
-        if (player.serverLevel() != destination.newLevel() || player.position().distanceToSqr(feet) > 0.01) return false;
+        if (player.level() != destination.newLevel() || player.position().distanceToSqr(feet) > 0.01) return false;
         if (source.isRemoved() || originChunk.getBlockEntity(source.getBlockPos()) != source || source.owner() != null
                 || target.chamber.isRemoved() || !selected.equals(target.chamber.cloneId())) return false;
         source.store(player, StoredBody.take(player));
         target.chamber.wake(player, false);
         player.setDeltaMovement(Vec3.ZERO);
-        player.serverLevel().sendParticles(ParticleTypes.FLASH, feet.x, feet.y + 1, feet.z, 1, 0, 0, 0, 0);
+        player.level().sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF), feet.x, feet.y + 1, feet.z, 1, 0, 0, 0, 0);
         return true;
     }
 
     public static boolean complete(ServerPlayer player, Target target) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         if (target == null) return false;
-        if (level != target.transition.newLevel() || player.position().distanceToSqr(target.transition.pos()) > 0.01
+        if (level != target.transition.newLevel() || player.position().distanceToSqr(target.transition.position()) > 0.01
                 || target.chamber.isRemoved() || !target.entry.id().equals(target.chamber.cloneId())) {
             finishView(player, false);
             return false;
         }
         target.chamber.wake(player, true);
         finishView(player, true);
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 4));
-        level.sendParticles(ParticleTypes.FLASH, player.getX(), player.getY() + 1, player.getZ(), 1, 0, 0, 0, 0);
+        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100, 4));
+        level.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF), player.getX(), player.getY() + 1, player.getZ(), 1, 0, 0, 0, 0);
         level.playSound(null, player.blockPosition(), SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, SoundSource.BLOCKS, 1, 1);
         int left = CloneSavedData.get(level.getServer()).candidates(player.getUUID(), Long.MAX_VALUE).size();
-        player.displayClientMessage(Component.translatable("message.poopsky.chamber.return", left), true);
+        player.sendOverlayMessage(Component.translatable("message.poopsky.chamber.return", left));
         return true;
     }
 

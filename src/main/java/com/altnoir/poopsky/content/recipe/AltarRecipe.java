@@ -32,6 +32,31 @@ public record AltarRecipe(Ingredient input, List<Ingredient> pedestals, FluidSta
     }
 
     @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    @Override
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     public boolean matches(Input input, Level level) {
         if (!this.input.test(input.center()) || input.items().size() != pedestals.size()) {
             return false;
@@ -54,27 +79,21 @@ public record AltarRecipe(Ingredient input, List<Ingredient> pedestals, FluidSta
     }
 
     @Override
-    public ItemStack assemble(Input input, HolderLookup.Provider registries) {
+    public ItemStack assemble(Input input) {
+        return result.copy();
+    }
+
+    public ItemStack getResultItem() {
         return result.copy();
     }
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries) {
-        return result.copy();
-    }
-
-    @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return false;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<AltarRecipe> getSerializer() {
         return PoRecipes.ALTAR.serializer().get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<AltarRecipe> getType() {
         return PoRecipes.ALTAR.type().get();
     }
 
@@ -94,13 +113,16 @@ public record AltarRecipe(Ingredient input, List<Ingredient> pedestals, FluidSta
         }
     }
 
-    public static class Serializer implements RecipeSerializer<AltarRecipe> {
+    public static final RecipeSerializer<AltarRecipe> SERIALIZER =
+            new RecipeSerializer<>(Serializer.CODEC, Serializer.STREAM_CODEC);
+
+    private static final class Serializer {
         private static final MapCodec<AltarRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(AltarRecipe::input),
-                Ingredient.CODEC_NONEMPTY.listOf(1, 8).fieldOf("pedestals").forGetter(AltarRecipe::pedestals),
+                Ingredient.CODEC.fieldOf("input").forGetter(AltarRecipe::input),
+                Ingredient.CODEC.listOf(1, 8).fieldOf("pedestals").forGetter(AltarRecipe::pedestals),
                 FluidStack.CODEC.optionalFieldOf("fluid", FluidStack.EMPTY).forGetter(AltarRecipe::fluid),
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("duration", 200).forGetter(AltarRecipe::duration),
-                ItemStack.STRICT_CODEC.optionalFieldOf("result", ItemStack.EMPTY).forGetter(AltarRecipe::result),
+                ItemStack.CODEC.optionalFieldOf("result", ItemStack.EMPTY).forGetter(AltarRecipe::result),
                 Codec.STRING.optionalFieldOf("command", "").forGetter(AltarRecipe::command),
                 Codec.STRING.optionalFieldOf("description", "").forGetter(AltarRecipe::description)
         ).apply(instance, AltarRecipe::new));
@@ -108,14 +130,5 @@ public record AltarRecipe(Ingredient input, List<Ingredient> pedestals, FluidSta
         private static final StreamCodec<RegistryFriendlyByteBuf, AltarRecipe> STREAM_CODEC =
                 ByteBufCodecs.fromCodecWithRegistriesTrusted(CODEC.codec());
 
-        @Override
-        public MapCodec<AltarRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, AltarRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
     }
 }

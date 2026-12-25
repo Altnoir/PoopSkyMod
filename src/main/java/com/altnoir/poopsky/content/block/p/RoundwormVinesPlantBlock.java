@@ -66,7 +66,7 @@ public class RoundwormVinesPlantBlock extends GrowingPlantBodyBlock implements B
         if (state.getValue(SEEDS)) {
             ItemStack dropItem = new ItemStack(level.getRandom().nextBoolean() ? Items.MELON_SEEDS : Items.PUMPKIN_SEEDS);
             Block.popResource(level, pos, dropItem);
-            float f = Mth.randomBetween(level.random, 0.8F, 1.2F);
+            float f = Mth.randomBetween(level.getRandom(), 0.8F, 1.2F);
             level.playSound(null, pos, PoSoundEvents.BLOCK_ROUNDWORM_VINES_PICK.get(), SoundSource.BLOCKS, 1.0F, f);
             BlockState blockstate = state.setValue(SEEDS, Boolean.FALSE);
             level.setBlock(pos, blockstate, 2);

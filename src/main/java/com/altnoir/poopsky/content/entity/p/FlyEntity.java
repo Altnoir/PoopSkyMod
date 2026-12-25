@@ -1,5 +1,10 @@
 package com.altnoir.poopsky.content.entity.p;
 
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.client.sound.FlyBuzzSoundWrapper;
 import com.altnoir.poopsky.content.block.p.ShitBlock;
 import com.altnoir.poopsky.impl.PoTags;
@@ -56,13 +61,12 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 
-public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemSteerable {
+public class FlyEntity extends Animal implements FlyingAnimal, ItemSteerable {
     public static final int TICKS_PER_FLAP = Mth.ceil(1.4959966F);
     private static final double RIDE_SCALE_LIMIT = 0.5D;
     private static final double FLIGHT_ACCELERATION = 0.25;
     // Ridden motion sets velocity directly. Match the usual AI cruising speed after vanilla air drag.
     private static final double RIDDEN_FLIGHT_SPEED_MULTIPLIER = 0.36;
-    private static final EntityDataAccessor<Boolean> DATA_SADDLED = SynchedEntityData.defineId(FlyEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_BOOST_TIME = SynchedEntityData.defineId(FlyEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_COLOR = SynchedEntityData.defineId(FlyEntity.class, EntityDataSerializers.INT);
 
@@ -73,7 +77,7 @@ public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemS
     public float flapping = 1.0F;
     public int eggTime = this.random.nextInt(6000) + 6000;
     private int underWaterTicks;
-    private final ItemBasedSteering steering = new ItemBasedSteering(this.entityData, DATA_BOOST_TIME, DATA_SADDLED);
+    private final ItemBasedSteering steering = new ItemBasedSteering(this.entityData, DATA_BOOST_TIME);
 
     private FlyBuzzSoundWrapper buzzSound;
 
@@ -152,10 +156,10 @@ public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemS
         this.flap = this.flap + this.flapping * 2.0F;
 
         // 产卵逻辑
-        if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && --this.eggTime <= 0) {
+        if (this.level() instanceof ServerLevel server && this.isAlive() && !this.isBaby() && --this.eggTime <= 0) {
             this.playSound(PoSoundEvents.ENTITY_FLY_EGG.get(), 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             DyeColor color = this.getColor();
-            this.spawnAtLocation(color == DyeColor.WHITE
+            this.spawnAtLocation(server, color == DyeColor.WHITE
                     ? PoItems.MAGGOTS_SEEDS.get()
                     : PoItems.COLORED_MAGGOTS.get(color).get());
             this.gameEvent(GameEvent.ENTITY_PLACE);
@@ -221,12 +225,12 @@ public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemS
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.getControllingPassenger() == null || this.isInWaterOrBubble() || this.isInLava()) {
+        if (this.getControllingPassenger() == null || this.isInWater() || this.isInLava()) {
             super.travel(travelVector);
             return;
         }
 
-        if (this.isControlledByLocalInstance()) {
+        if (this.isLocalInstanceAuthoritative()) {
             Vec3 target = travelVector.yRot(-this.getYRot() * Mth.DEG_TO_RAD)
                     .scale(this.getSpeed() * RIDDEN_FLIGHT_SPEED_MULTIPLIER);
             Vec3 motion = this.getDeltaMovement().lerp(target, FLIGHT_ACCELERATION);
@@ -255,13 +259,14 @@ public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemS
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (this.isAlive() && stack.getItem() instanceof DyeItem dye && dye.getDyeColor() != this.getColor()) {
+        var dye = stack.get(DataComponents.DYE);
+        if (this.isAlive() && dye != null && dye != this.getColor()) {
             this.level().playSound(player, this, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
             if (!this.level().isClientSide()) {
-                this.setColor(dye.getDyeColor());
+                this.setColor(dye);
                 stack.consume(1, player);
             }
-            return InteractionResult.sidedSuccess(this.level().isClientSide());
+            return InteractionResult.SUCCESS;
         }
         if ((!stack.isEmpty() && !stack.is(PoItems.POOP_ON_A_STICK.get()))
                 || player.isSecondaryUseActive() || this.isVehicle() || !this.canRide(player)) {
@@ -295,47 +300,43 @@ public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemS
         return super.isNoGravity() || this.getControllingPassenger() instanceof Player;
     }
 
-    @Override
     public boolean isSaddleable() {
         return this.isAlive() && !this.isBaby();
     }
 
     @Override
-    public boolean isSaddled() {
-        return this.steering.hasSaddle();
+    public boolean canUseSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.SADDLE ? isSaddleable() : super.canUseSlot(slot);
     }
 
     @Override
-    public void equipSaddle(ItemStack stack, @Nullable SoundSource soundSource) {
-        this.steering.setSaddle(true);
-        if (soundSource != null) {
-            this.level().playSound(null, this, SoundEvents.PIG_SADDLE, soundSource, 0.5F, 1.0F);
-        }
+    public boolean canDispenserEquipIntoSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.SADDLE || super.canDispenserEquipIntoSlot(slot);
+    }
+
+    @Override
+    public boolean isSaddled() {
+        return !this.getItemBySlot(EquipmentSlot.SADDLE).isEmpty();
     }
 
     public void dropSaddle() {
-        if (!this.level().isClientSide() && this.isSaddled()) {
-            this.steering.setSaddle(false);
-            this.spawnAtLocation(Items.SADDLE);
+        if (level() instanceof ServerLevel server && isSaddled()) {
+            var saddle = getItemBySlot(EquipmentSlot.SADDLE);
+            setItemSlot(EquipmentSlot.SADDLE, ItemStack.EMPTY);
+            spawnAtLocation(server, saddle);
         }
     }
 
     @Override
-    protected void dropEquipment() {
-        super.dropEquipment();
-        this.dropSaddle();
-    }
-
-    @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
-        if (this.isInWaterOrBubble()) {
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (this.isInWater()) {
             this.underWaterTicks++;
         } else {
             this.underWaterTicks = 0;
         }
         if (this.underWaterTicks > 20 && !this.isBaby()) {
-            this.hurt(this.damageSources().drown(), 1.0F);
+            this.hurtServer(level, this.damageSources().drown(), 1.0F);
         }
     }
 
@@ -386,24 +387,28 @@ public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemS
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.steering.readAdditionalSaveData(compound);
-        this.setColor(DyeColor.byId(compound.getInt("Color")));
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        CompoundTag compound = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        if (input.getBooleanOr("Saddle", false) && !isSaddled()) {
+            setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+        }
+        this.setColor(DyeColor.byId(compound.getIntOr("Color", DyeColor.WHITE.getId())));
         if (compound.contains("EggLayTime")) {
-            this.eggTime = compound.getInt("EggLayTime");
+            this.eggTime = compound.getIntOr("EggLayTime", this.eggTime);
         }
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        CompoundTag compound = new CompoundTag();
         if (!super.isNoGravity()) {
-            compound.remove("NoGravity");
+            output.discard("NoGravity");
         }
-        this.steering.addAdditionalSaveData(compound);
         compound.putInt("Color", this.getColor().getId());
         compound.putInt("EggLayTime", this.eggTime);
+        output.store(compound);
     }
 
     @Override
@@ -444,29 +449,26 @@ public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemS
 
     @Override
     public @Nullable FlyEntity getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        FlyEntity child = PoEntityType.FLY.get().create(level);
+        FlyEntity child = PoEntityType.FLY.get().create(level, EntitySpawnReason.BREEDING);
         if (child != null && otherParent instanceof FlyEntity otherFly) {
             DyeColor firstColor = this.getColor();
             DyeColor secondColor = otherFly.getColor();
             CraftingInput input = CraftingInput.of(2, 1, List.of(
-                    new ItemStack(DyeItem.byColor(firstColor)),
-                    new ItemStack(DyeItem.byColor(secondColor))));
-            DyeColor childColor = level.getRecipeManager()
+                    new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(firstColor.getName() + "_dye"))),
+                    new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(secondColor.getName() + "_dye")))));
+            DyeColor childColor = level.getServer().getRecipeManager()
                     .getRecipeFor(RecipeType.CRAFTING, input, level)
-                    .map(recipe -> recipe.value().assemble(input, level.registryAccess()))
-                    .map(ItemStack::getItem)
-                    .filter(DyeItem.class::isInstance)
-                    .map(DyeItem.class::cast)
-                    .map(DyeItem::getDyeColor)
-                    .orElseGet(() -> level.random.nextBoolean() ? firstColor : secondColor);
+                    .map(recipe -> recipe.value().assemble(input))
+                    .map(stack -> stack.get(DataComponents.DYE))
+                    .orElseGet(() -> level.getRandom().nextBoolean() ? firstColor : secondColor);
             child.setColor(childColor);
         }
         return child;
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && !this.isInvulnerableTo(source)) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.level().isClientSide() && this.isAlive() && !this.isBaby() && !this.isInvulnerableTo(level, source)) {
             if (source.is(DamageTypes.DROWN)) {
                 this.setColor(DyeColor.BLUE);
                 return true;
@@ -480,7 +482,7 @@ public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemS
                 return true;
             }
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     @Override
@@ -506,7 +508,6 @@ public class FlyEntity extends Animal implements FlyingAnimal, Saddleable, ItemS
     @Override
     protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_SADDLED, false);
         builder.define(DATA_BOOST_TIME, 0);
         builder.define(DATA_COLOR, DyeColor.WHITE.getId());
     }

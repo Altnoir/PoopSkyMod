@@ -136,9 +136,9 @@ public final class StarMergeGameState {
     }
 
     public void readSnapshot(CompoundTag tag) {
-        tiles = tag.getByteArray("tiles");
-        destinations = tag.getByteArray("destinations");
-        turn = tag.getInt("turn");
-        next = tag.getByte("next");
+        tiles = tag.getByteArray("tiles").orElseGet(() -> new byte[0]);
+        destinations = tag.getByteArray("destinations").orElseGet(() -> new byte[0]);
+        turn = tag.getIntOr("turn", 0);
+        next = tag.getByteOr("next", (byte) 0);
     }
 }

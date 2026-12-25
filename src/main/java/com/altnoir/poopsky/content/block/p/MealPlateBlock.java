@@ -51,7 +51,7 @@ public class MealPlateBlock extends BaseEntityBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.getItem() instanceof MealPlateItem) return InteractionResult.FAIL;
-        if (stack.isEmpty() || stack.getFoodProperties(player) == null) {
+        if (stack.isEmpty() || stack.get(net.minecraft.core.component.DataComponents.FOOD) == null) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (!(level.getBlockEntity(pos) instanceof MealPlateBlockEntity plate)
@@ -59,7 +59,7 @@ public class MealPlateBlock extends BaseEntityBlock {
             return InteractionResult.FAIL;
         }
         if (!level.isClientSide() && !plate.add(player, stack)) return InteractionResult.FAIL;
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -73,7 +73,7 @@ public class MealPlateBlock extends BaseEntityBlock {
                 plate.takeLast(player);
             } else plate.eat(player);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override

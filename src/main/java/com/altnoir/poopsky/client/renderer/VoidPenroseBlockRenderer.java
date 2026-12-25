@@ -1,5 +1,10 @@
 package com.altnoir.poopsky.client.renderer;
 
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.Minecraft;
+import org.lwjgl.system.MemoryStack;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.client.PoBedrockModelResources;
 import com.altnoir.poopsky.impl.PenroseProgress;
@@ -12,15 +17,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.math.Axis;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 
 public final class VoidPenroseBlockRenderer {
     // Fit the 25.51-pixel outer corners into the default 70-degree view from above.
@@ -38,8 +39,6 @@ public final class VoidPenroseBlockRenderer {
     private static final PoseStack POSE = new PoseStack();
     private static final BoneState[] membranes = new BoneState[PenroseProgress.MEMBRANES];
     private static final Vector3f[] directions = new Vector3f[membranes.length];
-    private static ShaderInstance shader;
-    private static ShaderInstance vortexShader;
     private static TreeBedrockModel model;
     private static TreeModelInstance instance;
     private static int renderedStage = -1;
@@ -49,29 +48,6 @@ public final class VoidPenroseBlockRenderer {
     }
 
     private VoidPenroseBlockRenderer() {
-    }
-
-    public static void registerShader(RegisterShadersEvent event) {
-        try {
-            event.registerShader(
-                    new ShaderInstance(event.getResourceProvider(), PoopSky.loc("void_penrose_block"), PoRenderTypes.voidPenroseBlock().format()),
-                    instance -> shader = instance
-            );
-            event.registerShader(
-                    new ShaderInstance(event.getResourceProvider(), PoopSky.loc("penrose_vortex"), PoRenderTypes.penroseVortex().format()),
-                    instance -> vortexShader = instance
-            );
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Failed to load the Penrose block shader", exception);
-        }
-    }
-
-    public static ShaderInstance getShader() {
-        return shader;
-    }
-
-    public static ShaderInstance getVortexShader() {
-        return vortexShader;
     }
 
     static boolean isReady() {
@@ -88,7 +64,7 @@ public final class VoidPenroseBlockRenderer {
                         : membranes[i].definition().bindRotation().transform(new Vector3f(0, 0, -1));
             }
         }
-        return shader != null && instance != null;
+        return instance != null;
     }
 
     static float frameAngle(long gameTime, float partialTick) {
@@ -117,12 +93,8 @@ public final class VoidPenroseBlockRenderer {
         updateStage(stage);
         animateRings(instance, stage, gameTime, partialTick);
 
-        shader.safeGetUniform("SkyProjection").set(projection);
-        shader.safeGetUniform("InverseRadiusScale").set(inverseRadiusScale);
         skyRotation.transformDirection(WORLD_LIGHT, VIEW_LIGHT).normalize();
-        shader.safeGetUniform("ViewLight").set(VIEW_LIGHT.x(), VIEW_LIGHT.y(), VIEW_LIGHT.z());
         skyRotation.transformDirection(coreDirection, VIEW_CORE_CENTER);
-        shader.safeGetUniform("ViewCoreCenter").set(VIEW_CORE_CENTER.x(), VIEW_CORE_CENTER.y(), VIEW_CORE_CENTER.z());
 
         POSE.pushPose();
         POSE.mulPose(skyRotation);
@@ -140,20 +112,27 @@ public final class VoidPenroseBlockRenderer {
         POSE.popPose();
         var mesh = buffer.build();
         if (mesh != null) {
-            type.draw(mesh);
+            try (var stack = MemoryStack.stackPush()) {
+                var parameters = Std140Builder.onStack(stack, 96).putMat4f(projection)
+                        .putVec4(VIEW_LIGHT.x, VIEW_LIGHT.y, VIEW_LIGHT.z, inverseRadiusScale)
+                        .putVec3(VIEW_CORE_CENTER).get();
+                var texture = Minecraft.getInstance().getTextureManager()
+                        .getTexture(PoopSky.loc("textures/models/penrose_ring.png"));
+                try (var uniform = RenderSystem.getDevice().createBuffer(() -> "PoopSky penrose ring", GpuBuffer.USAGE_UNIFORM, parameters)) {
+                    PoEffectDraw.draw(type, mesh, pass -> {
+                        pass.setUniform("RingParameters", uniform);
+                        pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
+                    });
+                }
+            }
         }
-        if (stage > 1 && vortexShader != null) {
+        if (stage > 1) {
             renderVortices(projection, scale, rotationAngle(gameTime, partialTick, 120), diskEdge);
         }
         POSE.popPose();
     }
 
     private static void renderVortices(Matrix4f projection, float scale, float phase, float diskEdge) {
-        vortexShader.safeGetUniform("SkyProjection").set(projection);
-        vortexShader.safeGetUniform("RingTransform").set(POSE.last().pose());
-        vortexShader.safeGetUniform("RingScale").set(scale, SKY_SCALE / scale);
-        vortexShader.safeGetUniform("Phase").set(phase);
-        vortexShader.safeGetUniform("DiskEdge").set(diskEdge);
         var type = PoRenderTypes.penroseVortex();
         var buffer = Tesselator.getInstance().begin(type.mode(), type.format());
         // Slice the gas along the ring normal. Each slice tests against the model
@@ -177,7 +156,13 @@ public final class VoidPenroseBlockRenderer {
         }
         var mesh = buffer.build();
         if (mesh != null) {
-            type.draw(mesh);
+            try (var stack = MemoryStack.stackPush()) {
+                var parameters = Std140Builder.onStack(stack, 144).putMat4f(projection).putMat4f(POSE.last().pose())
+                        .putVec2(scale, SKY_SCALE / scale).putFloat(phase).putFloat(diskEdge).get();
+                try (var uniform = RenderSystem.getDevice().createBuffer(() -> "PoopSky penrose vortex", GpuBuffer.USAGE_UNIFORM, parameters)) {
+                    PoEffectDraw.draw(type, mesh, pass -> pass.setUniform("VortexParameters", uniform));
+                }
+            }
         }
     }
 

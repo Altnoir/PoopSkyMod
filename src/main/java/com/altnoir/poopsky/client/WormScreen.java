@@ -106,7 +106,7 @@ public final class WormScreen extends Screen {
 
     @Override
     public void tick() {
-        if (port.isRemoved() || minecraft.player == null || !minecraft.player.canInteractWithBlock(port.getBlockPos(), 1)
+        if (port.isRemoved() || minecraft.player == null || !minecraft.player.isWithinBlockInteractionRange(port.getBlockPos(), 1)
                 || current() == null) {
             onClose();
         } else if (energyOnly != onlyEnergyLinks()) {

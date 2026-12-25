@@ -1,16 +1,15 @@
 #version 150
 
-#moj_import <fog.glsl>
+#moj_import <minecraft:projection.glsl>
+#moj_import <minecraft:dynamictransforms.glsl>
+
+#moj_import <minecraft:fog.glsl>
 #moj_import <poopsky:black_hole_rim.glsl>
 
-uniform mat4 ModelViewMat;
-uniform mat4 ProjMat;
-uniform float FogStart;
-uniform float FogEnd;
-uniform vec4 FogColor;
+#ifdef SAMPLE_OPAQUE_DEPTH
 uniform sampler2D OpaqueDepth;
-uniform int BehindTranslucent;
-uniform float LensRadius;
+const float LensRadius = 1.2;
+#endif
 
 in vec3 surfacePosition;
 flat in vec3 eyePosition;
@@ -21,7 +20,9 @@ out vec4 fragColor;
 const float HORIZON_RADIUS = 0.45;
 const float RIM_WIDTH = 0.05;
 
+#ifdef SAMPLE_OPAQUE_DEPTH
 #moj_import <poopsky:black_hole_field.glsl>
+#endif
 
 void main() {
     vec3 direction = normalize(surfacePosition - eyePosition);
@@ -49,13 +50,16 @@ void main() {
     view.z = min(view.z, -0.05);
     vec4 clip = ProjMat * view;
     gl_FragDepth = clamp(0.5 * (clip.z / clip.w) + 0.5, 0.0, 1.0);
-    fragColor = linear_fog(vec4(rim.rgb * (rim.a / opacity), opacity), hitDistance, FogStart, FogEnd, FogColor);
-    if (BehindTranslucent != 0) {
+    fragColor = apply_fog(vec4(rim.rgb * (rim.a / opacity), opacity), hitDistance, hitDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+#ifdef BEHIND_TRANSLUCENT
+    {
         // GREATER selects pixels covered by the pack's final depth. Reject solid occluders.
         float opaque = texelFetch(OpaqueDepth, ivec2(gl_FragCoord.xy), 0).r;
         if (gl_FragDepth >= opaque) discard;
         fragColor.a *= 0.53;
-    } else if (opening > 0.0) {
+    }
+#elif defined(SAMPLE_OPAQUE_DEPTH)
+    if (opening > 0.0) {
         float depth = texelFetch(OpaqueDepth, ivec2(gl_FragCoord.xy), 0).r;
         if (depth < gl_FragDepth) {
             vec3 center = (ModelViewMat * vec4(-eyePosition, 1.0)).xyz;
@@ -65,4 +69,5 @@ void main() {
             gl_FragDepth = depth;
         }
     }
+#endif
 }

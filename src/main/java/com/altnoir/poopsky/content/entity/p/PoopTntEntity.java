@@ -123,7 +123,7 @@ public class PoopTntEntity extends Entity implements TraceableEntity {
                 return;
             }
         }
-        updateInWaterStateAndDoFluidPushing();
+        updateFluidInteraction();
         if (level().isClientSide()) {
             level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 0.5, getZ(), 0.0, 0.0, 0.0);
         }
@@ -141,7 +141,7 @@ public class PoopTntEntity extends Entity implements TraceableEntity {
         Vec3 center = getBoundingBox().getCenter();
         BlockState state = level().getBlockState(BlockPos.containing(center));
         if (state.is(PoTags.Blocks.EMPTY_LOGS) && state.hasProperty(DirectionalBlock.FACING)) {
-            return Vec3.atLowerCornerOf(state.getValue(DirectionalBlock.FACING).getNormal());
+            return state.getValue(DirectionalBlock.FACING).getUnitVec3();
         }
         return null;
     }

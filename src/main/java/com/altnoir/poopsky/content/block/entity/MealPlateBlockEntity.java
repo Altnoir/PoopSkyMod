@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.block.Meal;
 import com.altnoir.poopsky.impl.util.ItemStackUtil;
@@ -58,15 +61,20 @@ public class MealPlateBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
         if (unreadableMeal != null) tag.put("Meal", unreadableMeal.copy());
         else if (!meal.isEmpty()) tag.put("Meal", encode(meal, registries));
+        output.store(tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
         meal = Meal.EMPTY;
         unreadableMeal = null;
         var raw = tag.get("Meal");
@@ -103,7 +111,7 @@ public class MealPlateBlockEntity extends BlockEntity {
 
     public boolean add(Player player, ItemStack food) {
         if (!canAdd() || food.has(PoComponents.MEAL.get())) return false;
-        var next = meal.add(food, level.random);
+        var next = meal.add(food, level.getRandom());
         // A repeat consumes just one extra byte. Reserve room for all remaining slots.
         if (next.kinds() != meal.kinds()) {
             var encoded = Meal.CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), next);
@@ -140,7 +148,7 @@ public class MealPlateBlockEntity extends BlockEntity {
         level.playSound(null, worldPosition, SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 0.45F, 1);
         if (now < due) return;
 
-        int index = meal.nextBite(level.random);
+        int index = meal.nextBite(level.getRandom());
         ItemStack food = meal.foodAt(index);
         // Remove before invoking third-party food hooks, which may change the world.
         update(meal.without(index));

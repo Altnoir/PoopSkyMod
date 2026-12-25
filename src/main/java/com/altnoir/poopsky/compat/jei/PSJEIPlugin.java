@@ -1,5 +1,7 @@
 package com.altnoir.poopsky.compat.jei;
 
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.client.Minecraft;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.recipe.ToiletShapedRecipe;
@@ -80,7 +82,7 @@ public class PSJEIPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         Level level = Minecraft.getInstance().level;
-        RecipeManager recipeManager = level.getRecipeManager();
+        RecipeManager recipeManager = level.getServer().getRecipeManager();
 
         // Load other recipes
         registration.addRecipes(CompooperRecipeCategory.TYPE, recipeManager.getAllRecipesFor(PoRecipes.COMPOOPER.type().get()));

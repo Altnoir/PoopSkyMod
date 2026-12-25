@@ -1,5 +1,8 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import net.minecraft.core.HolderLookup;
+import com.altnoir.poopsky.impl.util.PoItemStorage;
+import net.minecraft.nbt.CompoundTag;
 import com.altnoir.poopsky.client.inventory.BreedingChestMenu;
 import com.altnoir.poopsky.content.FlyType;
 import com.altnoir.poopsky.content.item.p.FlyItem;
@@ -91,7 +94,7 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
         }
     };
 
-    private final ItemStacksResourceHandler itemHandler = new ItemStacksResourceHandler(TOTAL_SLOTS) {
+    private final PoItemStorage itemHandler = new PoItemStorage(TOTAL_SLOTS) {
         @Override
         protected void onContentsChanged(int index, ItemStack previousContents) {
             setChanged();
@@ -99,7 +102,8 @@ public class BreedingChestBlockEntity extends BlockEntity implements MenuProvide
         }
 
         @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
+        public boolean isValid(int slot, ItemResource resource) {
+            ItemStack stack = resource.toStack(1);
             if (slot == SLOT_FECES) return BreedingChestRecipe.materialLevel(stack) > 0;
             if (slot == SLOT_FLY_1 || slot == SLOT_FLY_2) return FlyItem.isFlyItem(stack);
             return false;

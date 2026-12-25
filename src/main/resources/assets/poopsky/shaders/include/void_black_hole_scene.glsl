@@ -1,11 +1,8 @@
 #moj_import <poopsky:black_hole_rim.glsl>
 #moj_import <poopsky:void_black_hole_geometry.glsl>
 
-uniform float GameTime;
-uniform float OpeningProgress;
-uniform float InverseRadiusScale;
-uniform vec3 CoreDirection;
-uniform float DiskEdge;
+#moj_import <minecraft:globals.glsl>
+#moj_import <poopsky:void_sky_parameters.glsl>
 
 in vec3 skyDirection;
 out vec4 fragColor;

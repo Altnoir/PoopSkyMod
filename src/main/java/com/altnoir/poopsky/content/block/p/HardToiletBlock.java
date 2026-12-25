@@ -1,5 +1,10 @@
 package com.altnoir.poopsky.content.block.p;
 
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.ToiletFluid;
 import com.altnoir.poopsky.content.block.ToiletPortal;
@@ -74,11 +79,9 @@ public class HardToiletBlock extends AbstractToiletBlock {
     }
 
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
-        if (level instanceof ServerLevel server && ToiletPortal.isEndPortal(state) && !next.is(this)) {
-            ToiletPortal.deactivate(server, pos, state);
-        }
-        super.onRemove(state, level, pos, next, moving);
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        if (ToiletPortal.isEndPortal(state)) ToiletPortal.deactivate(level, pos, state);
     }
 
     @Override
@@ -98,7 +101,7 @@ public class HardToiletBlock extends AbstractToiletBlock {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {
         if (level instanceof ServerLevel server && ToiletPortal.isEndPortal(state)) {
             BlockPos center = state.getValue(ToiletPortal.PART).center(pos, state.getValue(FACING));
             ToiletUtil.enterEndToilet(server, center, entity);

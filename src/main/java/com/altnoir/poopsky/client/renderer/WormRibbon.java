@@ -82,7 +82,7 @@ final class WormRibbon {
         Edge split(Edge end, int boundary) {
             float fraction = (boundary - v) / (end.v - v);
             return new Edge(left.lerp(end.left, fraction), right.lerp(end.right, fraction), boundary,
-                    ARGB.lerp(fraction, color, end.color));
+                    ARGB.srgbLerp(fraction, color, end.color));
         }
     }
 }

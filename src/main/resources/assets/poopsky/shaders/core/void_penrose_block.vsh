@@ -4,10 +4,7 @@ in vec3 Position;
 in vec2 UV0;
 in vec3 Normal;
 
-uniform mat4 SkyProjection;
-uniform vec3 ViewLight;
-uniform vec3 ViewCoreCenter;
-uniform float InverseRadiusScale;
+#moj_import <poopsky:ring_parameters.glsl>
 
 out float faceLight;
 out vec2 texCoord;

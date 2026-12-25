@@ -1,5 +1,11 @@
 package com.altnoir.poopsky.init;
 
+import com.altnoir.abysslib.reginth.util.nullness.NonNullBiConsumer;
+import com.altnoir.abysslib.reginth.Reginth;
+import com.altnoir.abysslib.reginth.builders.BlockBuilder;
+import com.altnoir.abysslib.reginth.util.nullness.NonNullFunction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import com.altnoir.abysslib.reginth.providers.loot.ReginthBlockLootTables;
 import com.altnoir.abysslib.reginth.util.entry.BlockEntry;
 import com.altnoir.abysslib.reginth.util.nullness.NonNullSupplier;
@@ -48,6 +54,7 @@ import java.util.stream.Stream;
 import static com.altnoir.poopsky.init.PoBlockRegistration.*;
 
 public class PoBlocks {
+    private static final Reginth REGISTRATE = PoopSky.registrate();
     private static final ThreadLocal<BlockBehaviour.Properties> REGISTRATION_PROPERTIES = new ThreadLocal<>();
     private static final ThreadLocal<ResourceKey<Block>> REGISTRATION_BLOCK_KEY = new ThreadLocal<>();
     private static final float POOP = 0.5F;
@@ -229,7 +236,7 @@ public class PoBlocks {
             props -> new MyceliumMatBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_PURPLE)
                     .replaceable()
-                    .noCollission()
+                    .noCollision()
                     .strength(0.2F)
                     .sound(SoundType.GLOW_LICHEN)
                     .lightLevel(GlowLichenBlock.emission(3))
@@ -237,10 +244,10 @@ public class PoBlocks {
                     .pushReaction(PushReaction.DESTROY)
             )
     );
-    public static final BlockEntry<PinkPetalsBlock> MUSHROOM_BED = registerBlock("mushroom_bed",
-            props -> new PinkPetalsBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.TERRACOTTA_RED).noCollission().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)),
-            (loot, block) -> loot.add(block, loot.createPetalsDrops(block))
+    public static final BlockEntry<FlowerBedBlock> MUSHROOM_BED = registerBlock("mushroom_bed",
+            props -> new FlowerBedBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_RED).noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)),
+            (loot, block) -> loot.add(block, loot.createSegmentedBlockDrops(block))
     );
     public static final BlockEntry<Block> SHADOW_BLOCK = registerBlock("shadow_block",
             props -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.SCULK)));
@@ -334,7 +341,7 @@ public class PoBlocks {
             block("anus", props -> new AnusBlock(BlockBehaviour.Properties.of()
                     .strength(0.4F)
                     .sound(SoundType.SLIME_BLOCK)
-                    .noCollission()
+                    .noCollision()
                     .noOcclusion()
                     .pushReaction(PushReaction.BLOCK)), ReginthBlockLootTables::dropSelf)
                     .lang("anus"),
@@ -354,7 +361,7 @@ public class PoBlocks {
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(3.0F, 6.0F)
                     .sound(BlackHoleBlock.SOUND_TYPE)
-                    .noCollission()
+                    .noCollision()
                     .isRedstoneConductor((state, level, pos) -> false)
                     .isValidSpawn((state, level, pos, type) -> false)
                     .pushReaction(PushReaction.BLOCK)));
@@ -526,7 +533,7 @@ public class PoBlocks {
             props -> new FoliumSennaePlantBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.PLANT)
                     .replaceable()
-                    .noCollission()
+                    .noCollision()
                     .instabreak()
                     .sound(SoundType.GRASS)
                     .offsetType(BlockBehaviour.OffsetType.XYZ)
@@ -541,7 +548,7 @@ public class PoBlocks {
 
     public static final BlockEntry<PoopTreeBlock> POOP_SAPLING = registerBlock("poop_sapling", 88,
             props -> new PoopTreeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN)
-                    .noCollission()
+                    .noCollision()
                     .noOcclusion()
                     .instabreak()
                     .randomTicks()
@@ -651,31 +658,31 @@ public class PoBlocks {
     public static final BlockEntry<FlushToiletBlock> GOLDEN_FLUSH_TOILET = registerFlushToilet("golden_flush_toilet", DyeColor.YELLOW);
     public static final BlockEntry<MaggotsBlock> MAGGOTS = registerBlockWithoutItem("maggots",
             props -> new MaggotsBlock(plantProperties(MapColor.COLOR_YELLOW, SoundType.CROP)
-                    .noCollission()
+                    .noCollision()
                     .randomTicks()),
             PoBlockLoot::createMaggotsLoot);
     public static final BlockEntry<RoundwormVinesBlock> ROUNDWORM_VINES = registerBlockWithoutItem("roundworm_vines",
             props -> new RoundwormVinesBlock(
                     plantProperties(MapColor.TERRACOTTA_WHITE, SoundType.TWISTING_VINES)
                             .randomTicks()
-                            .noCollission()),
+                            .noCollision()),
             (loot, block) -> loot.dropOther(block, PoItems.ROUNDWORM.get()));
     public static final BlockEntry<RoundwormVinesPlantBlock> ROUNDWORM_VINES_PLANT = registerBlockWithoutItem("roundworm_vines_plant",
             props -> new RoundwormVinesPlantBlock(
                     plantProperties(MapColor.TERRACOTTA_WHITE, SoundType.TWISTING_VINES)
-                            .noCollission()),
+                            .noCollision()),
             PoBlockLoot::createRoundwormVinesPlantLoot);
     public static final BlockEntry<ChiliVinesBlock> CHILI_VINES = registerBlockWithoutItem("chili_vines",
             props -> new ChiliVinesBlock(
                     plantProperties(MapColor.PLANT, SoundType.CAVE_VINES)
                             .lightLevel(ChiliVines.emission(1))
-                            .noCollission()),
+                            .noCollision()),
             (loot, block) -> loot.add(block, PoBlockLoot.createChiliVinesDrop(block)));
     public static final BlockEntry<ChiliVinesPlantBlock> CHILI_VINES_PLANT = registerBlockWithoutItem("chili_vines_plant",
             props -> new ChiliVinesPlantBlock(
                     plantProperties(MapColor.PLANT, SoundType.CAVE_VINES)
                             .lightLevel(ChiliVines.emission(1))
-                            .noCollission()),
+                            .noCollision()),
             (loot, block) -> loot.add(block, PoBlockLoot.createChiliVinesDrop(block)));
 
 
@@ -890,7 +897,7 @@ public class PoBlocks {
         String name = candle == Blocks.CANDLE ? "poop_candle_cake" : candleName.replace("_candle", "_poop_candle_cake");
 
         return registerBlockWithoutItem(name,
-                props -> new PoopCandleCakeBlock(candle, poopCakeProperties()
+                props -> new PoopCandleCakeBlock(candle, poopCakeProperties(props)
                         .lightLevel(state -> state.getValue(PoopCandleCakeBlock.LIT) ? 3 : 0)),
                 (loot, block) -> loot.add(block, ReginthBlockLootTables.createCandleCakeDrops(candle)));
     }
@@ -950,4 +957,71 @@ public class PoBlocks {
                 PoopSky.loc("cyan_tile_block_wall")
         );
     }
+
+    private static BlockBehaviour.Properties registeredProperties(BlockBehaviour.Properties properties) {
+        ResourceKey<Block> key = REGISTRATION_BLOCK_KEY.get();
+        return key == null ? properties : properties.setId(key);
+    }
+
+    private static <T extends Block> T createBlock(
+            String name,
+            NonNullFunction<BlockBehaviour.Properties, T> factory,
+            BlockBehaviour.Properties properties
+    ) {
+        REGISTRATION_PROPERTIES.set(properties);
+        REGISTRATION_BLOCK_KEY.set(ResourceKey.create(Registries.BLOCK, PoopSky.loc(name)));
+        try {
+            return factory.apply(properties);
+        } finally {
+            REGISTRATION_PROPERTIES.remove();
+            REGISTRATION_BLOCK_KEY.remove();
+        }
+    }
+
+    public static final BlockEntry<ButtonBlock> GINKGO_BUTTON = registerDecoMaterialBlock("ginkgo_button", 64,
+            props -> new ButtonBlock(BlockSetType.OAK, 30, registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_BUTTON))));
+
+    public static final BlockEntry<PressurePlateBlock> GINKGO_PRESSURE_PLATE = registerDecoMaterialBlock("ginkgo_pressure_plate", 64,
+            props -> new PressurePlateBlock(BlockSetType.OAK, registeredProperties(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE))));
+
+
+    private static BlockBehaviour.Properties registrationProperties() {
+        BlockBehaviour.Properties properties = REGISTRATION_PROPERTIES.get();
+        return properties != null ? properties : BlockBehaviour.Properties.of();
+    }
+
+
+    private static <T extends Block> BlockEntry<T> registerFlatBlockItem(
+            String name,
+            int stackSize,
+            NonNullFunction<BlockBehaviour.Properties, T> factory
+    ) {
+        return registerFlatBlockItem(name, stackSize, factory, ReginthBlockLootTables::dropSelf);
+    }
+
+    private static <T extends Block> BlockEntry<T> registerFlatBlockItem(
+            String name,
+            int stackSize,
+            NonNullFunction<BlockBehaviour.Properties, T> factory,
+            NonNullBiConsumer<ReginthBlockLootTables, T> loot
+    ) {
+        BlockEntry<T> entry = blockBuilder(name, properties -> createBlock(name, factory, properties))
+                .loot(loot)
+                .item((block, properties) -> new BlockItem(block, properties.stacksTo(stackSize)))
+                .model(() -> (context, provider) -> provider.createWithExistingModel(
+                        context.get(),
+                        provider.modLoc("item/" + name)))
+                .build()
+                .register();
+        PoCreativeItems.place(entry.getId(), PoCreativeItems.Placement.BUILDING_BLOCKS);
+        return entry;
+    }
+
+
+    private static <T extends Block> BlockBuilder<T, Reginth> blockBuilder(
+            String name, NonNullFunction<BlockBehaviour.Properties, T> factory) {
+        // BlockStateGen generates the blockstates and models for these blocks together.
+        return REGISTRATE.block(name, factory).blockstate(() -> (context, generator) -> {});
+    }
+
 }

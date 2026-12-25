@@ -1,5 +1,10 @@
 package com.altnoir.poopsky.content.recipe;
 
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.Recipe;
+import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoRecipes;
 import net.minecraft.advancements.Advancement;
@@ -70,8 +75,8 @@ public final class AltarRecipeBuilder implements RecipeBuilder {
         return this;
     }
 
-    public AltarRecipeBuilder pedestal(TagKey<Item> tag) {
-        pedestals.add(Ingredient.of(tag));
+    public AltarRecipeBuilder pedestal(HolderGetter<Item> lookup, TagKey<Item> tag) {
+        pedestals.add(Ingredient.of(lookup.getOrThrow(tag)));
         return this;
     }
 
@@ -107,18 +112,18 @@ public final class AltarRecipeBuilder implements RecipeBuilder {
     }
 
     @Override
-    public @NotNull Item getResult() {
-        return result.getItem();
+    public @NotNull ResourceKey<Recipe<?>> defaultId() {
+        return ResourceKey.create(Registries.RECIPE, PoopSky.loc(RECIPE_TYPE + "/" + AbyssLib.getItemPath(result.getItem())));
     }
 
     public void save(@NotNull RecipeOutput recipeOutput, @NotNull String id) {
         Identifier recipeId = PoopSky.loc(RECIPE_TYPE + "/" + id);
-        save(recipeOutput, recipeId);
+        save(recipeOutput, ResourceKey.create(Registries.RECIPE, recipeId));
     }
 
     @Override
-    public void save(@NotNull RecipeOutput recipeOutput, @NotNull Identifier id) {
-        ensureValid(id);
+    public void save(@NotNull RecipeOutput recipeOutput, @NotNull ResourceKey<Recipe<?>> id) {
+        ensureValid(id.identifier());
         Advancement.Builder advancementBuilder = recipeOutput.advancement()
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
                 .rewards(AdvancementRewards.Builder.recipe(id))
@@ -126,7 +131,7 @@ public final class AltarRecipeBuilder implements RecipeBuilder {
         criteria.forEach(advancementBuilder::addCriterion);
 
         AltarRecipe recipe = new AltarRecipe(input, List.copyOf(pedestals), fluid, duration, result.copy(), command, description);
-        recipeOutput.accept(id, recipe, advancementBuilder.build(id.withPrefix("recipes/")));
+        recipeOutput.accept(id, recipe, advancementBuilder.build(id.identifier().withPrefix("recipes/")));
     }
 
     private void ensureValid(Identifier id) {

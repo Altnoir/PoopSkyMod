@@ -164,7 +164,7 @@ public class ShitBlock extends AbsHorDirBlock implements Equipable, Bonemealable
                 giveFlower(player, new ItemStack(potted.getFlower()));
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return super.useWithoutItem(state, level, pos, player, hit);
     }
@@ -184,7 +184,7 @@ public class ShitBlock extends AbsHorDirBlock implements Equipable, Bonemealable
                 stack.consume(1, player);
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }

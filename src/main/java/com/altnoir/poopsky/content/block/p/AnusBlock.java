@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.block.p;
 
+import net.minecraft.core.Direction;
 import com.altnoir.poopsky.client.WormScreen;
 import com.altnoir.poopsky.content.block.entity.AnusBlockEntity;
 import com.altnoir.poopsky.impl.WormNetwork;
@@ -20,7 +21,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -29,7 +30,7 @@ import java.util.List;
 
 public final class AnusBlock extends Block implements EntityBlock {
     public static final int DEPTH = 2;
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     public AnusBlock(Properties props) {
         super(props);
@@ -81,20 +82,18 @@ public final class AnusBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide() && level.getBlockEntity(pos) instanceof AnusBlockEntity connector) {
             if (connector.view.isEmpty()) {
-                player.displayClientMessage(Component.translatable("gui.poopsky.worm.hint"), true);
+                player.sendOverlayMessage(Component.translatable("gui.poopsky.worm.hint"));
             } else {
                 WormScreen.open(connector);
             }
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
-        if (!next.is(this) && level instanceof ServerLevel server) {
-            var network = WormNetwork.get(server);
-            for (var link : List.copyOf(network.links(pos))) network.remove(server, link, pos);
-        }
-        super.onRemove(state, level, pos, next, moving);
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        var network = WormNetwork.get(level);
+        for (var link : List.copyOf(network.links(pos))) network.remove(level, link, pos);
     }
 }

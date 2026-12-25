@@ -39,7 +39,7 @@ public final class ClientStarMergeGame extends ClientGame {
     private static void tile(GuiGraphicsExtractor graphics, int rank, int x, int y, int size) {
         int u = (rank - 1) % 4 * TILE_SIZE;
         int v = (rank - 1) / 4 * TILE_SIZE;
-        graphics.blit(TILES, x, y, size, size, (float) u, (float) v, TILE_SIZE, TILE_SIZE, 128, 96);
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TILES, x, y, (float) u, (float) v, size, size, TILE_SIZE, TILE_SIZE, 128, 96);
     }
 
     @Override

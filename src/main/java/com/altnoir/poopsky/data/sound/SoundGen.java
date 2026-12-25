@@ -6,7 +6,6 @@ import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.common.data.SoundDefinition;
 import net.neoforged.neoforge.common.data.SoundDefinitionsProvider;
 
@@ -354,7 +353,7 @@ public class SoundGen extends SoundDefinitionsProvider {
     }
 
     private void addVanillaSound(Supplier<SoundEvent> event, String vanillaSound, String subtitle) {
-        add(event, definition()
+        add(event.get(), definition()
                 .subtitle("subtitle.poopsky." + subtitle)
                 .with(sound(mcloc(vanillaSound), SoundDefinition.SoundType.EVENT)));
     }

@@ -26,7 +26,7 @@ public final class PoCommands {
                                 .then(animation(PoAnimation.INTRO))
                                 .then(animation(PoAnimation.POEM)))
                         .then(Commands.literal("void")
-                                .requires(source -> source.hasPermission(2))
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                 .then(Commands.literal("blackHole")
                                         .executes(context -> showVoidBlackHoleStatus(context.getSource()))
                                         .then(Commands.argument("enabled", BoolArgumentType.bool())

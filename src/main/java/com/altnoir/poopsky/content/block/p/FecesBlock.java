@@ -77,7 +77,7 @@ public class FecesBlock extends BaseEntityBlock {
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     @Override
@@ -95,14 +95,14 @@ public class FecesBlock extends BaseEntityBlock {
             }
             playFeedback(level, pos, player, feces, inserted);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof FecesBlockEntity feces)) return InteractionResult.PASS;
         if (!level.isClientSide()) playFeedback(level, pos, player, feces, false);
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     private static boolean hasNearbyDungBeetle(ServerLevel level, BlockPos pos) {
@@ -126,11 +126,11 @@ public class FecesBlock extends BaseEntityBlock {
             return false;
         }
 
-        DungBeetleEntity beetle = type.create(level);
+        DungBeetleEntity beetle = type.create(level, EntitySpawnReason.TRIGGERED);
         if (beetle == null) {
             return false;
         }
-        beetle.moveTo(spawn, random.nextFloat() * 360.0F, 0.0F);
+        beetle.snapTo(spawn, random.nextFloat() * 360.0F, 0.0F);
         EntitySpawnReason spawnType = EntitySpawnReason.TRIGGERED;
         if (!EventHooks.checkSpawnPosition(beetle, level, spawnType)) {
             return false;
@@ -161,13 +161,7 @@ public class FecesBlock extends BaseEntityBlock {
         }
     }
 
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean movedByPiston) {
-        if (!state.is(replacement.getBlock()) && level.getBlockEntity(pos) instanceof FecesBlockEntity feces) {
-            feces.dropContents();
-        }
-        super.onRemove(state, level, pos, replacement, movedByPiston);
-    }
+    
 
     @Override
     protected boolean hasAnalogOutputSignal(BlockState state) {
@@ -175,7 +169,7 @@ public class FecesBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         if (level.getBlockEntity(pos) instanceof FecesBlockEntity feces) {
             float fullness = feces.fullness();
             return fullness > 0.0F ? 1 + Mth.floor(fullness * 14.0F) : 0;

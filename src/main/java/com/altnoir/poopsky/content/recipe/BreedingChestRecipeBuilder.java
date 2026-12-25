@@ -80,7 +80,7 @@ public final class BreedingChestRecipeBuilder implements RecipeBuilder {
         criteria.forEach(advancementBuilder::addCriterion);
 
         BreedingChestRecipe recipe = new BreedingChestRecipe(parent1, parent2, result, chance, level);
-        recipeOutput.accept(id, recipe, advancementBuilder.build(id.withPrefix("recipes/")));
+        recipeOutput.accept(id, recipe, advancementBuilder.build(id.identifier().withPrefix("recipes/")));
     }
 
     private void ensureValid(Identifier id) {

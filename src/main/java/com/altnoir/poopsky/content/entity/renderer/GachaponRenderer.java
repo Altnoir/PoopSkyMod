@@ -4,8 +4,6 @@ import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.client.PoBedrockModelResources;
 import com.altnoir.poopsky.content.entity.p.GachaponEntity;
 import com.altnoir.poopsky.content.item.p.GachaponItem;
-import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.baked.BakedBedrockModel;
-import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BakedModelInstance;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.resource.BedrockModelResources;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -26,8 +24,6 @@ public class GachaponRenderer extends EntityRenderer<GachaponEntity, GachaponRen
             GachaponItem.YELLOW,
             GachaponItem.BLUE
     };
-    private BakedBedrockModel model;
-    private BakedModelInstance instance;
 
     public GachaponRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -40,14 +36,24 @@ public class GachaponRenderer extends EntityRenderer<GachaponEntity, GachaponRen
     }
 
     @Override
-    public void render(GachaponEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        this.refreshResources();
-        if (this.instance != null) {
-            this.instance.resetPose();
+    public void extractRenderState(GachaponEntity entity, RenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.texture = getTexture(COLORS[Math.floorMod(entity.getVariant(), COLORS.length)]);
+        state.yRot = Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot());
+    }
+
+    @Override
+    public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        var resources = BedrockModelResources.getInstance();
+        var model = resources == null ? null : resources.getBakedModel(PoBedrockModelResources.GACHAPON);
+        if (model != null) {
             poseStack.pushPose();
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot())));
-            VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutout(this.getTextureLocation(entity)));
-            this.instance.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.yRot));
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.texture), (pose, consumer) -> {
+                PoseStack modelPose = new PoseStack();
+                modelPose.last().set(pose);
+                model.createInstance().renderToBuffer(modelPose, consumer, state.lightCoords, OverlayTexture.NO_OVERLAY);
+            });
             poseStack.popPose();
         }
         super.submit(state, poseStack, collector, camera);
@@ -66,17 +72,5 @@ public class GachaponRenderer extends EntityRenderer<GachaponEntity, GachaponRen
     public static class RenderState extends EntityRenderState {
         private Identifier texture;
         private float yRot;
-    }
-
-    private void refreshResources() {
-        BedrockModelResources resources = BedrockModelResources.getInstance();
-        if (resources == null) {
-            return;
-        }
-        BakedBedrockModel loadedModel = resources.getBakedModel(PoBedrockModelResources.GACHAPON);
-        if (loadedModel != this.model) {
-            this.model = loadedModel;
-            this.instance = loadedModel == null ? null : loadedModel.createInstance();
-        }
     }
 }

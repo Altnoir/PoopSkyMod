@@ -1,15 +1,17 @@
 package com.altnoir.poopsky.content.block.renderer;
 
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import com.altnoir.poopsky.client.renderer.BlackHoleLens;
 import com.altnoir.poopsky.client.renderer.BlackHoleRenderer;
 import com.altnoir.poopsky.content.block.entity.BlackHoleBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.AABB;
 
-public class BlackHoleBlockEntityRenderer implements BlockEntityRenderer<BlackHoleBlockEntity> {
+public class BlackHoleBlockEntityRenderer implements BlockEntityRenderer<BlackHoleBlockEntity, BlockEntityRenderState> {
     public BlackHoleBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
     }
 
@@ -24,8 +26,12 @@ public class BlackHoleBlockEntityRenderer implements BlockEntityRenderer<BlackHo
     }
 
     @Override
-    public void render(BlackHoleBlockEntity blockEntity, float partialTick, PoseStack poseStack,
-                       MultiBufferSource buffers, int packedLight, int packedOverlay) {
-        BlackHoleRenderer.render(poseStack, buffers, 0.5F, 0.5F, 0.5F);
+    public BlockEntityRenderState createRenderState() {
+        return new BlockEntityRenderState();
+    }
+
+    @Override
+    public void submit(BlockEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        BlackHoleRenderer.render(poseStack, collector, 0.5F, 0.5F, 0.5F);
     }
 }

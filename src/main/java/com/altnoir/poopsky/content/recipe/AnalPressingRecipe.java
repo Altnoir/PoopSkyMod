@@ -38,7 +38,7 @@ public record AnalPressingRecipe(Ingredient input, Conversion conversion) implem
     @Nullable
     public static AnalPressingRecipe find(Level level, ItemStack material, BlockState target) {
         var input = new SingleRecipeInput(material);
-        return level.getRecipeManager().getAllRecipesFor(PoRecipes.ANAL_PRESSING.type().get()).stream()
+        return PoRecipeLookup.all(level, PoRecipes.ANAL_PRESSING.type().get()).stream()
                 .filter(holder -> holder.value().matchesTarget(target) && holder.value().matches(input, level))
                 .min(Comparator.comparing(RecipeHolder::id))
                 .map(RecipeHolder::value)
@@ -51,12 +51,16 @@ public record AnalPressingRecipe(Ingredient input, Conversion conversion) implem
     }
 
     @Override
-    public ItemStack assemble(SingleRecipeInput recipeInput, HolderLookup.Provider registries) {
-        return getResultItem(registries);
+    public boolean isSpecial() {
+        return true;
     }
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries) {
+    public ItemStack assemble(SingleRecipeInput recipeInput) {
+        return getResultItem();
+    }
+
+    public ItemStack getResultItem() {
         return conversion instanceof BlockConversion blocks ? new ItemStack(blocks.output()) : ItemStack.EMPTY;
     }
 
@@ -98,11 +102,6 @@ public record AnalPressingRecipe(Ingredient input, Conversion conversion) implem
     public sealed interface Conversion permits BlockConversion, Structure {}
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return true;
-    }
-
-    @Override
     public boolean showNotification() {
         return false;
     }
@@ -134,11 +133,14 @@ public record AnalPressingRecipe(Ingredient input, Conversion conversion) implem
 
     public record BlockConversion(Block output, Block replaceTarget, int radius) implements Conversion {}
 
-    public static class Serializer implements RecipeSerializer<AnalPressingRecipe> {
+    public static final RecipeSerializer<AnalPressingRecipe> SERIALIZER =
+            new RecipeSerializer<>(Serializer.CODEC, Serializer.STREAM_CODEC);
+
+    private static final class Serializer {
 
         public static final MapCodec<AnalPressingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance ->
                 instance.group(
-                        Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(AnalPressingRecipe::input),
+                        Ingredient.CODEC.fieldOf("input").forGetter(AnalPressingRecipe::input),
                         conversionCodec().forGetter(AnalPressingRecipe::conversion)
                 ).apply(instance, AnalPressingRecipe::new));
         public static final StreamCodec<RegistryFriendlyByteBuf, AnalPressingRecipe> STREAM_CODEC =
@@ -166,14 +168,5 @@ public record AnalPressingRecipe(Ingredient input, Conversion conversion) implem
                     .fieldOf("type").codec();
         }
 
-        @Override
-        public MapCodec<AnalPressingRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, AnalPressingRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
     }
 }

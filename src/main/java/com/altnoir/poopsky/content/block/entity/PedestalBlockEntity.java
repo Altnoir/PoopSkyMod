@@ -1,5 +1,14 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import com.altnoir.poopsky.impl.util.PoItemStorage;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.UUIDUtil;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.impl.util.BlockEntityUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import net.minecraft.core.BlockPos;
@@ -12,41 +21,39 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
 public class PedestalBlockEntity extends BlockEntity {
-    private final ItemStackHandler inventory = new ItemStackHandler(1) {
+    private final PoItemStorage inventory = new PoItemStorage(1) {
         @Override
-        public int getSlotLimit(int slot) {
+        protected int getCapacity(int slot, ItemResource resource) {
             return 1;
         }
 
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onContentsChanged(int slot, ItemStack previousContents) {
             contentsVersion++;
             setChanged();
             BlockEntityUtil.syncToClient(PedestalBlockEntity.this, Block.UPDATE_CLIENTS);
         }
     };
-    private final IItemHandler input = new RangedWrapper(inventory, 0, 1) {
+    private final ResourceHandler<ItemResource> input = new RangedResourceHandler<>(inventory, 0, 1) {
         @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return ItemStack.EMPTY;
+        public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            return 0;
         }
     };
-    private final IItemHandler output = new RangedWrapper(inventory, 0, 1) {
+    private final ResourceHandler<ItemResource> output = new RangedResourceHandler<>(inventory, 0, 1) {
         @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return stack;
+        public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            return 0;
         }
 
         @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
+        public boolean isValid(int slot, ItemResource resource) {
+            ItemStack stack = resource.toStack(1);
             return false;
         }
     };
@@ -57,7 +64,7 @@ public class PedestalBlockEntity extends BlockEntity {
         super(PoBlockEntityType.PEDESTAL.get(), pos, state);
     }
 
-    public IItemHandler getHandler(@Nullable Direction direction) {
+    public ResourceHandler<ItemResource> getHandler(@Nullable Direction direction) {
         if (direction == Direction.UP) return input;
         if (direction == Direction.DOWN) return output;
         return inventory;
@@ -94,19 +101,24 @@ public class PedestalBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put("inventory", inventory.serializeNBT(registries));
-        tag.putUUID("identity", identity);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
+        output.putChild("inventory", inventory);
+        tag.store("identity", UUIDUtil.CODEC, identity);
         tag.putLong("contents_version", contentsVersion);
+        output.store(tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        inventory.deserializeNBT(registries, tag.getCompound("inventory"));
-        if (tag.hasUUID("identity")) identity = tag.getUUID("identity");
-        contentsVersion = tag.getLong("contents_version");
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
+        input.readChild("inventory", inventory);
+        if (tag.read("identity", UUIDUtil.CODEC).isPresent()) identity = tag.read("identity", UUIDUtil.CODEC).orElseThrow();
+        contentsVersion = tag.getLongOr("contents_version", 0L);
     }
 
     @Override
@@ -118,4 +130,11 @@ public class PedestalBlockEntity extends BlockEntity {
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        dropContents();
+    }
+
 }

@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.data;
 
+import net.minecraft.resources.Identifier;
 import com.altnoir.abysslib.reginth.Reginth;
 import com.altnoir.abysslib.reginth.providers.ProviderType;
 import com.altnoir.abysslib.reginth.providers.loot.ReginthEntityLootTables;
@@ -65,7 +66,7 @@ public final class EntityLootTableGen {
                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
                         .setRolls(ConstantValue.exactly(1))
                         .add(NestedLootTable.inlineLootTable(oneItemFromTag(ItemTags.DECORATED_POT_SHERDS)).setWeight(70))
-                        .add(NestedLootTable.inlineLootTable(oneItemFromTag(ItemTags.TRIM_TEMPLATES)).setWeight(30))));
+                        .add(NestedLootTable.inlineLootTable(oneItemFromTag(TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("trim_templates")))).setWeight(30))));
         loot.add(PoEntityType.DUNG_BEETLE.get(), DungBeetleEntity.LootTier.EPIC.lootTable(),
                 LootTable.lootTable().withPool(LootPool.lootPool()
                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
@@ -221,7 +222,7 @@ public final class EntityLootTableGen {
                 .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(registries, 0.025F, 0.01F));
     }
 
-    private static LootItemCondition.Builder killedByFrog() {
+    private static LootItemCondition.Builder killedByFrog(HolderLookup.Provider registries) {
         return DamageSourceCondition.hasDamageSource(
                 DamageSourcePredicate.Builder.damageType().source(EntityPredicate.Builder.entity()
                         .of(registries.lookupOrThrow(Registries.ENTITY_TYPE), EntityType.FROG)));

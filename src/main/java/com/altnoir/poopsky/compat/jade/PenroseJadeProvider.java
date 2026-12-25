@@ -43,12 +43,12 @@ enum PenroseJadeProvider implements IBlockComponentProvider, IServerDataProvider
         // The receiver exposes the remaining tick budget, not a battery charge.
         tooltip.remove(JadeIds.UNIVERSAL_ENERGY_STORAGE);
         CompoundTag data = accessor.getServerData();
-        if (data.getBoolean("PoIncomplete")) {
+        if (data.getBooleanOr("PoIncomplete", false)) {
             tooltip.add(Component.translatable("message.poopsky.penrose_receiver.incomplete"));
         } else if (data.contains("PoGeneration")) {
-            if (!data.getBoolean("PoActive")) tooltip.add(Component.translatable("gui.poopsky.penrose_receiver.black_hole_missing"));
+            if (!data.getBooleanOr("PoActive", false)) tooltip.add(Component.translatable("gui.poopsky.penrose_receiver.black_hole_missing"));
             NumberFormat format = NumberFormat.getIntegerInstance();
-            int power = data.getInt("PoGeneration");
+            int power = data.getIntOr("PoGeneration", 0);
             tooltip.add(Component.translatable("gui.poopsky.penrose_receiver.generation")
                     .append("  " + (power == Integer.MAX_VALUE ? "∞" : format.format(power)) + " FE/t"));
             tooltip.add(Component.translatable("gui.poopsky.penrose_receiver.output")

@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.entity.p;
 
+import net.neoforged.neoforge.network.PacketDistributor;
 import com.altnoir.poopsky.impl.network.FlushToiletCartInputPayload;
 import com.altnoir.poopsky.init.PoEffects;
 import com.altnoir.poopsky.init.PoEntityType;
@@ -159,7 +160,7 @@ public class FlushToiletCartEntity extends VehicleEntity {
     }
 
     @Override
-    public boolean isControlledByLocalInstance() {
+    public boolean isLocalInstanceAuthoritative() {
         // The server simulates the input payload. Do not also send vanilla vehicle positions from the client.
         return !this.level().isClientSide();
     }
@@ -254,38 +255,8 @@ public class FlushToiletCartEntity extends VehicleEntity {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
-        this.lerpX = x;
-        this.lerpY = y;
-        this.lerpZ = z;
-        this.lerpYRot = yRot;
-        this.lerpXRot = xRot;
-        this.lerpSteps = this.hasLocalDriver() ? steps : 10;
-    }
-
-    @Override
-    public double lerpTargetX() {
-        return this.lerpSteps > 0 ? this.lerpX : this.getX();
-    }
-
-    @Override
-    public double lerpTargetY() {
-        return this.lerpSteps > 0 ? this.lerpY : this.getY();
-    }
-
-    @Override
-    public double lerpTargetZ() {
-        return this.lerpSteps > 0 ? this.lerpZ : this.getZ();
-    }
-
-    @Override
-    public float lerpTargetXRot() {
-        return this.lerpSteps > 0 ? this.lerpXRot : this.getXRot();
-    }
-
-    @Override
-    public float lerpTargetYRot() {
-        return this.lerpSteps > 0 ? this.lerpYRot : this.getYRot();
+    public InterpolationHandler getInterpolation() {
+        return interpolation;
     }
 
     @Override
@@ -299,7 +270,7 @@ public class FlushToiletCartEntity extends VehicleEntity {
 
         super.tick();
         if (this.level().isClientSide()) {
-            this.tickLerp();
+            this.interpolation.interpolate();
             this.tickWheelRotationSync();
             if (this.hasLocalDriver()) {
                 this.sendKeyStates();
@@ -350,7 +321,7 @@ public class FlushToiletCartEntity extends VehicleEntity {
     private void jump(float speed) {
         Vec3 movement = this.getDeltaMovement();
         this.setDeltaMovement(movement.x, speed, movement.z);
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     private boolean hasOmenDriver() {
@@ -368,7 +339,7 @@ public class FlushToiletCartEntity extends VehicleEntity {
         }
     }
 
-    public void setInput(boolean forward, boolean backward, boolean left, boolean right, boolean fast) {
+    public void setInput(boolean forward, boolean backward, boolean left, boolean right, boolean fast, boolean jump) {
         this.inputForward = forward;
         this.inputBackward = backward;
         this.inputLeft = left;
@@ -380,7 +351,6 @@ public class FlushToiletCartEntity extends VehicleEntity {
         this.inputJump = jump;
     }
 
-    @OnlyIn(Dist.CLIENT)
     private void sendKeyStates() {
         var mc = Minecraft.getInstance();
         boolean forward = mc.options.keyUp.isDown();
@@ -389,14 +359,8 @@ public class FlushToiletCartEntity extends VehicleEntity {
         boolean right = mc.options.keyRight.isDown();
         boolean fast = mc.options.keySprint.isDown();
 
-        PacketDistributor.sendToServer(new FlushToiletCartInputPayload(forward, backward, left, right, fast, jump));
-    }
-
-    private void tickLerp() {
-        if (this.lerpSteps > 0) {
-            this.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
-            this.lerpSteps--;
-        }
+        boolean jump = mc.options.keyJump.isDown();
+        ClientPacketDistributor.sendToServer(new FlushToiletCartInputPayload(forward, backward, left, right, fast, jump));
     }
 
     private void moveByInput() {

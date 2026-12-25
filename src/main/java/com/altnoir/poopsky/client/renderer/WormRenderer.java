@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.client.renderer;
 
+import net.minecraft.server.level.progress.LevelLoadListener.Stage;
 import com.altnoir.poopsky.content.block.entity.AnusBlockEntity;
 import com.altnoir.poopsky.content.block.p.AnusBlock;
 import com.altnoir.poopsky.content.block.renderer.GlassJarBlockEntityRenderer;
@@ -49,8 +50,8 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
         var start = stack.get(PoComponents.WORM_START);
         if (start == null) return;
         var tag = start.copyTag();
-        if (!mc.level.dimension().location().toString().equals(tag.getString("Dim"))) return;
-        Port a = new Port(BlockPos.of(tag.getLong("Pos")), Direction.from3DDataValue(tag.getInt("Face")));
+        if (!mc.level.dimension().identifier().toString().equals(tag.getString("Dim"))) return;
+        Port a = new Port(BlockPos.of(tag.getLongOr("Pos", 0L)), Direction.from3DDataValue(tag.getIntOr("Face", 0)));
         if (!a.pos().closerToCenterThan(mc.player.position(), WormNetwork.RANGE + 8)) return;
         if (!a.equals(Port.at(mc.level, a.pos()))) return;
         var pose = event.getPoseStack();
@@ -60,7 +61,7 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
         pose.pushPose();
         pose.translate(relative.x, relative.y, relative.z);
         var matrix = pose.last().pose();
-        Vec3 n = Vec3.atLowerCornerOf(a.face().getNormal());
+        Vec3 n = a.face().getUnitVec3();
         Vec3 right = n.cross(n.y == 0 ? UP : EAST).scale(0.25);
         Vec3 up = n.cross(right);
         Vec3 center = new Vec3(0.5, 0.5, 0.5).subtract(n.scale(FACE_OFFSET - 0.001));
@@ -125,8 +126,8 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
 
     // Return the rendered centerline in source-port coordinates for picking in the mini viewport.
     static Vec3[] tube(MultiBufferSource buffers, PoseStack pose, Link link, double time, int preview, View view) {
-        Vec3 n = Vec3.atLowerCornerOf(link.from.face().getNormal());
-        Vec3 m = Vec3.atLowerCornerOf(link.to.face().getNormal());
+        Vec3 n = link.from.face().getUnitVec3();
+        Vec3 m = link.to.face().getUnitVec3();
         Vec3 a = socket(link.from, link, n);
         Vec3 b = Vec3.atLowerCornerOf(link.to.pos().subtract(link.from.pos())).add(socket(link.to, link, m));
         Vec3 delta = b.subtract(a);
@@ -178,7 +179,7 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
                 // The GUI shows direction even when the source is idle or out of client tracking range.
                 double pulse = Math.pow(0.5 + 0.5 * Math.cos(12 * t - time * 0.24), 5);
                 widths[i] = thickness * (1 + 0.27 * pulse);
-                colors[i] = energy ? ARGB.lerp((float) pulse, 0xFF992D48, 0xFFFFE599) : RESTING;
+                colors[i] = energy ? ARGB.srgbLerp((float) pulse, 0xFF992D48, 0xFFFFE599) : RESTING;
                 continue;
             }
             colors[i] = baseColor;
@@ -190,7 +191,7 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
                     if (Math.abs(offset) < 0.7) strength = Math.max(strength, 1 - offset * offset / 0.49);
                 }
                 widths[i] = thickness + envelope * (wave * 0.005 + strength * 0.032);
-                if (preview == 0) colors[i] = ARGB.lerp((float) strength, 0xFF992D48, 0xFFFFF5C8);
+                if (preview == 0) colors[i] = ARGB.srgbLerp((float) strength, 0xFF992D48, 0xFFFFF5C8);
             } else {
                 double bulge = link.displayFluid.isEmpty() ? 0 : Math.exp(-Math.pow((t - age % 12 / 11) * 10, 2));
                 widths[i] = thickness + envelope * (wave * 0.008 + bulge * 0.015);
@@ -230,14 +231,14 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity> 
                 previous = index > 0 ? tint(changes.get(index - 1)) : RESTING;
             }
             float blend = index < 0 ? 1 : Mth.clamp((float) ((sample - changes.get(index).tick()) / 2), 0, 1);
-            colors[i] = ARGB.lerp(blend, previous, current);
+            colors[i] = ARGB.srgbLerp(blend, previous, current);
         }
     }
 
     private static int tint(Flow change) {
         if (change.fluid().isEmpty()) return RESTING;
         int liquid = GlassJarBlockEntityRenderer.getFluidColor(change.fluid());
-        return ARGB.lerp(0.72F, RESTING, liquid | 0xFF000000);
+        return ARGB.srgbLerp(0.72F, RESTING, liquid | 0xFF000000);
     }
 
     private static void vertex(VertexConsumer out, Matrix4f matrix, Vec3 v, int color) {

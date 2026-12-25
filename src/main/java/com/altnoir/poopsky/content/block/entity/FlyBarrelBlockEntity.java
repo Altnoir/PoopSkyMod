@@ -1,5 +1,14 @@
 package com.altnoir.poopsky.content.block.entity;
 
+import com.altnoir.poopsky.impl.util.PoItemStorage;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.client.inventory.FlyBarrelMenu;
 import com.altnoir.poopsky.content.item.p.FlyItem;
 import com.altnoir.poopsky.content.recipe.FlyBarrelRecipe;
@@ -32,9 +41,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 import org.jetbrains.annotations.Nullable;
 
 public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, Overclockable {
@@ -102,7 +108,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
     private FluidStack requiredFluid = FluidStack.EMPTY;
     private ItemStack productTemplate = ItemStack.EMPTY;
 
-    private final ItemStacksResourceHandler itemHandler = new ItemStacksResourceHandler(TOTAL_SLOTS) {
+    private final PoItemStorage itemHandler = new PoItemStorage(TOTAL_SLOTS) {
         @Override
         protected void onContentsChanged(int index, ItemStack previousContents) {
             setChanged();
@@ -182,7 +188,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
         if (holder == null) return;
         if (!holder.id().equals(be.activeRecipe)) {
             be.progress = 0;
-            be.activeRecipe = holder.id();
+            be.activeRecipe = holder.id().identifier();
             be.setChanged();
         }
         FlyBarrelRecipe recipe = holder.value();
@@ -366,7 +372,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
         return fluidTank;
     }
 
-    public IItemHandler getTopSideHandler() {
+    public ResourceHandler<ItemResource> getTopSideHandler() {
         return topSideHandler;
     }
 
@@ -375,21 +381,26 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put("inventory", itemHandler.serializeNBT(registries));
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
+        output.putChild("inventory", itemHandler);
         tag.putInt("progress", progress);
         if (activeRecipe != null) tag.putString("active_recipe", activeRecipe.toString());
-        tag.put("fluid", fluidTank.writeToNBT(registries, new CompoundTag()));
+        output.putChild("fluid", fluidTank);
+        output.store(tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        itemHandler.deserializeNBT(registries, tag.getCompound("inventory"));
-        progress = tag.getInt("progress");
-        activeRecipe = Identifier.tryParse(tag.getString("active_recipe"));
-        fluidTank.readFromNBT(registries, tag.getCompound("fluid"));
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
+        HolderLookup.Provider registries = input.lookup();
+        input.readChild("inventory", itemHandler);
+        progress = tag.getIntOr("progress", 0);
+        activeRecipe = Identifier.tryParse(tag.getStringOr("active_recipe", ""));
+        input.readChild("fluid", fluidTank);
     }
 
     @Override

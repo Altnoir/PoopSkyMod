@@ -64,8 +64,8 @@ public final class AnalPressingRecipeBuilder implements RecipeBuilder {
     }
 
     @Override
-    public @NotNull Item getResult() {
-        return output.asItem();
+    public @NotNull ResourceKey<Recipe<?>> defaultId() {
+        return ResourceKey.create(Registries.RECIPE, PoopSky.loc(RECIPE_TYPE + "/" + AbyssLib.getItemPath(output.asItem())));
     }
 
     @Override

@@ -1,11 +1,11 @@
 package com.altnoir.poopsky.content.item.p;
 
+import net.minecraft.world.InteractionResult;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -27,8 +27,8 @@ public class ScalePelletItem extends Item {
     }
 
     public static void resetScaleAfterDeath(Player player) {
-        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
-        if (persisted.getBoolean(RESIZED)) {
+        CompoundTag persisted = player.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
+        if (persisted.getBooleanOr(RESIZED, false)) {
             AttributeInstance scale = player.getAttribute(Attributes.SCALE);
             if (scale != null) {
                 scale.setBaseValue(Attributes.SCALE.value().getDefaultValue());
@@ -38,16 +38,16 @@ public class ScalePelletItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide()) {
             // The server checks the size limit before starting the eating animation.
-            return InteractionResultHolder.consume(stack);
+            return InteractionResult.CONSUME;
         }
         if (player instanceof ServerPlayer serverPlayer) {
             AttributeInstance scale = serverPlayer.getAttribute(Attributes.SCALE);
             if (scale == null || !canResize(serverPlayer, scale, nextScale(scale))) {
-                return InteractionResultHolder.fail(stack);
+                return InteractionResult.FAIL;
             }
         }
         return super.use(level, player, hand);
@@ -65,7 +65,7 @@ public class ScalePelletItem extends Item {
                 return stack;
             }
             scale.setBaseValue(nextScale);
-            CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+            CompoundTag persisted = player.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
             persisted.putBoolean(RESIZED, true);
             player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
         }
@@ -84,7 +84,7 @@ public class ScalePelletItem extends Item {
     private boolean canResize(ServerPlayer player, AttributeInstance scale, double nextScale) {
         if (this.step < 0 ? nextScale >= scale.getBaseValue() : nextScale <= scale.getBaseValue()) {
             String key = this.step < 0 ? "message.poopsky.scale_pellet.minimum" : "message.poopsky.scale_pellet.maximum";
-            player.displayClientMessage(Component.translatable(key), true);
+            player.sendOverlayMessage(Component.translatable(key));
             return false;
         }
 

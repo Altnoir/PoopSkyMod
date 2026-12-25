@@ -1,20 +1,31 @@
 package com.altnoir.poopsky.client;
 
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.altnoir.poopsky.content.block.Meal;
 import com.altnoir.poopsky.content.block.entity.MealPlateBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 
-public class MealPlateRenderer implements BlockEntityRenderer<MealPlateBlockEntity> {
+public class MealPlateRenderer implements BlockEntityRenderer<MealPlateBlockEntity, MealPlateRenderer.State> {
     private static final Placement[] PLACEMENTS = createPlacements();
 
-    public MealPlateRenderer(BlockEntityRendererProvider.Context context) {}
+    private final ItemModelResolver items;
+
+    public MealPlateRenderer(BlockEntityRendererProvider.Context context) {
+        this.items = context.itemModelResolver();
+    }
 
     // Precompute stable offsets so removing a serving never shifts the remaining food.
     private static Placement[] createPlacements() {
@@ -39,38 +50,50 @@ public class MealPlateRenderer implements BlockEntityRenderer<MealPlateBlockEnti
         return placements;
     }
 
-    private static void draw(Meal meal, int count, PoseStack poses, MultiBufferSource buffers,
-                             int light, int overlay) {
-        var mc = Minecraft.getInstance();
-        // Always retain the top layer. Sample lower layers without changing their heights.
+    @Override
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(MealPlateBlockEntity plate, State state, float partialTick,
+                                   Vec3 camera, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(plate, state, partialTick, camera, breakProgress);
+        state.servings.clear();
+        var meal = plate.meal();
+        double distance = plate.getBlockPos().distToCenterSqr(camera);
+        if (meal.isEmpty() || distance > 32 * 32) return;
+        int limit = distance <= 8 * 8 ? Meal.CAPACITY : distance <= 16 * 16 ? 24 : 8;
         int top = (meal.size() - 1) / 4 * 4;
+        int count = Math.min(limit, meal.size());
         int lower = count - (meal.size() - top);
         for (int n = 0; n < count; n++) {
             int i = n < lower ? (2 * n + 1) * top / (2 * lower) : top + n - lower;
-            var food = meal.foodAt(i);
             int seed = i / 4 * 4 + meal.position(i);
-            var placement = PLACEMENTS[seed];
+            var model = new ItemStackRenderState();
+            items.updateForTopItem(model, meal.foodAt(i), ItemDisplayContext.FIXED, plate.getLevel(), null, seed);
+            state.servings.add(new Serving(model, PLACEMENTS[seed]));
+        }
+    }
+
+    @Override
+    public void submit(State state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
+        for (Serving serving : state.servings) {
+            var placement = serving.placement;
             poses.pushPose();
             poses.translate(placement.x(), placement.y(), placement.z());
             poses.mulPose(Axis.YP.rotationDegrees(placement.yaw()));
             poses.mulPose(Axis.XP.rotationDegrees(-90 + placement.tilt()));
             poses.scale(0.32F, 0.32F, 0.32F);
-            mc.getItemRenderer().renderStatic(food, ItemDisplayContext.FIXED, light, overlay, poses, buffers, mc.level, seed);
+            serving.model.submit(poses, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             poses.popPose();
         }
     }
 
-    @Override
-    public void render(MealPlateBlockEntity plate, float partialTick, PoseStack poses,
-                       MultiBufferSource buffers, int light, int overlay) {
-        var meal = plate.meal();
-        if (meal.isEmpty()) return;
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        double distance = plate.getBlockPos().distToCenterSqr(camera);
-        if (distance > 32 * 32) return;
-        int limit = distance <= 8 * 8 ? Meal.CAPACITY : distance <= 16 * 16 ? 24 : 8;
-        draw(meal, Math.min(limit, meal.size()), poses, buffers, light, overlay);
-    }
-
+    private record Serving(ItemStackRenderState model, Placement placement) {}
     private record Placement(double x, double y, double z, float yaw, float tilt) {}
+
+    public static final class State extends BlockEntityRenderState {
+        private final java.util.List<Serving> servings = new java.util.ArrayList<>();
+    }
 }
