@@ -369,9 +369,8 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
                 .element().from(0, 0, 0).to(16, 16, 16)
                 .allFaces((face, faceBuilder) -> faceBuilder
                         .texture("#side")
-                        .uvs(0, 0, 16, 16)
                         .cullface(face))
-                .face(Direction.UP).texture("#up").end();
+                .face(Direction.UP).texture("#up").cullface(Direction.UP).end();
 
         getVariantBuilder(PoBlocks.POOP_BLOCK.get())
                 .partialState().addModels(
