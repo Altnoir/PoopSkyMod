@@ -332,10 +332,13 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
     private void multifaceBlock(Block block) {
         String path = getBlockPath(block);
         Identifier texture = modLoc("block/" + path);
-        models().withExistingParent(path, mcLoc("block/block")).renderType("cutout")
+        var plate = models().withExistingParent(path, mcLoc("block/block")).renderType("cutout")
+                .ambientOcclusion(false)
                 .texture(PARTICLE, texture).texture("multiface", texture)
-                .element().from(0, 0, 0.1F).to(16, 16, 0.1F)
-                .allFaces((face, builder) -> builder.texture("#multiface")).end();
+                .element().from(0, 0, 0.1F).to(16, 16, 0.1F);
+        plate.face(Direction.NORTH).uvs(16, 0, 0, 16).texture("#multiface").end();
+        plate.face(Direction.SOUTH).uvs(0, 0, 16, 16).texture("#multiface").end();
+        plate.end();
         prov.createMultifaceBlockStates(block);
         generatedItem(block);
     }
@@ -585,7 +588,6 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
                         new ConfiguredModel(models().getExistingFile(modLoc("block/poop_block3")), 0, 0, false, 2)
                 );
         verticalSlabBlock(PoBlocks.POOP_VERTICAL_SLAB.get(), blockTexture(PoBlocks.POOP_BLOCK.get()));
-        simpleBlockItem(PoBlocks.POOP_VERTICAL_SLAB.get(), blockModel(PoBlocks.POOP_VERTICAL_SLAB.get()));
         simpleBlockItem(PoBlocks.POOP_BLOCK.get(), models().getExistingFile(modLoc("block/poop_block1")));
     }
 
@@ -854,12 +856,26 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
         String path = getBlockPath(fungus);
         Identifier texture = modLoc("block/mushroom/" + path);
         Identifier particle = blockTexture(cap);
-        ModelFile bottom = models().withExistingParent(path + "_bottom", mcLoc("block/block"))
+        var stem = models().withExistingParent(path + "_bottom", mcLoc("block/block"))
                 .texture("all", texture).texture(PARTICLE, particle)
-                .element().from(5, 0, 5).to(11, 8, 11).allFaces((face, builder) -> builder.texture("#all")).end();
-        ModelFile top = models().withExistingParent(path + "_top", mcLoc("block/block"))
+                .element().from(5, 0, 5).to(11, 8, 11);
+        for (Direction face : Direction.Plane.HORIZONTAL) {
+            stem.face(face).uvs(6, 9, 9, 13).texture("#all").end();
+        }
+        stem.face(Direction.UP).uvs(6, 6, 9, 9).texture("#all").end();
+        stem.face(Direction.DOWN).uvs(9, 6, 6, 9).texture("#all").end();
+        ModelFile bottom = stem.end();
+
+        var fungusCap = models().withExistingParent(path + "_top", mcLoc("block/block"))
                 .texture("all", texture).texture(PARTICLE, particle).renderType("translucent")
-                .element().from(2, 8, 2).to(14, 14, 14).allFaces((face, builder) -> builder.texture("#all")).end();
+                .element().from(2, 8, 2).to(14, 14, 14);
+        fungusCap.face(Direction.NORTH).uvs(6, 0, 12, 3).texture("#all").end();
+        fungusCap.face(Direction.EAST).uvs(6, 3, 12, 6).texture("#all").end();
+        fungusCap.face(Direction.SOUTH).uvs(6, 0, 12, 3).texture("#all").end();
+        fungusCap.face(Direction.WEST).uvs(6, 3, 12, 6).texture("#all").end();
+        fungusCap.face(Direction.UP).uvs(6, 6, 0, 0).texture("#all").end();
+        fungusCap.face(Direction.DOWN).uvs(6, 6, 0, 12).texture("#all").end();
+        ModelFile top = fungusCap.end();
         prov.blockStateOutput.accept(MultiPartGenerator.multiPart(fungus)
                 .with(BlockModelGenerators.plainVariant(bottom.location))
                 .with(BlockModelGenerators.plainVariant(top.location)));
@@ -868,15 +884,8 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
 
     private void verticalSlabBlock(VerticalSlabBlock block, Identifier texture) {
         String path = getBlockPath(block);
-        ModelFile model = models().withExistingParent(path, mcLoc("block/block"))
-                .texture("particle", texture)
-                .texture("texture", texture)
-                .element().from(0, 0, 0).to(16, 16, 8)
-                .allFaces((face, builder) -> {
-                    builder.texture("#texture");
-                    if (face != Direction.SOUTH) builder.cullface(face);
-                })
-                .end();
+        ModelFile model = models().withExistingParent(path, modLoc("block/vertical_slab_template"))
+                .texture("texture", texture);
         ModelFile doubleModel = models().cubeAll(path + "_double", texture);
 
         getVariantBuilder(block).forAllStates(state -> {
@@ -888,12 +897,9 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
                     .build();
         });
 
-        itemModels().withExistingParent(getItemPath(block), mcLoc("block/block"))
-                .texture("particle", texture)
-                .texture("texture", texture)
-                .element().from(0, 0, 4).to(16, 16, 12)
-                .allFaces((face, builder) -> builder.texture("#texture"))
-                .end();
+        var itemModel = itemModels().withExistingParent(getItemPath(block), modLoc("block/vertical_slab_item_template"))
+                .texture("texture", texture);
+        prov.registerSimpleItemModel(block.asItem(), itemModel.location);
     }
 
     private void saplingBlock(SaplingBlock block) {
@@ -1040,12 +1046,11 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
         }
         ModelFile[] templateModels = templateModelList.toArray(new ModelFile[0]);
 
-        Map<ToiletType, ModelFile> itemModels = new LinkedHashMap<>();
         for (var entry : textures.entrySet()) {
             ToiletType type = entry.getKey();
             Identifier tex = entry.getValue();
             String suffix = "_" + type.id();
-            itemModels.put(type, models().withExistingParent(blockPath + suffix, modLoc("block/toilet")).texture("toilet", tex));
+            models().withExistingParent(blockPath + suffix, modLoc("block/toilet")).texture("toilet", tex);
             // 生成 _n (FRONT/BACK) 和 _ns (BOTH) 变体模型，供 ToiletBakedModel 直接加载
             models().withExistingParent(blockPath + suffix + "_n", modLoc("block/toilet_n")).texture("toilet", tex);
             models().withExistingParent(blockPath + suffix + "_ns", modLoc("block/toilet_ns")).texture("toilet", tex);
@@ -1083,18 +1088,6 @@ public class BlockStateGen extends LegacyBlockStateGenerator {
                     .build();
         });
 
-        var itemBuilder = itemModels().getBuilder(getBlockPath(toilet)).parent(templateModels[0]);
-        var sortedEntries = new ArrayList<>(textures.entrySet());
-        sortedEntries.sort(Comparator.comparingInt(entry -> ToiletType.getIndex(entry.getKey())));
-        for (int i = 0; i < sortedEntries.size(); i++) {
-            var entry = sortedEntries.get(i);
-            String suffix = "_" + entry.getKey().id();
-            var overrideModel = new ModelFile.UncheckedModelFile(modLoc("block/" + blockPath + suffix));
-            itemBuilder.override()
-                    .predicate(PoopSky.loc("toilet_type"), (float) i)
-                    .model(overrideModel)
-                    .end();
-        }
     }
 
     private ModelFile portalModel(String blockPath, ToiletPortal.Part part, Direction facing, Map<String, ModelFile> models) {

@@ -55,7 +55,8 @@ public final class PoRenderTypes {
     private static final RenderType CHUNK_LOADER_GLOW = RenderType.create("poopsky_chunk_loader_glow",
             RenderSetup.builder(CHUNK_LOADER).setOutputTarget(OutputTarget.WEATHER_TARGET)
                     .sortOnUpload().createRenderSetup());
-    private static final RenderType ALTAR_BEAM = type(ALTAR);
+    private static final RenderType ALTAR_BEAM = RenderType.create(ALTAR.getLocation().getPath(),
+            RenderSetup.builder(ALTAR).sortOnUpload().createRenderSetup());
     private static final RenderType BLACK_HOLE = type(BODY);
     private static final RenderType LENSED_BLACK_HOLE = type(LENSED_BODY);
     private static final RenderType FILTERED_BLACK_HOLE = type(FILTERED_BODY);

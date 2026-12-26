@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "poopsky:block/brown_tile_block_vertical_slab"
+    "model": "poopsky:item/brown_tile_block_vertical_slab"
   }
 }

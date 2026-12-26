@@ -36,7 +36,7 @@ public class FlyRenderer extends MobRenderer<FlyEntity, FlyRenderState, FlyModel
 
     public FlyRenderer(EntityRendererProvider.Context context) {
         super(context, new FlyModel(context.bakeLayer(FlyModel.LAYER_LOCATION)), 0.4F);
-        this.addLayer(new SaddleLayer(this, context.bakeLayer(FlyModel.SADDLE_LAYER_LOCATION)));
+        this.addLayer(new SaddleLayer(this, context.bakeLayer(FlyModel.SADDLE_LAYER_LOCATION).getChild("saddle")));
     }
 
     @Override
@@ -84,7 +84,7 @@ public class FlyRenderer extends MobRenderer<FlyEntity, FlyRenderState, FlyModel
             if (!state.saddled || state.isInvisible) return;
             poses.pushPose();
             this.getParentModel().setupAnim(state);
-            this.getParentModel().root().translateAndRotate(poses);
+            this.getParentModel().translateToSaddle(poses);
             collector.submitModelPart(saddle, poses, RenderTypes.entityCutout(SADDLE_TEXTURE),
                     light, LivingEntityRenderer.getOverlayCoords(state, 0.0F), null);
             poses.popPose();

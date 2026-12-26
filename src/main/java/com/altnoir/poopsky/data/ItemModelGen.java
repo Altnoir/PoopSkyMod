@@ -123,6 +123,12 @@ public final class ItemModelGen {
         prov.createWithExistingModel(PoBlocks.PIGSTY.asItem(), prov.modLoc("item/pigsty_item"));
         prov.generateFlatItem(PoBlocks.BLACK_HOLE.asItem(), prov.modItemTexture("black_hole"));
         mealPlateItem(prov);
+        existingItemModel(prov, PoBlocks.POOP_SAPLING.asItem());
+        existingItemModel(prov, PoBlocks.MYCELIUM_MAT.asItem());
+        existingItemModel(prov, PoBlocks.SALTPETER_CLUSTER.asItem());
+        existingItemModel(prov, PoBlocks.LARGE_SALTPETER_BUD.asItem());
+        existingItemModel(prov, PoBlocks.MEDIUM_SALTPETER_BUD.asItem());
+        existingItemModel(prov, PoBlocks.SMALL_SALTPETER_BUD.asItem());
         existingItemModel(prov, PoBlocks.COMPOOPER.get().asItem());
         compooperItem(prov, PoBlocks.WATER_COMPOOPER.get().asItem(), true);
         compooperItem(prov, PoBlocks.LAVA_COMPOOPER.get().asItem(), false);
@@ -134,12 +140,17 @@ public final class ItemModelGen {
         existingItemModel(prov, PoBlocks.GINKGO_TRAPDOOR.get().asItem());
         existingItemModel(prov, PoBlocks.POOP_BUTTON.get().asItem());
         existingItemModel(prov, PoBlocks.GINKGO_BUTTON.get().asItem());
+        existingItemModel(prov, PoBlocks.PRIMO_BUTTON.asItem());
         existingItemModel(prov, PoBlocks.POOP_FENCE.get().asItem());
         existingItemModel(prov, PoBlocks.GINKGO_FENCE.get().asItem());
         existingItemModel(prov, PoBlocks.POOP_FENCE_GATE.get().asItem());
         existingItemModel(prov, PoBlocks.GINKGO_FENCE_GATE.get().asItem());
         existingItemModel(prov, PoBlocks.GINKGO_TOILET.get().asItem());
         existingItemModel(prov, PoBlocks.PORTABLE_TOILET.get().asItem());
+        existingItemModel(prov, PoBlocks.FLUSH_TOILET.asItem());
+        existingItemModel(prov, PoBlocks.GOLDEN_FLUSH_TOILET.asItem());
+        toiletItem(prov, PoBlocks.WOODEN_TOILET.asItem(), ToiletType.Category.WOOD);
+        toiletItem(prov, PoBlocks.HARD_TOILET.asItem(), ToiletType.Category.HARD);
         existingItemModel(prov, PoBlocks.PRIMO_DOOR.get().asItem());
         existingItemModel(prov, PoBlocks.PRIMO_TRAPDOOR.get().asItem());
         existingItemModel(prov, PoBlocks.PRIMO_FENCE.get().asItem());
@@ -151,6 +162,15 @@ public final class ItemModelGen {
         existingItemModel(prov, PoBlocks.RAW_POOP_BLOCK.get().asItem());
         existingItemModel(prov, PoBlocks.POOP_PIECE.get().asItem());
         existingItemModel(prov, PoBlocks.STOOL.get().asItem());
+        existingItemModel(prov, PoBlocks.POOP_LOG.asItem());
+        existingItemModel(prov, PoBlocks.POOP_WOOD.asItem());
+        existingItemModel(prov, PoBlocks.STRIPPED_POOP_LOG.asItem());
+        existingItemModel(prov, PoBlocks.STRIPPED_POOP_WOOD.asItem());
+        existingItemModel(prov, PoBlocks.POOP_EMPTY_LOG.asItem());
+        existingItemModel(prov, PoBlocks.STRIPPED_POOP_EMPTY_LOG.asItem());
+        shitItem(prov, PoBlocks.SHIT.asItem());
+        shitItem(prov, PoBlocks.CHILI_SHIT.asItem());
+        shitItem(prov, PoBlocks.GOLDEN_SHIT.asItem());
         Identifier cakeModel = prov.modLoc("item/poop_cake");
         emit(prov, cakeModel, () -> parentModel(prov.modLoc("block/poop_cake")));
         prov.createWithExistingModel(PoBlocks.POOP_CAKE.get().asItem(), cakeModel);
@@ -211,7 +231,8 @@ public final class ItemModelGen {
                 ItemModelUtils.when(List.of(ItemDisplayContext.GROUND), groundModel)));
     }
 
-    public static void toiletItem(ReginthItemModelGenerator prov, Item item, String blockPath, ToiletType.Category category) {
+    private static void toiletItem(ReginthItemModelGenerator prov, Item item, ToiletType.Category category) {
+        String blockPath = prov.name(() -> item);
         Identifier fallbackModel = prov.modLoc("block/" + blockPath);
         List<SelectItemModel.SwitchCase<String>> cases = ToiletType.getByCategory(category)
                 .values()
@@ -226,7 +247,8 @@ public final class ItemModelGen {
                 cases));
     }
 
-    public static void shitItem(ReginthItemModelGenerator prov, Item item, String name) {
+    private static void shitItem(ReginthItemModelGenerator prov, Item item) {
+        String name = prov.name(() -> item);
         Identifier flatModel = flatModel(prov, name, PoopSky.loc("item/" + name));
         ItemModel.Unbaked blockModel = ItemModelUtils.plainModel(prov.modLoc("block/" + name));
         prov.itemModelOutput.accept(item, ItemModelUtils.select(
@@ -245,7 +267,8 @@ public final class ItemModelGen {
         prov.itemModelOutput.accept(PoItems.TOILET_PLUG.get(), ItemModelUtils.select(
                 new DisplayContext(),
                 special,
-                ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), flat)));
+                ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND,
+                        ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF), flat)));
     }
 
     private static void parentedItem(ReginthItemModelGenerator prov, Item item, Identifier parent) {

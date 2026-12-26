@@ -60,9 +60,6 @@ public final class VillagerTradeGen {
                 new ItemStackTemplate(PoBlocks.HARD_TOILET.asItem(), DataComponentPatch.builder()
                         .set(PoComponents.TOILET_TYPE.get(), ToiletTypes.RAINBOW)
                         .build()), 8, 25, 0.5F, null);
-        add(context, "poopmaker", 5, "emerald_and_breeze_rod_toilet_plug",
-                new TradeCost(Items.EMERALD, 42), new TradeCost(Items.BREEZE_ROD, 6),
-                new ItemStackTemplate(PoItems.TOILET_PLUG.asItem()), 2, 100, 1.0F, configDisabled("plug_trades"));
 
         add(context, "gastronome", 1, "poop_emerald", PoItems.POOP, 4, Items.EMERALD, 1, 88, 5, 0.1F);
         add(context, "gastronome", 1, "poop_block_emerald", PoBlocks.POOP_BLOCK, 2, Items.EMERALD, 3, 88, 5, 0.1F);
@@ -115,16 +112,9 @@ public final class VillagerTradeGen {
     private static void add(BootstrapContext<VillagerTrade> context, String profession, int level, String name,
                             TradeCost wanted, ItemStackTemplate given, int maxUses, int xp,
                             float reputationDiscount, LootItemCondition condition) {
-        add(context, profession, level, name, wanted, null, given,
-                maxUses, xp, reputationDiscount, condition);
-    }
-
-    private static void add(BootstrapContext<VillagerTrade> context, String profession, int level, String name,
-                            TradeCost wanted, TradeCost additionalWanted, ItemStackTemplate given,
-                            int maxUses, int xp, float reputationDiscount, LootItemCondition condition) {
         String tradePath = profession + "/" + level + "/" + name;
         context.register(key(Registries.VILLAGER_TRADE, tradePath),
-                new VillagerTrade(wanted, Optional.ofNullable(additionalWanted), given, maxUses, xp, reputationDiscount,
+                new VillagerTrade(wanted, Optional.empty(), given, maxUses, xp, reputationDiscount,
                         Optional.ofNullable(condition), List.of()));
         TRADE_SETS.computeIfAbsent(profession + "/level_" + level, ignored -> new ArrayList<>()).add(tradePath);
     }

@@ -16,7 +16,6 @@ public record ConfigValueCondition(String key, boolean value) implements LootIte
     @Override
     public boolean test(LootContext context) {
         return switch (key) {
-            case "plug_trades" -> Config.plugTrades == value;
             case "upgrade_template" -> Config.upgradeTemplate == value;
             default -> false;
         };

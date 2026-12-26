@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "poopsky:block/stripped_poop_empty_log"
+    "model": "poopsky:item/stripped_poop_empty_log"
   }
 }

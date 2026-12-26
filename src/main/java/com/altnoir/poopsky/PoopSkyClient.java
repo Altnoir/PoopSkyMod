@@ -6,7 +6,6 @@ import com.altnoir.poopsky.client.particle.*;
 import com.altnoir.poopsky.client.renderer.*;
 import com.altnoir.poopsky.client.sound.BlackHoleAmbientSound;
 import com.altnoir.poopsky.compat.jei.PSJeiRecipeCache;
-import com.altnoir.poopsky.content.ToiletType;
 import com.altnoir.poopsky.content.block.Meal;
 import com.altnoir.poopsky.content.block.abs.AbstractCompooperBlock;
 import com.altnoir.poopsky.content.block.entity.BlackHoleBlockEntity;
@@ -15,7 +14,6 @@ import com.altnoir.poopsky.content.entity.model.FlyModel;
 import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
 import com.altnoir.poopsky.content.entity.renderer.PoBoatRenderer;
 import com.altnoir.poopsky.content.item.p.MealPlateItem;
-import com.altnoir.poopsky.content.item.p.SnailShellItem;
 import com.altnoir.poopsky.content.item.renderer.GlassJarItemRenderer;
 import com.altnoir.poopsky.game.client.ArcadeControlSession;
 import com.altnoir.poopsky.game.client.arcade.ArcadeWorldScreenRenderer;
@@ -32,7 +30,6 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.client.model.object.boat.BoatModel;
-import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -120,7 +117,6 @@ public class PoopSkyClient {
         modEventBus.addListener(ClientGameEvents::onComputeFogColor);
         modEventBus.addListener(ClientGameEvents::onRenderFog);
         modEventBus.addListener(ClientGameEvents::onPlayerHeartType);
-        modEventBus.addListener(ClientGameEvents::onRenderPlayer);
         modEventBus.addListener(TransferCamera::tick);
         modEventBus.addListener(TransferCamera::hud);
         modEventBus.addListener(TransferCamera::hand);
@@ -155,7 +151,7 @@ public class PoopSkyClient {
 
         public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(FlyModel.LAYER_LOCATION, FlyModel::createBodyLayer);
-            event.registerLayerDefinition(FlyModel.SADDLE_LAYER_LOCATION, FlyModel::createBodyLayer);
+            event.registerLayerDefinition(FlyModel.SADDLE_LAYER_LOCATION, FlyModel::createSaddleLayer);
             event.registerLayerDefinition(PoBoatRenderer.boatLayer("ginkgo"), BoatModel::createBoatModel);
             event.registerLayerDefinition(PoBoatRenderer.chestBoatLayer("ginkgo"), BoatModel::createChestBoatModel);
             event.registerLayerDefinition(PoBoatRenderer.boatLayer("primo"), BoatModel::createBoatModel);
@@ -179,7 +175,6 @@ public class PoopSkyClient {
         }
 
         public static void registerItemProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-            event.register(PoopSky.loc("toilet_type"), ToiletTypeProperty.MAP_CODEC);
             event.register(PoopSky.loc("filled"), MealPlateProperty.CODEC);
         }
 
@@ -233,31 +228,6 @@ public class PoopSkyClient {
         }
     }
 
-    private static final class ToiletTypeProperty implements RangeSelectItemModelProperty {
-        private static final MapCodec<ToiletTypeProperty> MAP_CODEC = MapCodec.unit(new ToiletTypeProperty());
-
-        @Override
-        public float get(ItemStack stack, ClientLevel level, ItemOwner owner, int seed) {
-            ToiletType type = stack.get(PoComponents.TOILET_TYPE.get());
-            if (type == null) {
-                return 0.0F;
-            }
-            int index = 0;
-            for (ToiletType candidate : ToiletType.getByCategory(type.category()).values()) {
-                if (candidate.equals(type)) {
-                    return index;
-                }
-                index++;
-            }
-            return 0.0F;
-        }
-
-        @Override
-        public MapCodec<ToiletTypeProperty> type() {
-            return MAP_CODEC;
-        }
-    }
-
     public static final class WaterCompooperTintSource implements ItemTintSource {
         public static final WaterCompooperTintSource INSTANCE = new WaterCompooperTintSource();
         public static final MapCodec<WaterCompooperTintSource> MAP_CODEC = MapCodec.unit(INSTANCE);
@@ -293,17 +263,6 @@ public class PoopSkyClient {
 
     public static class ClientGameEvents {
         public static Holder<WorldPreset> originalDefaultWorldPreset;
-
-        public static void onRenderPlayer(RenderPlayerEvent.Pre<?> event) {
-            if (!(event.getRenderState().chestEquipment.getItem() instanceof SnailShellItem)) {
-                return;
-            }
-            if (!(event.getRenderer().getModel() instanceof PlayerModel model)) return;
-            model.leftLeg.visible = false;
-            model.rightLeg.visible = false;
-            model.leftPants.visible = false;
-            model.rightPants.visible = false;
-        }
 
         public static void onScreenOpen(ScreenEvent.Opening event) {
             if (event.getNewScreen() instanceof CreateWorldScreen screen) {

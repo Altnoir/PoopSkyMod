@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "poopsky:block/stripped_poop_wood"
+    "model": "poopsky:item/stripped_poop_wood"
   }
 }

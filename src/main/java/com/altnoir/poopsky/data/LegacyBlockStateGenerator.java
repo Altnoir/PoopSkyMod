@@ -426,10 +426,6 @@ abstract class LegacyBlockStateGenerator {
             return ((ItemModelBuilder) builders.computeIfAbsent(location, ItemModelBuilder::new)).parent(parent);
         }
 
-        ItemModelBuilder getBuilder(String name) {
-            Identifier location = location(name);
-            return (ItemModelBuilder) builders.computeIfAbsent(location, ItemModelBuilder::new);
-        }
 
         ItemModelBuilder nested() {
             return new ItemModelBuilder(null, false);
@@ -475,6 +471,11 @@ abstract class LegacyBlockStateGenerator {
 
         ModelBuilder renderType(String type) {
             json.addProperty("render_type", type.indexOf(':') >= 0 ? type : "minecraft:" + type);
+            return this;
+        }
+
+        ModelBuilder ambientOcclusion(boolean enabled) {
+            json.addProperty("ambientocclusion", enabled);
             return this;
         }
 
@@ -572,36 +573,6 @@ abstract class LegacyBlockStateGenerator {
             return this;
         }
 
-        OverrideBuilder override() {
-            return new OverrideBuilder(this);
-        }
-    }
-
-    protected final class OverrideBuilder {
-        private final ItemModelBuilder owner;
-        private final JsonObject value = new JsonObject();
-
-        OverrideBuilder(ItemModelBuilder owner) {
-            this.owner = owner;
-            value.add("predicate", new JsonObject());
-        }
-
-        OverrideBuilder predicate(Identifier id, float value) {
-            this.value.getAsJsonObject("predicate").addProperty(id.toString(), value);
-            return this;
-        }
-
-        OverrideBuilder model(ModelFile model) {
-            value.addProperty("model", model.location.toString());
-            return this;
-        }
-
-        ItemModelBuilder end() {
-            JsonArray a = owner.json.has("overrides") ? owner.json.getAsJsonArray("overrides") : new JsonArray();
-            a.add(value);
-            owner.json.add("overrides", a);
-            return owner;
-        }
     }
 
     protected final class VariantBuilder {

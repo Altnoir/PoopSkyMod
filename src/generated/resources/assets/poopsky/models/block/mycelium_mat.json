@@ -1,25 +1,26 @@
 {
   "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "elements": [
     {
       "faces": {
-        "down": {
-          "texture": "#multiface"
-        },
-        "east": {
-          "texture": "#multiface"
-        },
         "north": {
-          "texture": "#multiface"
+          "texture": "#multiface",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
         },
         "south": {
-          "texture": "#multiface"
-        },
-        "up": {
-          "texture": "#multiface"
-        },
-        "west": {
-          "texture": "#multiface"
+          "texture": "#multiface",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       },
       "from": [

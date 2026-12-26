@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "poopsky:block/flush_toilet"
+    "model": "poopsky:item/flush_toilet"
   }
 }

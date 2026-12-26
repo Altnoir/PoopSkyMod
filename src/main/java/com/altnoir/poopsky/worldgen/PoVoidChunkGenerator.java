@@ -46,8 +46,6 @@ import java.util.stream.Collectors;
 public class PoVoidChunkGenerator extends NoiseBasedChunkGenerator {
     private static final int VIRTUAL_SURFACE_Y = 64;
     private static final int SPAWN_STRUCTURE_PROTECTION_RADIUS = 50;
-    private static final Identifier STRONGHOLDS_STRUCTURE_SET = AbyssLib.mcloc("strongholds");
-    private static final Identifier STRONGHOLD_STRUCTURE = AbyssLib.mcloc("stronghold");
 
     private static final Codec<List<ResourceKey<StructureSet>>> STRUCTURE_SET_KEYS_CODEC =
             Codec.either(Identifier.CODEC.listOf(), Identifier.CODEC).xmap(

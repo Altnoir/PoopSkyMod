@@ -105,12 +105,13 @@ public class GlassJarBlockEntityRenderer implements BlockEntityRenderer<GlassJar
         int height = Math.min(16, contents.height());
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
+                // NeoForge's sprite accessor returns NativeImage's ARGB value in 26.1.
                 int pixel = sprite.getPixelRGBA(frame, x * contents.width() / width, y * contents.height() / height);
-                int weight = ARGB.alpha(ARGB.fromABGR(pixel));
+                int weight = ARGB.alpha(pixel);
                 alpha += weight;
-                red += ARGB.red(ARGB.fromABGR(pixel)) * weight;
-                green += ARGB.green(ARGB.fromABGR(pixel)) * weight;
-                blue += ARGB.blue(ARGB.fromABGR(pixel)) * weight;
+                red += ARGB.red(pixel) * weight;
+                green += ARGB.green(pixel) * weight;
+                blue += ARGB.blue(pixel) * weight;
             }
         }
         return alpha == 0 ? -1 : ARGB.color(255, red / alpha, green / alpha, blue / alpha);
