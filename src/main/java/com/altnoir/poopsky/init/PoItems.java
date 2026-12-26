@@ -247,20 +247,16 @@ public class PoItems {
                     props -> new PoBoatItem(PoEntityType.PRIMO_CHEST_BOAT.get(), props.stacksTo(1)))
             .lang("Primo Boat with Chest")
             .register();
-    public static final ItemEntry<SpawnEggItem> POOLIME_SPAWN_EGG = registerItemNoModel("poolime_spawn_egg",
-            prop -> new SpawnEggItem(prop.spawnEgg(PoEntityType.POOLIME.get())));
-    public static final ItemEntry<SpawnEggItem> FLY_SPAWN_EGG = registerItemNoModel("fly_spawn_egg",
-            prop -> new SpawnEggItem(prop.spawnEgg(PoEntityType.FLY.get())));
-
-    // 刷怪蛋与苍蝇
-
-
+    public static final ItemEntry<SpawnEggItem> POOLIME_SPAWN_EGG =
+            registerSpawnEgg("poolime_spawn_egg", PoEntityType.POOLIME);
+    public static final ItemEntry<SpawnEggItem> FLY_SPAWN_EGG =
+            registerSpawnEgg("fly_spawn_egg", PoEntityType.FLY);
     public static final ItemEntry<SpawnEggItem> POP_CHICKEN_SPAWN_EGG =
-            registerSpawnEgg("pop_chicken_spawn_egg", PoEntityType.POP_CHICKEN, 0xA1A1A1, 0x8B5A2B);
+            registerSpawnEgg("pop_chicken_spawn_egg", PoEntityType.POP_CHICKEN);
     public static final ItemEntry<SpawnEggItem> SNAIL_SPAWN_EGG =
-            registerSpawnEgg("snail_spawn_egg", PoEntityType.SNAIL, 0xF2E9D3, 0xA09D90);
+            registerSpawnEgg("snail_spawn_egg", PoEntityType.SNAIL);
     public static final ItemEntry<SpawnEggItem> DUNG_BEETLE_SPAWN_EGG =
-            registerSpawnEgg("dung_beetle_spawn_egg", PoEntityType.DUNG_BEETLE, 0x1E1D1B, 0x6F5138);
+            registerSpawnEgg("dung_beetle_spawn_egg", PoEntityType.DUNG_BEETLE);
 
     public static final ItemEntry<FlyItem> FLY = PoCreativeItems.place(
             registerItemNoModel("fly", props -> new FlyItem(props.stacksTo(88))),
@@ -322,7 +318,7 @@ public class PoItems {
     }
 
     private static ItemEntry<SpawnEggItem> registerSpawnEgg(
-            String name, NonNullSupplier<? extends EntityType<? extends Mob>> entityType, int backgroundColor, int highlightColor
+            String name, NonNullSupplier<? extends EntityType<? extends Mob>> entityType
     ) {
         return PoCreativeItems.place(
                 registerItemNoModel(name, props -> new SpawnEggItem(props.spawnEgg(entityType.get()))),

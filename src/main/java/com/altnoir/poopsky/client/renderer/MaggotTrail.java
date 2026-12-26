@@ -118,17 +118,16 @@ final class MaggotTrail {
         poses.translate(point.x, point.y, point.z);
         poses.mulPose(camera);
         collector.submitCustomGeometry(poses, RenderTypes.entityTranslucent(sprite.atlasLocation()), (pose, vertices) -> {
-            var out = sprite.wrap(vertices);
             var matrix = pose.pose();
-            vertex(out, matrix, -size, -size, 0, 1, color);
-            vertex(out, matrix, size, -size, 1, 1, color);
-            vertex(out, matrix, size, size, 1, 0, color);
-            vertex(out, matrix, -size, size, 0, 0, color);
+            vertex(vertices, matrix, -size, -size, sprite.getU0(), sprite.getV1(), color);
+            vertex(vertices, matrix, size, -size, sprite.getU1(), sprite.getV1(), color);
+            vertex(vertices, matrix, size, size, sprite.getU1(), sprite.getV0(), color);
+            vertex(vertices, matrix, -size, size, sprite.getU0(), sprite.getV0(), color);
         });
         poses.popPose();
     }
 
-    private static void vertex(VertexConsumer out, Matrix4f matrix, float x, float y, int u, int v, int color) {
+    private static void vertex(VertexConsumer out, Matrix4f matrix, float x, float y, float u, float v, int color) {
         out.addVertex(matrix, x, y, 0).setColor(color).setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 0, 1);
     }

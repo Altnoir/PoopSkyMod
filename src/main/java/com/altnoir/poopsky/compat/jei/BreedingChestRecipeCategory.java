@@ -77,12 +77,11 @@ public class BreedingChestRecipeCategory implements IRecipeCategory<RecipeHolder
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<BreedingChestRecipe> recipeHolder, IFocusGroup focuses) {
         var recipe = recipeHolder.value();
-        builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, INPUT_Y).addItemStack(FlyItem.withType(FlyType.byId(recipe.parent1())));
-        builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, INPUT2_Y).addItemStack(FlyItem.withType(FlyType.byId(recipe.parent2())));
+        builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, INPUT_Y).add(FlyItem.withType(FlyType.byId(recipe.parent1())));
+        builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, INPUT2_Y).add(FlyItem.withType(FlyType.byId(recipe.parent2())));
         builder.addSlot(RecipeIngredientRole.INPUT, MATERIAL_X, OUTPUT_Y)
-                .setBackground(slot, -1, -1)
-                .addIngredients(Ingredient.of(Minecraft.getInstance().level.registryAccess()
-                                .lookupOrThrow(Registries.ITEM).getOrThrow(BreedingChestRecipe.materialTag(recipe.level()))));
+                .setBackground(slot, -1, -1).add(Ingredient.of(Minecraft.getInstance().level.registryAccess()
+                        .lookupOrThrow(Registries.ITEM).getOrThrow(BreedingChestRecipe.materialTag(recipe.level()))));
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y)
                 .add(FlyItem.withType(FlyType.byId(recipe.result())))

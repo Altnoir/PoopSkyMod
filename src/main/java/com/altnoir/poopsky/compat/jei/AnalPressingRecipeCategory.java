@@ -86,11 +86,11 @@ public class AnalPressingRecipeCategory implements IRecipeCategory<RecipeHolder<
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<AnalPressingRecipe> recipeHolder, IFocusGroup focuses) {
         var recipe = recipeHolder.value();
-        builder.addSlot(RecipeIngredientRole.INPUT, INPUT1_X, INPUT1_Y).addIngredients(recipe.input());
+        builder.addSlot(RecipeIngredientRole.INPUT, INPUT1_X, INPUT1_Y).add(recipe.input());
         var target = builder.addSlot(RecipeIngredientRole.INPUT, INPUT2_X, INPUT2_Y);
         if (recipe.conversion() instanceof AnalPressingRecipe.BlockConversion blocks) {
-            target.addItemStack(new ItemStack(blocks.replaceTarget(), area(blocks)));
-            builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y).addItemStack(new ItemStack(blocks.output()));
+            target.add(new ItemStack(blocks.replaceTarget(), area(blocks)));
+            builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y).add(new ItemStack(blocks.output()));
         } else {
             var toilets = ToiletType.getByCategory(ToiletType.Category.HARD).values().stream()
                     .map(type -> ToiletBlockItem.withType(PoBlocks.HARD_TOILET.get(), type).copyWithCount(9))
@@ -100,7 +100,7 @@ public class AnalPressingRecipeCategory implements IRecipeCategory<RecipeHolder<
             // 传送门在世界中激活，硬质厕所图标仅用于展示。
             var portal = new ItemStack(PoBlocks.HARD_TOILET.get());
             portal.set(DataComponents.CUSTOM_NAME, Component.translatable("jei.poopsky.toilet_end_portal"));
-            builder.addSlot(RecipeIngredientRole.RENDER_ONLY, OUTPUT_X, OUTPUT_Y).addItemStack(portal);
+            builder.addSlot(RecipeIngredientRole.RENDER_ONLY, OUTPUT_X, OUTPUT_Y).add(portal);
         }
     }
 

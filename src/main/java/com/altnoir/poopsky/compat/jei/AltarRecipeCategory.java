@@ -75,13 +75,13 @@ public class AltarRecipeCategory implements IRecipeCategory<RecipeHolder<AltarRe
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<AltarRecipe> holder, IFocusGroup focuses) {
         var recipe = holder.value();
-        builder.addSlot(RecipeIngredientRole.INPUT, CENTER_X, CENTER_Y).setBackground(slot, -1, -1).addIngredients(recipe.input());
+        builder.addSlot(RecipeIngredientRole.INPUT, CENTER_X, CENTER_Y).setBackground(slot, -1, -1).add(recipe.input());
         for (int i = 0; i < recipe.pedestals().size(); i++) {
             BlockPos offset = OminousAltarBlockEntity.PEDESTAL_OFFSETS.get(i);
             builder.addSlot(RecipeIngredientRole.INPUT, CENTER_X + offset.getX() * POSITION_SCALE,
                             CENTER_Y + offset.getZ() * POSITION_SCALE)
                     .setBackground(slot, -1, -1)
-                    .addIngredients(recipe.pedestals().get(i));
+                    .add(recipe.pedestals().get(i));
         }
         if (recipe.requiresFluid()) {
             builder.addSlot(RecipeIngredientRole.INPUT, FLUID_X, FLUID_Y)
@@ -92,7 +92,7 @@ public class AltarRecipeCategory implements IRecipeCategory<RecipeHolder<AltarRe
         if (!recipe.result().isEmpty()) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y)
                     .setBackground(slot, -1, -1)
-                    .addItemStack(recipe.result().copy());
+                    .add(recipe.result().copy());
         }
     }
 

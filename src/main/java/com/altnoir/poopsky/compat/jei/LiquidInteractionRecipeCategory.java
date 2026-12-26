@@ -68,11 +68,10 @@ public class LiquidInteractionRecipeCategory implements IRecipeCategory<LiquidIn
             right.setFluidRenderer(bucketVolume, false, 16, 16)
                     .addFluidStack(recipe.rightFluid(), bucketVolume);
         } else {
-            right.addItemStack(new ItemStack(recipe.rightBlock()));
+            right.add(new ItemStack(recipe.rightBlock()));
         }
         if (recipe.hasContext()) {
-            builder.addSlot(RecipeIngredientRole.INPUT, LiquidRecipeLayout.BELOW_X, LiquidRecipeLayout.BELOW_Y)
-                    .addItemStack(new ItemStack(recipe.contextBlock()));
+            builder.addSlot(RecipeIngredientRole.INPUT, LiquidRecipeLayout.BELOW_X, LiquidRecipeLayout.BELOW_Y).add(new ItemStack(recipe.contextBlock()));
         }
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, LiquidRecipeLayout.OUTPUT_X, LiquidRecipeLayout.INPUT_Y)

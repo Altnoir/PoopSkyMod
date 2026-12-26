@@ -13,12 +13,14 @@ import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoEntityType;
 import com.altnoir.poopsky.init.PoItems;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
@@ -42,13 +44,17 @@ public class PoModEvents {
         modEventBus.addListener(PoModEvents::registerCapabilities);
         modEventBus.addListener(PoModEvents::registerTicketControllers);
         modEventBus.addListener(PoModEvents::packSetup);
-        modEventBus.addListener(PoModEvents::addScalePelletsToFoodTab);
+        modEventBus.addListener(PoModEvents::addVanillaTabItems);
     }
 
-    public static void addScalePelletsToFoodTab(BuildCreativeModeTabContentsEvent event) {
+    private static void addVanillaTabItems(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(CreativeModeTabs.FOOD_AND_DRINKS)) {
             event.accept(PoItems.SHRINKING_PELLET.get());
             event.accept(PoItems.GROWING_PELLET.get());
+        } else if (event.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)) {
+            for (var entry : PoopSky.registrate().getAll(Registries.ITEM)) {
+                if (entry.get() instanceof SpawnEggItem egg) event.accept(egg);
+            }
         }
     }
 

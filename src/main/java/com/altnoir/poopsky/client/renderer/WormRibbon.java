@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -25,11 +26,13 @@ final class WormRibbon {
         tileLength = 32 * pixelSize;
     }
 
-    private static void quad(VertexConsumer out, Matrix4f matrix, Edge a, Edge b, float v0, float v1) {
-        vertex(out, matrix, a.left, 0, v0, a.color);
-        vertex(out, matrix, a.right, 1, v0, a.color);
-        vertex(out, matrix, b.right, 1, v1, b.color);
-        vertex(out, matrix, b.left, 0, v1, b.color);
+    private static void quad(VertexConsumer out, Matrix4f matrix, TextureAtlasSprite sprite, Edge a, Edge b, float v0, float v1) {
+        float top = sprite.getV(v0);
+        float bottom = sprite.getV(v1);
+        vertex(out, matrix, a.left, sprite.getU0(), top, a.color);
+        vertex(out, matrix, a.right, sprite.getU1(), top, a.color);
+        vertex(out, matrix, b.right, sprite.getU1(), bottom, b.color);
+        vertex(out, matrix, b.left, sprite.getU0(), bottom, b.color);
     }
 
     private static void vertex(VertexConsumer out, Matrix4f matrix, Vec3 point, float u, float v, int color) {
@@ -65,21 +68,19 @@ final class WormRibbon {
         // The GUI atlas animates narrow sprites without reducing the block atlas mip level.
         var sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.GUI).getSprite(skin);
         collector.submitCustomGeometry(poses, RenderTypes.entityCutout(sprite.atlasLocation()), (pose, vertices) -> {
-        var out = sprite.wrap(vertices);
-        var matrix = pose.pose();
-        for (int i = 1; i < edges.length; i++) {
-            Edge a = edges[i - 1], b = edges[i];
-            // Atlas coordinates cannot wrap into neighboring sprites. Split at exact
-            // tile boundaries, sharing position and tint across the 1 -> 0 UV seam.
-            int tile = (int) a.v;
-            while (tile + 1 < b.v) {
-                Edge seam = a.split(b, tile + 1);
-                quad(out, matrix, a, seam, a.v - tile, 1);
-                a = seam;
-                tile++;
+            var matrix = pose.pose();
+            for (int i = 1; i < edges.length; i++) {
+                Edge a = edges[i - 1], b = edges[i];
+                // Split at tile boundaries and map each tile into the sprite's atlas rectangle.
+                int tile = (int) a.v;
+                while (tile + 1 < b.v) {
+                    Edge seam = a.split(b, tile + 1);
+                    quad(vertices, matrix, sprite, a, seam, a.v - tile, 1);
+                    a = seam;
+                    tile++;
+                }
+                quad(vertices, matrix, sprite, a, b, a.v - tile, b.v - tile);
             }
-            quad(out, matrix, a, b, a.v - tile, b.v - tile);
-        }
         });
     }
 

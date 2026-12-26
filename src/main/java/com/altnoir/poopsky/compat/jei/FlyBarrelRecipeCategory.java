@@ -71,10 +71,10 @@ public class FlyBarrelRecipeCategory implements IRecipeCategory<RecipeHolder<Fly
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<FlyBarrelRecipe> recipeHolder, IFocusGroup focuses) {
         var recipe = recipeHolder.value();
-        builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, INPUT_Y).addItemStack(FlyItem.withType(FlyType.byId(recipe.flyTypeId())));
+        builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, INPUT_Y).add(FlyItem.withType(FlyType.byId(recipe.flyTypeId())));
         builder.addSlot(RecipeIngredientRole.INPUT, FLUID_X, INPUT_Y)
                 .addFluidStack(recipe.fluidInputs().toStack().getFluid(), recipe.fluidInputs().amount());
-        builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, INPUT_Y).addItemStack(recipe.resultStack());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, INPUT_Y).add(recipe.resultStack());
     }
 
     @Override

@@ -63,9 +63,9 @@ public class CobblestonerRecipeCategory implements IRecipeCategory<RecipeHolder<
         addSide(builder, LiquidRecipeLayout.FIRST_X, recipe.inputs().get(0));
         addSide(builder, LiquidRecipeLayout.SECOND_X, recipe.inputs().get(1));
         recipe.below().ifPresent(block -> builder.addSlot(RecipeIngredientRole.INPUT, LiquidRecipeLayout.BELOW_X, LiquidRecipeLayout.BELOW_Y)
-                .addItemStack(new ItemStack(block)));
+                .add(new ItemStack(block)));
         builder.addSlot(RecipeIngredientRole.OUTPUT, LiquidRecipeLayout.OUTPUT_X, LiquidRecipeLayout.INPUT_Y)
-                .addItemStack(recipe.result().copy());
+                .add(recipe.result().copy());
     }
 
     private void addSide(IRecipeLayoutBuilder builder, int x, CobblestonerRecipe.SideInput input) {
@@ -79,10 +79,10 @@ public class CobblestonerRecipeCategory implements IRecipeCategory<RecipeHolder<
             }
         } else if (input.fluid().isPresent()) {
             ingredient.setFluidRenderer(bucketVolume, false, 16, 16)
-                    .addFluidStack(input.fluid().get(), bucketVolume)
+                    .add(input.fluid().get(), bucketVolume)
                     .addRichTooltipCallback((view, tooltip) -> tooltip.add(SOURCE));
         } else {
-            ingredient.addItemStack(new ItemStack(input.block().orElseThrow()));
+            ingredient.add(new ItemStack(input.block().orElseThrow()));
         }
     }
 
