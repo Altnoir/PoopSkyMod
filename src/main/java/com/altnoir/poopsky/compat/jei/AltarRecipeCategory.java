@@ -10,8 +10,8 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class AltarRecipeCategory implements IRecipeCategory<RecipeHolder<AltarRecipe>> {
-    public static final RecipeType<RecipeHolder<AltarRecipe>> TYPE = RecipeType.createRecipeHolderType(PoopSky.loc("ominous_altar"));
+    public static final IRecipeHolderType<AltarRecipe> TYPE = IRecipeHolderType.create(PoopSky.loc("ominous_altar"));
     private static final int POSITION_SCALE = 10;
     private static final int CENTER_X = 31;
     private static final int CENTER_Y = 31;
@@ -48,7 +48,7 @@ public class AltarRecipeCategory implements IRecipeCategory<RecipeHolder<AltarRe
     }
 
     @Override
-    public RecipeType<RecipeHolder<AltarRecipe>> getRecipeType() {
+    public IRecipeHolderType<AltarRecipe> getRecipeType() {
         return TYPE;
     }
 
@@ -87,7 +87,7 @@ public class AltarRecipeCategory implements IRecipeCategory<RecipeHolder<AltarRe
             builder.addSlot(RecipeIngredientRole.INPUT, FLUID_X, FLUID_Y)
                     .setBackground(slot, -1, -1)
                     .setFluidRenderer(Math.max(bucketVolume, recipe.fluid().getAmount()), false, 16, 16)
-                    .addFluidStack(recipe.fluid().getFluid(), recipe.fluid().getAmount());
+                    .add(recipe.fluid().getFluid(), recipe.fluid().getAmount());
         }
         if (!recipe.result().isEmpty()) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y)

@@ -9,15 +9,15 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 public class LiquidInteractionRecipeCategory implements IRecipeCategory<LiquidInteractionRecipe> {
-    public static final RecipeType<LiquidInteractionRecipe> TYPE = RecipeType.create(PoopSky.MOD_ID, "liquid_interaction", LiquidInteractionRecipe.class);
+    public static final IRecipeType<LiquidInteractionRecipe> TYPE = IRecipeType.create(PoopSky.loc("liquid_interaction"), LiquidInteractionRecipe.class);
 
     private final IDrawable icon;
     private final Component title;
@@ -33,7 +33,7 @@ public class LiquidInteractionRecipeCategory implements IRecipeCategory<LiquidIn
     }
 
     @Override
-    public RecipeType<LiquidInteractionRecipe> getRecipeType() {
+    public IRecipeType<LiquidInteractionRecipe> getRecipeType() {
         return TYPE;
     }
 
@@ -61,12 +61,14 @@ public class LiquidInteractionRecipeCategory implements IRecipeCategory<LiquidIn
     public void setRecipe(IRecipeLayoutBuilder builder, LiquidInteractionRecipe recipe, IFocusGroup focuses) {
         var left = builder.addSlot(RecipeIngredientRole.INPUT, LiquidRecipeLayout.FIRST_X, LiquidRecipeLayout.INPUT_Y);
         left.setFluidRenderer(bucketVolume, false, 16, 16);
-        for (var fluid : recipe.leftFluids()) left.addFluidStack(fluid, bucketVolume);
+        for (var fluid : recipe.leftFluids()) {
+            left.add(fluid, bucketVolume);
+        }
 
         var right = builder.addSlot(RecipeIngredientRole.INPUT, LiquidRecipeLayout.SECOND_X, LiquidRecipeLayout.INPUT_Y);
         if (recipe.isFluidFluid()) {
             right.setFluidRenderer(bucketVolume, false, 16, 16)
-                    .addFluidStack(recipe.rightFluid(), bucketVolume);
+                    .add(recipe.rightFluid(), bucketVolume);
         } else {
             right.add(new ItemStack(recipe.rightBlock()));
         }

@@ -18,7 +18,11 @@
     {
       "type": "patchouli:smelting",
       "recipe": "poopsky:sand_from_smelting_roundworm_block",
-      "text": "Smelt a Roundworm Block in a furnace for Sand. Roast it on a campfire for String."
+      "text": "Smelt a Roundworm Block in a furnace for Sand. Roast a single $(l:poopsky:first_steps/roundworm)Roundworm$() on a campfire for String."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:wet_sponge_from_golden_poop_block"
     },
     {
       "type": "patchouli:relations",

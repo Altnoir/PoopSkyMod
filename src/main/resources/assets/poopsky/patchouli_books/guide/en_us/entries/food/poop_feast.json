@@ -32,9 +32,15 @@
       "text": "Slip a Wither Poop Ball into the bun and pack a punch with every bite!$(br2)Grants Strength for 2 minutes."
     },
     {
-      "type": "patchouli:text",
+      "type": "patchouli:crafting",
       "title": "One Moon, One Poop",
+      "recipe": "poopsky:poop_mooncake",
       "text": "A Chili Poop Mooncake gives 2 minutes of Fire Resistance. A Golden Poop Mooncake gives 2 minutes of Absorption II."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:chili_poop_mooncake",
+      "recipe2": "poopsky:golden_poop_mooncake"
     }
   ]
 }

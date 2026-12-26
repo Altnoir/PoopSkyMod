@@ -73,7 +73,7 @@ public class FlyBarrelRecipeCategory implements IRecipeCategory<RecipeHolder<Fly
         var recipe = recipeHolder.value();
         builder.addSlot(RecipeIngredientRole.INPUT, INPUT_X, INPUT_Y).add(FlyItem.withType(FlyType.byId(recipe.flyTypeId())));
         builder.addSlot(RecipeIngredientRole.INPUT, FLUID_X, INPUT_Y)
-                .addFluidStack(recipe.fluidInputs().toStack().getFluid(), recipe.fluidInputs().amount());
+                .add(recipe.fluidInputs().toStack().getFluid(), recipe.fluidInputs().amount());
         builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, INPUT_Y).add(recipe.resultStack());
     }
 

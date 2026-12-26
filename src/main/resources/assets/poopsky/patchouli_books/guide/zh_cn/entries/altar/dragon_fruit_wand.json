@@ -21,6 +21,16 @@
       "text": "$(li)主手手持火龙果制杖，副手持有配方材料。$(li)右击目标方块表面。$(li)冲压成功消耗 1 个副手材料。$(br2)材料和目标查 JEI。"
     },
     {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:grass_block_from_moss_block",
+      "recipe2": "poopsky:mycelium_from_mycelium_block"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "给泥土加一层",
+      "text": "副手持苔藓块或菌丝块，用火龙果制杖右击泥土，可将目标转为草方块或菌丝。"
+    },
+    {
       "type": "patchouli:spotlight",
       "title": "幽影块",
       "item": "poopsky:shadow_block",

@@ -18,7 +18,11 @@
     {
       "type": "patchouli:smelting",
       "recipe": "poopsky:sand_from_smelting_roundworm_block",
-      "text": "蛔虫块放进熔炉可烧成沙子。放在营火上烤则会变成线。"
+      "text": "蛔虫块放进熔炉可烧成沙子。要做线，就在营火上烤单只$(l:poopsky:first_steps/roundworm)蛔虫$()。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "poopsky:wet_sponge_from_golden_poop_block"
     },
     {
       "type": "patchouli:relations",

@@ -9,8 +9,8 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -18,8 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class CobblestonerRecipeCategory implements IRecipeCategory<RecipeHolder<CobblestonerRecipe>> {
-    public static final RecipeType<RecipeHolder<CobblestonerRecipe>> TYPE =
-            RecipeType.createRecipeHolderType(PoopSky.loc("cobblestoner"));
+    public static final IRecipeHolderType<CobblestonerRecipe> TYPE =
+            IRecipeHolderType.create(PoopSky.loc("cobblestoner"));
     private static final Component SOURCE = Component.translatable("jei.poopsky.cobblestoner.source");
     private final IDrawable icon;
     private final LiquidRecipeLayout layout;
@@ -33,7 +33,7 @@ public class CobblestonerRecipeCategory implements IRecipeCategory<RecipeHolder<
     }
 
     @Override
-    public RecipeType<RecipeHolder<CobblestonerRecipe>> getRecipeType() {
+    public IRecipeHolderType<CobblestonerRecipe> getRecipeType() {
         return TYPE;
     }
 
@@ -74,7 +74,7 @@ public class CobblestonerRecipeCategory implements IRecipeCategory<RecipeHolder<
             ingredient.setFluidRenderer(bucketVolume, false, 16, 16);
             for (var fluid : BuiltInRegistries.FLUID) {
                 if (fluid.defaultFluidState().isSource() && input.matchesFluid(fluid)) {
-                    ingredient.addFluidStack(fluid, bucketVolume);
+                    ingredient.add(fluid, bucketVolume);
                 }
             }
         } else if (input.fluid().isPresent()) {

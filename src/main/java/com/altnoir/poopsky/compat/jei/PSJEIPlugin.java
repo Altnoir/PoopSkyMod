@@ -110,26 +110,16 @@ public class PSJEIPlugin implements IModPlugin {
         registration.addCraftingStation(FlyBarrelRecipeCategory.TYPE, PoBlocks.FLY_BARREL.get());
         registration.addCraftingStation(BreedingChestRecipeCategory.TYPE, PoBlocks.BREEDING_CHEST.get());
         registration.addCraftingStation(POPExplosionRecipeCategory.TYPE, PoBlocks.POP.get());
+        registration.addCraftingStation(CobblestonerRecipeCategory.TYPE, PoBlocks.COBBLESTONER.get());
+        registration.addCraftingStation(AltarRecipeCategory.TYPE, PoBlocks.OMINOUS_ALTAR.get());
         registration.addCraftingStation(AnalPressingRecipeCategory.TYPE,
                 PoItems.KING_OF_DRAGON_FRUIT.asStack(),
-                PoItems.DRAGON_BREATH_CHILI.asStack());
-
-        registration.addRecipeCatalyst(new ItemStack(PoBlocks.SIEVE.get()), SieveRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(PoBlocks.FLY_BARREL.get()), FlyBarrelRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(PoBlocks.BREEDING_CHEST.get()), BreedingChestRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(PoBlocks.POP.get()), POPExplosionRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(PoBlocks.COBBLESTONER.get()), CobblestonerRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(PoBlocks.OMINOUS_ALTAR.get()), AltarRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(PoItems.KING_OF_DRAGON_FRUIT.get()), AnalPressingRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(PoItems.DRAGON_BREATH_CHILI.get()), AnalPressingRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(PoItems.DRAGON_FRUIT_WAND.get()), AnalPressingRecipeCategory.TYPE);
-
-        registration.addRecipeCatalyst(new ItemStack(PoItems.URINE_BUCKET.get()), LiquidInteractionRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(Items.WATER_BUCKET), LiquidInteractionRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(Items.LAVA_BUCKET), LiquidInteractionRecipeCategory.TYPE);
+                PoItems.DRAGON_BREATH_CHILI.asStack(),
+                PoItems.DRAGON_FRUIT_WAND.asStack());
+        registration.addCraftingStation(LiquidInteractionRecipeCategory.TYPE,
+                PoItems.URINE_BUCKET.get(), Items.WATER_BUCKET, Items.LAVA_BUCKET);
         for (var arcade : PoBlocks.getArcadeBlocks()) {
-            registration.addRecipeCatalyst(new ItemStack(arcade.get()), ArcadeLootRecipeCategory.TYPE);
+            registration.addCraftingStation(ArcadeLootRecipeCategory.TYPE, arcade.get());
         }
-
     }
 }

@@ -42,7 +42,11 @@ public class ToiletCraftingExtension implements ICraftingCategoryExtension<Toile
                 getWidth(holder),
                 getHeight(holder));
         var input = recipe.delegate().getIngredients().stream()
-                .map(ingredient -> ingredient.flatMap(value -> value.items().findFirst())
+                .map(ingredient -> ingredient.flatMap(value -> {
+                            var customIngredient = value.getCustomIngredient();
+                            var items = customIngredient == null ? value.getValues().stream() : customIngredient.items();
+                            return items.findFirst();
+                        })
                         .map(ItemStack::new)
                         .orElse(ItemStack.EMPTY))
                 .toList();

@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "tag": "poopsky:poops"
-    },
-    {
-      "item": "minecraft:book"
-    }
+    "#poopsky:poops",
+    "minecraft:book"
   ],
   "result": {
     "components": {
