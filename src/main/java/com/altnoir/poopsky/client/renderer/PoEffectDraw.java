@@ -27,12 +27,13 @@ final class PoEffectDraw {
             var vertices = type.format().uploadImmediateVertexBuffer(mesh.vertexBuffer());
             var indices = RenderSystem.getSequentialBuffer(mesh.drawState().mode());
             var indexBuffer = indices.getBuffer(mesh.drawState().indexCount());
+            var transforms = RenderSystem.getDynamicUniforms().writeTransform(
+                    RenderSystem.getModelViewMatrix(), new Vector4f(1), new Vector3f(), new Matrix4f());
             try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                     type::toString, color, OptionalInt.empty(), depth, OptionalDouble.empty())) {
                 pass.setPipeline(type.pipeline());
                 RenderSystem.bindDefaultUniforms(pass);
-                pass.setUniform("DynamicTransforms", RenderSystem.getDynamicUniforms().writeTransform(
-                        RenderSystem.getModelViewMatrix(), new Vector4f(1), new Vector3f(), new Matrix4f()));
+                pass.setUniform("DynamicTransforms", transforms);
                 bind.accept(pass);
                 pass.setVertexBuffer(0, vertices);
                 pass.setIndexBuffer(indexBuffer, indices.type());

@@ -67,5 +67,8 @@ public final class EntityTypeTagsGen {
 
         provider.tag(EntityTypeTags.ARTHROPOD)
                 .add(PoEntityType.FLY.get(), PoEntityType.DUNG_BEETLE.get());
+
+        provider.tag(EntityTypeTags.CAN_EQUIP_SADDLE)
+                .add(PoEntityType.FLY.get());
     }
 }

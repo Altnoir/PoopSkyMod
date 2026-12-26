@@ -16,7 +16,7 @@ import java.util.Set;
 @Mixin(TradeWithVillager.class)
 public class TradeWithVillagerMixin {
     @WrapOperation(
-            method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/Villager;J)V",
+            method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/villager/Villager;J)V",
             at = @At(value = "INVOKE", target = "Ljava/util/Map;keySet()Ljava/util/Set;", remap = false, ordinal = 0)
     )
     private Set<Item> poopsky$foodPointsKeySet(Map<Item, Integer> map, Operation<Set<Item>> original) {

@@ -66,9 +66,6 @@ public class PoopSky {
         PoVillagers.register();
 
         PoParticles.register();
-        ParticleGen.register();
-        BlockStateGen.register();
-        ItemModelGen.register();
         AdvancementGen.register();
         RecipeGen.register();
         PoSoundEvents.register();

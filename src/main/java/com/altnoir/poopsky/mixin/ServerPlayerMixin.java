@@ -22,15 +22,15 @@ public abstract class ServerPlayerMixin implements CloneManager.Destination {
 
     // This read follows the cancellable death hook and precedes the combat kill packet.
     @Inject(method = "die", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/gamerules/GameRules;SHOW_DEATH_MESSAGES:Lnet/minecraft/world/level/gamerules/GameRule;"))
-    private void poopsky$prepareClone(DamageSource cause, CallbackInfo ci) {
+    private void poopsky$prepareClone(DamageSource source, CallbackInfo ci) {
         CloneManager.prepare((ServerPlayer) (Object) this);
     }
 
     // The NeoForge position event runs after vanilla has already spent the respawn anchor charge.
     @Inject(method = "findRespawnPositionAndUseSpawnBlock", at = @At("HEAD"), cancellable = true)
-    private void poopsky$useClone(boolean keep, TeleportTransition.PostTeleportTransition post,
+    private void poopsky$useClone(boolean consumeSpawnBlock, TeleportTransition.PostTeleportTransition postTeleportTransition,
                                   CallbackInfoReturnable<TeleportTransition> cir) {
-        if (!keep && poopsky$destination != null) {
+        if (consumeSpawnBlock && poopsky$destination != null) {
             cir.setReturnValue(poopsky$destination);
             poopsky$destination = null;
         }

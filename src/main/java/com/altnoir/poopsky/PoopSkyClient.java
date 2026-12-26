@@ -15,6 +15,9 @@ import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
 import com.altnoir.poopsky.content.entity.renderer.PoBoatRenderer;
 import com.altnoir.poopsky.content.item.p.MealPlateItem;
 import com.altnoir.poopsky.content.item.renderer.GlassJarItemRenderer;
+import com.altnoir.poopsky.data.BlockStateGen;
+import com.altnoir.poopsky.data.ItemModelGen;
+import com.altnoir.poopsky.data.ParticleGen;
 import com.altnoir.poopsky.game.client.ArcadeControlSession;
 import com.altnoir.poopsky.game.client.arcade.ArcadeWorldScreenRenderer;
 import com.altnoir.poopsky.impl.network.PlugActionPayload;
@@ -65,6 +68,9 @@ import java.util.Set;
 @Mod(value = PoopSky.MOD_ID, dist = Dist.CLIENT)
 public class PoopSkyClient {
     public PoopSkyClient(IEventBus modEventBus, ModContainer modContainer) {
+        ParticleGen.register();
+        BlockStateGen.register();
+        ItemModelGen.register();
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.CLIENT_SPEC);
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
