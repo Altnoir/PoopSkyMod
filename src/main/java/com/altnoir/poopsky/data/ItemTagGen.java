@@ -143,6 +143,7 @@ public final class ItemTagGen {
                         PoBlocks.STOOL.asItem(),
                         PoItems.MAGGOTS_SEEDS.get(),
                         PoItems.ROUNDWORM.get(),
+                        PoItems.SLUG.get(),
                         PoItems.POOP_BREAD.get(),
                         PoItems.POOP_DUMPLINGS.get(),
                         PoItems.POOP_MOONCAKE.get(),
@@ -170,6 +171,7 @@ public final class ItemTagGen {
                         PoItems.BAKED_MAGGOTS.get(),
                         PoItems.MAGGOTS_SEEDS.get(),
                         PoItems.ROUNDWORM.get(),
+                        PoItems.SLUG.get(),
                         PoItems.FASTING_PILL.get(),
                         PoItems.POOP_BREAD.get(),
                         PoItems.POOP_DUMPLINGS.get(),
@@ -216,11 +218,13 @@ public final class ItemTagGen {
         tag(ItemTags.MEAT)
                 .add(PoItems.MAGGOTS_SEEDS.get())
                 .add(PoItems.ROUNDWORM.get())
+                .add(PoItems.SLUG.get())
                 .add(PoItems.BAKED_MAGGOTS.get())
                 .add(PoItems.POOBURGER_MEAT.get());
         tag(Tags.Items.FOODS_RAW_MEAT)
                 .add(PoItems.MAGGOTS_SEEDS.get())
-                .add(PoItems.ROUNDWORM.get());
+                .add(PoItems.ROUNDWORM.get())
+                .add(PoItems.SLUG.get());
         tag(Tags.Items.FOODS_COOKED_MEAT)
                 .add(PoItems.BAKED_MAGGOTS.get());
 

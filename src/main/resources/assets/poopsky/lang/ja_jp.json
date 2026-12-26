@@ -87,7 +87,7 @@
   "gui.gamingconsole.won": "勝利！",
   "gui.gamingconsole.died": "敗北！",
   "gui.gamingconsole.next": "次へ",
-  "gui.gamingconsole.token_points": "トークン点",
+  "gui.gamingconsole.token_points": "報酬ポイント",
   "gui.gamingconsole.pop_sweep.reveal": "[%s]で開く",
   "gui.gamingconsole.pop_sweep.flag": "[%s]で旗を立てる",
   "gui.gamingconsole.blocktris.botton_1": "[%s]で落下",

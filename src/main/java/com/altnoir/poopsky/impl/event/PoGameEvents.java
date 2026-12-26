@@ -91,7 +91,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.*;
 
 public class PoGameEvents {
-    private static final Map<ResourceKey<Level>, Set<BlockPos>> OVERCLOCK_RESYNCS = new HashMap<>();
+    private static Map<ResourceKey<Level>, Set<BlockPos>> OVERCLOCK_RESYNCS = new HashMap<>();
 
     public static void registerGame(IEventBus gameEventBus) {
         gameEventBus.addListener(PoGameEvents::onItemCrafted);
@@ -521,18 +521,18 @@ public class PoGameEvents {
 
     private static void resyncBoundaryOverclocks(MinecraftServer server) {
         if (OVERCLOCK_RESYNCS.isEmpty()) return;
-        var iterator = OVERCLOCK_RESYNCS.entrySet().iterator();
-        while (iterator.hasNext()) {
-            var entry = iterator.next();
+        var pending = OVERCLOCK_RESYNCS;
+        OVERCLOCK_RESYNCS = new HashMap<>();
+        for (var entry : pending.entrySet()) {
             ServerLevel level = server.getLevel(entry.getKey());
             if (level != null) {
                 for (BlockPos target : entry.getValue()) {
-                    if (level.hasChunkAt(target) && level.getBlockEntity(target) instanceof Overclockable machine) {
+                    LevelChunk chunk = level.getChunkSource().getChunkNow(target.getX() >> 4, target.getZ() >> 4);
+                    if (chunk != null && chunk.getBlockEntity(target) instanceof Overclockable machine) {
                         machine.getOverclockState().refresh(level, target);
                     }
                 }
             }
-            iterator.remove();
         }
     }
 

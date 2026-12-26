@@ -19,7 +19,7 @@
     {
       "type": "patchouli:text",
       "title": "Lightning Snail",
-      "text": "A lightning strike leaves a snail crackling with energy.$(br2)Ordinary snails drop Slugs. Charged snails drop $(thing)Power Slugs$(). To speed up your machines, see the $(l:poopsky:automation/overclock_unit)Overclock Unit$()."
+      "text": "A lightning strike leaves a snail crackling with energy.$(br2)Ordinary snails drop Slugs. Charged snails drop $(thing)Power Slugs$(). Slugs are edible raw, though they may make you queasy. To speed up your machines, see the $(l:poopsky:automation/overclock_unit)Overclock Unit$()."
     },
     {
       "type": "patchouli:relations",

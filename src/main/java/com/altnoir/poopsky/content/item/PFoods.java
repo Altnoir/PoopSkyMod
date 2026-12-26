@@ -49,6 +49,10 @@ public class PFoods {
             .build();
     public static final FoodProperties BAKED_MAGGOTS = new Builder()
             .nutrition(1).saturationModifier(0.8F).fast().build();
+    public static final FoodProperties SLUG = new Builder()
+            .nutrition(1).saturationModifier(0.4F).fast()
+            .effect(() -> new MobEffectInstance(MobEffects.NAUSEA, 200), 0.5F)
+            .build();
     public static final FoodProperties SAPLING_BALL = new Builder()
             .nutrition(2)
             .saturationModifier(0.2F)

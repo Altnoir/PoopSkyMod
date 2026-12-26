@@ -87,7 +87,7 @@
   "gui.gamingconsole.won": "Вы победили!",
   "gui.gamingconsole.died": "Вы проиграли!",
   "gui.gamingconsole.next": "Далее",
-  "gui.gamingconsole.token_points": "Очки жетонов",
+  "gui.gamingconsole.token_points": "Очки наград",
   "gui.gamingconsole.pop_sweep.reveal": "[%s] Открыть",
   "gui.gamingconsole.pop_sweep.flag": "[%s] Флаг",
   "gui.gamingconsole.blocktris.botton_1": "Нажмите [%s], чтобы опустить",

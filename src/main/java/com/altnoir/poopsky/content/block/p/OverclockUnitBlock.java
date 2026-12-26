@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -40,7 +41,8 @@ public class OverclockUnitBlock extends RotatedPillarBlock implements SimpleWate
 
     private static void adjustNearbyMachines(ServerLevel level, BlockPos pos, int delta) {
         for (BlockPos target : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
-            if (level.hasChunkAt(target) && level.getBlockEntity(target) instanceof Overclockable machine) {
+            LevelChunk chunk = level.getChunkSource().getChunkNow(target.getX() >> 4, target.getZ() >> 4);
+            if (chunk != null && chunk.getBlockEntity(target) instanceof Overclockable machine) {
                 machine.getOverclockState().adjust(delta);
             }
         }

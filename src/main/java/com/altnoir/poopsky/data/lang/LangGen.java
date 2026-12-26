@@ -428,7 +428,7 @@ public final class LangGen {
         provider.add("gui.gamingconsole.won", "You won!");
         provider.add("gui.gamingconsole.died", "You lost!");
         provider.add("gui.gamingconsole.next", "Next");
-        provider.add("gui.gamingconsole.token_points", "Token pts");
+        provider.add("gui.gamingconsole.token_points", "Reward pts");
         provider.add("gui.gamingconsole.pop_sweep.reveal", "Press [%s] to reveal");
         provider.add("gui.gamingconsole.pop_sweep.flag", "Press [%s] to flag");
         provider.add("gui.gamingconsole.blocktris.botton_1", "Press [%s] to fall");
