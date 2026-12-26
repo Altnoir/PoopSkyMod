@@ -87,7 +87,7 @@
   "gui.gamingconsole.won": "你赢了！",
   "gui.gamingconsole.died": "你输了！",
   "gui.gamingconsole.next": "下一个",
-  "gui.gamingconsole.token_points": "代币积分",
+  "gui.gamingconsole.token_points": "奖励积分",
   "gui.gamingconsole.pop_sweep.reveal": "按[%s]揭开",
   "gui.gamingconsole.pop_sweep.flag": "按[%s]插旗",
   "gui.gamingconsole.blocktris.botton_1": "按[%s]下落",

@@ -87,7 +87,7 @@
   "gui.gamingconsole.won": "Du hast gewonnen!",
   "gui.gamingconsole.died": "Du hast verloren!",
   "gui.gamingconsole.next": "Weiter",
-  "gui.gamingconsole.token_points": "Münzpunkte",
+  "gui.gamingconsole.token_points": "Belohnungspunkte",
   "gui.gamingconsole.pop_sweep.reveal": "[%s] Aufdecken",
   "gui.gamingconsole.pop_sweep.flag": "[%s] Markieren",
   "gui.gamingconsole.blocktris.botton_1": "Drücke [%s] zum Fallenlassen",

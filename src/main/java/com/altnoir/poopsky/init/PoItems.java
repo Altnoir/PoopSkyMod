@@ -96,7 +96,7 @@ public class PoItems {
             .item("growing_pellet", props -> new ScalePelletItem(props.food(PFoods.SCALE_PELLET), 0.25))
             .lang("Giant Mushroom")
             .register();
-    public static final ItemEntry<Item> SLUG = registerItem("slug", Item::new);
+    public static final ItemEntry<SimpleFeedableItem> SLUG = registerFood("slug", PFoods.SLUG);
     public static final ItemEntry<Item> POWER_SLUG = registerItem("power_slug", Item::new);
     public static final ItemEntry<SnailShellItem> SNAIL_SHELL = registerSnailShell("snail_shell", "yellow");
     public static final ItemEntry<SnailShellItem> RED_SNAIL_SHELL = registerSnailShell("red_snail_shell", "red");

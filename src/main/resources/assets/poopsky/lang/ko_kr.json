@@ -87,7 +87,7 @@
   "gui.gamingconsole.won": "승리!",
   "gui.gamingconsole.died": "패배!",
   "gui.gamingconsole.next": "다음",
-  "gui.gamingconsole.token_points": "토큰 점수",
+  "gui.gamingconsole.token_points": "보상 점수",
   "gui.gamingconsole.pop_sweep.reveal": "[%s] 키로 열기",
   "gui.gamingconsole.pop_sweep.flag": "[%s] 키로 깃발 꽂기",
   "gui.gamingconsole.blocktris.botton_1": "[%s] 키로 내리기",

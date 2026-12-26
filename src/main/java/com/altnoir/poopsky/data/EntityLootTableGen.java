@@ -72,6 +72,9 @@ public final class EntityLootTableGen {
                         .add(LootItem.lootTableItem(Items.HEAVY_CORE))
                         .add(LootItem.lootTableItem(Items.NETHER_STAR))
                         .add(LootItem.lootTableItem(Items.SCULK_CATALYST))
+                        .add(LootItem.lootTableItem(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE))
+                        .add(LootItem.lootTableItem(Items.ELYTRA))
+                        .add(LootItem.lootTableItem(Items.HEART_OF_THE_SEA))
                         // Include enchantments such as Swift Sneak whose cost can exceed the ordinary loot range.
                         .add(LootItem.lootTableItem(Items.BOOK)
                                 .apply(new EnchantWithLevelsFunction.Builder(ConstantValue.exactly(100))))));

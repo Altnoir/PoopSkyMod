@@ -87,7 +87,7 @@
   "gui.gamingconsole.won": "Vous avez gagné !",
   "gui.gamingconsole.died": "Vous avez perdu !",
   "gui.gamingconsole.next": "Suivant",
-  "gui.gamingconsole.token_points": "Pts jeton",
+  "gui.gamingconsole.token_points": "Pts récompense",
   "gui.gamingconsole.pop_sweep.reveal": "[%s] Ouvrir",
   "gui.gamingconsole.pop_sweep.flag": "[%s] Drapeau",
   "gui.gamingconsole.blocktris.botton_1": "Appuyez sur [%s] pour descendre",

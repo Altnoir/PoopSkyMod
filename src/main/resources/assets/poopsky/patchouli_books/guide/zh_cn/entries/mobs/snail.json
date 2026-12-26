@@ -19,7 +19,7 @@
     {
       "type": "patchouli:text",
       "title": "闪电蜗牛",
-      "text": "蜗牛挨了一道雷，壳上闪起电光镁。$(br2)普通蜗牛掉落蛞蝓，闪电蜗牛掉落$(thing)能量蛞蝓$()。想给机器提速就去看看$(l:poopsky:automation/overclock_unit)超频单元$()。"
+      "text": "蜗牛挨了一道雷，壳上闪起电光镁。$(br2)普通蜗牛掉落蛞蝓，闪电蜗牛掉落$(thing)能量蛞蝓$()。蛞蝓可以直接食用，但生吃可能会反胃。想给机器提速就去看看$(l:poopsky:automation/overclock_unit)超频单元$()。"
     },
     {
       "type": "patchouli:relations",
