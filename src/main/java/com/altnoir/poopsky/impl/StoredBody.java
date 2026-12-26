@@ -23,6 +23,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
@@ -58,9 +59,9 @@ public final class StoredBody extends SimpleContainer {
         accessories = stats.getListOrEmpty("Accessories");
     }
 
-    public static StoredBody load(CompoundTag tag, HolderLookup.Provider registries) {
-        StoredBody body = new StoredBody(tag.getCompoundOrEmpty("Stats"));
-        ContainerHelper.loadAllItems(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag), body.getItems());
+    public static StoredBody load(ValueInput input) {
+        StoredBody body = new StoredBody(input.read("Stats", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        ContainerHelper.loadAllItems(input, body.getItems());
         return body;
     }
 

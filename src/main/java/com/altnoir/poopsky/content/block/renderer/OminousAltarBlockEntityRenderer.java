@@ -89,7 +89,7 @@ public class OminousAltarBlockEntityRenderer implements BlockEntityRenderer<Omin
         Vector3f camera = new Vector3f((float) (camPos.x - altarPos.getX()),
                 (float) (camPos.y - altarPos.getY()), (float) (camPos.z - altarPos.getZ()));
         for (BlockPos pos : altar.getClientJars()) {
-            if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof GlassJarBlockEntity jar)
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof GlassJarBlockEntity jar)
                     || jar.getTank().isEmpty()) continue;
             int color = GlassJarBlockEntityRenderer.getFluidColor(jar.getTank().getFluid());
             float dx = pos.getX() - altarPos.getX();

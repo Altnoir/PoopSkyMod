@@ -369,7 +369,7 @@ public abstract class AbstractToiletBlock extends BaseEntityBlock {
         for (BlockPos pos : BlockPos.betweenClosed(
                 toiletPos.offset(-SNAIL_URINE_RANGE, -1, -SNAIL_URINE_RANGE),
                 toiletPos.offset(SNAIL_URINE_RANGE, 0, SNAIL_URINE_RANGE))) {
-            if (level.hasChunkAt(pos) && level.getFluidState(pos).getFluidType() == urineType) {
+            if (level.isLoaded(pos) && level.getFluidState(pos).getFluidType() == urineType) {
                 return true;
             }
         }

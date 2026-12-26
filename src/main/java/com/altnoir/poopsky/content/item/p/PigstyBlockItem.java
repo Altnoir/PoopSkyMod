@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.content.block.p.PigstyBlock;
+import com.altnoir.poopsky.content.item.PoItemTooltip;
 import com.altnoir.poopsky.impl.util.ItemStackUtil;
 import com.altnoir.poopsky.init.PoComponents;
 import com.altnoir.poopsky.init.PoSoundEvents;
@@ -26,7 +27,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 
 import java.util.function.Consumer;
 
-public class PigstyBlockItem extends BlockItem {
+public class PigstyBlockItem extends BlockItem implements PoItemTooltip {
     public PigstyBlockItem(Block block, Properties properties) {
         super(block, properties);
     }
@@ -61,8 +62,7 @@ public class PigstyBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, tooltip, flag);
+    public void appendPoopSkyTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         if (stack.has(PoComponents.PIGSTY_PIG)) {
             tooltip.accept(Component.translatable("tooltip.poopsky.pigsty.captured").withStyle(ChatFormatting.GRAY));
         }

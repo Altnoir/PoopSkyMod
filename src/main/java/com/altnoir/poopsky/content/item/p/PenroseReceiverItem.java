@@ -68,7 +68,7 @@ public final class PenroseReceiverItem extends BlockItem {
         }
         for (BlockPos pos : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, 2, 1))) {
             if (!level.isInWorldBounds(pos) || !level.getWorldBorder().isWithinBounds(pos)
-                    || !level.hasChunkAt(pos) || player != null && !level.mayInteract(player, pos)) {
+                    || !level.isLoaded(pos) || player != null && !level.mayInteract(player, pos)) {
                 return false;
             }
             BlockState existing = level.getBlockState(pos);

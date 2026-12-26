@@ -1,10 +1,11 @@
 package com.altnoir.poopsky.content.block.p;
 
-import net.minecraft.core.Direction;
 import com.altnoir.poopsky.client.WormScreen;
 import com.altnoir.poopsky.content.block.entity.AnusBlockEntity;
 import com.altnoir.poopsky.impl.WormNetwork;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -22,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -49,9 +52,9 @@ public final class AnusBlock extends Block implements EntityBlock {
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos support = pos.relative(state.getValue(FACING).getOpposite());
-        if (!level.hasChunkAt(support)) return true;
+        if (level.getChunk(SectionPos.blockToSectionCoord(support.getX()), SectionPos.blockToSectionCoord(support.getZ()), ChunkStatus.FULL, false) == null) return true;
         BlockState base = level.getBlockState(support);
-        return !base.isAir() && !base.liquid() && !base.is(this);
+        return !base.isAir() && !(base.getBlock() instanceof LiquidBlock) && !base.is(this);
     }
 
     @Override

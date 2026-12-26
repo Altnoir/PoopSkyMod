@@ -67,7 +67,7 @@ public class PoopSkyWandItem extends Item {
             if (!vertical) cursor.move(forward);
             cursor.move(0, rise, 0);
             if (!level.isInWorldBounds(cursor) || !level.getWorldBorder().isWithinBounds(cursor)
-                    || !level.hasChunkAt(cursor)) return null;
+                    || !level.isLoaded(cursor)) return null;
 
             BlockState current = level.getBlockState(cursor);
             if (current.canBeReplaced()) {

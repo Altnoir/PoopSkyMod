@@ -4,7 +4,6 @@ import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.impl.util.PoopTntUtil;
 import com.altnoir.poopsky.init.PoEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -195,9 +194,8 @@ public class ExplosiveChickenEntity extends Chicken {
     @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        CompoundTag compound = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        this.ignited = compound.getBooleanOr("ignited", false);
-        this.setFuse(compound.getIntOr("fuse", 0));
+        this.ignited = input.getBooleanOr("ignited", false);
+        this.setFuse(input.getIntOr("fuse", 0));
     }
 
     private class SwellGoal extends Goal {

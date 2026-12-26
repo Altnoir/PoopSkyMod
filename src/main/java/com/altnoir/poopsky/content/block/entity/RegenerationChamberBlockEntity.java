@@ -11,7 +11,6 @@ import com.altnoir.poopsky.impl.network.ChamberViewPayload;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoComponents;
 import com.altnoir.poopsky.init.PoItems;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
@@ -251,25 +250,23 @@ public class RegenerationChamberBlockEntity extends BlockEntity implements Energ
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
-        owner = tag.read("Owner", UUIDUtil.CODEC).isPresent() ? tag.read("Owner", UUIDUtil.CODEC).orElseThrow() : null;
-        name = tag.getStringOr("Name", "");
-        cloneId = tag.read("Clone", UUIDUtil.CODEC).isPresent() ? tag.read("Clone", UUIDUtil.CODEC).orElseThrow() : null;
+        owner = input.read("Owner", UUIDUtil.CODEC).isPresent() ? input.read("Owner", UUIDUtil.CODEC).orElseThrow() : null;
+        name = input.getStringOr("Name", "");
+        cloneId = input.read("Clone", UUIDUtil.CODEC).isPresent() ? input.read("Clone", UUIDUtil.CODEC).orElseThrow() : null;
         body = null;
-        appearance = tag.getCompoundOrEmpty("Equipment");
-        if (cloneId != null && !tag.contains("Equipment")) {
-            attach(StoredBody.load(tag.getCompoundOrEmpty("Body"), registries));
+        appearance = input.read("Equipment", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        if (cloneId != null && !input.keySet().contains("Equipment")) {
+            attach(StoredBody.load(input.childOrEmpty("Body")));
         }
         legacyPoop = 0;
-        required = tag.getIntOr("RequiredFE", 0);
+        required = input.getIntOr("RequiredFE", 0);
         if (required <= 0 && cloneId == null) {
             owner = null;
             name = "";
-            legacyPoop = Math.clamp(tag.getIntOr("Amount", 0), 0, 88);
+            legacyPoop = Math.clamp(input.getIntOr("Amount", 0), 0, 88);
         }
         if (cloneId != null && required <= 0) required = 1;
-        energy = cloneId != null ? required : Math.clamp(tag.getIntOr("Energy", 0), 0, required);
+        energy = cloneId != null ? required : Math.clamp(input.getIntOr("Energy", 0), 0, required);
     }
 
     @Override

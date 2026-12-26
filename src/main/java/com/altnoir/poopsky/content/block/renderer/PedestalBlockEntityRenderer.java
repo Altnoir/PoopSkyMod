@@ -1,21 +1,20 @@
 package com.altnoir.poopsky.content.block.renderer;
 
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.altnoir.poopsky.client.renderer.FloatingItemRenderer;
 import com.altnoir.poopsky.content.block.AltarRitualAnimation;
 import com.altnoir.poopsky.content.block.entity.OminousAltarBlockEntity;
 import com.altnoir.poopsky.content.block.entity.PedestalBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -50,7 +49,7 @@ public class PedestalBlockEntityRenderer implements BlockEntityRenderer<Pedestal
         Vec3 position = new Vec3(0.5D, AltarRitualAnimation.pedestalItemY(time), 0.5D);
         for (BlockPos offset : OminousAltarBlockEntity.PEDESTAL_OFFSETS) {
             BlockPos pos = pedestal.getBlockPos().offset(offset);
-            if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof OminousAltarBlockEntity altar
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof OminousAltarBlockEntity altar
                     && altar.getClientProgress() > 0 && altar.isClientPedestal(pedestal.getBlockPos())) {
                 position = AltarRitualAnimation.orbitPosition(pedestal.getBlockPos().subtract(pos), time,
                         altar.getClientProgress(partialTick)).add(offset.getX(), 0, offset.getZ());

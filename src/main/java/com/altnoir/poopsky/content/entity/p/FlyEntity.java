@@ -1,10 +1,5 @@
 package com.altnoir.poopsky.content.entity.p;
 
-import net.minecraft.resources.Identifier;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.client.sound.FlyBuzzSoundWrapper;
 import com.altnoir.poopsky.content.block.p.ShitBlock;
 import com.altnoir.poopsky.impl.PoTags;
@@ -13,9 +8,13 @@ import com.altnoir.poopsky.init.PoEntityType;
 import com.altnoir.poopsky.init.PoItems;
 import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -41,7 +40,6 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -389,13 +387,12 @@ public class FlyEntity extends Animal implements FlyingAnimal, ItemSteerable {
     @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        CompoundTag compound = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
         if (input.getBooleanOr("Saddle", false) && !isSaddled()) {
             setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
         }
-        this.setColor(DyeColor.byId(compound.getIntOr("Color", DyeColor.WHITE.getId())));
-        if (compound.contains("EggLayTime")) {
-            this.eggTime = compound.getIntOr("EggLayTime", this.eggTime);
+        this.setColor(DyeColor.byId(input.getIntOr("Color", DyeColor.WHITE.getId())));
+        if (input.keySet().contains("EggLayTime")) {
+            this.eggTime = input.getIntOr("EggLayTime", this.eggTime);
         }
     }
 

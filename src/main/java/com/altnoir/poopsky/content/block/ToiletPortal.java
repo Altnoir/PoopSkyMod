@@ -62,7 +62,7 @@ public final class ToiletPortal {
     public static boolean matches(ServerLevel level, BlockPos center, Direction facing, boolean active) {
         for (Part part : PARTS) {
             BlockPos pos = part.position(center, facing);
-            if (!level.hasChunkAt(pos)) return false;
+            if (!level.isLoaded(pos)) return false;
             BlockState state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof HardToiletBlock)
                     || state.getValue(FACING) != facing
@@ -75,7 +75,7 @@ public final class ToiletPortal {
     }
 
     public static boolean activate(ServerLevel level, BlockPos center, Predicate<BlockPos> canReplace) {
-        if (!level.hasChunkAt(center)) return false;
+        if (!level.isLoaded(center)) return false;
         BlockState state = level.getBlockState(center);
         if (!(state.getBlock() instanceof HardToiletBlock)) return false;
         Direction facing = state.getValue(FACING);

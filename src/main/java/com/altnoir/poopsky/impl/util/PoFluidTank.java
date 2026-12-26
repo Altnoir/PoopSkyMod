@@ -3,7 +3,6 @@ package com.altnoir.poopsky.impl.util;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -60,20 +59,12 @@ public class PoFluidTank extends FluidStacksResourceHandler {
         return getResource(0).isEmpty();
     }
 
-    public FluidStack drain(int amount, FluidAction action) {
-        return drain(getResource(0), amount, action);
-    }
-
-    public FluidStack drain(FluidStack stack, FluidAction action) {
-        return drain(FluidResource.of(stack), stack.getAmount(), action);
-    }
-
-    private FluidStack drain(FluidResource resource, int amount, FluidAction action) {
-        if (resource.isEmpty() || amount <= 0) return FluidStack.EMPTY;
+    public int drain(FluidResource resource, int amount) {
+        if (resource.isEmpty() || amount <= 0) return 0;
         try (var transaction = Transaction.openRoot()) {
             int transferred = extract(0, resource, amount, transaction);
-            if (action.execute()) transaction.commit();
-            return resource.toStack(transferred);
+            transaction.commit();
+            return transferred;
         }
     }
 

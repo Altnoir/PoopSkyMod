@@ -12,7 +12,7 @@ public class DeathBlightEffect extends MobEffect {
 
     @Override
     public boolean applyEffectTick(ServerLevel level, LivingEntity livingEntity, int amplifier) {
-        livingEntity.hurt(livingEntity.damageSources().wither(), 2.0F + amplifier);
+        livingEntity.hurtServer(level, livingEntity.damageSources().wither(), 2.0F + amplifier);
         return true;
     }
 

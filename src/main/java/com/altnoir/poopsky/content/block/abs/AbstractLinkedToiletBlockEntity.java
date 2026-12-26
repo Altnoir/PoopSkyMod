@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.storage.ValueInput;
 
 public abstract class AbstractLinkedToiletBlockEntity extends BlockEntity {
     private BlockPos linkedPos;
@@ -66,10 +67,10 @@ public abstract class AbstractLinkedToiletBlockEntity extends BlockEntity {
         }
     }
 
-    protected void loadLinkedData(CompoundTag tag) {
-        if (tag.contains("LinkedPos")) {
-            this.linkedPos = BlockPos.of(tag.getLongOr("LinkedPos", 0L));
-            this.linkedDim = tag.getStringOr("LinkedDim", "");
+    protected void loadLinkedData(ValueInput input) {
+        if (input.getLong("LinkedPos").isPresent()) {
+            this.linkedPos = BlockPos.of(input.getLongOr("LinkedPos", 0L));
+            this.linkedDim = input.getStringOr("LinkedDim", "");
         }
     }
 }

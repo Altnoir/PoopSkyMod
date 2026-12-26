@@ -1,8 +1,8 @@
 package com.altnoir.poopsky.content.recipe;
 
-import com.altnoir.poopsky.impl.PoAdvancements;
 import com.altnoir.poopsky.content.block.ToiletPortal;
 import com.altnoir.poopsky.content.block.p.HardToiletBlock;
+import com.altnoir.poopsky.impl.PoAdvancements;
 import com.altnoir.poopsky.init.PoRecipes;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
@@ -11,8 +11,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -81,7 +79,7 @@ public record AnalPressingRecipe(Ingredient input, Conversion conversion) implem
                     case Y -> centerPos.offset(u, 0, v);
                     case Z -> centerPos.offset(u, v, 0);
                 };
-                if (level.isInWorldBounds(targetPos) && level.hasChunkAt(targetPos)
+                if (level.isInWorldBounds(targetPos) && level.isLoaded(targetPos)
                         && level.getBlockState(targetPos).is(blocks.replaceTarget()) && canReplace.test(targetPos)) {
                     changed |= level.setBlockAndUpdate(targetPos, result);
                 }

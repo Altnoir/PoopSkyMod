@@ -6,13 +6,13 @@ import com.altnoir.poopsky.content.block.p.CompooperBlock;
 import com.altnoir.poopsky.content.recipe.PCompooperRecipes;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoFluids;
-import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -37,9 +37,11 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractCompooperBlock extends Block {
@@ -171,84 +173,99 @@ public abstract class AbstractCompooperBlock extends Block {
         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(newState));
     }
 
-    public static @Nullable IFluidHandler bucketFluidHandler(Level level, BlockPos pos) {
+    public static @Nullable ResourceHandler<FluidResource> bucketFluidHandler(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof AbstractCompooperBlock) || state.is(PoBlocks.POWDER_SNOW_COMPOOPER.get())) {
             return null;
         }
-        return new IFluidHandler() {
-            @Override
-            public int getTanks() {
-                return 1;
-            }
+        return new BucketFluidHandler(level, pos.immutable());
+    }
 
-            @Override
-            public FluidStack getFluidInTank(int tank) {
-                BlockState state = level.getBlockState(pos);
-                if (!state.hasProperty(LEVEL) || state.getValue(LEVEL) != MAX_LEVEL) {
-                    return FluidStack.EMPTY;
-                }
-                if (state.is(PoBlocks.WATER_COMPOOPER.get())) {
-                    return new FluidStack(Fluids.WATER, FluidType.BUCKET_VOLUME);
-                }
-                if (state.is(PoBlocks.LAVA_COMPOOPER.get())) {
-                    return new FluidStack(Fluids.LAVA, FluidType.BUCKET_VOLUME);
-                }
-                if (state.is(PoBlocks.URINE_COMPOOPER.get())) {
-                    return new FluidStack(PoFluids.URINE.get(), FluidType.BUCKET_VOLUME);
-                }
-                return FluidStack.EMPTY;
-            }
+    private static final class BucketFluidHandler extends SnapshotJournal<@Nullable BlockState> implements ResourceHandler<FluidResource> {
+        private final Level level;
+        private final BlockPos pos;
+        private @Nullable BlockState pendingState;
 
-            @Override
-            public int getTankCapacity(int tank) {
-                return FluidType.BUCKET_VOLUME;
-            }
+        private BucketFluidHandler(Level level, BlockPos pos) {
+            this.level = level;
+            this.pos = pos;
+        }
 
-            @Override
-            public boolean isFluidValid(int tank, FluidStack stack) {
-                return stack.getComponents().isEmpty()
-                        && (stack.is(Fluids.WATER) || stack.is(Fluids.LAVA) || stack.is(PoFluids.URINE.get()));
-            }
+        private BlockState state() {
+            return pendingState != null ? pendingState : level.getBlockState(pos);
+        }
 
-            @Override
-            public int fill(FluidStack resource, FluidAction action) {
-                BlockState state = level.getBlockState(pos);
-                if (resource.getAmount() < FluidType.BUCKET_VOLUME || !isFluidValid(0, resource)
-                        || !state.is(PoBlocks.COMPOOPER.get()) || state.getValue(CompooperBlock.POOP_LEVEL) != MIN_LEVEL) {
-                    return 0;
-                }
-                if (action.execute()) {
-                    Block filled = resource.is(Fluids.WATER) ? PoBlocks.WATER_COMPOOPER.get()
-                            : resource.is(Fluids.LAVA) ? PoBlocks.LAVA_COMPOOPER.get() : PoBlocks.URINE_COMPOOPER.get();
-                    if (!level.setBlockAndUpdate(pos, filled.defaultBlockState().setValue(LEVEL, MAX_LEVEL))) {
-                        return 0;
-                    }
-                }
-                return FluidType.BUCKET_VOLUME;
-            }
+        @Override
+        public int size() {
+            return 1;
+        }
 
-            @Override
-            public FluidStack drain(FluidStack resource, FluidAction action) {
-                if (!FluidStack.isSameFluidSameComponents(getFluidInTank(0), resource)) {
-                    return FluidStack.EMPTY;
-                }
-                return drain(resource.getAmount(), action);
-            }
+        @Override
+        public FluidResource getResource(int index) {
+            BlockState state = state();
+            if (!state.hasProperty(LEVEL) || state.getValue(LEVEL) != MAX_LEVEL) return FluidResource.EMPTY;
+            if (state.is(PoBlocks.WATER_COMPOOPER.get())) return FluidResource.of(Fluids.WATER);
+            if (state.is(PoBlocks.LAVA_COMPOOPER.get())) return FluidResource.of(Fluids.LAVA);
+            if (state.is(PoBlocks.URINE_COMPOOPER.get())) return FluidResource.of(PoFluids.URINE.get());
+            return FluidResource.EMPTY;
+        }
 
-            @Override
-            public FluidStack drain(int amount, FluidAction action) {
-                if (amount < FluidType.BUCKET_VOLUME) {
-                    return FluidStack.EMPTY;
-                }
-                FluidStack contents = getFluidInTank(0);
-                if (!contents.isEmpty() && action.execute()
-                        && !level.setBlockAndUpdate(pos, PoBlocks.COMPOOPER.get().defaultBlockState())) {
-                    return FluidStack.EMPTY;
-                }
-                return contents;
+        @Override
+        public long getAmountAsLong(int index) {
+            return getResource(index).isEmpty() ? 0 : FluidType.BUCKET_VOLUME;
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, FluidResource resource) {
+            return resource.isEmpty() || isValid(index, resource) ? FluidType.BUCKET_VOLUME : 0;
+        }
+
+        @Override
+        public boolean isValid(int index, FluidResource resource) {
+            var fluid = resource.getFluid();
+            return resource.getComponents().isEmpty()
+                    && (fluid == Fluids.WATER || fluid == Fluids.LAVA || fluid == PoFluids.URINE.get());
+        }
+
+        @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            BlockState state = state();
+            if (amount < FluidType.BUCKET_VOLUME || !isValid(index, resource)
+                    || !state.is(PoBlocks.COMPOOPER.get()) || state.getValue(CompooperBlock.POOP_LEVEL) != MIN_LEVEL) {
+                return 0;
             }
-        };
+            var fluid = resource.getFluid();
+            Block filled = fluid == Fluids.WATER ? PoBlocks.WATER_COMPOOPER.get()
+                    : fluid == Fluids.LAVA ? PoBlocks.LAVA_COMPOOPER.get() : PoBlocks.URINE_COMPOOPER.get();
+            updateSnapshots(transaction);
+            pendingState = filled.defaultBlockState().setValue(LEVEL, MAX_LEVEL);
+            return FluidType.BUCKET_VOLUME;
+        }
+
+        @Override
+        public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            if (amount < FluidType.BUCKET_VOLUME || resource.isEmpty() || !resource.equals(getResource(index))) return 0;
+            updateSnapshots(transaction);
+            pendingState = PoBlocks.COMPOOPER.get().defaultBlockState();
+            return FluidType.BUCKET_VOLUME;
+        }
+
+        @Override
+        protected @Nullable BlockState createSnapshot() {
+            return pendingState;
+        }
+
+        @Override
+        protected void revertToSnapshot(@Nullable BlockState snapshot) {
+            pendingState = snapshot;
+        }
+
+        @Override
+        protected void onRootCommit(@Nullable BlockState originalState) {
+            BlockState next = pendingState;
+            pendingState = null;
+            if (next != null) level.setBlockAndUpdate(pos, next);
+        }
     }
 
     protected void catalyst(ItemEntity itemEntity, BlockState state, Level level, BlockPos pos, int count, ItemStack result, ItemStack input) {

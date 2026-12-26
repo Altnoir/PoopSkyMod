@@ -4,7 +4,6 @@ import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoParticles;
 import com.altnoir.poopsky.init.PoSoundEvents;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -19,7 +18,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -29,7 +27,6 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
@@ -88,13 +85,10 @@ public class DungBeetleEntity extends PathfinderMob {
         builder.define(EPIC_LOOT, false);
     }
 
-    @Override
-    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
-                                                  @Nullable SpawnGroupData spawnData) {
+    public void randomizeSpawnVariant() {
         Variant variant = Variant.VALUES[this.getRandom().nextInt(Variant.VALUES.length)];
         this.entityData.set(VARIANT, variant.getSerializedName());
         this.entityData.set(EPIC_LOOT, this.getRandom().nextInt(10) == 0);
-        return super.finalizeSpawn(level, difficulty, reason, spawnData);
     }
 
     public Variant getVariant() {
@@ -122,9 +116,8 @@ public class DungBeetleEntity extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        this.entityData.set(VARIANT, Variant.byName(tag.getStringOr("Variant", "")).getSerializedName());
-        this.entityData.set(EPIC_LOOT, LootTier.EPIC.getSerializedName().equals(tag.getStringOr("LootTier", "")));
+        this.entityData.set(VARIANT, Variant.byName(input.getStringOr("Variant", "")).getSerializedName());
+        this.entityData.set(EPIC_LOOT, LootTier.EPIC.getSerializedName().equals(input.getStringOr("LootTier", "")));
     }
 
     @Override

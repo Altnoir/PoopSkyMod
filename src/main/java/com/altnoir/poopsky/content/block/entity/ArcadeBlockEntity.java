@@ -9,6 +9,7 @@ import com.altnoir.poopsky.game.ServerGame;
 import com.altnoir.poopsky.game.operation.ServerTouhouGame;
 import com.altnoir.poopsky.impl.network.ArcadeGameSnapshotPacket;
 import com.altnoir.poopsky.impl.util.DispenseUtil;
+import com.altnoir.poopsky.impl.util.PoItemStorage;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoItems;
 import com.altnoir.poopsky.init.PoSoundEvents;
@@ -40,7 +41,6 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -55,9 +55,9 @@ public class ArcadeBlockEntity extends BlockEntity {
     private static final int DEBUG_CHECK_INTERVAL = 20;
     private static final AtomicLong CARTRIDGE_SESSIONS = new AtomicLong();
 
-    private final ItemStackHandler inventory = new ItemStackHandler(1) {
+    private final PoItemStorage inventory = new PoItemStorage(1) {
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onContentsChanged(int slot, ItemStack previous) {
             if (level != null && !level.isClientSide()) {
                 refreshSession();
                 updateGameState();

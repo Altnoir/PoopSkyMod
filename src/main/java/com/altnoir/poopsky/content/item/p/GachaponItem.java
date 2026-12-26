@@ -2,6 +2,7 @@ package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.abysslib.AbyssLib;
 import com.altnoir.poopsky.content.entity.p.GachaponEntity;
+import com.altnoir.poopsky.content.item.PoItemTooltip;
 import com.altnoir.poopsky.init.PoComponents;
 import com.altnoir.poopsky.init.PoItems;
 import com.altnoir.poopsky.init.PoSoundEvents;
@@ -31,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class GachaponItem extends Item implements ProjectileItem {
+public class GachaponItem extends Item implements ProjectileItem , PoItemTooltip {
     public static final String PINK = "pink";
     public static final String RED = "red";
     public static final String YELLOW = "yellow";
@@ -106,9 +107,8 @@ public class GachaponItem extends Item implements ProjectileItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+    public void appendPoopSkyTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, display, tooltip, tooltipFlag);
         String mobId = getMobId(stack);
         if (mobId != null && !mobId.isBlank()) {
             Identifier id = AbyssLib.tryParse(mobId);

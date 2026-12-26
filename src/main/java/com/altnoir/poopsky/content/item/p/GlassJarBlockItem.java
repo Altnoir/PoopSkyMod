@@ -3,6 +3,7 @@ package com.altnoir.poopsky.content.item.p;
 import com.altnoir.poopsky.content.block.abs.AbstractCompooperBlock;
 import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.content.block.entity.GlassJarBlockEntity;
+import com.altnoir.poopsky.content.item.PoItemTooltip;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.ChatFormatting;
@@ -39,17 +40,20 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 
-public class GlassJarBlockItem extends BlockItem {
+public class GlassJarBlockItem extends BlockItem implements PoItemTooltip {
     public GlassJarBlockItem(Block block, Properties properties) {
         super(block, properties);
     }
@@ -114,7 +118,7 @@ public class GlassJarBlockItem extends BlockItem {
 
     private static CompoundTag getStoredFluidTag(ItemStack stack) {
         return stack.get(DataComponents.BLOCK_ENTITY_DATA) == null ? new CompoundTag()
-                : stack.get(DataComponents.BLOCK_ENTITY_DATA).getUnsafe().getCompoundOrEmpty("tank");
+                : stack.get(DataComponents.BLOCK_ENTITY_DATA).copyTagWithoutId().getCompoundOrEmpty("tank");
     }
 
     @Override
@@ -136,8 +140,10 @@ public class GlassJarBlockItem extends BlockItem {
             BlockPos pos = context.getClickedPos();
             Direction face = context.getClickedFace();
             if (level.getBlockState(pos).getBlock() instanceof AbstractToiletBlock) return InteractionResult.PASS;
-            var handler = FluidUtil.getFluidHandler(level, pos, face)
-                    .orElseGet(() -> AbstractCompooperBlock.bucketFluidHandler(level, pos));
+            var handler = level.getCapability(Capabilities.Fluid.BLOCK, pos, face);
+            if (handler == null) {
+                handler = AbstractCompooperBlock.bucketFluidHandler(level, pos);
+            }
             if (handler == null) {
                 return InteractionResult.PASS;
             }
@@ -180,7 +186,7 @@ public class GlassJarBlockItem extends BlockItem {
     }
 
     private InteractionResult pickUpFromContainer(Level level, Player player, InteractionHand hand,
-                                                                   ItemStack stack, BlockPos pos, IFluidHandler handler) {
+                                                                   ItemStack stack, BlockPos pos, ResourceHandler<FluidResource> handler) {
         var registries = level.registryAccess();
         FluidStack stored = getStoredFluid(stack, registries);
         int amount = Math.min(FluidType.BUCKET_VOLUME, GlassJarBlockEntity.CAPACITY - stored.getAmount());
@@ -191,20 +197,21 @@ public class GlassJarBlockItem extends BlockItem {
             return InteractionResult.SUCCESS;
         }
 
-        var jar = new FluidTank(GlassJarBlockEntity.CAPACITY);
-        jar.setFluid(stored.copy());
-        FluidStack pickedUp = stored.isEmpty()
-                ? FluidUtil.tryFluidTransfer(jar, handler, amount, true)
-                : FluidUtil.tryFluidTransfer(jar, handler, stored.copyWithAmount(amount), true);
-        if (pickedUp.isEmpty()) {
+        var jar = new FluidStacksResourceHandler(1, GlassJarBlockEntity.CAPACITY);
+        if (!stored.isEmpty()) {
+            jar.set(0, FluidResource.of(stored), stored.getAmount());
+        }
+        var moved = ResourceHandlerUtil.moveFirst(handler, jar, resource -> stored.isEmpty() || resource.matches(stored), amount, null);
+        if (moved == null) {
             return InteractionResult.FAIL;
         }
+        var pickedUp = moved.resource().toStack(moved.amount());
         var sound = pickedUp.getFluidType().getSound(player, level, pos, SoundActions.BUCKET_FILL);
         if (sound == null) {
             sound = pickedUp.is(FluidTags.LAVA) ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL;
         }
         playPickupSound(level, player, pos, sound);
-        return InteractionResult.CONSUME.heldItemTransformedTo(storePickup(stack, player, hand, stored, jar.getFluid(), registries));
+        return InteractionResult.CONSUME.heldItemTransformedTo(storePickup(stack, player, hand, stored, FluidUtil.getStack(jar, 0), registries));
     }
 
     private InteractionResult pickUpFluid(Level level, Player player, InteractionHand hand,
@@ -238,8 +245,7 @@ public class GlassJarBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, tooltip, flag);
+    public void appendPoopSkyTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         HolderLookup.Provider registries = context.registries();
         if (registries == null) {
             registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);

@@ -1,19 +1,19 @@
 package com.altnoir.poopsky.impl;
 
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.saveddata.SavedDataType;
-import net.minecraft.core.UUIDUtil;
 import com.altnoir.poopsky.content.block.PenroseReceiverPart;
 import com.altnoir.poopsky.content.block.entity.PenroseReceiverBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import java.util.HashMap;
@@ -58,7 +58,7 @@ public final class PenroseReceiverCleanup extends SavedData {
     }
 
     private static boolean removePart(ServerLevel level, BlockPos pos, UUID structure) {
-        if (!level.hasChunkAt(pos)) {
+        if (!level.isLoaded(pos)) {
             return false;
         }
         if (!(level.getBlockEntity(pos) instanceof PenroseReceiverBlockEntity part)

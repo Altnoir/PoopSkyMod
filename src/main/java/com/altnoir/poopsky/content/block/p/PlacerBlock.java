@@ -16,7 +16,6 @@ import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
-import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -40,6 +39,8 @@ import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -98,7 +99,8 @@ public class PlacerBlock extends AbsDirEntityBlock {
             ItemStack itemstack = blockEntity.getItem(i);
             if (!itemstack.isEmpty()) {
                 Direction direction = state.getValue(FACING);
-                Container container = HopperBlockEntity.getContainerAt(level, pos.relative(direction));
+                var target = HopperBlockEntity.getContainerOrHandlerAt(level, pos.relative(direction), direction.getOpposite());
+                var container = target.container();
 
                 if (container != null) {
                     ItemStack itemstack1 = HopperBlockEntity.addItem(blockEntity, container, itemstack.copyWithCount(1), direction.getOpposite());
@@ -109,6 +111,13 @@ public class PlacerBlock extends AbsDirEntityBlock {
                         itemstack1 = itemstack.copy();
                     }
                     blockEntity.setItem(i, itemstack1);
+                } else if (target.itemHandler() != null) {
+                    try (var transaction = Transaction.openRoot()) {
+                        if (target.itemHandler().insert(ItemResource.of(itemstack), 1, transaction) == 1) {
+                            transaction.commit();
+                            blockEntity.setItem(i, itemstack.copyWithCount(itemstack.getCount() - 1));
+                        }
+                    }
                 } else if (itemstack.getItem() instanceof BlockItem blockItem) {
                     BlockPos targetPos = pos.relative(direction);
                     BlockState targetState = level.getBlockState(targetPos);

@@ -16,8 +16,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -49,7 +49,7 @@ public class DragonFruitWandItem extends Item {
                     case Y -> center.offset(u, 0, v);
                     case Z -> center.offset(u, v, 0);
                 };
-                if (level.isInWorldBounds(target) && level.hasChunkAt(target)
+                if (level.isInWorldBounds(target) && level.isLoaded(target)
                         && level.getWorldBorder().isWithinBounds(target) && level.mayInteract(player, target)
                         && player.isWithinBlockInteractionRange(target, 1.0D)
                         && canMine(stack, level, target, level.getBlockState(target))) {

@@ -28,7 +28,7 @@ public final class SableCompat {
         var bridge = BRIDGE;
         if (bridge == null) return null;
         BiFunction<Object, BlockPos, Vec3> thrust = (structure, pos) -> {
-            if (structure == null || !level.hasChunkAt(pos)) return null;
+            if (structure == null || !level.isLoaded(pos)) return null;
             var state = level.getBlockState(pos);
             if (!state.is(PoTags.Blocks.EMPTY_LOGS) || !state.hasProperty(DirectionalBlock.FACING)) return null;
             var local = state.getValue(DirectionalBlock.FACING).getUnitVec3();
@@ -51,7 +51,7 @@ public final class SableCompat {
         }
         for (var structure : (Iterable<?>) invoke(bridge.getAllIntersecting, bridge.api, level, bounds)) {
             var local = (Vec3) invoke(bridge.transformPositionInverse, invoke(bridge.logicalPose, structure), center);
-            scan.accept(BlockPos.containing(local), pos -> level.hasChunkAt(pos)
+            scan.accept(BlockPos.containing(local), pos -> level.isLoaded(pos)
                     && invoke(bridge.getContaining, bridge.api, level, pos) == structure);
         }
     }

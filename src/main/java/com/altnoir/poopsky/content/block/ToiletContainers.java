@@ -23,9 +23,15 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
 
 import static net.neoforged.neoforge.fluids.FluidType.BUCKET_VOLUME;
@@ -129,17 +135,20 @@ public final class ToiletContainers {
     // Simulate against a detached container, never the live renewable tank.
     @Nullable
     private static Transfer capability(ItemStack held, ToiletFluid current) {
-        ItemStack copy = held.copyWithCount(1);
-        if (FluidUtil.getFluidHandler(copy).isEmpty()) return null;
-        var tank = new FluidTank(BUCKET_VOLUME);
+        var container = new ItemStacksResourceHandler(1);
+        container.set(0, ItemResource.of(held), 1);
+        var handler = ItemAccess.forHandlerIndexStrict(container, 0).getCapability(Capabilities.Fluid.ITEM);
+        if (handler == null) return null;
+
+        var tank = new FluidStacksResourceHandler(1, BUCKET_VOLUME);
         if (current == ToiletFluid.EMPTY) {
-            var result = FluidUtil.tryEmptyContainer(copy, tank, BUCKET_VOLUME, null, true);
-            if (!result.isSuccess() || tank.getFluidAmount() != BUCKET_VOLUME) return pickup(current, ItemStack.EMPTY);
-            return pour(current, contents(tank.getFluid()), result.getResult());
+            int moved = ResourceHandlerUtil.move(handler, tank, resource -> true, BUCKET_VOLUME, null);
+            if (moved != BUCKET_VOLUME) return pickup(current, ItemStack.EMPTY);
+            return pour(current, contents(FluidUtil.getStack(tank, 0)), container.getResource(0).toStack(container.getAmountAsInt(0)));
         }
-        tank.setFluid(new FluidStack(current.fluid(), BUCKET_VOLUME));
-        var result = FluidUtil.tryFillContainer(copy, tank, BUCKET_VOLUME, null, true);
-        return pickup(current, result.isSuccess() ? result.getResult() : ItemStack.EMPTY);
+        tank.set(0, FluidResource.of(current.fluid()), BUCKET_VOLUME);
+        int moved = ResourceHandlerUtil.move(tank, handler, resource -> true, BUCKET_VOLUME, null);
+        return pickup(current, moved > 0 ? container.getResource(0).toStack(container.getAmountAsInt(0)) : ItemStack.EMPTY);
     }
 
     private static ToiletFluid contents(FluidStack fluid) {

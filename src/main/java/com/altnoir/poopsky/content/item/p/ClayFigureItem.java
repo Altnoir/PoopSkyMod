@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.item.p;
 
+import com.altnoir.poopsky.content.item.PoItemTooltip;
 import com.altnoir.poopsky.init.PoComponents;
 import com.altnoir.poopsky.init.PoItems;
 import com.mojang.serialization.Codec;
@@ -21,7 +22,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-public final class ClayFigureItem extends Item {
+public final class ClayFigureItem extends Item implements PoItemTooltip {
     public ClayFigureItem(Properties properties) {
         super(properties);
     }
@@ -39,7 +40,7 @@ public final class ClayFigureItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
+    public void appendPoopSkyTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         Owner owner = stack.get(PoComponents.CLONE_OWNER);
         if (owner != null) lines.accept(Component.translatable("tooltip.poopsky.clay_figure.bound", owner.name()));
     }

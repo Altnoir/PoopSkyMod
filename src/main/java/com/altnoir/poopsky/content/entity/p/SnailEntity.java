@@ -3,7 +3,6 @@ package com.altnoir.poopsky.content.entity.p;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -12,7 +11,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -24,7 +22,6 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -169,11 +166,8 @@ public class SnailEntity extends Animal {
         ));
     }
 
-    @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-                                        EntitySpawnReason reason, @Nullable SpawnGroupData spawnData) {
+    public void randomizeSpawnVariant() {
         this.setColor(Color.byId(this.random.nextInt(COLOR_COUNT)));
-        return super.finalizeSpawn(level, difficulty, reason, spawnData);
     }
 
     public Color getColor() {
@@ -211,9 +205,8 @@ public class SnailEntity extends Animal {
     @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        this.setColor(Color.byId(tag.getIntOr("Color", 0)));
-        this.setPowered(tag.getBooleanOr("powered", false));
+        this.setColor(Color.byId(input.getIntOr("Color", 0)));
+        this.setPowered(input.getBooleanOr("powered", false));
     }
 
     public enum Color {

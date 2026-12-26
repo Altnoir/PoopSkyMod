@@ -45,7 +45,7 @@ public class ChiliVinesPlantBlock extends GrowingPlantBodyBlock implements Bonem
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
         return new ItemStack(PoItems.DRAGON_BREATH_CHILI.get());
     }
 

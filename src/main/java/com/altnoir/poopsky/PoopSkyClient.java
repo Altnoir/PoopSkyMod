@@ -13,6 +13,7 @@ import com.altnoir.poopsky.content.block.renderer.*;
 import com.altnoir.poopsky.content.entity.model.FlyModel;
 import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
 import com.altnoir.poopsky.content.entity.renderer.PoBoatRenderer;
+import com.altnoir.poopsky.content.item.PoItemTooltip;
 import com.altnoir.poopsky.content.item.p.MealPlateItem;
 import com.altnoir.poopsky.content.item.renderer.GlassJarItemRenderer;
 import com.altnoir.poopsky.data.BlockStateGen;
@@ -109,6 +110,7 @@ public class PoopSkyClient {
     }
 
     public static void registerGame(IEventBus modEventBus) {
+        modEventBus.addListener(PoItemTooltip::onTooltip);
         BlackHoleBlockEntity.setClientLoadListener(BlackHoleAmbientSound::track);
         modEventBus.addListener(BlackHoleAmbientSound::onClientTick);
         modEventBus.addListener(EventPriority.LOWEST, RenderLevelStageEvent.AfterSky.class, BlackHoleLens::onRenderLevel);

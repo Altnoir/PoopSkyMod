@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.content.block.p.PoopFarmlandBlock;
+import com.altnoir.poopsky.content.item.PoItemTooltip;
 import com.altnoir.poopsky.init.PoBlocks;
 import com.altnoir.poopsky.init.PoItems;
 import com.altnoir.poopsky.init.PoSoundEvents;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.function.Consumer;
 
-public class JinKeLaItem extends BoneMealItem {
+public class JinKeLaItem extends BoneMealItem implements PoItemTooltip {
     public JinKeLaItem(Properties properties) {
         super(properties);
     }
@@ -126,7 +127,7 @@ public class JinKeLaItem extends BoneMealItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag tooltipFlag) {
+    public void appendPoopSkyTooltip(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag tooltipFlag) {
         consumer.accept(Component.translatable("tooltip.poopsky.jinkela.info"));
     }
 }

@@ -2,9 +2,9 @@ package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.Config;
 import com.altnoir.poopsky.PoopSky;
-import com.altnoir.poopsky.init.PoSoundEvents;
 import com.altnoir.poopsky.impl.network.TimeBellFreezePayload;
 import com.altnoir.poopsky.init.PoEffects;
+import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -16,6 +16,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -116,9 +117,8 @@ public class TimeBellItem extends Item {
     private static void applyFreeze(ServerPlayer player) {
         var abilities = player.getAbilities();
         boolean caster = player.getUUID().equals(owner);
-        PLAYERS.put(player.getUUID(), new SavedState(abilities.mayfly, abilities.flying, player.isNoGravity(), player.position()));
-        abilities.mayfly = caster;
-        abilities.flying = caster;
+        PLAYERS.put(player.getUUID(), new SavedState(abilities.pack().mayFly(), abilities.flying, player.isNoGravity(), player.position()));
+        setFlight(abilities, caster, caster);
         if (!caster) {
             player.getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(FREEZE_SPEED);
             player.setNoGravity(true);
@@ -127,11 +127,16 @@ public class TimeBellItem extends Item {
         player.onUpdateAbilities();
     }
 
+    private static void setFlight(Abilities abilities, boolean mayFly, boolean flying) {
+        var current = abilities.pack();
+        abilities.apply(new Abilities.Packed(current.invulnerable(), flying, mayFly, current.instabuild(),
+                current.mayBuild(), current.flyingSpeed(), current.walkingSpeed()));
+    }
+
     private static void restore(ServerPlayer player) {
         SavedState saved = PLAYERS.remove(player.getUUID());
         if (saved == null) return;
-        player.getAbilities().mayfly = saved.mayFly();
-        player.getAbilities().flying = saved.flying();
+        setFlight(player.getAbilities(), saved.mayFly(), saved.flying());
         player.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(FREEZE_SPEED.id());
         player.setNoGravity(saved.noGravity());
         player.onUpdateAbilities();

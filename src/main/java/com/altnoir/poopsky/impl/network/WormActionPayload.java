@@ -12,8 +12,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import java.util.UUID;
 
@@ -61,10 +61,14 @@ public record WormActionPayload(BlockPos pos, UUID id, int action) implements Cu
                     if (action < 0 || action >= 36 || link.kind == 2) return;
                     var stack = player.getInventory().getItem(action);
                     if (stack.isEmpty()) return;
-                    String key = link.kind == 0 ? BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()
-                            : FluidUtil.getFluidContained(stack)
-                            .map(fluid -> BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString()).orElse("");
-                    if (key.isEmpty()) return;
+                    String key;
+                    if (link.kind == 0) {
+                        key = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+                    } else {
+                        var fluid = FluidUtil.getFirstStackContained(stack);
+                        if (fluid.isEmpty()) return;
+                        key = BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString();
+                    }
                     if (!link.filters.remove(key) && link.filters.size() < 9) link.filters.add(key);
                 }
             }

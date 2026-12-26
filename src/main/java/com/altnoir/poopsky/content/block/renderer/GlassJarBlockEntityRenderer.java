@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
@@ -43,7 +42,7 @@ public class GlassJarBlockEntityRenderer implements BlockEntityRenderer<GlassJar
         int packed = LightCoordsUtil.pack(Math.max(LightCoordsUtil.block(light), fluidLight), LightCoordsUtil.sky(light));
         int color = tint(model, fluid);
         float fill = Mth.clamp((float) fluid.getAmount() / GlassJarBlockEntity.CAPACITY, 0, 1);
-        collector.submitCustomGeometry(poses, RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS),
+        collector.submitCustomGeometry(poses, RenderTypes.entityTranslucent(sprite.atlasLocation()),
                 (pose, out) -> fluidVolume(out, pose, sprite, color, packed, fill));
     }
 

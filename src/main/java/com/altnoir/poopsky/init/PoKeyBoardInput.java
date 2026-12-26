@@ -10,7 +10,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
 public class PoKeyBoardInput {
-    private static final KeyMapping.Category POOPSKY_CATEGORY = KeyMapping.Category.register(PoopSky.loc("poopsky"));
+    private static final KeyMapping.Category POOPSKY_CATEGORY = new KeyMapping.Category(PoopSky.loc("poopsky"));
     public static final KeyMapping USE_PLUG_KEY = new KeyMapping("key.poopsky.use_plug",
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM,
@@ -58,6 +58,7 @@ public class PoKeyBoardInput {
     }
 
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
+        event.registerCategory(POOPSKY_CATEGORY);
         event.register(USE_PLUG_KEY);
         event.register(DISMOUNT_PLUG_KEY);
 

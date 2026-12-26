@@ -5,7 +5,7 @@ import com.altnoir.poopsky.content.block.Meal;
 import com.altnoir.poopsky.impl.util.ItemStackUtil;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoComponents;
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
@@ -75,17 +75,15 @@ public class MealPlateBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
         meal = Meal.EMPTY;
         unreadableMeal = null;
-        var raw = tag.get("Meal");
+        var raw = input.read("Meal", Codec.PASSTHROUGH).orElse(null);
         if (raw == null) return;
-        var result = Meal.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), raw);
+        var result = Meal.CODEC.parse(raw);
         if (result.isSuccess()) {
             meal = result.getOrThrow();
         } else {
-            unreadableMeal = raw.copy();
+            unreadableMeal = raw.convert(NbtOps.INSTANCE).getValue().copy();
             PoopSky.LOGGER.warn("Preserving unreadable meal at {}: {}", worldPosition,
                     result.error().orElseThrow().message());
         }

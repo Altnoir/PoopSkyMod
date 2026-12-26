@@ -5,7 +5,6 @@ import com.altnoir.poopsky.content.block.abs.AbstractLinkedToiletBlockEntity;
 import com.altnoir.poopsky.impl.util.BlockEntityUtil;
 import com.altnoir.poopsky.impl.util.PoItemStorage;
 import com.altnoir.poopsky.init.PoBlockEntityType;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -176,10 +175,8 @@ public class FlushToiletBlockEntity extends AbstractLinkedToiletBlockEntity impl
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
         input.readChild("inventory", itemHandler);
-        loadLinkedData(input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new));
+        loadLinkedData(input);
     }
 
     @Override
@@ -190,7 +187,7 @@ public class FlushToiletBlockEntity extends AbstractLinkedToiletBlockEntity impl
     @Override
     public void handleUpdateTag(ValueInput input) {
         super.handleUpdateTag(input);
-        loadLinkedData(input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new));
+        loadLinkedData(input);
     }
 
     @Override

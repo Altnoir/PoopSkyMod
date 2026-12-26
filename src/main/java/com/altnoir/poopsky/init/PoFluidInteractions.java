@@ -72,10 +72,10 @@ public final class PoFluidInteractions {
     }
 
     public static void solidifyNeighbor(Level level, BlockPos source, BlockPos target) {
-        if (level.isClientSide() || source.distManhattan(target) != 1 || !level.hasChunkAt(target)) return;
+        if (level.isClientSide() || source.distManhattan(target) != 1 || !level.isLoaded(target)) return;
         var state = level.getBlockState(target);
         // Never replace a waterlogged block, tank or toilet with obsidian.
-        if (!(state.getBlock() instanceof LiquidBlock) && !state.liquid()) return;
+        if (!(state.getBlock() instanceof LiquidBlock)) return;
         var fluid = state.getFluidState();
         if (fluid.isEmpty() || isEndMatter(fluid.getType())) return;
         var result = EventHooks.fireFluidPlaceBlockEvent(level, target, source, Blocks.OBSIDIAN.defaultBlockState());

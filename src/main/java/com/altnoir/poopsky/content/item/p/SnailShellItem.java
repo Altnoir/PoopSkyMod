@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.PoopSky;
+import com.altnoir.poopsky.content.item.PoItemTooltip;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoSoundEvents;
 import net.minecraft.ChatFormatting;
@@ -18,7 +19,7 @@ import net.minecraft.world.item.equipment.Equippable;
 
 import java.util.function.Consumer;
 
-public class SnailShellItem extends Item {
+public class SnailShellItem extends Item implements PoItemTooltip {
     private final Identifier texture;
 
     public SnailShellItem(String color, Properties properties) {
@@ -34,8 +35,7 @@ public class SnailShellItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, tooltip, flag);
+    public void appendPoopSkyTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         tooltip.accept(Component.translatable("tooltip.poopsky.equippable", Component.translatable("tooltip.poopsky.equipment_slot.chest")).withStyle(ChatFormatting.GRAY));
     }
 }

@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.item.p;
 
+import com.altnoir.poopsky.content.item.PoItemTooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -8,7 +9,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 
 import java.util.function.Consumer;
 
-public class GameDiskItem extends Item {
+public class GameDiskItem extends Item implements PoItemTooltip {
     private final Component name;
 
     public GameDiskItem(Properties properties, Component name) {
@@ -17,9 +18,8 @@ public class GameDiskItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+    public void appendPoopSkyTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.accept(name);
-        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
     }
 }

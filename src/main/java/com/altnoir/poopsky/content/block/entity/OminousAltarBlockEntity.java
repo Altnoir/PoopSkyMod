@@ -8,7 +8,7 @@ import com.altnoir.poopsky.impl.util.PoItemStorage;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoRecipes;
 import com.altnoir.poopsky.init.PoSoundEvents;
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -34,14 +34,15 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.transfer.RangedResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.stream.LongStream;
 
 public class OminousAltarBlockEntity extends BlockEntity implements Overclockable {
     public static final List<BlockPos> PEDESTAL_OFFSETS = List.of(
@@ -195,7 +196,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         }
         for (BlockPos pedestalPos : clientPedestals) {
             if (level.getRandom().nextDouble() < 0.015D + 0.065D * density
-                    && level.hasChunkAt(pedestalPos)
+                    && level.isLoaded(pedestalPos)
                     && level.getBlockEntity(pedestalPos) instanceof PedestalBlockEntity pedestal
                     && !pedestal.getItem().isEmpty()) {
                 Vec3 position = AltarRitualAnimation.orbitPosition(pedestalPos.subtract(worldPosition), time, getClientProgress(0.5F));
@@ -220,10 +221,10 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
             if (level.getServer().getRecipeManager().byKey(active.id()).orElse(null) != active || !inputsUnchanged()
                     || inputVersion != startInputVersion
                     || participants.entrySet().stream().anyMatch(entry ->
-                    !level.hasChunkAt(entry.getKey()) || level.getBlockEntity(entry.getKey()) != entry.getValue()
+                    !level.isLoaded(entry.getKey()) || level.getBlockEntity(entry.getKey()) != entry.getValue()
                             || entry.getValue().getContentsVersion() != participantVersions.get(entry.getKey()))
                     || !canOutput(active.value().result()) || supplying.entrySet().stream().anyMatch(entry ->
-                    !level.hasChunkAt(entry.getKey()) || level.getBlockEntity(entry.getKey()) != entry.getValue())) {
+                    !level.isLoaded(entry.getKey()) || level.getBlockEntity(entry.getKey()) != entry.getValue())) {
                 cancel();
                 return;
             }
@@ -284,7 +285,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         List<GlassJarBlockEntity> found = new ArrayList<>();
         for (int i = 0; i < 49; i++) {
             BlockPos pos = worldPosition.offset(i / 7 - 3, 0, i % 7 - 3);
-            if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof GlassJarBlockEntity jar
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof GlassJarBlockEntity jar
                     && !jar.getTank().isEmpty()
                     && FluidStack.isSameFluidSameComponents(jar.getTank().getFluid(), required)) {
                 found.add(jar);
@@ -297,7 +298,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
     private List<GlassJarBlockEntity> supplyingJars(FluidStack required) {
         if (required.isEmpty()) return List.of();
         return supplying.entrySet().stream()
-                .filter(entry -> level != null && level.hasChunkAt(entry.getKey())
+                .filter(entry -> level != null && level.isLoaded(entry.getKey())
                         && level.getBlockEntity(entry.getKey()) == entry.getValue())
                 .map(Map.Entry::getValue)
                 .filter(jar -> FluidStack.isSameFluidSameComponents(jar.getTank().getFluid(), required)
@@ -378,7 +379,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         stacks.add(getInput().copy());
         for (BlockPos offset : PEDESTAL_OFFSETS) {
             BlockPos pos = worldPosition.offset(offset);
-            if (!level.hasChunkAt(pos)) return List.of();
+            if (!level.isLoaded(pos)) return List.of();
             if (level.getBlockEntity(pos) instanceof PedestalBlockEntity pedestal)
                 stacks.add(pedestal.getItem().copy());
             else stacks.add(ItemStack.EMPTY);
@@ -386,9 +387,17 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         return stacks;
     }
 
+    private static boolean sameStacks(List<ItemStack> left, List<ItemStack> right) {
+        if (left.size() != right.size()) return false;
+        for (int i = 0; i < left.size(); i++) {
+            if (!ItemStack.matches(left.get(i), right.get(i))) return false;
+        }
+        return true;
+    }
+
     private boolean inputsUnchanged() {
         List<ItemStack> current = currentStacks();
-        return current.size() == snapshot.size() && ItemStack.listMatches(current, snapshot);
+        return sameStacks(current, snapshot);
     }
 
     private void drainFluid(AltarRecipe recipe, List<GlassJarBlockEntity> available) {
@@ -397,15 +406,14 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         rateRemainder %= recipe.duration();
         supplying.clear();
         for (GlassJarBlockEntity jar : available) supplying.put(jar.getBlockPos().immutable(), jar);
+        var resource = FluidResource.of(recipe.fluid());
         for (int i = 0; i < available.size(); i++) {
             GlassJarBlockEntity jar = available.get(i);
             if (budget <= 0) break;
             int amount = Math.min(budget, Math.max(1, (int) Math.ceil((double) budget / (available.size() - i))));
-            FluidStack drained = jar.getTank().drain(recipe.fluid().copyWithAmount(amount), IFluidHandler.FluidAction.EXECUTE);
-            if (!drained.isEmpty()) {
-                consumed += drained.getAmount();
-                budget -= drained.getAmount();
-            }
+            int drained = jar.getTank().drain(resource, amount);
+            consumed += drained;
+            budget -= drained;
         }
         supplying.entrySet().removeIf(entry -> entry.getValue().getTank().isEmpty());
     }
@@ -427,13 +435,10 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
         input.readChild("inventory", inventory);
-        if (tag.getCompound("ritual").isPresent()) pendingRitual = tag.getCompoundOrEmpty("ritual").copy();
-        else pendingRitual = null;
+        pendingRitual = input.read("ritual", CompoundTag.CODEC).map(CompoundTag::copy).orElse(null);
         if (level != null && level.isClientSide()) {
-            float nextProgress = tag.getFloatOr("ritual_progress", 0.0F);
+            float nextProgress = input.getFloatOr("ritual_progress", 0.0F);
             long now = level.getGameTime();
             long elapsed = Math.max(1L, now - lastProgressSyncTick);
             clientProgressStep = nextProgress > lastSyncedProgress
@@ -444,11 +449,11 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
                 clientProgress = 0.0F;
                 clientProgressStep = 0.0F;
             }
-            long[] positions = tag.getLongArray("ritual_jars").orElseGet(() -> new long[0]);
+            long[] positions = input.read("ritual_jars", Codec.LONG_STREAM).map(LongStream::toArray).orElseGet(() -> new long[0]);
             List<BlockPos> jarPositions = new ArrayList<>(positions.length);
             for (long pos : positions) jarPositions.add(BlockPos.of(pos));
             clientJars = List.copyOf(jarPositions);
-            long[] pedestals = tag.getLongArray("ritual_pedestals").orElseGet(() -> new long[0]);
+            long[] pedestals = input.read("ritual_pedestals", Codec.LONG_STREAM).map(LongStream::toArray).orElseGet(() -> new long[0]);
             List<BlockPos> pedestalPositions = new ArrayList<>(pedestals.length);
             for (long pos : pedestals) pedestalPositions.add(BlockPos.of(pos));
             clientPedestals = List.copyOf(pedestalPositions);
@@ -528,12 +533,12 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
         ListTag pedestals = saved.getListOrEmpty("pedestals");
         ListTag sources = saved.getListOrEmpty("sources");
         for (BlockPos offset : PEDESTAL_OFFSETS) {
-            if (!level.hasChunkAt(worldPosition.offset(offset))) return false;
+            if (!level.isLoaded(worldPosition.offset(offset))) return false;
         }
         for (ListTag list : List.of(pedestals, sources)) {
             for (int i = 0; i < list.size(); i++) {
                 BlockPos pos = BlockPos.of(list.getCompoundOrEmpty(i).getLongOr("pos", 0));
-                if (!level.hasChunkAt(pos)) return false;
+                if (!level.isLoaded(pos)) return false;
             }
         }
         Identifier id = Identifier.tryParse(saved.getStringOr("recipe", ""));
@@ -549,7 +554,7 @@ public class OminousAltarBlockEntity extends BlockEntity implements Overclockabl
             items.add(ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE),
                     savedItems.getCompoundOrEmpty(i)).result().orElse(ItemStack.EMPTY));
         }
-        if (items.size() != 9 || !ItemStack.listMatches(items, currentStacks())
+        if (items.size() != 9 || !sameStacks(items, currentStacks())
                 || !recipe.matches(new AltarRecipe.Input(items.getFirst(),
                 items.subList(1, items.size()).stream().filter(stack -> !stack.isEmpty()).toList()), level)) {
             cancel();

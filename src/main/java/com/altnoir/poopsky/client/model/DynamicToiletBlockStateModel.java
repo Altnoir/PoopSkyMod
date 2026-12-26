@@ -11,6 +11,7 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 
@@ -57,7 +58,7 @@ public class DynamicToiletBlockStateModel implements DynamicBlockStateModel {
         int first = parts.size();
         geometry.collectParts(level, pos, state, random, parts);
         if (portal || fluid == ToiletFluid.WATER || fluid == ToiletFluid.EMPTY) {
-            var material = variant.particleMaterial();
+            var material = variant.particleMaterial(level, pos, state);
             for (int i = first; i < parts.size(); i++) {
                 var key = new Surface(parts.get(i), material);
                 parts.set(i, partsWithFluid.computeIfAbsent(key, part -> new ToiletBakedModel(part.source, part.material, fluid, water)));
@@ -77,18 +78,21 @@ public class DynamicToiletBlockStateModel implements DynamicBlockStateModel {
     }
 
     @Override
+    @Deprecated
     public void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
-        fallbackModel.collectParts(random, parts);
+        fallbackModel.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, Blocks.AIR.defaultBlockState(), random, parts);
     }
 
     @Override
+    @Deprecated
     public Material.Baked particleMaterial() {
-        return fallbackModel.particleMaterial();
+        return fallbackModel.particleMaterial(BlockAndTintGetter.EMPTY, BlockPos.ZERO, Blocks.AIR.defaultBlockState());
     }
 
     @Override
+    @Deprecated
     public int materialFlags() {
-        return fallbackModel.materialFlags();
+        return fallbackModel.materialFlags(BlockAndTintGetter.EMPTY, BlockPos.ZERO, Blocks.AIR.defaultBlockState());
     }
     private record Surface(BlockStateModelPart source, Material.Baked material) {}
 }

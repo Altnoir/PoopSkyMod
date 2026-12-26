@@ -1,19 +1,12 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.RangedResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import com.altnoir.poopsky.impl.util.PoItemStorage;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.UUIDUtil;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.impl.util.BlockEntityUtil;
+import com.altnoir.poopsky.impl.util.PoItemStorage;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Containers;
@@ -21,6 +14,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -114,11 +113,9 @@ public class PedestalBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
         input.readChild("inventory", inventory);
-        if (tag.read("identity", UUIDUtil.CODEC).isPresent()) identity = tag.read("identity", UUIDUtil.CODEC).orElseThrow();
-        contentsVersion = tag.getLongOr("contents_version", 0L);
+        if (input.read("identity", UUIDUtil.CODEC).isPresent()) identity = input.read("identity", UUIDUtil.CODEC).orElseThrow();
+        contentsVersion = input.getLongOr("contents_version", 0L);
     }
 
     @Override

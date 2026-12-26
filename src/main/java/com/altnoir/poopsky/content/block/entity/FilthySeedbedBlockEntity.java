@@ -8,12 +8,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
@@ -47,7 +47,7 @@ public class FilthySeedbedBlockEntity extends BlockEntity {
 
         BlockPos spawnPos = pos.above();
         if (!serverLevel.isInWorldBounds(spawnPos) || !serverLevel.getWorldBorder().isWithinBounds(spawnPos)
-                || !serverLevel.hasChunkAt(spawnPos) || !serverLevel.isPositionEntityTicking(spawnPos)) {
+                || !serverLevel.isLoaded(spawnPos) || !serverLevel.isPositionEntityTicking(spawnPos)) {
             return;
         }
 

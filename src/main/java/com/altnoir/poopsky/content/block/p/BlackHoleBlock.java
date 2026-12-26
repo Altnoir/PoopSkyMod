@@ -1,15 +1,14 @@
 package com.altnoir.poopsky.content.block.p;
 
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.LevelReader;
 import com.altnoir.poopsky.content.block.entity.BlackHoleBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
@@ -19,19 +18,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.common.util.DeferredSoundType;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
 
 public class BlackHoleBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final float SOUND_PITCH = 0.5F;
-    public static final SoundType SOUND_TYPE = new SoundType(
+    public static final SoundType SOUND_TYPE = new DeferredSoundType(
             1.0F,
             SOUND_PITCH / 0.8F, // Vanilla multiplies the block sound pitch by 0.8 on placement and break.
-            SoundEvents.BEACON_DEACTIVATE,
-            SoundEvents.STONE_STEP,
-            SoundEvents.BEACON_ACTIVATE,
-            SoundEvents.STONE_HIT,
-            SoundEvents.STONE_FALL);
+            () -> SoundEvents.BEACON_DEACTIVATE,
+            () -> SoundEvents.STONE_STEP,
+            () -> SoundEvents.BEACON_ACTIVATE,
+            () -> SoundEvents.STONE_HIT,
+            () -> SoundEvents.STONE_FALL);
     private static final MapCodec<BlackHoleBlock> CODEC = simpleCodec(BlackHoleBlock::new);
 
     public BlackHoleBlock(Properties properties) {

@@ -1,5 +1,6 @@
 package com.altnoir.poopsky.content.item.p;
 
+import com.altnoir.poopsky.content.item.PoItemTooltip;
 import com.altnoir.poopsky.impl.WormNetwork;
 import com.altnoir.poopsky.impl.WormNetwork.Link;
 import com.altnoir.poopsky.impl.WormNetwork.Port;
@@ -23,7 +24,7 @@ import net.minecraft.world.level.Level;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-public final class RoundwormPipeItem extends Item {
+public final class RoundwormPipeItem extends Item implements PoItemTooltip {
     private final int kind;
 
     public RoundwormPipeItem(Properties properties, int kind) {
@@ -33,7 +34,7 @@ public final class RoundwormPipeItem extends Item {
 
     private static boolean valid(ServerLevel level, Player player, Port port, ItemStack stack) {
         BlockPos pos = port.pos();
-        if (!level.hasChunkAt(pos) || !level.hasChunkAt(port.machine()) || !level.isInWorldBounds(pos)
+        if (!level.isLoaded(pos) || !level.isLoaded(port.machine()) || !level.isInWorldBounds(pos)
                 || !level.mayInteract(player, pos) || !level.mayInteract(player, port.machine())
                 || !player.mayUseItemAt(pos, port.face(), stack)) return false;
         var state = level.getBlockState(pos);
@@ -48,7 +49,7 @@ public final class RoundwormPipeItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
+    public void appendPoopSkyTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         CustomData start = stack.get(PoComponents.WORM_START);
         if (start == null) lines.accept(Component.translatable("gui.poopsky.worm.hint"));
         else lines.accept(Component.translatable("gui.poopsky.worm.start",

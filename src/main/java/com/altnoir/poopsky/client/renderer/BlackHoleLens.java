@@ -1,17 +1,17 @@
 package com.altnoir.poopsky.client.renderer;
 
-import com.mojang.blaze3d.textures.FilterMode;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import com.altnoir.poopsky.compat.PoMods;
 import com.altnoir.poopsky.compat.iris.IrisCompat;
 import com.altnoir.poopsky.init.PoRenderTypes;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.phys.Vec3;
@@ -104,7 +104,7 @@ public final class BlackHoleLens {
             if (!state.getFluidState().isEmpty()) return true;
             if (!state.canOcclude() && state.getRenderShape() == RenderShape.MODEL) {
                 var model = mc.getModelManager().getBlockStateModelSet().get(state);
-                if ((model.materialFlags() & BakedQuad.FLAG_TRANSLUCENT) != 0) return true;
+                if (model.hasMaterialFlag(level, pos, state, BakedQuad.FLAG_TRANSLUCENT)) return true;
             }
             return null;
         }, level -> false);

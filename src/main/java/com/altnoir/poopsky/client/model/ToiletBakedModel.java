@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
+import net.minecraft.util.TriState;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -77,7 +78,11 @@ final class ToiletBakedModel implements BlockStateModelPart {
     }
 
     @Override
-    public boolean useAmbientOcclusion() { return source.useAmbientOcclusion(); }
+    public TriState ambientOcclusion() { return source.ambientOcclusion(); }
+
+    @Override
+    @Deprecated
+    public boolean useAmbientOcclusion() { return ambientOcclusion() != TriState.FALSE; }
 
     @Override
     public Material.Baked particleMaterial() { return material; }

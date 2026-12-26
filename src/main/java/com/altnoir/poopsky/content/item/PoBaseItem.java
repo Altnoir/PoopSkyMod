@@ -10,7 +10,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 
 import java.util.function.Consumer;
 
-public class PoBaseItem extends Item {
+public class PoBaseItem extends Item implements PoItemTooltip {
     public PoBaseItem(Properties properties) {
         super(properties);
     }
@@ -25,7 +25,7 @@ public class PoBaseItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag tooltipFlag) {
+    public void appendPoopSkyTooltip(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag tooltipFlag) {
         appendTooltip(stack, context, tooltipDisplay, consumer, tooltipFlag);
         if (!isShiftDown() && isDisplay(stack))
             consumer.accept(Component.translatable("tooltip.poopsky.item.info_0"));

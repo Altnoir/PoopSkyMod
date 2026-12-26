@@ -1,32 +1,29 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import com.altnoir.poopsky.impl.PenroseReceiverCleanup;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.core.UUIDUtil;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.content.block.PenroseReceiverPart;
 import com.altnoir.poopsky.content.block.p.PenroseReceiverBlock;
+import com.altnoir.poopsky.impl.PenroseReceiverCleanup;
 import com.altnoir.poopsky.impl.VoidBlackHoleSavedData;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
-
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -65,7 +62,7 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements Ene
         for (PenroseReceiverPart part : PenroseReceiverPart.PARTS) {
             if (openFrame && part.wasOpening()) continue;
             BlockPos pos = part.at(base);
-            if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof PenroseReceiverBlockEntity member)
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof PenroseReceiverBlockEntity member)
                     || member.part() != part || !structure.equals(member.structure)
                     || member.facing() != facing()) {
                 return false;
@@ -115,7 +112,7 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements Ene
             return this;
         }
         BlockPos center = getBase().above();
-        if (server.hasChunkAt(center) && server.getBlockEntity(center) instanceof PenroseReceiverBlockEntity core
+        if (server.isLoaded(center) && server.getBlockEntity(center) instanceof PenroseReceiverBlockEntity core
                 && core.part() == PenroseReceiverPart.C_MIDDLE && structure.equals(core.structure)) {
             return core;
         }
@@ -296,15 +293,13 @@ public final class PenroseReceiverBlockEntity extends BlockEntity implements Ene
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
-        if (tag.contains("Materials")) {
-            display = new Display(tag.getBooleanOr("Complete", false), tag.getBooleanOr("Active", false),
-                    tag.getIntOr("Materials", 0), tag.getLongOr("Output", 0));
+        if (input.keySet().contains("Materials")) {
+            display = new Display(input.getBooleanOr("Complete", false), input.getBooleanOr("Active", false),
+                    input.getIntOr("Materials", 0), input.getLongOr("Output", 0));
             return;
         }
-        openFrame = part() == PenroseReceiverPart.C_MIDDLE && tag.read("structure", UUIDUtil.CODEC).isPresent() && !tag.getBooleanOr("ClosedFrame", false);
-        structure = tag.read("structure", UUIDUtil.CODEC).isPresent() ? tag.read("structure", UUIDUtil.CODEC).orElseThrow() : null;
+        openFrame = part() == PenroseReceiverPart.C_MIDDLE && input.read("structure", UUIDUtil.CODEC).isPresent() && !input.getBooleanOr("ClosedFrame", false);
+        structure = input.read("structure", UUIDUtil.CODEC).isPresent() ? input.read("structure", UUIDUtil.CODEC).orElseThrow() : null;
         checkedTick = Long.MIN_VALUE;
     }
 

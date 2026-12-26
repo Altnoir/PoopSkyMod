@@ -1,17 +1,16 @@
 package com.altnoir.poopsky.impl;
 
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.saveddata.SavedDataType;
-import net.minecraft.core.UUIDUtil;
 import com.altnoir.poopsky.content.block.entity.AnusBlockEntity;
 import com.altnoir.poopsky.content.block.p.AnusBlock;
 import com.altnoir.poopsky.init.PoItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,6 +18,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.*;
@@ -68,7 +68,7 @@ public final class WormNetwork extends SavedData {
     public void update(ServerLevel level, Link link) {
         setDirty();
         for (Port port : List.of(link.from, link.to)) {
-            if (level.hasChunkAt(port.pos)) {
+            if (level.isLoaded(port.pos)) {
                 var state = level.getBlockState(port.pos);
                 level.sendBlockUpdated(port.pos, state, state, Block.UPDATE_CLIENTS);
             }
@@ -89,7 +89,7 @@ public final class WormNetwork extends SavedData {
 
     public record Port(BlockPos pos, Direction face) {
         public static Port at(Level level, BlockPos pos) {
-            if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof AnusBlockEntity)) return null;
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof AnusBlockEntity)) return null;
             return new Port(pos, level.getBlockState(pos).getValue(AnusBlock.FACING));
         }
 

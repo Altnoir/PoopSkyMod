@@ -100,7 +100,7 @@ public final class WormRenderer implements BlockEntityRenderer<AnusBlockEntity, 
     private static Vec3 socket(Port port, Link current, Vec3 normal) {
         Vec3 center = new Vec3(0.5, 0.5, 0.5).subtract(normal.scale(FACE_OFFSET));
         var level = Minecraft.getInstance().level;
-        if (level == null || !level.hasChunkAt(port.pos())
+        if (level == null || !level.isLoaded(port.pos())
                 || !(level.getBlockEntity(port.pos()) instanceof AnusBlockEntity connector)) return center;
         int rank = 0, count = 1;
         for (Link link : connector.view) {

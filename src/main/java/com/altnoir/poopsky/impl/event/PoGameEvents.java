@@ -10,6 +10,7 @@ import com.altnoir.poopsky.content.block.entity.ToiletBlockEntity;
 import com.altnoir.poopsky.content.block.p.PigstyBlock;
 import com.altnoir.poopsky.content.block.p.PortableToiletBlock;
 import com.altnoir.poopsky.content.entity.p.DungBeetleEntity;
+import com.altnoir.poopsky.content.entity.p.SnailEntity;
 import com.altnoir.poopsky.content.entity.p.ToiletPlugEntity;
 import com.altnoir.poopsky.content.item.p.ScalePelletItem;
 import com.altnoir.poopsky.content.item.p.SnailShellItem;
@@ -273,8 +274,15 @@ public class PoGameEvents {
     }
 
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
-        if (event.getLevel().isClientSide() || !Config.desperateWorld) return;
+        if (event.getLevel().isClientSide()) return;
         Mob mob = event.getEntity();
+        if (mob instanceof SnailEntity snail) {
+            snail.randomizeSpawnVariant();
+        } else if (mob instanceof DungBeetleEntity beetle) {
+            beetle.randomizeSpawnVariant();
+        }
+
+        if (!Config.desperateWorld) return;
 
         if (mob.hasEffect(PoEffects.FECAL_INCONTINENCE)) return;
         mob.addEffect(new MobEffectInstance(PoEffects.FECAL_INCONTINENCE, MobEffectInstance.INFINITE_DURATION, 3));

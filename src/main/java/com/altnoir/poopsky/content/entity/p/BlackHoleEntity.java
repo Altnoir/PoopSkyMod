@@ -1,8 +1,5 @@
 package com.altnoir.poopsky.content.entity.p;
 
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.impl.VoidBlackHoleSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -16,6 +13,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.fluids.FluidType;
 
 public class BlackHoleEntity extends Projectile {
     private static final int NARROW_PATH_TICKS = 4;
@@ -35,8 +35,15 @@ public class BlackHoleEntity extends Projectile {
         return 0.03;
     }
 
+    // Vanilla still uses this hook for water and lava currents.
     @Override
+    @Deprecated
     public boolean isPushedByFluid() {
+        return false;
+    }
+
+    @Override
+    public boolean isPushedByFluid(FluidType type) {
         return false;
     }
 
@@ -79,7 +86,7 @@ public class BlackHoleEntity extends Projectile {
             for (int dx = -horizontalReach; dx <= horizontalReach; dx++) {
                 for (int dz = -horizontalReach; dz <= horizontalReach; dz++) {
                     pos.set(x + dx, y, z + dz);
-                    if (!level.hasChunkAt(pos)) continue;
+                    if (!level.isLoaded(pos)) continue;
                     BlockState state = level.getBlockState(pos);
                     if (state.isAir()) {
                         continue;
@@ -105,12 +112,11 @@ public class BlackHoleEntity extends Projectile {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        if (tag.contains("NarrowTicksRemaining")) {
-            narrowTicksRemaining = Mth.clamp(tag.getIntOr("NarrowTicksRemaining", 0), 0, NARROW_PATH_TICKS);
-        } else if (tag.contains("GraceTicksRemaining")) {
+        if (input.keySet().contains("NarrowTicksRemaining")) {
+            narrowTicksRemaining = Mth.clamp(input.getIntOr("NarrowTicksRemaining", 0), 0, NARROW_PATH_TICKS);
+        } else if (input.keySet().contains("GraceTicksRemaining")) {
             // The previous countdown began at ten, so it still records the elapsed flight time.
-            int elapsed = 10 - Mth.clamp(tag.getIntOr("GraceTicksRemaining", 0), 0, 10);
+            int elapsed = 10 - Mth.clamp(input.getIntOr("GraceTicksRemaining", 0), 0, 10);
             narrowTicksRemaining = Math.max(0, NARROW_PATH_TICKS - elapsed);
         }
     }

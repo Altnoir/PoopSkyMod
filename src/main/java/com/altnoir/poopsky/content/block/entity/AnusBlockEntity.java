@@ -1,10 +1,5 @@
 package com.altnoir.poopsky.content.block.entity;
 
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.minecraft.world.level.storage.ValueInput;
-import com.mojang.serialization.MapCodec;
 import com.altnoir.poopsky.content.block.p.AnusBlock;
 import com.altnoir.poopsky.impl.WormNetwork;
 import com.altnoir.poopsky.impl.WormNetwork.Dispatch;
@@ -17,7 +12,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -26,8 +20,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -93,8 +91,8 @@ public final class AnusBlockEntity extends BlockEntity {
         for (int i = 0; i < count && links.size() == count; i++) {
             Link link = links.get((cursor + i) % count);
             if (!link.from.pos().equals(worldPosition)) continue;
-            if (!server.hasChunkAt(support) || !server.hasChunkAt(link.to.pos())
-                    || !server.hasChunkAt(link.to.machine())) {
+            if (!server.isLoaded(support) || !server.isLoaded(link.to.pos())
+                    || !server.isLoaded(link.to.machine())) {
                 if (!link.displayFluid.isEmpty()) syncFluid(server, link, FluidStack.EMPTY);
                 continue;
             }
@@ -151,12 +149,9 @@ public final class AnusBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
         var previous = List.copyOf(view);
         view.clear();
-        for (Tag raw : tag.getListOrEmpty("Links")) {
-            CompoundTag entry = (CompoundTag) raw;
+        for (CompoundTag entry : input.listOrEmpty("Links", CompoundTag.CODEC)) {
             Link link = Link.read(entry);
             link.pulse = entry.getLongOr("Pulse", 0L);
             view.add(link);

@@ -24,7 +24,7 @@ public class MilosSwordItem extends Item {
 
     @Override
     public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        if (!target.getType().builtInRegistryHolder().is(PoTags.EntityTypes.IGNORES_BLEEDING)) {
+        if (!target.typeHolder().is(PoTags.EntityTypes.IGNORES_BLEEDING)) {
             if (attacker instanceof Player player && player.getAttackStrengthScale(0.0F) >= 1.0F) {
                 if (!target.hasEffect(PoEffects.BLEEDING)) {
                     target.addEffect(new MobEffectInstance(PoEffects.BLEEDING, 200));

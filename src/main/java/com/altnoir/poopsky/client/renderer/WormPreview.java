@@ -139,7 +139,7 @@ public final class WormPreview extends Button {
                 mc.level.getGameTime() + partial, getX(), getY(), getRight(), getBottom(), g.peekScissorStack()));
         if (pressed == null && isMouseOver(mx, my) && mc.screen != null) {
             if (hover != null) {
-                Component name = mc.level.hasChunkAt(hover) && mc.level.getBlockEntity(hover) instanceof Nameable named
+                Component name = mc.level.isLoaded(hover) && mc.level.getBlockEntity(hover) instanceof Nameable named
                         ? named.getDisplayName() : state(hover).getBlock().getName();
                 String location = String.format(Locale.ROOT, "%s  ·  %.1f m", hover.toShortString(), Math.sqrt(origin.distSqr(hover)));
                 g.setTooltipForNextFrame(name.copy().append("\n").append(Component.literal(location).withStyle(ChatFormatting.GRAY)), mx, my);
@@ -150,7 +150,7 @@ public final class WormPreview extends Button {
     }
 
     private BlockState state(BlockPos pos) {
-        if (mc.level.hasChunkAt(pos)) {
+        if (mc.level.isLoaded(pos)) {
             BlockState state = mc.level.getBlockState(pos);
             if (state.getRenderShape() != RenderShape.INVISIBLE) return state;
         }

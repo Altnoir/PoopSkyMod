@@ -8,7 +8,6 @@ import com.altnoir.poopsky.content.block.abs.AbstractToiletBlock;
 import com.altnoir.poopsky.impl.util.PoFluidTank;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.ToiletTypes;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -90,11 +89,9 @@ public class ToiletBlockEntity extends AbstractLinkedToiletBlockEntity {
     @Override
     public void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
-        loadLinkedData(tag);
-        if (tag.contains("ToiletType")) {
-            String id = tag.getStringOr("ToiletType", "");
+        loadLinkedData(input);
+        if (input.keySet().contains("ToiletType")) {
+            String id = input.getStringOr("ToiletType", "");
             ToiletType type = ToiletType.byId(id);
             if (type != null) {
                 this.toiletType = type;

@@ -9,7 +9,6 @@ import com.altnoir.poopsky.impl.util.PoFluidTank;
 import com.altnoir.poopsky.impl.util.PoItemStorage;
 import com.altnoir.poopsky.init.PoBlockEntityType;
 import com.altnoir.poopsky.init.PoSoundEvents;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -35,10 +34,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.transfer.RangedResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
@@ -234,7 +233,7 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
             if (space <= 0) return;
 
             BlockPos neighborPos = pos.relative(direction);
-            if (!level.hasChunkAt(neighborPos) || !(level.getBlockEntity(neighborPos) instanceof ToiletBlockEntity toilet)
+            if (!level.isLoaded(neighborPos) || !(level.getBlockEntity(neighborPos) instanceof ToiletBlockEntity toilet)
                     || toilet.isEndPortal()) {
                 continue;
             }
@@ -259,10 +258,10 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
     }
 
     private void produce(ItemStack product, FluidStack required) {
-        fluidTank.drain(required, IFluidHandler.FluidAction.EXECUTE);
+        fluidTank.drain(FluidResource.of(required), required.getAmount());
         ItemStack toInsert = product.copy();
         for (int i = SLOT_OUTPUT_1; i <= SLOT_OUTPUT_4; i++) {
-            toInsert = tryInsert(i, toInsert);
+            tryInsert(i, toInsert);
             if (toInsert.isEmpty()) break;
         }
     }
@@ -390,11 +389,9 @@ public class FlyBarrelBlockEntity extends BlockEntity implements MenuProvider, O
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag tag = input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).orElseGet(CompoundTag::new);
-        HolderLookup.Provider registries = input.lookup();
         input.readChild("inventory", itemHandler);
-        progress = tag.getIntOr("progress", 0);
-        activeRecipe = Identifier.tryParse(tag.getStringOr("active_recipe", ""));
+        progress = input.getIntOr("progress", 0);
+        activeRecipe = Identifier.tryParse(input.getStringOr("active_recipe", ""));
         input.readChild("fluid", fluidTank);
     }
 

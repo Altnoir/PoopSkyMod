@@ -1,6 +1,7 @@
 package com.altnoir.poopsky.content.item.p;
 
 import com.altnoir.poopsky.content.FlyType;
+import com.altnoir.poopsky.content.item.PoItemTooltip;
 import com.altnoir.poopsky.init.FlyTypes;
 import com.altnoir.poopsky.init.PoComponents;
 import com.altnoir.poopsky.init.PoEntityType;
@@ -33,11 +34,10 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-public class FlyItem extends Item {
+public class FlyItem extends Item implements PoItemTooltip {
     public FlyItem(Properties properties) {
         super(properties);
     }
@@ -157,8 +157,7 @@ public class FlyItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipDisplay, consumer, tooltipFlag);
+    public void appendPoopSkyTooltip(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag tooltipFlag) {
         FlyType.Type type = getFlyType(stack);
         consumer.accept(Component.translatable("tooltip.poopsky.fly_type")
                 .append(": ")

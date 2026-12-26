@@ -112,7 +112,7 @@ public class FecesBlock extends BaseEntityBlock {
     }
 
     private static boolean trySpawnDungBeetle(ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!level.isInWorldBounds(pos) || !level.hasChunkAt(pos) || !level.isPositionEntityTicking(pos)) {
+        if (!level.isInWorldBounds(pos) || !level.isLoaded(pos) || !level.isPositionEntityTicking(pos)) {
             return false;
         }
 
