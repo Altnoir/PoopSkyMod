@@ -1,10 +1,9 @@
 package com.altnoir.poopsky.worldgen;
 
-import java.util.Optional;
-import com.altnoir.poopsky.worldgen.feature.PoHugeFungusConfiguration;
 import com.altnoir.poopsky.PoopSky;
 import com.altnoir.poopsky.impl.PoTags;
 import com.altnoir.poopsky.init.PoBlocks;
+import com.altnoir.poopsky.worldgen.feature.PoHugeFungusConfiguration;
 import com.altnoir.poopsky.worldgen.foliage.RhombusFoliagePlacer;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.core.Holder;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -43,6 +43,7 @@ import net.minecraft.world.level.levelgen.feature.trunkplacers.StraightTrunkPlac
 import net.minecraft.world.level.levelgen.placement.CaveSurface;
 
 import java.util.List;
+import java.util.Optional;
 
 public class PoConfigureFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> POOP_TREE = resourceKey("poop_tree");
@@ -83,7 +84,7 @@ public class PoConfigureFeatures {
                         BlockStateProvider.simple(PoBlocks.POOP_LEAVES.get()),
                         new RandomSpreadFoliagePlacer(ConstantInt.of(3), ConstantInt.of(0), ConstantInt.of(2), 114),
                         new TwoLayersFeatureSize(2, 0, 2)
-                ).build()
+                ).belowTrunkProvider(BlockStateProvider.simple(Blocks.MUD)).build()
         );
 
         register(context, MEGA_POOP_TREE, Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
@@ -106,29 +107,34 @@ public class PoConfigureFeatures {
                         .build()
         );
 
+        // Pale moss was not part of the dirt tag used by the 1.21.1 trunk placer.
+        var ginkgoGround = RuleBasedStateProvider.ifTrueThenProvide(
+                BlockPredicate.anyOf(TreeConfiguration.CAN_PLACE_BELOW_OVERWORLD_TRUNKS,
+                        BlockPredicate.matchesBlocks(Blocks.PALE_MOSS_BLOCK)),
+                Blocks.DIRT);
         register(context, GINKGO_TREE, Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
                 BlockStateProvider.simple(PoBlocks.GINKGO_LOG.get()),
                 new StraightTrunkPlacer(12, 2, 3),
                 BlockStateProvider.simple(PoBlocks.GINKGO_LEAVES.get()),
                 new RhombusFoliagePlacer(ConstantInt.of(2), UniformInt.of(7, 8)),
                 new TwoLayersFeatureSize(2, 0, 2)
-        ).build());
+        ).belowTrunkProvider(ginkgoGround).build());
 
-        register(context, MEGA_GINKGO_TREE, Feature.TREE, (new TreeConfiguration.TreeConfigurationBuilder(
+        register(context, MEGA_GINKGO_TREE, Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
                 BlockStateProvider.simple(PoBlocks.GINKGO_LOG.get()),
                 new GiantTrunkPlacer(18, 2, 14),
                 BlockStateProvider.simple(PoBlocks.GINKGO_LEAVES.get()),
                 new MegaPineFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0), UniformInt.of(13, 17)),
-                new TwoLayersFeatureSize(1, 1, 2))
-        ).build());
+                new TwoLayersFeatureSize(1, 1, 2)
+        ).belowTrunkProvider(ginkgoGround).build());
 
         register(context, GINKGO_BEE_TREE, Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
                 BlockStateProvider.simple(PoBlocks.GINKGO_LOG.get()),
                 new StraightTrunkPlacer(12, 2, 3),
                 BlockStateProvider.simple(PoBlocks.GINKGO_LEAVES.get()),
-                new RhombusFoliagePlacer(ConstantInt.of(2),UniformInt.of(7, 8)),
+                new RhombusFoliagePlacer(ConstantInt.of(2), UniformInt.of(7, 8)),
                 new TwoLayersFeatureSize(2, 0, 2)
-        ).decorators(List.of(new BeehiveDecorator(0.05F))).build());
+        ).belowTrunkProvider(ginkgoGround).decorators(List.of(new BeehiveDecorator(0.05F))).build());
 
         BlockPredicate blockpredicate = BlockPredicate.matchesBlocks(
                 Blocks.OAK_SAPLING,
@@ -334,6 +340,17 @@ public class PoConfigureFeatures {
                 vegetationPatch(PoTags.Blocks.RAW_WITHER_POOP_BLOCK, PoBlocks.RAW_WITHER_POOP_BLOCK.get(),
                         holdergetter.getOrThrow(RAW_WITHER_POOP_VEGETATION), 0.1F, 0.125F)
         );
+
+        register(context, MYCELIUM_VEGETATION, Feature.SIMPLE_BLOCK,
+                new SimpleBlockConfiguration(new WeightedStateProvider(WeightedList.<BlockState>builder()
+                        .add(PoBlocks.GLOW_PRIMO_FUNGUS.get().defaultBlockState(), 8)
+                        .add(PoBlocks.PRIMO_FUNGUS.get().defaultBlockState(), 12)
+                        .add(PoBlocks.MYCELIUM_MAT.get().defaultBlockState().setValue(BlockStateProperties.DOWN, true), 25)
+                        .add(Blocks.BROWN_MUSHROOM.defaultBlockState(), 4)
+                        .add(Blocks.RED_MUSHROOM.defaultBlockState(), 4))));
+        register(context, MYCELIUM_PATCH_BONEMEAL, Feature.VEGETATION_PATCH,
+                vegetationPatch(PoTags.Blocks.MYCELIUM_REPLACEABLE, PoBlocks.MYCELIUM_BLOCK.get(),
+                        holdergetter.getOrThrow(MYCELIUM_VEGETATION), 0.6F, 0.75F));
     }
 
     private static VegetationPatchConfiguration vegetationPatch(TagKey<Block> replaceable, Block ground, Holder<ConfiguredFeature<?, ?>> feature) {

@@ -3,6 +3,7 @@ package com.altnoir.poopsky.impl;
 import com.altnoir.poopsky.compat.farmersdelight.FarmersDelightRecipeGen;
 import com.altnoir.poopsky.data.AtlasGen;
 import com.altnoir.poopsky.data.PaintingVariantTagsGen;
+import com.altnoir.poopsky.data.recipe.OptionalSieveRecipeGen;
 import com.altnoir.poopsky.data.sound.SoundGen;
 import com.altnoir.poopsky.impl.type.FlyTypeData;
 import com.altnoir.poopsky.impl.type.ToiletTypeData;
@@ -35,7 +36,8 @@ public class DataGenerators {
         }
 
         event.addProvider(new FlyTypeData(packOutput));
-        event.addProvider(new FarmersDelightRecipeGen(packOutput));
+        event.addProvider(new FarmersDelightRecipeGen(packOutput, lookupProvider));
+        event.addProvider(new OptionalSieveRecipeGen(packOutput, lookupProvider));
         event.addProvider(new ToiletTypeData(packOutput));
 
         DatapackGen datapackProvider = new DatapackGen(packOutput, lookupProvider);

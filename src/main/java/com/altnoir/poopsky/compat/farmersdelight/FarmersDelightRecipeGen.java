@@ -1,8 +1,11 @@
 package com.altnoir.poopsky.compat.farmersdelight;
 
 import com.altnoir.poopsky.compat.PoMods;
+import com.altnoir.poopsky.data.recipe.OptionalSieveRecipeGen;
+import com.altnoir.poopsky.init.PoItems;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -15,7 +18,12 @@ import java.util.concurrent.CompletableFuture;
 public final class FarmersDelightRecipeGen implements DataProvider {
     private final PackOutput.PathProvider output;
 
-    public FarmersDelightRecipeGen(PackOutput output) {
+    private final PackOutput.PathProvider advancements;
+    private final CompletableFuture<HolderLookup.Provider> registries;
+
+    public FarmersDelightRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        this.advancements = output.createPathProvider(PackOutput.Target.DATA_PACK, "advancement");
+        this.registries = registries;
         this.output = output.createPathProvider(PackOutput.Target.DATA_PACK, "recipe");
     }
 
@@ -38,10 +46,20 @@ public final class FarmersDelightRecipeGen implements DataProvider {
                 "cutting/poop_tnt_minecart", cutting("poopsky:pop_tnt_minecart", "#minecraft:hoes",
                         stack("minecraft:minecart", 1), stack("poopsky:poop_tnt", 1)),
                 "organic_compost_from_poop", organicCompost());
-        return CompletableFuture.allOf(recipes.entrySet().stream().map(entry ->
+        var recipeFiles = CompletableFuture.allOf(recipes.entrySet().stream().map(entry ->
                 DataProvider.saveStable(cache, entry.getValue(),
                         output.json(Identifier.fromNamespaceAndPath(PoMods.FARMERSDELIGHT.id(), entry.getKey()))))
                 .toArray(CompletableFuture[]::new));
+        var unlocks = registries.thenCompose(lookup -> CompletableFuture.allOf(
+                OptionalSieveRecipeGen.saveUnlock(cache, lookup, advancements, PoMods.FARMERSDELIGHT,
+                        PoMods.FARMERSDELIGHT.rl("organic_compost_from_poop"), "building_blocks", "poop", PoItems.POOP),
+                OptionalSieveRecipeGen.saveUnlock(cache, lookup, advancements, PoMods.FARMERSDELIGHT,
+                        PoMods.FARMERSDELIGHT.rl("cooking/poop_soup"), "cooking", "poop", PoItems.POOP),
+                OptionalSieveRecipeGen.saveUnlock(cache, lookup, advancements, PoMods.FARMERSDELIGHT,
+                        PoMods.FARMERSDELIGHT.rl("cooking/poop_vegetable_sticks"), "cooking", "poop", PoItems.POOP),
+                OptionalSieveRecipeGen.saveUnlock(cache, lookup, advancements, PoMods.FARMERSDELIGHT,
+                        PoMods.FARMERSDELIGHT.rl("cooking/poop_dumplings"), "cooking", "has_poop_ball", PoItems.POOP_BALL)));
+        return CompletableFuture.allOf(recipeFiles, unlocks);
     }
 
     private static JsonObject cooking(String result, int time, float experience, boolean bowl, String... ingredients) {

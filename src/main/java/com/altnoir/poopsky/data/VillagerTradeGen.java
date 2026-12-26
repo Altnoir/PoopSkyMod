@@ -43,7 +43,7 @@ public final class VillagerTradeGen {
         add(context, "poopmaker", 2, "emerald_omen_upgrade_smithing_template", Items.EMERALD, 24,
                 PoItems.OMEN_UPGRADE_SMITHING_TEMPLATE, 1, 1, 40, 0.3F, configDisabled("upgrade_template"));
 
-        add(context, "poopmaker", 3, "emerald_stool", Items.EMERALD, 8, PoBlocks.STOOL, 1, 16, 15, 0.1F);
+        add(context, "poopmaker", 3, "emerald_stool", Items.EMERALD, 5, PoBlocks.STOOL, 1, 16, 15, 0.1F);
         add(context, "poopmaker", 3, "urine_bottle_water_potion", new TradeCost(PoItems.URINE_BOTTLE, 1),
                 new ItemStackTemplate(Items.POTION, DataComponentPatch.builder()
                         .set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER))
@@ -80,6 +80,7 @@ public final class VillagerTradeGen {
         add(context, "gastronome", 5, "emerald_lawrence_music_disc", Items.EMERALD, 8, PoItems.LAWRENCE_MUSIC_DISC, 1, 2, 15, 1.0F);
         add(context, "gastronome", 5, "emerald_light_dance_music_disc", Items.EMERALD, 8, PoItems.LIGHT_DANCE_MUSIC_DISC, 1, 2, 30, 1.0F);
         add(context, "gastronome", 5, "emerald_moon_bowl_music_disc", Items.EMERALD, 8, PoItems.MOON_BOWL_MUSIC_DISC, 1, 2, 30, 1.0F);
+        add(context, "gastronome", 5, "emerald_theme_music_disc", Items.EMERALD, 8, PoItems.THEME_MUSIC_DISC, 1, 2, 30, 1.0F);
     }
 
     public static void bootstrapTradeSets(BootstrapContext<TradeSet> context) {

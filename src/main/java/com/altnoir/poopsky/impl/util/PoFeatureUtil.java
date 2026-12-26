@@ -18,14 +18,16 @@ public final class PoFeatureUtil {
                 .get(feature)
                 .ifPresent(reference -> {
                     for (int attempt = 0; attempt < tries; attempt++) {
-                        int x = random.nextInt((xzSpread << 1) + 1) - xzSpread;
-                        int y = random.nextInt((ySpread << 1) + 1) - ySpread;
-                        int z = random.nextInt((xzSpread << 1) + 1) - xzSpread;
+                        int x = random.nextInt(xzSpread + 1) - random.nextInt(xzSpread + 1);
+                        int y = random.nextInt(ySpread + 1) - random.nextInt(ySpread + 1);
+                        int z = random.nextInt(xzSpread + 1) - random.nextInt(xzSpread + 1);
+                        BlockPos target = origin.offset(x, y, z);
+                        if (!level.isEmptyBlock(target)) continue;
                         reference.value().place(
                                 level,
                                 level.getChunkSource().getGenerator(),
                                 random,
-                                origin.offset(x, y, z)
+                                target
                         );
                     }
                 });

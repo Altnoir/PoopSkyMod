@@ -1,6 +1,6 @@
 {
   "type": "minecraft:smoking",
-  "category": "blocks",
+  "category": "food",
   "cookingtime": 100,
   "experience": 0.35,
   "group": "maggots_seeds",

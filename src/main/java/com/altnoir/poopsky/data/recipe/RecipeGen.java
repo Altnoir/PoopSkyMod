@@ -163,7 +163,7 @@ public final class RecipeGen {
             TagKey<Item> ingredient, ItemLike ingredientName, RecipeCategory category, ItemLike result, float experience, int cookingTime,
             String group, String suffix) {
         SimpleCookingRecipeBuilder.generic(
-                        Ingredient.of(provider.itemLookup().getOrThrow(ingredient)), category, cookingCategory(category), result, experience, cookingTime, recipeFactory
+                        Ingredient.of(provider.itemLookup().getOrThrow(ingredient)), category, cookingCategory(category, result, suffix), result, experience, cookingTime, recipeFactory
                 )
                 .group(group)
                 .unlockedBy(getHasName(ingredientName), has(ingredient))
@@ -211,10 +211,12 @@ public final class RecipeGen {
         coralBlockRecipe(recipeOutput, Blocks.HORN_CORAL_BLOCK, Blocks.HORN_CORAL, Blocks.HORN_CORAL_FAN);
 
         offerCompactingRecipe(recipeOutput, RecipeCategory.BUILDING_BLOCKS, Blocks.MOSSY_COBBLESTONE, PoItems.SPALL);
-        create1x2ShapelessFrom(recipeOutput, Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.MOSS_BLOCK);
+        create1x2ShapelessFrom(recipeOutput, Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.MOSS_BLOCK, 2);
+        create1x2ShapelessFrom(recipeOutput, Blocks.MYCELIUM, Blocks.DIRT, PoBlocks.MYCELIUM_BLOCK, 2);
 
         create1x2ShapelessFrom(recipeOutput, Blocks.DIORITE, Blocks.COBBLESTONE, Blocks.CLAY, 2);
         create1x2ShapelessFrom(recipeOutput, Blocks.DIRT, Blocks.MUD, PoItems.POOP.get());
+        create1x2ShapelessFrom(recipeOutput, Blocks.WET_SPONGE, PoBlocks.ROUNDWORM_BLOCK, PoBlocks.GOLDEN_POOP_BLOCK, 2);
         //create1x2ShapelessFrom(recipeOutput, Blocks.TUFF, Blocks.ANDESITE, PSItems.SPALL);
         //create1x2ShapelessFrom(recipeOutput, Blocks.CALCITE, Blocks.DIORITE, PSItems.SPALL);
     }
@@ -412,10 +414,17 @@ public final class RecipeGen {
                 .replaceTarget(Blocks.SKELETON_SKULL)
                 .unlockedBy(getItemName(Blocks.COAL_BLOCK), has(Blocks.WITHER_SKELETON_SKULL))
                 .save(recipeOutput);
+        AnalPressingRecipeBuilder.analPressing(Blocks.MOSS_BLOCK, Blocks.GRASS_BLOCK)
+                .replaceTarget(Blocks.DIRT)
+                .unlockedBy(getItemName(Blocks.MOSS_BLOCK), has(Blocks.MOSS_BLOCK))
+                .save(recipeOutput);
+        AnalPressingRecipeBuilder.analPressing(PoBlocks.MYCELIUM_BLOCK, Blocks.MYCELIUM)
+                .replaceTarget(Blocks.DIRT)
+                .unlockedBy(getItemName(Blocks.MOSS_BLOCK), has(Blocks.MOSS_BLOCK))
+                .save(recipeOutput);
     }
 
     private static void buildSieveRecipes(RecipeOutput recipeOutput) {
-        RecipeOutput createLoaded = recipeOutput.withConditions(modLoaded(PoMods.CREATE.id()));
         RecipeOutput createNotLoaded = recipeOutput.withConditions(not(modLoaded(PoMods.CREATE.id())));
 
         SieveRecipeBuilder.sieve(PoBlocks.POOP_BLOCK, 200)
@@ -507,25 +516,6 @@ public final class RecipeGen {
                 .unlockedBy(getItemName(PoBlocks.SIEVE.get()), has(PoBlocks.SIEVE.get()))
                 .save(recipeOutput, "soul_blocks");
 
-        // Create
-/*        SieveRecipeBuilder.sieve(PoBlocks.POOP_BLOCK, 200)
-                .addOutput(Items.IRON_NUGGET, 8)
-                .addOutput(AllItems.ZINC_NUGGET, 8)
-                .addOutput(Items.IRON_NUGGET, 8, 0.5F)
-                .addOutput(AllItems.ZINC_NUGGET, 8, 0.5F)
-                .addOutput(Items.RAW_IRON, 0.5F)
-                .addOutput(AllItems.RAW_ZINC, 0.5F)
-                .unlockedBy(getItemName(PoBlocks.SIEVE.get()), has(PoBlocks.SIEVE.get()))
-                .save(createLoaded, "poop_block_has_create");
-        SieveRecipeBuilder.sieve(PoBlocks.RAW_POOP_BLOCK, 100)
-                .addOutput(AllItems.COPPER_NUGGET, 8)
-                .addOutput(AllItems.COPPER_NUGGET, 8, 0.75F)
-                .addOutput(Items.RAW_COPPER, 0.5F)
-                .addOutput(Items.REDSTONE, 2, 0.75F)
-                .addOutput(Items.REDSTONE, 0.5F)
-                .addOutput(Items.AMETHYST_SHARD, 0.25F)
-                .unlockedBy(getItemName(PoBlocks.SIEVE.get()), has(PoBlocks.SIEVE.get()))
-                .save(createLoaded, "raw_poop_block_has_create");*/
     }
 
     private static void buildSmeltingRecipes(RecipeOutput recipeOutput) {
@@ -1401,14 +1391,20 @@ public final class RecipeGen {
             ItemLike ingredient, RecipeCategory category, ItemLike result, float experience, int cookingTime,
             String group, String suffix) {
         SimpleCookingRecipeBuilder.generic(
-                        Ingredient.of(ingredient), category, cookingCategory(category), result, experience, cookingTime, recipeFactory
+                        Ingredient.of(ingredient), category, cookingCategory(category, result, suffix), result, experience, cookingTime, recipeFactory
                 )
                 .group(group)
                 .unlockedBy(getHasName(ingredient), has(ingredient))
                 .save(recipeOutput, PoopSky.loc(getItemName(result) + suffix + "_" + getItemName(ingredient).toString()).toString());
     }
 
-    private static CookingBookCategory cookingCategory(RecipeCategory category) {
+    private static CookingBookCategory cookingCategory(RecipeCategory category, ItemLike result, String suffix) {
+        // The cooking tabs and recipe-unlock advancement folders are independent.
+        if (result.asItem() == PoItems.BAKED_MAGGOTS.get()) return CookingBookCategory.FOOD;
+        if ("_from_campfire_cooking".equals(suffix) && (result.asItem() == Items.COCOA_BEANS || result.asItem() == Items.STRING)) {
+            return CookingBookCategory.FOOD;
+        }
+        if (result.asItem() == Items.STRING && "_from_smelting".equals(suffix)) return CookingBookCategory.BLOCKS;
         return switch (category) {
             case FOOD -> CookingBookCategory.FOOD;
             case BUILDING_BLOCKS -> CookingBookCategory.BLOCKS;

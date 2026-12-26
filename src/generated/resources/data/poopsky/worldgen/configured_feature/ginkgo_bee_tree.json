@@ -6,11 +6,20 @@
       "rules": [
         {
           "if_true": {
-            "type": "minecraft:not",
-            "predicate": {
-              "type": "minecraft:matching_block_tag",
-              "tag": "minecraft:cannot_replace_below_tree_trunk"
-            }
+            "type": "minecraft:any_of",
+            "predicates": [
+              {
+                "type": "minecraft:not",
+                "predicate": {
+                  "type": "minecraft:matching_block_tag",
+                  "tag": "minecraft:cannot_replace_below_tree_trunk"
+                }
+              },
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": "minecraft:pale_moss_block"
+              }
+            ]
           },
           "then": {
             "type": "minecraft:simple_state_provider",

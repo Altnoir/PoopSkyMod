@@ -347,7 +347,11 @@ public final class BlockTagGen {
         );
         mineableWithPickaxe.add(PoBlocks.POOP_BRICKS.get(), PoBlocks.CRACKED_POOP_BRICKS.get());
         PoBlocks.POOP_BRICK_FAMILY.blocks().stream().skip(1).forEach(block -> mineableWithPickaxe.add(block.get()));
-        PoBlocks.HARDENED_POOP_FAMILIES.stream().skip(1).forEach(family -> family.blocks().forEach(block -> mineableWithPickaxe.add(block.get())));
+        PoBlocks.HARDENED_POOP_FAMILIES.forEach(family -> family.blocks().forEach(block -> mineableWithPickaxe.add(block.get())));
+
+        tag(PoTags.Blocks.MYCELIUM_REPLACEABLE).addTag(BlockTags.DIRT);
+        tag(BlockTags.REPLACEABLE_BY_TREES).add(PoBlocks.MYCELIUM_BLOCK.get());
+        tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(PoBlocks.MYCELIUM_MAT.get(), PoBlocks.MUSHROOM_BED.get());
 
         tag(BlockTags.MINEABLE_WITH_HOE)
                 .add(

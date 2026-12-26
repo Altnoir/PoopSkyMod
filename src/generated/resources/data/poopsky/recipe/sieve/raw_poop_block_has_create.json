@@ -1,0 +1,52 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "poopsky:sieve",
+  "input": "poopsky:raw_poop_block",
+  "outputs": [
+    {
+      "chance": 1.0,
+      "item": {
+        "count": 8,
+        "id": "minecraft:copper_nugget"
+      }
+    },
+    {
+      "chance": 0.75,
+      "item": {
+        "count": 8,
+        "id": "minecraft:copper_nugget"
+      }
+    },
+    {
+      "chance": 0.5,
+      "item": {
+        "id": "minecraft:raw_copper"
+      }
+    },
+    {
+      "chance": 0.75,
+      "item": {
+        "count": 2,
+        "id": "minecraft:redstone"
+      }
+    },
+    {
+      "chance": 0.5,
+      "item": {
+        "id": "minecraft:redstone"
+      }
+    },
+    {
+      "chance": 0.25,
+      "item": {
+        "id": "minecraft:amethyst_shard"
+      }
+    }
+  ],
+  "processingTime": 100
+}

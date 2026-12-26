@@ -1,0 +1,55 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "poopsky:glow_primo_fungus",
+            "Properties": {
+              "stage": "0"
+            }
+          },
+          "weight": 8
+        },
+        {
+          "data": {
+            "Name": "poopsky:primo_fungus",
+            "Properties": {
+              "stage": "0"
+            }
+          },
+          "weight": 12
+        },
+        {
+          "data": {
+            "Name": "poopsky:mycelium_mat",
+            "Properties": {
+              "down": "true",
+              "east": "false",
+              "north": "false",
+              "south": "false",
+              "up": "false",
+              "waterlogged": "false",
+              "west": "false"
+            }
+          },
+          "weight": 25
+        },
+        {
+          "data": {
+            "Name": "minecraft:brown_mushroom"
+          },
+          "weight": 4
+        },
+        {
+          "data": {
+            "Name": "minecraft:red_mushroom"
+          },
+          "weight": 4
+        }
+      ]
+    }
+  }
+}

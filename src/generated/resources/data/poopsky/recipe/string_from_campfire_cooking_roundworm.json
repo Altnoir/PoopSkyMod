@@ -1,6 +1,6 @@
 {
   "type": "minecraft:campfire_cooking",
-  "category": "misc",
+  "category": "food",
   "cookingtime": 200,
   "experience": 0.35,
   "group": "roundworm",
